@@ -128,6 +128,24 @@ export default function PolitiqueConfidentialite() {
             </p>
           </Section>
 
+          <Section titre="Mesure d'audience Google (avec votre accord)">
+            <p>
+              Si vous l&apos;acceptez dans le bandeau qui vous le demande, la balise Google (mesure d&apos;audience et annonces Google, Google
+              Ireland Ltd) mesure la fréquentation du site et l&apos;efficacité de nos annonces : pages vues, envoi d&apos;un formulaire,
+              simulation terminée, clic sur notre numéro. Sans votre accord, rien n&apos;est chargé. Votre choix est gardé six mois sur
+              votre appareil ; vous pouvez le changer en vidant les données du site dans votre navigateur.
+            </p>
+          </Section>
+
+          <Section titre="Demandes confiées à un partenaire">
+            <p>
+              Votre demande peut être confiée à un professionnel partenaire proche de chez vous, quand votre projet se situe en dehors
+              de notre zone d&apos;intervention. Dans ce cas, seules les informations utiles à votre projet (nom, coordonnées, ville,
+              description et photos du projet) lui sont transmises, pour qu&apos;il vous recontacte et établisse son devis. Cette
+              transmission n&apos;est jamais automatique ; vous pouvez vous y opposer à tout moment en écrivant à contact@coverswap.fr.
+            </p>
+          </Section>
+
           <Section titre="Nos échanges par e-mail">
             <p>
               Nous vous écrivons de nous-mêmes à quatre moments : quand votre simulation est prête, quand votre devis est disponible,
@@ -226,8 +244,9 @@ export default function PolitiqueConfidentialite() {
 
           <Section titre="Cookies et stockage sur votre appareil">
             <p>
-              Le site ne dépose aucun cookie de mesure d&apos;audience ni de publicité et ne charge aucun traceur tiers : il n&apos;y a donc
-              pas de bandeau cookies. L&apos;onglet garde, jusqu&apos;à sa fermeture, la provenance de votre arrivée et un identifiant de
+              Sans votre accord, le site ne dépose aucun cookie de mesure d&apos;audience ni de publicité et ne charge aucun traceur tiers.
+              Seule la balise Google décrite plus haut peut être chargée, et uniquement si vous l&apos;acceptez dans le bandeau qui vous le
+              demande. L&apos;onglet garde, jusqu&apos;à sa fermeture, la provenance de votre arrivée et un identifiant de
               parcours tiré au hasard, qui relie les étapes du simulateur entre elles et à votre éventuelle demande.
             </p>
             <p>

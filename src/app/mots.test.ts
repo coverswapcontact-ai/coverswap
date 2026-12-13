@@ -34,6 +34,8 @@ function pageDeLAdresse(chemin: string): { module: string; props?: Record<string
   if (premier === "matieres" && troisieme) return { module: "@/app/matieres/[famille]/[ref]/page", props: params({ famille: deuxieme, ref: troisieme }) };
   if (premier === "matieres" && deuxieme) return { module: "@/app/matieres/[famille]/page", props: params({ famille: deuxieme }) };
   if (["prestations", "zones", "blog"].includes(premier) && deuxieme) return { module: `@/app/${premier}/[slug]/page`, props: params({ slug: deuxieme }) };
+  // Mission de décembre 2026 (lot 11) : les grandes villes de France.
+  if (premier === "renovation-cuisine" && deuxieme) return { module: "@/app/renovation-cuisine/[ville]/page", props: params({ ville: deuxieme }) };
   return { module: `@/app/${premier}/page` };
 }
 

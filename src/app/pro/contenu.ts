@@ -20,14 +20,14 @@ export const REFERENCES_PRO = [
 
 /**
  * Site 3.0 (lot C2 ; énoncé, § C.2) : l'ouverture de la page, l'avant / après du comptoir d'accueil d'un cabinet (série 2),
- * l'après « bois » — Classic Walnut D1 et Black Mat K1, les deux teintes du professionnel ; le même que sur l'accueil.
+ * l'après « bois » — Canyon Walnut D1 et Black Mat K1, les deux teintes du professionnel ; le même que sur l'accueil.
  * Une réalisation PRO publiée par le CRM passe devant (le comptoir descend alors en tête des lieux).
  */
 export const PAIRE_COMPTOIR_PRO = {
   avant: "pro-comptoir-accueil-avant",
   apres: "pro-comptoir-accueil-apres-bois",
   titre: "Un comptoir d'accueil, avant et après",
-  legende: "Comptoir d'accueil effet hêtre au dessus gris → façade Classic Walnut D1, dessus Black Mat K1.",
+  legende: "Comptoir d'accueil effet hêtre au dessus gris → façade Canyon Walnut D1, dessus Black Mat K1.",
 } as const;
 
 /**

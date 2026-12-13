@@ -519,7 +519,7 @@ describe("7. Professionnels", () => {
     assert.equal(compter(html, 'role="slider"'), 1);
     assert.ok(html.includes("/images/prep/pro-comptoir-accueil-avant-") && html.includes("/images/prep/pro-comptoir-accueil-apres-bois-"));
     assert.ok(html.includes(">Ambiance · avant / après</span>"));
-    assert.ok(html.includes("D1 · Bois"), "le noyer Classic Walnut, la seconde teinte du pro");
+    assert.ok(html.includes("D1 · Bois"), "le noyer Canyon Walnut, la seconde teinte du pro");
     assert.equal(boutons(html, "principal"), 0);
     assert.equal(boutons(html, "sur-encre"), 1);
     assert.match(html, /href="\/pro"/);

@@ -1,7 +1,7 @@
 [
   {
     "id": "A4",
-    "nom": "Orangey Wenge",
+    "nom": "Bourbon Walnut",
     "famille": "bois",
     "categorie": "Dark",
     "finition": "Soft",
@@ -52,7 +52,7 @@
   },
   {
     "id": "AA05",
-    "nom": "Honey Oak",
+    "nom": "Miel Oak",
     "famille": "bois",
     "categorie": "Dark",
     "finition": "Structured",
@@ -65,7 +65,7 @@
   },
   {
     "id": "AA06",
-    "nom": "Smoky Oak",
+    "nom": "Antique Oak",
     "famille": "bois",
     "categorie": "Dark",
     "finition": "Soft",
@@ -79,7 +79,7 @@
   },
   {
     "id": "AA08",
-    "nom": "Brown Orangey Oak",
+    "nom": "Orangey Oak",
     "famille": "bois",
     "categorie": "Dark",
     "finition": "Soft",
@@ -188,7 +188,7 @@
   },
   {
     "id": "AB05",
-    "nom": "Blue Ebony",
+    "nom": "Smoky Blue",
     "famille": "bois",
     "categorie": "Painted",
     "finition": "Soft",
@@ -202,7 +202,7 @@
   },
   {
     "id": "AB06",
-    "nom": "Turquoise",
+    "nom": "Sky",
     "famille": "bois",
     "categorie": "Painted",
     "finition": "Soft",
@@ -215,7 +215,7 @@
   },
   {
     "id": "AB07",
-    "nom": "Dark Blue",
+    "nom": "Navy",
     "famille": "bois",
     "categorie": "Painted",
     "finition": "Soft",
@@ -243,7 +243,7 @@
   },
   {
     "id": "AC04",
-    "nom": "Plain White",
+    "nom": "Pure",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -255,7 +255,7 @@
   },
   {
     "id": "AF02",
-    "nom": "Beige Pine",
+    "nom": "Spelt Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -267,7 +267,7 @@
   },
   {
     "id": "AF03",
-    "nom": "Line Beige Pine",
+    "nom": "Honey Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -315,7 +315,7 @@
   },
   {
     "id": "AF08",
-    "nom": "Walnut Oak",
+    "nom": "Hazy Walnut",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -339,7 +339,7 @@
   },
   {
     "id": "AF10",
-    "nom": "Hazelnut Cream",
+    "nom": "Cedar Walnut",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -375,7 +375,7 @@
   },
   {
     "id": "AG07",
-    "nom": "White Line Ash",
+    "nom": "Ivory Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -423,7 +423,7 @@
   },
   {
     "id": "AG14",
-    "nom": "Cream Golden Oak",
+    "nom": "Natural Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -447,7 +447,7 @@
   },
   {
     "id": "AG16",
-    "nom": "Cream Golden Ash",
+    "nom": "Sandstone Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -483,7 +483,7 @@
   },
   {
     "id": "AG20",
-    "nom": "Cream Pine",
+    "nom": "Nordic Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -507,7 +507,7 @@
   },
   {
     "id": "AL10",
-    "nom": "Beige Bao",
+    "nom": "Vanilla Maple",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -555,7 +555,7 @@
   },
   {
     "id": "AL24",
-    "nom": "Bleach Ash",
+    "nom": "Amber Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -579,7 +579,7 @@
   },
   {
     "id": "AL26",
-    "nom": "Beige Brown Ash",
+    "nom": "Beige Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -603,7 +603,7 @@
   },
   {
     "id": "AL29",
-    "nom": "Pale White Oak",
+    "nom": "White Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -663,7 +663,7 @@
   },
   {
     "id": "AT05",
-    "nom": "Honey Walnut",
+    "nom": "Honeycomb Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -723,7 +723,7 @@
   },
   {
     "id": "B4",
-    "nom": "Weathered Oak",
+    "nom": "Malt Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -747,7 +747,7 @@
   },
   {
     "id": "B50",
-    "nom": "Crème",
+    "nom": "Pale Cherry",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -759,7 +759,7 @@
   },
   {
     "id": "B6",
-    "nom": "Cashew Beech",
+    "nom": "Cashew Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -843,7 +843,7 @@
   },
   {
     "id": "CT08",
-    "nom": "Andean Walnut",
+    "nom": "Aged Cherry",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -855,7 +855,7 @@
   },
   {
     "id": "CT09",
-    "nom": "Maple Syrup",
+    "nom": "Brandy Cherry",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -867,7 +867,7 @@
   },
   {
     "id": "CT10",
-    "nom": "Honey Limba",
+    "nom": "Tawny Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -975,7 +975,7 @@
   },
   {
     "id": "CT17",
-    "nom": "Cream Ash",
+    "nom": "Pumice Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -987,7 +987,7 @@
   },
   {
     "id": "CT18",
-    "nom": "White Birch",
+    "nom": "Luster",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1011,7 +1011,7 @@
   },
   {
     "id": "CT20",
-    "nom": "Gold Beige Birch",
+    "nom": "Gold Birch",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1047,7 +1047,7 @@
   },
   {
     "id": "CT24",
-    "nom": "Brown Orangey Birch",
+    "nom": "Flame Birch",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1119,7 +1119,7 @@
   },
   {
     "id": "CT35",
-    "nom": "Aged Golden Pine",
+    "nom": "Golden Pine",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1143,7 +1143,7 @@
   },
   {
     "id": "CT37",
-    "nom": "Cream Brown Ash",
+    "nom": "Soft Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1155,7 +1155,7 @@
   },
   {
     "id": "CT41",
-    "nom": "Yellow Noce",
+    "nom": "Glow Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1179,7 +1179,7 @@
   },
   {
     "id": "CT43",
-    "nom": "Orangey Noce",
+    "nom": "Turmeric Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1203,7 +1203,7 @@
   },
   {
     "id": "CT45",
-    "nom": "Beige Palm Tree",
+    "nom": "Fossil Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1215,7 +1215,7 @@
   },
   {
     "id": "CT46",
-    "nom": "Beige Sycamore",
+    "nom": "Ginger Beech",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1227,7 +1227,7 @@
   },
   {
     "id": "CT48",
-    "nom": "Yellow Lined Pine",
+    "nom": "Savanna Pine",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1287,7 +1287,7 @@
   },
   {
     "id": "CT58",
-    "nom": "Faded Grey",
+    "nom": "Charred Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1299,7 +1299,7 @@
   },
   {
     "id": "CT59",
-    "nom": "Deep Classic Brown",
+    "nom": "Magma Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1347,7 +1347,7 @@
   },
   {
     "id": "CT66",
-    "nom": "Rich Brown Ebony",
+    "nom": "Brown Ebony",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1383,7 +1383,7 @@
   },
   {
     "id": "CT70",
-    "nom": "Yellow Sycamore",
+    "nom": "Nectar Beech",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1407,7 +1407,7 @@
   },
   {
     "id": "CT74",
-    "nom": "Classic White Oak",
+    "nom": "Macadamia Birch",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1443,7 +1443,7 @@
   },
   {
     "id": "CT77",
-    "nom": "Oak Barrel",
+    "nom": "Pecan Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1467,7 +1467,7 @@
   },
   {
     "id": "CT79",
-    "nom": "Pale Grey Oak",
+    "nom": "Gray Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1563,7 +1563,7 @@
   },
   {
     "id": "CT91",
-    "nom": "Vanilla Oak",
+    "nom": "Glacier Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1587,7 +1587,7 @@
   },
   {
     "id": "CT93",
-    "nom": "Beige Acacia",
+    "nom": "Silk Beech",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1671,7 +1671,7 @@
   },
   {
     "id": "D1",
-    "nom": "Classic Walnut",
+    "nom": "Canyon Walnut",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1755,7 +1755,7 @@
   },
   {
     "id": "F7",
-    "nom": "Castagno Caducci",
+    "nom": "Midnight Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1779,7 +1779,7 @@
   },
   {
     "id": "G6",
-    "nom": "Patina",
+    "nom": "Barn Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1791,7 +1791,7 @@
   },
   {
     "id": "H10",
-    "nom": "Slats Patina",
+    "nom": "Patina Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1839,7 +1839,7 @@
   },
   {
     "id": "I10",
-    "nom": "Mario Grey Oak",
+    "nom": "Faded Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1851,7 +1851,7 @@
   },
   {
     "id": "I14",
-    "nom": "Legno",
+    "nom": "Fresh Cherry",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1863,7 +1863,7 @@
   },
   {
     "id": "I9",
-    "nom": "Soft Pale Oak",
+    "nom": "Pale Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1899,7 +1899,7 @@
   },
   {
     "id": "J18",
-    "nom": "Anthracite Grey",
+    "nom": "Arsenic",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1935,7 +1935,7 @@
   },
   {
     "id": "MA14",
-    "nom": "Black Night",
+    "nom": "Ink",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1947,7 +1947,7 @@
   },
   {
     "id": "NE45",
-    "nom": "Cool Mint",
+    "nom": "Agave",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1959,7 +1959,7 @@
   },
   {
     "id": "NE46",
-    "nom": "Tan Grey",
+    "nom": "Shale",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1983,7 +1983,7 @@
   },
   {
     "id": "NE61",
-    "nom": "Cream Grey Oak",
+    "nom": "Suede Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -1995,7 +1995,7 @@
   },
   {
     "id": "NE62",
-    "nom": "Brown Hazelwood",
+    "nom": "Haze Walnut",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2031,7 +2031,7 @@
   },
   {
     "id": "NE65",
-    "nom": "Brown Lined Hazelwood",
+    "nom": "White Walnut",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2079,7 +2079,7 @@
   },
   {
     "id": "NF18",
-    "nom": "Crispy Light Grey",
+    "nom": "Crispy Greige",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2103,7 +2103,7 @@
   },
   {
     "id": "NF20",
-    "nom": "Crispy Grey",
+    "nom": "Crispy Gray",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2127,7 +2127,7 @@
   },
   {
     "id": "NF22",
-    "nom": "Sable Grey",
+    "nom": "Sable",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2139,7 +2139,7 @@
   },
   {
     "id": "NF23",
-    "nom": "Dove Grey",
+    "nom": "Oyster",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2199,7 +2199,7 @@
   },
   {
     "id": "NF28",
-    "nom": "Greyish Oak",
+    "nom": "Grayish Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2283,7 +2283,7 @@
   },
   {
     "id": "NF35",
-    "nom": "Praliné Oak",
+    "nom": "Praline Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2355,7 +2355,7 @@
   },
   {
     "id": "NF41",
-    "nom": "Cinnamon Oak",
+    "nom": "Tallow Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2379,7 +2379,7 @@
   },
   {
     "id": "NF43",
-    "nom": "Bleached Bronze Oak",
+    "nom": "Bronze Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2391,7 +2391,7 @@
   },
   {
     "id": "NF44",
-    "nom": "Bleached Grey Oak",
+    "nom": "Sisal Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2403,7 +2403,7 @@
   },
   {
     "id": "NF45",
-    "nom": "Bleached Golden Oak",
+    "nom": "Bleached Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2415,7 +2415,7 @@
   },
   {
     "id": "NF46",
-    "nom": "Rich Eiche",
+    "nom": "Rich Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2427,7 +2427,7 @@
   },
   {
     "id": "NF47",
-    "nom": "Caramel Eiche",
+    "nom": "Safari Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2439,7 +2439,7 @@
   },
   {
     "id": "NF48",
-    "nom": "Yellow Eiche",
+    "nom": "Yellow Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2451,7 +2451,7 @@
   },
   {
     "id": "NF49",
-    "nom": "Brown Eiche",
+    "nom": "Espresso Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2559,7 +2559,7 @@
   },
   {
     "id": "NF59",
-    "nom": "Brown Faded Oak",
+    "nom": "Bronzite Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2571,7 +2571,7 @@
   },
   {
     "id": "NF60",
-    "nom": "Black Faded Oak",
+    "nom": "Silver Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2583,7 +2583,7 @@
   },
   {
     "id": "NF61",
-    "nom": "Honey Comb",
+    "nom": "Manuka Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2643,7 +2643,7 @@
   },
   {
     "id": "NF66",
-    "nom": "Hard Oak",
+    "nom": "Jute Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2691,7 +2691,7 @@
   },
   {
     "id": "NF73",
-    "nom": "Desert Rose",
+    "nom": "Desert Birch",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2739,7 +2739,7 @@
   },
   {
     "id": "NF78",
-    "nom": "Oaky",
+    "nom": "Gilded Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2763,7 +2763,7 @@
   },
   {
     "id": "NF83",
-    "nom": "Driftwood Brown",
+    "nom": "Brown Driftwood",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2775,7 +2775,7 @@
   },
   {
     "id": "NF85",
-    "nom": "Clean Oak",
+    "nom": "Pure Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2823,7 +2823,7 @@
   },
   {
     "id": "NF89",
-    "nom": "Blond Ash",
+    "nom": "Wheat Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2835,7 +2835,7 @@
   },
   {
     "id": "NF90",
-    "nom": "Sand Ash",
+    "nom": "Nutmeg Ash",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2871,7 +2871,7 @@
   },
   {
     "id": "NH15",
-    "nom": "Smokey Green",
+    "nom": "Crispy Moss",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2895,7 +2895,7 @@
   },
   {
     "id": "NH55",
-    "nom": "Mocha Mist",
+    "nom": "Crispy Espresso",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2919,7 +2919,7 @@
   },
   {
     "id": "NH57",
-    "nom": "Charcoal Blue",
+    "nom": "Crispy Denim",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2931,7 +2931,7 @@
   },
   {
     "id": "NH58",
-    "nom": "Midnight Grey",
+    "nom": "Crispy Charcoal",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2943,7 +2943,7 @@
   },
   {
     "id": "NH64",
-    "nom": "Pale Oak",
+    "nom": "Sesame Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -2967,7 +2967,7 @@
   },
   {
     "id": "NH66",
-    "nom": "Wheat Oak",
+    "nom": "Rye Pine",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -3027,7 +3027,7 @@
   },
   {
     "id": "NH71",
-    "nom": "Split Wood",
+    "nom": "Burlap Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -3063,7 +3063,7 @@
   },
   {
     "id": "NH74",
-    "nom": "Eucalyptus Grove",
+    "nom": "Toned Eucalyptus",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -3075,7 +3075,7 @@
   },
   {
     "id": "NH75",
-    "nom": "Eucalyptus",
+    "nom": "Natural Eucalyptus",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -3099,7 +3099,7 @@
   },
   {
     "id": "NH77",
-    "nom": "Honey Walnut",
+    "nom": "Camel Eucalyptus",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",
@@ -3183,7 +3183,7 @@
   },
   {
     "id": "NH85",
-    "nom": "Pecan Pine",
+    "nom": "Harvest Oak",
     "famille": "bois",
     "categorie": "Wood",
     "finition": "Soft",

@@ -1,5 +1,6 @@
 import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_ML_MAX, PRIX_ML_MIN } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
+import { ARTICLES_DECEMBRE } from "./articles-decembre";
 import type { IdFamilleTarifs } from "@/lib/tarifs-site";
 
 /**
@@ -614,6 +615,9 @@ export const articles: BlogArticle[] = [
     relatedSlugs: ["prix-renovation-cuisine-covering", "covering-adhesif-durabilite", "comment-se-passe-une-pose-de-covering"],
   },
 ];
+
+// Mission de décembre 2026 (lot 11) : quatre guides (chêne, formica, « chapeau de gendarme », Ikea Faktum).
+articles.push(...ARTICLES_DECEMBRE);
 
 export function getArticleBySlug(slug: string): BlogArticle | undefined {
   return articles.find((a) => a.slug === slug);

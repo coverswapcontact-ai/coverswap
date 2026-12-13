@@ -5,6 +5,8 @@ import { articles } from "@/data/blog-articles";
 import { ZONES, getZoneSlug } from "@/data/zones";
 import { GET as llms } from "./llms.txt/route";
 import robots from "./robots";
+import { VILLES_FRANCE } from "@/data/villes-france";
+import { DATE_DECEMBRE } from "@/app/sitemap";
 import sitemap from "./sitemap";
 
 /**
@@ -57,6 +59,8 @@ describe("sitemap.xml", () => {
       "/prestations/vitrages",
       "/zones",
       ...ZONES.map((z) => `/zones/${getZoneSlug(z)}`),
+      // Mission de décembre 2026 (lot 11) : les grandes villes de France.
+      ...VILLES_FRANCE.map((v) => `/renovation-cuisine/${v.slug}`),
       ...articles.map((a) => `/blog/${a.slug}`),
       ...FAMILLES,
       ...FICHES,
@@ -65,8 +69,8 @@ describe("sitemap.xml", () => {
       "/politique-confidentialite",
     ];
     assert.deepEqual([...urls].sort(), [...attendues].sort());
-    assert.equal(ZONES.length, 8);
-    assert.equal(urls.length, 95, "36 pages, 7 familles, 52 fiches");
+    assert.equal(ZONES.length, 18, "mission de décembre : 8 + 5 communes de l'Hérault + 5 du Grand Nancy");
+    assert.equal(urls.length, 129, "36 pages, 10 villes ajoutées, 20 grandes villes, 4 guides, 7 familles, 52 fiches");
   });
 
   test("lot D5 : les sept familles et les 52 fiches indexées, aucune autre fiche", () => {
@@ -86,7 +90,9 @@ describe("sitemap.xml", () => {
   test("dates : le jour de la mise en ligne du site 3.0 pour les pages (lot G2), la date de modification pour les guides", () => {
     for (const e of sitemap().filter((x) => !x.url.includes("/matieres/"))) {
       const guide = articles.find((a) => e.url.endsWith(`/blog/${a.slug}`));
-      assert.equal((e.lastModified as Date).toISOString(), guide ? new Date(guide.dateModifiedIso).toISOString() : "2026-10-06T00:00:00.000Z", e.url);
+      // Mission de décembre 2026 : les pages ajoutées ce jour-là (villes de l'Hérault et du Grand Nancy, grandes villes) portent leur date.
+      const ajoutee = e.url.includes("/renovation-cuisine/") || ZONES.some((z) => z.secteur === "NANCY" && e.url.endsWith(getZoneSlug(z))) || ["palavas-les-flots", "grabels", "juvignac", "saint-jean-de-vedas", "lunel"].some((s) => e.url.endsWith(`covering-${s}`));
+      assert.equal((e.lastModified as Date).toISOString(), guide ? new Date(guide.dateModifiedIso).toISOString() : ajoutee ? DATE_DECEMBRE.toISOString() : "2026-10-06T00:00:00.000Z", e.url);
     }
   });
 });
@@ -98,6 +104,11 @@ describe("robots.txt et llms.txt", () => {
     assert.equal(regles.allow, "/");
     assert.deepEqual(regles.disallow, ["/api/", "/e/", "/desinscription"]);
     assert.equal(r.sitemap, `${BASE}/sitemap.xml`);
+    // Mission de décembre (lot 11) : les robots des IA autorisés explicitement, avec les mêmes exclusions.
+    const ia = Array.isArray(r.rules) ? r.rules[1] : null;
+    assert.ok(ia && Array.isArray(ia.userAgent));
+    for (const robot of ["GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Google-Extended"]) assert.ok((ia!.userAgent as string[]).includes(robot), robot);
+    assert.deepEqual([ia!.allow, ia!.disallow], ["/", ["/api/", "/e/", "/desinscription"]]);
   });
 
   test("llms.txt : les nouvelles pages, aucune adresse redirigée", async () => {

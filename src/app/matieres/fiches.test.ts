@@ -106,7 +106,7 @@ describe("/matieres/<famille>/<REF> : les adresses", () => {
       await assert.rejects(PageFiche(params(famille, ref)), (e: { digest?: string }) => e.digest === "NEXT_HTTP_ERROR_FALLBACK;404", `${famille}/${ref}`);
       assert.deepEqual(await generateMetadata(params(famille, ref)), {}, `${famille}/${ref}`);
     }
-    assert.equal(ficheDe("bois", "D1")?.nom, "Classic Walnut");
+    assert.equal(ficheDe("bois", "D1")?.nom, "Canyon Walnut");
   });
 });
 
@@ -276,7 +276,7 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
   });
 
   test("une réalisation publiée qui porte la matière passe avant les ambiances", async () => {
-    publications = [REALISATION_NF13, { ...REALISATION_NF13, id: "r2", matieres: [{ ref: "D1", nom: "Classic Walnut" }] }];
+    publications = [REALISATION_NF13, { ...REALISATION_NF13, id: "r2", matieres: [{ ref: "D1", nom: "Canyon Walnut" }] }];
     assert.deepEqual(realisationsDeLaMatiere("NF13", publications).map((p) => p.id), ["r1"]);
     assert.deepEqual(realisationsDeLaMatiere("NF13", [{ ...REALISATION_NF13, photoApres: null }]), [], "sans photo « après », pas de carte");
     const vue = bloc(await rendre("couleur", "NF13"), '<section id="vue-dans"');

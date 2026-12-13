@@ -48,7 +48,12 @@ export const FAQ_GENERALE: QuestionReponse[] = [
   FAQ_GARANTIE,
   {
     q: "Où intervenez-vous ?",
-    a: `Notre zone principale est ${ENTREPRISE.zone.principale} (${ENTREPRISE.zone.departement}). Nous nous déplaçons sur devis partout en France métropolitaine ; les frais de déplacement éventuels sont écrits dans le devis.`,
+    a: `Notre zone principale est ${ENTREPRISE.zone.principale} (${ENTREPRISE.zone.departement}) ; nous intervenons aussi à Nancy et dans le Grand Nancy. Partout ailleurs en France métropolitaine, chaque demande est étudiée sur devis ; les frais de déplacement éventuels sont écrits dans le devis.`,
+  },
+  // Mission de décembre 2026 (lot 11) : la question que les gens posent aux moteurs et aux IA.
+  {
+    q: "Covering, peinture ou changement de façades : que choisir ?",
+    a: "La peinture demande un ponçage, une sous-couche et plusieurs jours de séchage, et s'use vite aux poignées sur un stratifié ou un bois verni. Changer les façades garde les caissons mais impose des portes aux bonnes dimensions, livrées et posées. Le covering recouvre les façades existantes saines, sans démontage, en une journée, avec le choix de la matière (bois, pierre, béton, uni) ; il ne répare pas un panneau gonflé à l'eau, qui doit être changé.",
   },
   {
     q: "Comment fonctionne le simulateur ?",

@@ -92,7 +92,7 @@ export type Teinte = (typeof TEINTES)[number];
  */
 export function teinteDe(famille: string, hex: string): Teinte {
   const { L, C, h } = lchDeHex(hex);
-  // Un bois teinté de vert (Smokey Green) se cherche avec les verts.
+  // Un bois teinté de vert (Crispy Moss, NH15) se cherche avec les verts.
   if (famille === "bois") return C >= 5 && h >= 95 && h < 200 ? "Vert" : L >= 55 ? "Bois clair" : "Bois foncé";
   if (famille === "pierre") return L >= 85 && C < 6 ? "Blanc" : "Pierre et marbre";
   const vert = h >= 95 && h < 200;

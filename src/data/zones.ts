@@ -12,6 +12,8 @@
  * viennent de src/lib/offre (marqueurs {NB} et {DELAI} remplacés à l'affichage).
  */
 
+import { ZONES_HERAULT_AJOUTS, ZONES_NANCY } from "./zones-decembre";
+
 export interface Zone {
   /** Slug URL (sera préfixé par "covering-" : /zones/covering-montpellier) */
   slug: string;
@@ -19,8 +21,10 @@ export interface Zone {
   ville: string;
   /** Code(s) postal(aux) couverts */
   codePostal: string;
-  /** Distance approximative depuis Pérols (en km) — pour SEO local */
+  /** Distance approximative depuis Pérols (en km) — pour SEO local ; depuis Nancy pour le secteur NANCY. */
   distanceKm: number;
+  /** Mission de décembre 2026 : le secteur de la ville (Hérault autour de Pérols, par défaut ; ou Grand Nancy). */
+  secteur?: "HERAULT" | "NANCY";
   /** Latitude / longitude approximative du centre-ville */
   lat: number;
   lng: number;
@@ -298,7 +302,15 @@ export const ZONES: Zone[] = [
       },
     ],
   },
+  // Mission de décembre 2026 (lot 11) : cinq communes de l'Hérault et le Grand Nancy (zones-decembre.ts).
+  ...ZONES_HERAULT_AJOUTS,
+  ...ZONES_NANCY,
 ];
+
+/** Le secteur d'une zone : sa base (d'où se compte la distance) et sa région, pour les textes de la page. */
+export function secteurDe(zone: Zone): { base: string; region: string; departement: string } {
+  return zone.secteur === "NANCY" ? { base: "Nancy", region: "Grand Est", departement: "Meurthe-et-Moselle" } : { base: "Pérols", region: "Occitanie", departement: "Hérault" };
+}
 
 
 /** Helper pour les liens : prefixe "covering-" */

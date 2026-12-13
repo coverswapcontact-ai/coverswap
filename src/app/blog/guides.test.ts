@@ -246,7 +246,7 @@ describe("les trois guides du lot C7 : la page rendue", () => {
     const page = lire("app/blog/[slug]/page.tsx");
     assert.doesNotMatch(page, /bg-white|bg-fond"/);
     assert.match(page, /<ContenuPrix tarifs=\{tarifs\} familles=\{section\.prix\}/);
-    assert.equal(articles.length, 12);
+    assert.equal(articles.length, 16, "mission de décembre : quatre guides de plus (chêne, formica, chapeau de gendarme, Faktum)");
     // Jamais un « : » en début de ligne : l'espace qui le précède est insécable dans le titre et le texte affichés.
     const insecable = String.fromCharCode(160);
     assert.equal(insecables("Cuisine bordeaux brillante : la rénover ? Oui ; vite !"), `Cuisine bordeaux brillante${insecable}: la rénover${insecable}? Oui${insecable}; vite${insecable}!`);

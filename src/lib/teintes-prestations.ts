@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
  * prestations ») :
  *  - cuisine → Sage Green RM20 ; salle de bain → Steel Blue M6 ; meubles → Terracotta Stucco NH12 ;
  *  - portes et placards → Deep Green NF13 ; murs → Lombarda Grigio NF99 ;
- *  - professionnel → Black Mat K1, avec Classic Walnut D1 en seconde teinte ;
+ *  - professionnel → Black Mat K1, avec Canyon Walnut D1 en seconde teinte ;
  *  - vitrages : aucune teinte (un film de vitrage n'a pas de couleur à montrer).
  *
  * TEXTE EN TEINTE seulement là où il tient 4,5:1 (`texteAutorise`) ; ailleurs, la teinte ne fait que les filets,
@@ -107,7 +107,7 @@ const K1: TeinteCatalogue = {
 
 const D1: TeinteCatalogue = {
   ref: "D1",
-  nom: "Classic Walnut",
+  nom: "Canyon Walnut",
   famille: "bois",
   finition: "Soft",
   hex: "#654835",

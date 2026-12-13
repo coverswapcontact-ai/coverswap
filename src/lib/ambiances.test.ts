@@ -169,7 +169,7 @@ describe("les étiquettes rendues", () => {
     const html = renderToStaticMarkup(createElement(PastillesMatieres, { image: "piece-cuisine" }));
     assert.match(html, /^<span aria-hidden="true"/);
     assert.equal((html.match(/<img /g) ?? []).length, 3);
-    assert.ok(html.includes("Smokey Green · NH15") && html.includes("group-hover:block"));
+    assert.ok(html.includes("Crispy Moss · NH15") && html.includes("group-hover:block"));
     assert.equal(renderToStaticMarkup(createElement(PastillesMatieres, { image: "etape-photo" })), "", "une image sans ambiance : rien");
   });
 });
@@ -212,7 +212,7 @@ describe("intégration (mission 19)", () => {
     assert.ok(html.includes("/images/prep/pro-restaurant-avant-") && html.includes("/images/prep/pro-restaurant-"));
     // Les matières de chaque lieu, en cartels (« Nom » puis « RÉF · famille · finition », lus « Nom · RÉF · … »).
     const texte = html.replace(/<[^>]+>/g, "");
-    for (const t of ["Black Mat · K1", "Classic Walnut · D1", "Caffe Latte · NE55", "Freijo Laurel · NE68", "Beige Brown Ash · AL26"]) assert.ok(texte.includes(t), t);
+    for (const t of ["Black Mat · K1", "Canyon Walnut · D1", "Caffe Latte · NE55", "Freijo Laurel · NE68", "Beige Ash · AL26"]) assert.ok(texte.includes(t), t);
     assert.ok(html.includes(">Ambiance · avant / après<"));
     assert.ok(!html.includes("Essayer cette composition"), "la page Pro n'envoie pas au simulateur");
   });

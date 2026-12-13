@@ -3,6 +3,7 @@ import { ENTREPRISE } from "@/lib/entreprise";
 import { PRESTATIONS, lienPrestation } from "@/data/prestations";
 import { articles } from "@/data/blog-articles";
 import { ZONES, getZoneSlug } from "@/data/zones";
+import { VILLES_FRANCE } from "@/data/villes-france";
 import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
 import { choixFamilles } from "@/lib/matieres";
 import { SLUGS_FAMILLES } from "@/lib/pages-familles";
@@ -28,11 +29,11 @@ export function GET() {
   const lignes = [
     `# ${ENTREPRISE.nom}`,
     "",
-    `> Rénovation intérieure par covering adhésif (films Cover Styl') à ${ENTREPRISE.zone.principale}, ${ENTREPRISE.zone.departement}, et partout en ${ENTREPRISE.zone.etendue}. Entrepreneur individuel : ${ENTREPRISE.dirigeant}, ${ENTREPRISE.adresse.rue}, ${ENTREPRISE.adresse.codePostal} ${ENTREPRISE.adresse.ville}. SIRET ${ENTREPRISE.siret}.`,
+    `> Rénovation intérieure par covering adhésif (films Cover Styl') à ${ENTREPRISE.zone.principale}, ${ENTREPRISE.zone.departement}, à Nancy et dans le Grand Nancy, et partout en ${ENTREPRISE.zone.etendue}. Entrepreneur individuel : ${ENTREPRISE.dirigeant}, ${ENTREPRISE.adresse.rue}, ${ENTREPRISE.adresse.codePostal} ${ENTREPRISE.adresse.ville}. SIRET ${ENTREPRISE.siret}.`,
     "",
     "## Ce que nous faisons",
     "",
-    "Nous recouvrons des surfaces existantes — façades de cuisine, plans de travail, crédences, carrelage mural de salle de bain, meubles, portes, comptoirs et mobilier de locaux professionnels, vitrages — d'un film adhésif texturé posé à chaud, sans démontage ni gravats. Le film se retire sans abîmer le support. Pose en sous-traitance pour cuisinistes, agenceurs et entreprises générales.",
+    "Nous recouvrons des surfaces existantes — façades de cuisine, plans de travail, crédences, carrelage mural de salle de bain, meubles, portes, comptoirs et mobilier de locaux professionnels, vitrages — d'un film adhésif texturé posé à chaud, sans démontage ni gravats. Le film se retire sans abîmer le support. Nous travaillons aussi pour les cuisinistes, agenceurs et entreprises générales.",
     "",
     "## Faits vérifiables",
     "",
@@ -66,7 +67,16 @@ export function GET() {
     "## Zones d'intervention",
     "",
     `- [Toutes les zones](${s}/zones)`,
-    ...ZONES.map((z) => `- [${z.ville}](${s}/zones/${getZoneSlug(z)})`),
+    // Mission de décembre 2026 (lot 11) : l'Hérault autour de Pérols, puis le Grand Nancy, puis les grandes villes de France.
+    ...ZONES.filter((z) => z.secteur !== "NANCY").map((z) => `- [${z.ville}](${s}/zones/${getZoneSlug(z)})`),
+    "",
+    "## Nancy et le Grand Nancy",
+    "",
+    ...ZONES.filter((z) => z.secteur === "NANCY").map((z) => `- [${z.ville}](${s}/zones/${getZoneSlug(z)})`),
+    "",
+    "## Rénovation de cuisine dans les grandes villes de France",
+    "",
+    ...VILLES_FRANCE.map((v) => `- [${v.ville}](${s}/renovation-cuisine/${v.slug})`),
     "",
     "## Contact et informations légales",
     "",

@@ -11,7 +11,7 @@ import { versEtudeReelle } from "@/lib/etude-de-cas";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerPublications, type Publication } from "@/lib/publications";
 import { descriptionVille, titreVille } from "../textes-seo";
-import { ZONES, getZoneSlug, getZoneBySlug } from "@/data/zones";
+import { ZONES, getZoneSlug, getZoneBySlug, secteurDe } from "@/data/zones";
 import { DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DUREE_POSE, GARANTIE, NB_REFERENCES, texteOffre } from "@/lib/offre";
 
 /**
@@ -59,7 +59,7 @@ export async function generateMetadata({
       description: descriptionVille(zone.ville, zone.codePostal),
       chemin: `/zones/${getZoneSlug(zone)}`,
     }),
-    keywords: `covering ${zone.ville}, rénovation cuisine ${zone.ville}, covering adhésif ${zone.ville}, relooking meubles ${zone.ville}, film adhésif ${zone.ville}, Cover Styl ${zone.ville}, covering Hérault, covering Occitanie`,
+    keywords: `covering ${zone.ville}, rénovation cuisine ${zone.ville}, covering adhésif ${zone.ville}, relooking meubles ${zone.ville}, film adhésif ${zone.ville}, Cover Styl ${zone.ville}, covering ${secteurDe(zone).departement}, covering ${secteurDe(zone).region}`,
     robots: { index: true, follow: true },
   };
 }
@@ -76,7 +76,10 @@ export default async function ZonePage({
   const zone = getZoneBySlug(slug);
   if (!zone) notFound();
 
-  const otherZones = ZONES.filter((z) => z.slug !== zone.slug);
+  // Mission de décembre (lot 11) : les autres villes du même secteur (Hérault, ou Grand Nancy) ; la base et la région suivent.
+  const secteur = secteurDe(zone);
+  const otherZones = ZONES.filter((z) => z.slug !== zone.slug && secteurDe(z).base === secteur.base);
+  const nancy = zone.secteur === "NANCY";
   const { realisations } = await chargerPublications();
   const chantiers = realisationsDeLaVille(zone.ville, realisations);
   const url = `${ENTREPRISE.site}/zones/${getZoneSlug(zone)}`;
@@ -109,7 +112,7 @@ export default async function ZonePage({
           <h1 className="titre-1 mt-2 max-w-4xl text-encre">Covering adhésif à {zone.ville} — Cuisine, salle de bain, meubles : rénovés en {DUREE_POSE}</h1>
           <p className="texte mt-4 mb-8 max-w-3xl text-encre-2">
             Vous habitez {zone.ville} et souhaitez moderniser votre cuisine, salle de bain ou vos meubles sans
-            engager de gros travaux&nbsp;? Nous intervenons à {zone.ville} et dans toute la métropole avec le covering
+            engager de gros travaux&nbsp;? Nous intervenons à {zone.ville} et {nancy ? "dans tout le Grand Nancy" : "dans toute la métropole"} avec le covering
             adhésif Cover Styl&apos;&nbsp;: pose en {DUREE_POSE}, {NB_REFERENCES} références au catalogue, garanti {GARANTIE}.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -119,7 +122,7 @@ export default async function ZonePage({
             </Lien>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-encre-2">
-            <li>{zone.distanceKm === 0 ? "Basés à Pérols, chez vous" : `Basés à Pérols, à ${zone.distanceKm} km`}</li>
+            <li>{nancy ? "Intervention dans le Grand Nancy" : zone.distanceKm === 0 ? "Basés à Pérols, chez vous" : `Basés à Pérols, à ${zone.distanceKm} km`}</li>
             <li>Devis {DELAI_REPONSE}</li>
             <li>Garanti {GARANTIE} Cover Styl&apos;</li>
           </ul>
@@ -197,7 +200,9 @@ export default async function ZonePage({
 
           <dl className="grid grid-cols-2 gap-4">
             {[
-              { value: `${zone.distanceKm === 0 ? "Sur place" : zone.distanceKm + " km"}`, label: "depuis Pérols" },
+              nancy
+                ? { value: zone.distanceKm === 0 ? "Nancy" : `${zone.distanceKm} km`, label: zone.distanceKm === 0 ? "et le Grand Nancy" : "du centre de Nancy" }
+                : { value: `${zone.distanceKm === 0 ? "Sur place" : zone.distanceKm + " km"}`, label: "depuis Pérols" },
               { value: `${DELAI_REPONSE_COURT}`, label: "pour un devis" },
               { value: DUREE_POSE, label: "de pose typique" },
               { value: `${GARANTIE}`, label: "garanti Cover Styl'" },
@@ -229,7 +234,7 @@ export default async function ZonePage({
       </Section>
 
       {/* ══════════════════ AUTRES ZONES (maillage interne) ══════════════════ */}
-      <Section large titre="Autres zones d'intervention CoverSwap" intro={`Nous intervenons aussi dans ces villes proches de ${zone.ville} et partout en Hérault & Occitanie.`}>
+      <Section large titre="Autres zones d'intervention CoverSwap" intro={nancy ? `Nous intervenons aussi dans ces communes proches de ${zone.ville}, dans tout le Grand Nancy.` : `Nous intervenons aussi dans ces villes proches de ${zone.ville} et partout en Hérault & Occitanie.`}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {otherZones.map((z) => (
             <Link key={z.slug} href={`/zones/${getZoneSlug(z)}`} className={`${CARTE} block p-4 text-center transition-colors duration-[var(--duree-courte)] hover:border-encre`}>

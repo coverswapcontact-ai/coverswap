@@ -48,7 +48,7 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
     sections: sections(
       [
         "Un film adhésif imprimé d'un veinage de bois : chêne, noyer, frêne, pin, teck, érable, cerisier, des bois blanchis, grisés, fumés, et quelques bois peints. C'est la famille la plus fournie du catalogue Cover Styl' : 267 références, du chêne presque blanc au wengé le plus sombre.",
-        "La plupart sont lisses au toucher. Six chênes sont structurés, avec un relief qui suit le fil du bois, et un septième est rustique, plus marqué encore. Le nom reste celui du fabricant (Original Oak, Classic Walnut) : c'est lui qu'on retrouve sur l'échantillon.",
+        "La plupart sont lisses au toucher. Six chênes sont structurés, avec un relief qui suit le fil du bois, et un septième est rustique, plus marqué encore. Le nom reste celui du fabricant (Original Oak, Canyon Walnut) : c'est lui qu'on retrouve sur l'échantillon.",
       ],
       [
         "Partout où l'on veut du bois sans changer le meuble : façades de cuisine, plan de travail, portes intérieures, placards, dressing, meuble de salle de bain, tête de lit, bureau, comptoir d'un commerce. On pose sur un support lisse et sain, après l'avoir nettoyé et dégraissé.",

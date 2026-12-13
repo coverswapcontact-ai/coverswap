@@ -1,5 +1,6 @@
 import { mesureRefuseeIci } from "@/lib/opposition-mesure";
 import { obtenirParcoursId } from "@/lib/parcours";
+import { conversionDeLEvenement, envoyerConversion } from "@/lib/conversions";
 import { lireOrigine, sourceCourte, utmDetailles, type Origine, type UtmDetailles } from "@/lib/utm";
 
 /**
@@ -103,4 +104,7 @@ export function envoyerVers(url: string, type: EvenementSite, meta: Meta = {}): 
 
 export function envoyerEvenement(type: EvenementSite, meta: Meta = {}): void {
   envoyerVers(URL_EVENEMENTS, type, meta);
+  // Mission de décembre 2026 (lot 11) : la conversion Google correspondante, si la balise est chargée (consentement).
+  const conversion = conversionDeLEvenement(type, meta);
+  if (conversion) envoyerConversion(conversion, { formulaire: meta.formulaire });
 }

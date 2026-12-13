@@ -407,7 +407,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Couloir d'appartement, portes intérieures en noyer, parquet stratifié, petite console",
     inspiration: true,
     surfaces: [
-      { surface: "portes", ref: "D1", nom: "Classic Walnut", zone: "portes-dressing", ancre: { x: 47, y: 41 }, etiquette: { x: 28, y: 82, vers: "droite" } },
+      { surface: "portes", ref: "D1", nom: "Canyon Walnut", zone: "portes-dressing", ancre: { x: 47, y: 41 }, etiquette: { x: 28, y: 82, vers: "droite" } },
     ],
   },
   {
@@ -457,7 +457,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Accueil d'un cabinet, comptoir en noyer au dessus noir mat, chaises d'attente",
     inspiration: true,
     surfaces: [
-      { surface: "façade du comptoir", ref: "D1", nom: "Classic Walnut", zone: "comptoir-habillage", ancre: { x: 61, y: 64 }, etiquette: { x: 61, y: 95, vers: "gauche" } },
+      { surface: "façade du comptoir", ref: "D1", nom: "Canyon Walnut", zone: "comptoir-habillage", ancre: { x: 61, y: 64 }, etiquette: { x: 61, y: 95, vers: "gauche" } },
       { surface: "dessus du comptoir", ref: "K1", nom: "Black Mat", zone: "comptoir-plateau", ancre: { x: 56, y: 44.4 }, etiquette: { x: 56, y: 5, vers: "gauche" } },
     ],
   },
@@ -493,7 +493,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Mains d'un poseur qui applique à la raclette un film effet pin clair sur une porte de cuisine blanche",
     inspiration: false,
     surfaces: [
-      { surface: "film posé", ref: "AF02", nom: "Beige Pine", prevue: "AG13", zone: "facades-cuisine", ancre: { x: 63, y: 11 }, etiquette: { x: 63, y: 5, vers: "gauche" } },
+      { surface: "film posé", ref: "AF02", nom: "Spelt Ash", prevue: "AG13", zone: "facades-cuisine", ancre: { x: 63, y: 11 }, etiquette: { x: 63, y: 5, vers: "gauche" } },
     ],
   },
   {
@@ -505,7 +505,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     inspiration: true,
     surfaces: [
       { surface: "meubles bas", ref: "M9", nom: "Midnight Blue", zone: "meubles-bas", ancre: { x: 44, y: 63 }, etiquette: { x: 44, y: 95, vers: "droite" } },
-      { surface: "meubles hauts", ref: "AL26", nom: "Beige Brown Ash", prevue: "AG13", zone: "meubles-hauts", ancre: { x: 54.5, y: 19 }, etiquette: { x: 55, y: 5, vers: "gauche" } },
+      { surface: "meubles hauts", ref: "AL26", nom: "Beige Ash", prevue: "AG13", zone: "meubles-hauts", ancre: { x: 54.5, y: 19 }, etiquette: { x: 55, y: 5, vers: "gauche" } },
       { surface: "plan de travail", ref: "NE31", nom: "Statuary White", zone: "plan-de-travail", ancre: { x: 41, y: 50.9 }, etiquette: { x: 40, y: 43, vers: "gauche" } },
     ],
   },

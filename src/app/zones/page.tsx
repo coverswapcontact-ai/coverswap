@@ -5,6 +5,7 @@ import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { ZONES, getZoneSlug } from "@/data/zones";
 import { metadonneesPage } from "@/lib/metadonnees";
+import { VILLES_FRANCE } from "@/data/villes-france";
 import { TITRE_ZONES, descriptionZones } from "./textes-seo";
 
 /**
@@ -22,7 +23,9 @@ export const metadata: Metadata = {
 };
 
 export default function ZonesIndexPage() {
-  const sortedZones = [...ZONES].sort((a, b) => a.distanceKm - b.distanceKm);
+  // Mission de décembre 2026 (lot 11) : l'Hérault (autour de Pérols), le Grand Nancy, puis les grandes villes de France.
+  const sortedZones = [...ZONES].filter((z) => z.secteur !== "NANCY").sort((a, b) => a.distanceKm - b.distanceKm);
+  const zonesNancy = ZONES.filter((z) => z.secteur === "NANCY");
 
   return (
     <div className="bg-fond">
@@ -30,12 +33,11 @@ export default function ZonesIndexPage() {
       <section className="bg-fond-2 px-4 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Zones d'intervention", href: "/zones" }]} />
-          <p className="surtitre">Hérault · Occitanie · France entière</p>
+          <p className="surtitre">Hérault · Grand Nancy · France entière</p>
           <h1 className="titre-1 mt-2 max-w-3xl text-encre">Zones d&apos;intervention CoverSwap</h1>
           <p className="texte mt-4 max-w-3xl text-encre-2">
-            Basés à Pérols, nous intervenons en priorité sur l&apos;agglomération de Montpellier et tout l&apos;Hérault,
-            et nous nous déplaçons partout en Occitanie et en France pour les projets de plus de 15 mètres linéaires.
-            Découvrez ci-dessous nos villes d&apos;intervention privilégiées.
+            Basés à Pérols, nous intervenons en priorité sur l&apos;agglomération de Montpellier et tout l&apos;Hérault, ainsi
+            qu&apos;à Nancy et dans le Grand Nancy. Partout ailleurs en France, chaque demande est étudiée sur devis.
           </p>
           <div className="mt-8">
             <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
@@ -67,15 +69,33 @@ export default function ZonesIndexPage() {
         </div>
       </Section>
 
-      {/* AUTRES ZONES — France entière */}
-      <Section
-        titre="Votre ville n'est pas dans la liste ?"
-        intro="Nous nous déplaçons partout en France pour les projets significatifs (à partir de 15 mètres linéaires de covering). Si vous êtes à Lyon, Toulouse, Marseille, Bordeaux, Paris ou ailleurs, contactez-nous : nous trouverons une formule adaptée (déplacement groupé, planning optimisé)."
-        fond="fond-2"
-      >
-        <Lien href="/contact" variante="secondaire">
-          Demander un devis pour ma ville
-        </Lien>
+      {/* GRAND NANCY */}
+      <Section large fond="fond-2" titre="Nancy et le Grand Nancy">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {zonesNancy.map((zone) => (
+            <Link key={zone.slug} href={`/zones/${getZoneSlug(zone)}`} className="block h-full rounded-[var(--rayon-md)] border border-trait bg-white p-6 transition-colors duration-[var(--duree-courte)] hover:border-encre">
+              <h2 className="mb-1 text-[17px] font-semibold text-encre">Covering {zone.ville}</h2>
+              <p className="mb-4 text-[13.5px] text-encre-2">{zone.codePostal.split(" / ")[0]} · Grand Nancy</p>
+              <p className="texte-2 line-clamp-3">{zone.habitat}</p>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* FRANCE ENTIÈRE — une page propre par grande ville */}
+      <Section titre="Rénovation de cuisine dans les grandes villes de France" intro="Chaque demande est étudiée sur devis : la simulation et vos photos suffisent pour commencer.">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {VILLES_FRANCE.map((v) => (
+            <Link key={v.slug} href={`/renovation-cuisine/${v.slug}`} className="block rounded-[var(--rayon-md)] border border-trait bg-white p-3 text-center text-[15px] text-encre hover:border-encre">
+              {v.ville}
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6">
+          <Lien href="/contact" variante="secondaire">
+            Demander un devis pour ma ville
+          </Lien>
+        </div>
       </Section>
     </div>
   );

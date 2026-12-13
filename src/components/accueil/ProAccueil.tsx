@@ -14,9 +14,9 @@ import { styleTeinte, teintePrestation } from "@/lib/teintes-prestations";
 
 /**
  * 7. Professionnels (site 3.0, lot B6 ; énoncé, § C.1) : l'avant / après du comptoir d'accueil d'un cabinet
- * (`pro-comptoir-accueil`, l'après « bois » : Classic Walnut D1, la seconde teinte du pro), étiqueté « Ambiance · avant
+ * (`pro-comptoir-accueil`, l'après « bois » : Canyon Walnut D1, la seconde teinte du pro), étiqueté « Ambiance · avant
  * / après », les cartels des matières posées, puis l'offre pro en secondaire (`/pro`). Bloc encre, filets à la teinte
- * du professionnel (Black Mat K1, Classic Walnut D1). Composant serveur (seul le curseur est client).
+ * du professionnel (Black Mat K1, Canyon Walnut D1). Composant serveur (seul le curseur est client).
  */
 export const APRES_PRO = "pro-comptoir-accueil-apres-bois";
 const TAILLES_PRO = "(min-width: 768px) 55vw, calc(100vw - 32px)";

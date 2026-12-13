@@ -3,6 +3,8 @@ import { articles } from '@/data/blog-articles';
 import { ZONES, getZoneSlug } from '@/data/zones';
 import { PRESTATIONS, lienPrestation } from '@/data/prestations';
 import { ENTREPRISE } from '@/lib/entreprise';
+import { VILLES_FRANCE } from '@/data/villes-france';
+import { ZONES_HERAULT_AJOUTS, ZONES_NANCY } from '@/data/zones-decembre';
 import { cheminFamille } from '@/lib/familles-matieres';
 import { fichesIndexees } from '@/lib/indexation-matieres';
 import { lienMatiere } from '@/lib/matieres-vedettes';
@@ -28,6 +30,9 @@ import { SLUGS_FAMILLES } from '@/lib/pages-familles';
  */
 const LAST_BUILD = new Date('2026-10-06T00:00:00Z');
 const DATE_CATALOGUE = new Date('2026-10-06T00:00:00Z');
+/** Mission de décembre 2026 (lot 11) : les villes ajoutées (Hérault, Grand Nancy) et les grandes villes de France. */
+export const DATE_DECEMBRE = new Date('2026-12-14T00:00:00Z');
+const AJOUTEES = new Set([...ZONES_HERAULT_AJOUTS, ...ZONES_NANCY].map((z) => z.slug));
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = ENTREPRISE.site;
@@ -58,7 +63,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   /** Pages locales (zones) — priorité haute (0.9) : forte intention de recherche locale. */
   const zonePages: MetadataRoute.Sitemap = ZONES.map((zone) => ({
     url: `${baseUrl}/zones/${getZoneSlug(zone)}`,
-    lastModified: LAST_BUILD,
+    lastModified: AJOUTEES.has(zone.slug) ? DATE_DECEMBRE : LAST_BUILD,
     changeFrequency: 'monthly' as const,
     priority: 0.9,
   }));
@@ -86,5 +91,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticPages, ...prestationPages, ...zonePages, ...blogPages, ...famillePages, ...fichePages];
+  /** Les grandes villes de France (rénovation de cuisine) : une page propre à chaque ville. */
+  const villesFrance: MetadataRoute.Sitemap = VILLES_FRANCE.map((v) => ({
+    url: `${baseUrl}/renovation-cuisine/${v.slug}`,
+    lastModified: DATE_DECEMBRE,
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...prestationPages, ...zonePages, ...villesFrance, ...blogPages, ...famillePages, ...fichePages];
 }

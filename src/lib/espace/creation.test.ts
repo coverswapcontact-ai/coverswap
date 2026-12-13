@@ -70,7 +70,7 @@ describe("les trois écrans : Pièce · Photo · Matières", () => {
     assert.deepEqual([t.ecran, t.choix], [2, vide]);
     t = reduireCreation(2, t.choix, { type: "photo-choisie", photoId: "p1" });
     assert.deepEqual([t.ecran, t.choix.photoId], [3, "p1"]);
-    t = reduireCreation(3, t.choix, { type: "teinte-choisie", zone: "meuble-vasque", teinte: { ref: "D1", nom: "Classic Walnut" }, aussi: ["plan-vasque"] });
+    t = reduireCreation(3, t.choix, { type: "teinte-choisie", zone: "meuble-vasque", teinte: { ref: "D1", nom: "Canyon Walnut" }, aussi: ["plan-vasque"] });
     assert.deepEqual(Object.keys(t.choix.teintes).sort(), ["meuble-vasque", "plan-vasque"]);
     assert.equal(t.choix.teintes["plan-vasque"].ref, "D1", "le même film sur les deux zones");
     t = reduireCreation(3, t.choix, { type: "photo-reprise" });
@@ -114,8 +114,8 @@ describe("le lancement", () => {
   });
 
   test("les films de l'écran d'attente et le texte du quota", () => {
-    const films = filmsChoisis([{ zone: "meuble-vasque", libelle: "Meuble vasque", ref: "D1", nom: "Classic Walnut" }, { zone: "plafond", libelle: "", ref: "", nom: "" }], (ref) => `/v/${ref}`);
-    assert.deepEqual(films, [{ zone: "meuble-vasque", libelle: "Meuble vasque", nom: "Classic Walnut", image: "/v/D1" }, { zone: "plafond", libelle: "plafond", nom: "", image: null }]);
+    const films = filmsChoisis([{ zone: "meuble-vasque", libelle: "Meuble vasque", ref: "D1", nom: "Canyon Walnut" }, { zone: "plafond", libelle: "", ref: "", nom: "" }], (ref) => `/v/${ref}`);
+    assert.deepEqual(films, [{ zone: "meuble-vasque", libelle: "Meuble vasque", nom: "Canyon Walnut", image: "/v/D1" }, { zone: "plafond", libelle: "plafond", nom: "", image: null }]);
     assert.equal(texteQuota(3, 5), "Il vous en reste 3 sur 5.");
     assert.equal(texteQuota(1, 5), "Il vous en reste 1 sur 5 : c'est la dernière.");
     assert.equal(texteQuota(0, 5), "Vous avez utilisé vos 5 simulations.");

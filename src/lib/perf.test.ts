@@ -85,6 +85,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/app/matieres/_components/Matieres.tsx": "le catalogue : familles, recherche, favoris, matière en grand",
   "src/components/accueil/BoutonWhatsApp.tsx": "le clic compté (WHATSAPP_CLIQUE)",
   "src/components/accueil/FormulaireRappel.tsx": "formulaire : « Être rappelé » de l'accueil, dans une feuille (site 3.0, lot B6)",
+  "src/components/BaliseGoogle.tsx": "mission de décembre 2026 : la balise Google, seulement avec son identifiant ET le consentement (bandeau Accepter / Refuser)",
   "src/components/HorsEspaceClient.tsx": "lit l'adresse (usePathname) ; ses enfants restent serveur",
   "src/components/HorsSimulateur.tsx": "lit l'adresse (usePathname) ; ses enfants restent serveur",
   "src/components/ScrollToTop.tsx": "remet la page en haut à chaque navigation",
@@ -128,8 +129,15 @@ describe("scripts tiers et cookies : plus rien hors Turnstile", () => {
     const domaines = new Set<string>();
     for (const f of avecScript) for (const m of lire(f).matchAll(/src="https:\/\/([^/"]+)/g)) domaines.add(m[1]);
     assert.deepEqual([...domaines], ["challenges.cloudflare.com"]);
+    // Mission de décembre 2026 (lot 11) : une seule exception, la balise Google chargée APRÈS le consentement du visiteur,
+    // et seulement si son identifiant est posé (src/components/BaliseGoogle.tsx, src/lib/conversions.ts).
+    const BALISE = ["src/components/BaliseGoogle.tsx", "src/lib/conversions.ts"];
+    const balise = lire("src/components/BaliseGoogle.tsx");
+    assert.match(balise, /if \(lu\?\.valeur === "oui"\) charger\(ID\)/, "la balise ne se charge qu'après « Accepter »");
+    assert.match(balise, /if \(!ID\) return;/, "sans identifiant, rien n'est chargé");
     for (const f of SOURCES) {
       const source = lire(f);
+      if (BALISE.includes(f)) continue;
       assert.doesNotMatch(source, /googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|clarity\.ms|_vercel\/insights|@vercel\/analytics|\bgtag\(|\bfbq\(|window\.dataLayer/, f);
       assert.doesNotMatch(source, /<script[^>]+src=/, `${f} : un <script src> à la main`);
     }
@@ -149,12 +157,13 @@ describe("scripts tiers et cookies : plus rien hors Turnstile", () => {
     assert.match(gabarit, /<SuiviParcours \/>/, "la mesure première partie, sans cookie, reste");
   });
 
-  test("plus de bandeau cookies : ni « Gérer les cookies », ni stockage du choix ; la politique le dit", () => {
+  test("pas de bandeau cookies hors la balise Google consentie : ni « Gérer les cookies » ; la politique le dit", () => {
     assert.doesNotMatch(lire("src/components/PiedDePage.tsx"), /Gérer les cookies|BoutonCookies/);
     assert.doesNotMatch(lire("src/app/mentions-legales/page.tsx"), /Gérer les cookies/);
     for (const f of SOURCES) assert.doesNotMatch(lire(f), /cookie-consent/, f);
     const politique = lire("src/app/politique-confidentialite/page.tsx");
-    assert.match(politique, /ne dépose aucun cookie de mesure d&apos;audience ni de publicité/);
+    // Mission de décembre 2026 (lot 11) : rien sans accord ; seule la balise Google, après « Accepter ».
+    assert.match(politique, /Sans votre accord, le site ne dépose aucun cookie de mesure d&apos;audience ni de publicité/);
     assert.match(politique, /IndexedDB/, "le stockage local du simulateur, en une phrase");
     assert.match(politique, /Vos matières favorites \(simulateur et page Matières\) restent dans son stockage local/, "les favoris : localStorage");
     assert.doesNotMatch(politique, /Tag Manager|Analytics|Clarity|pixel\)|bandeau cookies\)|Gérer les cookies/);
@@ -691,6 +700,7 @@ describe("lot F7 : le JavaScript du démarrage", () => {
     // Avant F7 : layout → lib/partage → inspirations/_components/ordre → CarteAmbiance → AvantApres (avec le plein écran,
     // le calque des matières, le client de la génération et le manifeste des images) : 14 Ko compressés sur chaque page.
     assert.deepEqual(clientsDe("src/app/layout.tsx"), [
+      "src/components/BaliseGoogle.tsx",
       "src/components/HorsEspaceClient.tsx",
       "src/components/HorsSimulateur.tsx",
       "src/components/MenuMobile.tsx",

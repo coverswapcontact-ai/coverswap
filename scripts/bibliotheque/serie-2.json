@@ -1304,7 +1304,7 @@
    "portes": {
     "prevue": "D1",
     "ref": "D1",
-    "nom": "Classic Walnut",
+    "nom": "Canyon Walnut",
     "deltaE": 5.1,
     "deltaEAffichee": 5.1,
     "mesure": "#5C4B3D",
@@ -1458,7 +1458,7 @@
    "facade": {
     "prevue": "D1",
     "ref": "D1",
-    "nom": "Classic Walnut",
+    "nom": "Canyon Walnut",
     "deltaE": 0.7,
     "deltaEAffichee": 0.7,
     "mesure": "#634735",
@@ -1556,7 +1556,7 @@
    "facades": {
     "prevue": "AG13",
     "ref": "AF02",
-    "nom": "Beige Pine",
+    "nom": "Spelt Ash",
     "deltaE": 13.7,
     "deltaEAffichee": 1.7,
     "mesure": "#C4A484",
@@ -1659,7 +1659,7 @@
    "hauts": {
     "prevue": "AG13",
     "ref": "AL26",
-    "nom": "Beige Brown Ash",
+    "nom": "Beige Ash",
     "deltaE": 13,
     "deltaEAffichee": 1.4,
     "mesure": "#D8AE82",

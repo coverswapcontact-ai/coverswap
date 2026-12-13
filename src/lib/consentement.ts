@@ -6,6 +6,12 @@
  * (`consentementTexte`), horodatée au moment de l'envoi. Ne pas le modifier
  * sans le versionner — un consentement vaut pour le texte qui a été coché.
  */
+/**
+ * Mission de décembre 2026 (lot 12) : l'information du client avant qu'une demande puisse être confiée à un poseur
+ * partenaire (hors du secteur de CoverSwap). La seule mention de partenaires autorisée sur le site.
+ */
+export const MENTION_PARTENAIRE = "Votre demande peut être confiée à un professionnel partenaire proche de chez vous.";
+
 export const TEXTE_CONSENTEMENT_MAIL =
   "J'accepte de recevoir par e-mail les conseils, nouveautés et offres de CoverSwap. Je peux me désinscrire à tout moment (lien en bas de chaque e-mail).";
 

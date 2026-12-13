@@ -30,13 +30,13 @@ import { vueDuPro } from "./vue";
 
 /**
  * « Pro » (mission 16, partie 4 ; site 3.0, lot C2) : une page, un but — le devis pro. À la teinte du professionnel
- * (Black Mat K1 sur les filets, Classic Walnut D1 sur les cartels et la bande de matière) :
+ * (Black Mat K1 sur les filets, Canyon Walnut D1 sur les cartels et la bande de matière) :
  *  1. Ouverture : l'avant / après — la première réalisation PRO publiée par le CRM, sinon le comptoir d'accueil
  *     (`vueDuPro`, « Ambiance · avant / après », sans lien vers le simulateur) —, le titre, une ligne, UN bouton vers
  *     le formulaire. L'« avant » est le LCP : préchargé ici, comme sur l'accueil et les prestations.
  *  2. Les autres réalisations PRO publiées (« Nos chantiers »), puis les lieux de la série 1 en images d'ambiance
  *     étiquetées : le bar du restaurant (avant / après), l'hôtel, la boutique, les bureaux, avec les cartels de leurs
- *     matières ; puis la bande Classic Walnut.
+ *     matières ; puis la bande Canyon Walnut.
  *  3. Trois arguments ; 4. le formulaire, INCHANGÉ (photos + surface, source `SITE_PRO`) ; 5. les textes de l'ancienne
  *     `/prestations/professionnel` (301 vers ici) repris EN ENTIER sous « En détail » : accroche, présentation,
  *     surfaces, atouts, déroulement, prix, FAQ (et leur balisage), avec les blocs des pages de prestation

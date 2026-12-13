@@ -101,7 +101,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "meubles hauts et colonne",
         ref: "I14",
-        nom: "Legno",
+        nom: "Fresh Cherry",
         prevue: "AG13",
         zone: "meubles-hauts",
         ancre: { x: 88, y: 30 },
@@ -219,7 +219,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "étagères",
         ref: "D1",
-        nom: "Classic Walnut",
+        nom: "Canyon Walnut",
         zone: "mobilier-pro",
         ancre: { x: 52, y: 30 },
         etiquette: { x: 54, y: 13, vers: "droite" },
@@ -237,7 +237,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "îlot",
         ref: "NH15",
-        nom: "Smokey Green",
+        nom: "Crispy Moss",
         zone: "meubles-bas",
         ancre: { x: 55, y: 74 },
         etiquette: { x: 4, y: 93, vers: "droite" },
@@ -272,7 +272,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "tiroirs",
         ref: "B4",
-        nom: "Weathered Oak",
+        nom: "Malt Oak",
         prevue: "AG13",
         zone: "meuble-vasque",
         ancre: { x: 55, y: 70 },
@@ -343,7 +343,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "façade",
         ref: "D1",
-        nom: "Classic Walnut",
+        nom: "Canyon Walnut",
         zone: "comptoir-habillage",
         ancre: { x: 50, y: 65 },
         etiquette: { x: 24, y: 88, vers: "droite" },
@@ -370,7 +370,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "mur de tête de lit",
         ref: "D1",
-        nom: "Classic Walnut",
+        nom: "Canyon Walnut",
         zone: "habillage-mural",
         ancre: { x: 30, y: 15 },
         etiquette: { x: 30, y: 5, vers: "droite" },
@@ -432,7 +432,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "rangements bois",
         ref: "AL26",
-        nom: "Beige Brown Ash",
+        nom: "Beige Ash",
         prevue: "AG13",
         zone: "habillage-mural",
         ancre: { x: 31, y: 25 },

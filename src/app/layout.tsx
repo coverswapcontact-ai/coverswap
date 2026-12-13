@@ -13,6 +13,7 @@ import { LocalBusinessSchema, OrganizationSchema } from "@/components/JsonLd";
 
 import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
+import BaliseGoogle from "@/components/BaliseGoogle";
 import { IMAGE_PARTAGE } from "@/lib/partage";
 /**
  * Site 3.0 (lot B1) : Playfair Display pour les titres (400 à 900) et Libre Franklin pour le texte, en polices
@@ -133,6 +134,8 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <SuiviParcours />
           </Suspense>
+          {/* Mission de décembre 2026 (lot 11) : la balise Google, seulement avec son identifiant ET le consentement du visiteur. */}
+          <BaliseGoogle />
           {/* Le simulateur porte la variante compacte de l'en-tête (retour à l'accueil). */}
           <HorsSimulateur>
             <EnteteSite />

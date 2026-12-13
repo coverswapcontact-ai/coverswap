@@ -58,6 +58,9 @@ export const LOCAL_BUSINESS = {
     ...ZONES.map((zone) => ({ "@type": "City", name: zone.ville })),
     { "@type": "AdministrativeArea", name: ENTREPRISE.zone.departement },
     { "@type": "AdministrativeArea", name: ENTREPRISE.adresse.region },
+    // Mission de décembre 2026 (lot 11) : Nancy et la Meurthe-et-Moselle (zone desservie, sans adresse).
+    { "@type": "AdministrativeArea", name: "Meurthe-et-Moselle" },
+    { "@type": "AdministrativeArea", name: "Grand Est" },
     { "@type": "Country", name: "France" },
   ],
   knowsAbout: ["Covering adhésif", "Films Cover Styl'", "Rénovation de cuisine sans travaux", "Rénovation de salle de bain sans casser le carrelage", "Relooking de meubles", "Films pour vitrages"],

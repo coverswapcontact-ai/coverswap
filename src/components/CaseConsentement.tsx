@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/LienSite";
-import { TEXTE_CONSENTEMENT_MAIL } from "@/lib/consentement";
+import { MENTION_PARTENAIRE, TEXTE_CONSENTEMENT_MAIL } from "@/lib/consentement";
 
 /**
  * Case de consentement aux e-mails commerciaux : distincte de l'envoi du
@@ -35,7 +35,7 @@ export default function CaseConsentement({
       <p className="text-[13px] leading-relaxed text-encre-2">
         Vos coordonnées et vos photos servent uniquement à traiter votre demande (devis, simulation, rappel). Elles sont
         conservées 3 ans et ne sont jamais vendues. Vous pouvez accéder à vos données, les rectifier, les effacer ou vous
-        opposer à leur usage en écrivant à contact@coverswap.fr.{" "}
+        opposer à leur usage en écrivant à contact@coverswap.fr. {MENTION_PARTENAIRE}{" "}
         <Link href="/politique-confidentialite" className="underline hover:text-encre">
           Politique de confidentialité
         </Link>
