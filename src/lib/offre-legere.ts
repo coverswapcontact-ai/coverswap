@@ -68,6 +68,20 @@ export function euros(valeur: number): string {
   return `${valeur.toLocaleString("fr-FR")} €`;
 }
 
+/**
+ * Décembre (référencement) : les prix publics du socle, écrits toujours avec leur fourchette ou leur « à partir de »
+ * (jamais un prix seul). Seules la page meubles et le guide du prix d'un covering de cuisine les citent dans leur
+ * texte ; partout ailleurs, les prix restent ceux du CRM (ContenuPrix).
+ */
+export const PRIX_SURFACE_M2 = 80;
+export const PRIX_SOCLE = {
+  cuisine: `de ${FOURCHETTES.cuisine.min.toLocaleString("fr-FR")} à ${euros(FOURCHETTES.cuisine.max)}`,
+  meuble: `à partir de ${euros(FOURCHETTES.meuble.min)} par meuble`,
+  surface: `à partir de ${euros(PRIX_SURFACE_M2)}/m² fourni-posé`,
+} as const;
+/** En début de phrase. */
+export const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
 export function fourchette(cle: keyof typeof FOURCHETTES): string {
   const f = FOURCHETTES[cle];
   if (f.min && f.max) return `${euros(f.min)} à ${euros(f.max)}`;

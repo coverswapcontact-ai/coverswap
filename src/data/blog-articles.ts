@@ -1,5 +1,6 @@
 import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_ML_MAX, PRIX_ML_MIN } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
+import { PRIX_SOCLE, majuscule } from "@/lib/offre-legere";
 import { ARTICLES_DECEMBRE } from "./articles-decembre";
 import type { IdFamilleTarifs } from "@/lib/tarifs-site";
 
@@ -75,6 +76,8 @@ export type BlogArticle = IllustrationArticle & {
   };
   /** Lot C7 : « Pour aller plus loin », sous la conclusion : la prestation, le simulateur, les guides voisins. */
   liens?: readonly { href: string; libelle: string }[];
+  /** Décembre (référencement) : questions-réponses affichées sous l'article et balisées en FAQPage. */
+  faq?: readonly { q: string; a: string }[];
   relatedSlugs: string[];
 };
 
@@ -246,43 +249,55 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: "prix-renovation-cuisine-covering",
-    title: "Combien coûte une rénovation de cuisine par covering ?",
-    titreSeo: "Prix d'un covering de cuisine au mètre linéaire",
-    excerpt: "Prix au mètre linéaire, nos tarifs publiés, ce qui fait varier le devis et ce qu'il contient.",
+    title: `Prix d'un covering de cuisine : ${PRIX_SOCLE.cuisine}`,
+    titreSeo: `Prix covering cuisine : ${PRIX_SOCLE.cuisine}`,
+    excerpt: `Covering de cuisine : ${PRIX_SOCLE.cuisine} la cuisine complète, ${PRIX_SOCLE.surface}. Ce qui fait varier le prix, face au neuf.`,
     category: "Prix",
-    date: MAJ_TEXTE,
+    date: "20 décembre 2026",
     dateIso: MAJ,
-    dateModifiedIso: MAJ,
+    dateModifiedIso: "2026-12-20",
     readTime: "5 min",
     image: "/images/fonds/photo-1758315417321-83eb30a39710",
     content: {
-      intro: `Le covering se facture au mètre linéaire de film posé, fourni et posé. Chez CoverSwap, le prix au mètre va de ${PRIX_ML_MIN} à ${PRIX_ML_MAX} € : il se détermine au devis selon la complexité de la pose, pas selon le seul revêtement choisi. Une cuisine se chiffre surface par surface — façades, plan de travail, crédence. Voici comment ce chiffre se construit, pour lire un devis sans surprise.`,
+      intro: `Un covering de cuisine complète coûte ${PRIX_SOCLE.cuisine}, fourni et posé. Une surface seule (crédence, plan de travail, îlot) se chiffre ${PRIX_SOCLE.surface}, et un meuble ${PRIX_SOCLE.meuble}. Voici ce qui place votre cuisine dans cette fourchette, et comment le comparer à une cuisine neuve ou à la peinture.`,
       sections: [
         {
-          title: "Pourquoi au mètre linéaire, et pas au mètre carré",
-          text: "Le film Cover Styl' est vendu en rouleaux d'une largeur fixe (1,22 m). Ce qui compte pour la pose, c'est la longueur de film déroulée sur chaque surface, chants et retours compris. Le mètre linéaire reflète donc le vrai coût de matière et de main-d'œuvre, là où un prix au mètre carré ferait payer de la surface qui n'existe pas ou oublierait les chants.",
+          title: "Le prix en bref",
+          text: `Cuisine complète : ${PRIX_SOCLE.cuisine}. Surface : ${PRIX_SOCLE.surface}. Meuble : ${PRIX_SOCLE.meuble}. TVA non applicable (article 293 B du CGI). Ce sont nos seuls prix publics : le prix de votre cuisine se lit sur votre devis, gratuit, surface par surface.`,
         },
         {
-          title: "Ce qui fait varier le prix au mètre",
-          text: `La complexité de la pose, avant tout. Le nombre de découpes : des façades planes se posent vite ; des tiroirs nombreux, des moulures, des prises, un îlot avec retours prennent du temps. L'accessibilité : une surface dégagée à hauteur d'homme ne se travaille pas comme un dessus de meuble haut ou un recoin derrière une vasque. L'état du support : une surface saine et lisse est prête ; un support abîmé se répare et se prépare avant la pose. Le métrage : plus il est grand, plus le prix au mètre baisse. Le revêtement choisi compte aussi, mais moins qu'on ne le croit. Résultat : de grandes surfaces planes sans découpe se situent vers ${PRIX_ML_MIN} €/ml, une pose complexe monte jusqu'à ${PRIX_ML_MAX} €/ml, et aucun des deux n'est la règle. C'est pour cela que le devis détaille chaque surface avec son métrage.`,
+          title: "Ce qui fait varier le prix",
+          text: "La taille de la cuisine et le nombre de façades. Les tiroirs, les moulures, les découpes autour des prises et des poignées. Ce que l'on recouvre en plus des façades : crédence, plan de travail, îlot. L'état du support : une surface saine est prête, un panneau abîmé se répare avant la pose. Une petite cuisine aux façades planes se situe en bas de la fourchette, une grande cuisine avec îlot et crédence vers le haut.",
         },
         {
-          title: "Nos tarifs publiés",
-          text: `Voici nos tarifs pour une cuisine, surface par surface, fournis et posés, TVA non applicable (article 293 B du CGI). Une surface sans prix se chiffre sur vos photos. Un devis précis demande vos photos ou une visite ; il est gratuit et vous répond ${DELAI_REPONSE}.`,
-          prix: ["CUISINE"],
+          title: "Face à une cuisine neuve",
+          text: "Remplacer une cuisine, c'est le mobilier, souvent la plomberie et l'électricité à reprendre, plusieurs jours sans cuisine et des gravats. Le covering garde tout ce qui fonctionne et ne change que l'apparence : il coûte jusqu'à cinq fois moins cher qu'une rénovation classique, se fait en une journée, sans travaux ni poussière. Il ne remplace pas une cuisine dont la structure est abîmée : dans ce cas, nous le disons au devis.",
+        },
+        {
+          title: "Face à la peinture",
+          text: "La peinture demande ponçage, sous-couche, plusieurs couches et des jours de séchage, avec l'odeur. Le film se pose à chaud, sans solvant : la cuisine est utilisable le soir même. Il est réversible, garanti 10 ans, et s'entretient avec un produit habituel ; près de 500 textures, bois, pierre, unis, sont possibles.",
         },
         {
           title: "Ce que comprend le devis",
-          text: "Le film Cover Styl' de la référence choisie, la préparation des surfaces (nettoyage, dégraissage, lissage léger si nécessaire), la pose à chaud, les finitions des chants et arêtes, la vérification avec vous, et le déplacement s'il y en a un — écrit sur une ligne à part. L'acompte est de 30 % à la commande, le solde à la fin de l'intervention.",
-        },
-        {
-          title: "Comparer avec un remplacement",
-          text: "Remplacer une cuisine, c'est le mobilier, l'électroménager parfois, la plomberie et l'électricité à reprendre, plusieurs jours sans cuisine, et des gravats. Le covering garde tout ce qui fonctionne et ne change que l'apparence : c'est pour cela qu'il coûte plusieurs fois moins cher. Il ne remplace pas une cuisine dont la structure est abîmée : dans ce cas, nous le disons au devis.",
+          text: "Le film Cover Styl' de la référence choisie, le démontage des façades, la préparation des surfaces, la pose, les finitions des chants et arêtes, et le nettoyage de la cuisine à la fin. Vous n'avez pas à vider les placards. Le devis est valable 30 jours ; l'acompte est de 30 % à la signature, le solde à la fin du chantier.",
         },
       ],
-      tip: "Envoyez des photos de face avec un objet de taille connue (une feuille A4 posée sur le plan de travail) : le métrage se lit mieux et le devis est plus juste dès le premier envoi.",
-      conclusion: `Retenez l'ordre de grandeur : ${PRIX_ML_MIN} à ${PRIX_ML_MAX} € le mètre linéaire posé selon la complexité de la pose, et une cuisine chiffrée surface par surface. Pour un chiffre exact, le simulateur montre le rendu et le devis dit le prix, surface par surface.`,
+      tip: "Avant de demander un devis, essayez le simulateur gratuit : une photo de votre cuisine, et vous voyez la matière choisie sur vos propres façades.",
+      conclusion: `Retenez la fourchette : ${PRIX_SOCLE.cuisine} pour une cuisine complète, ${PRIX_SOCLE.surface} pour une surface. Le simulateur gratuit montre le rendu sur votre photo, le devis donne le prix exact.`,
     },
+    liens: [
+      { href: SIMULER_CUISINE, libelle: "Simuler ma cuisine, gratuitement" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos cas" },
+      { href: "/prestations/meubles", libelle: `Le covering de meubles, ${PRIX_SOCLE.meuble}` },
+      { href: "/contact", libelle: "Demander mon devis" },
+    ],
+    faq: [
+      { q: "Combien coûte un covering de cuisine ?", a: `${PRIX_SOCLE.cuisine.replace("de", "De")} pour une cuisine complète, fourni et posé. Le prix exact dépend de la taille de la cuisine, du nombre de façades et de ce que l'on recouvre (crédence, plan de travail, îlot).` },
+      { q: "Quel est le prix au mètre carré ?", a: `Une surface seule se chiffre ${PRIX_SOCLE.surface}.` },
+      { q: "Combien coûte le covering des meubles de cuisine ?", a: `Il est compris dans le prix d'une cuisine complète, ${PRIX_SOCLE.cuisine}. Un meuble seul se recouvre ${PRIX_SOCLE.meuble}.` },
+      { q: "Est-ce moins cher qu'une cuisine neuve ?", a: "Oui : le covering coûte jusqu'à cinq fois moins cher qu'une rénovation classique, et se fait en une journée, sans travaux ni poussière." },
+      { q: "Le devis est-il gratuit ?", a: "Oui. Il est valable 30 jours ; l'acompte est de 30 % à la signature, le solde à la fin du chantier." },
+    ],
     relatedSlugs: ["covering-peinture-remplacement-comparatif", "covering-adhesif-vs-peinture-cuisine", "comment-se-passe-une-pose-de-covering", "covering-adhesif-durabilite"],
   },
   {

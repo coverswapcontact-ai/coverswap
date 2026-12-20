@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/Breadcrumb";
 import { ContenuPrix } from "@/components/BlocPrix";
-import { ArticleSchema } from "@/components/JsonLd";
+import { ArticleSchema, FAQSchema } from "@/components/JsonLd";
 import { CarteAmbiance, imageObjetCas } from "@/components/ambiances/CarteAmbiance";
 import { LiensAmbiance } from "@/components/ambiances/LiensAmbiance";
 import { DonneesStructurees } from "@/components/ScriptJsonLd";
@@ -199,6 +199,23 @@ export default async function BlogPostPage({ params }: Props) {
               <h2 className="titre-2 mt-10 mb-4 text-encre">Conclusion</h2>
               <p>{insecables(article.content.conclusion)}</p>
             </div>
+
+            {article.faq?.length ? (
+              <section aria-labelledby="questions-prix" className="mt-12">
+                <FAQSchema faqs={[...article.faq]} />
+                <h2 id="questions-prix" className="titre-2 mb-4 text-encre">
+                  Questions fréquentes
+                </h2>
+                <dl className="border-t border-encre">
+                  {article.faq.map((f) => (
+                    <div key={f.q} className="border-b border-encre py-4">
+                      <dt className="text-[17px] font-medium text-encre">{insecables(f.q)}</dt>
+                      <dd className="mt-2 text-encre-2">{insecables(f.a)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
 
             {article.liens?.length ? (
               <nav aria-labelledby="plus-loin" className="mt-12">

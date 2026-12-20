@@ -333,11 +333,15 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     const repli = sans.slice(sans.indexOf('id="prix"'), sans.indexOf('id="villes"'));
     assert.ok(repli.includes(PRIX_PLAGE) && !repli.includes(fourchette("sdb")) && !repli.includes(fourchette("cuisine")), "le repli : la plage au mètre linéaire, aucune fourchette par pièce (relecture des lots B et C)");
     // Ni le texte de la page, ni sa FAQ, ni sa description ne chiffrent la pièce : le bloc du CRM est le seul prix.
-    for (const slug of ["cuisine", "salle-de-bain", "meubles"]) {
+    for (const slug of ["cuisine", "salle-de-bain"]) {
       const p = getPrestation(slug)!;
       const texte = JSON.stringify([p.descriptionSeo, p.prix, p.faq]);
       for (const n of [FOURCHETTES.cuisine.min, FOURCHETTES.cuisine.max, FOURCHETTES.sdb.max, FOURCHETTES.meuble.min]) assert.ok(!texte.includes(euros(n)), `${slug} : ${euros(n)}`);
     }
+    // Décembre (référencement) : la page meubles cite le prix du socle, toujours « à partir de », et rien d'autre.
+    const meubles = JSON.stringify([getPrestation("meubles")!.descriptionSeo, getPrestation("meubles")!.prix, getPrestation("meubles")!.faq]);
+    assert.ok(meubles.includes("à partir de " + euros(FOURCHETTES.meuble.min)), "meubles : à partir de 250 €");
+    for (const n of [FOURCHETTES.cuisine.min, FOURCHETTES.cuisine.max, FOURCHETTES.sdb.max]) assert.ok(!meubles.includes(euros(n)), `meubles : ${euros(n)}`);
     const sdbCrm = texteHtml(renderToStaticMarkup(createElement(ContenuPrestation, { p: getPrestation("salle-de-bain")!, url: "https://coverswap.fr/prestations/salle-de-bain", fil: [], tarifs: { version: 1, familles: [{ id: "SDB", sousParties: [{ id: "meuble-vasque", libelle: "Meuble vasque", metrage: true, prixUnitaire: null, unite: "ml" }], formats: [] }] } })));
     assert.ok(sdbCrm.includes("Sur devis, après une visite ou sur vos photos."), "une famille sans aucun prix : « Sur devis »");
   });

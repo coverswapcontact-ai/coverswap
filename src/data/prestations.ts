@@ -1,4 +1,5 @@
 import { DELAI_REPONSE, FACTEURS_PRIX, GARANTIE_ANS, PRIX_EXPLICATION, PRIX_PLAGE } from "@/lib/offre";
+import { PRIX_SOCLE, majuscule } from "@/lib/offre-legere";
 import type { QuestionReponse } from "./faq";
 
 /**
@@ -31,6 +32,8 @@ export type Prestation = {
   /** `fourchette` : affichée seulement sans famille de tarifs au CRM (vitrages) ; jamais un montant écrit ici. */
   prix: { texte: string; fourchette: string };
   faq: QuestionReponse[];
+  /** Décembre (référencement) : un guide lié sous les prix (lien visible, ex. l'article sur le prix d'un covering). */
+  guide?: { href: string; libelle: string };
   /** Identifiant du projet dans le simulateur (null : pas de simulation). */
   simulateur: string | null;
   crmTypeProjet: "CUISINE" | "SDB" | "MEUBLES" | "PRO" | "AUTRE";
@@ -84,6 +87,7 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Combien de temps dure un covering de cuisine ?", a: `Films et pose sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration. Passé ce délai, le film peut être retiré ou recouvert à nouveau.` },
       { q: "Combien ça coûte ?", a: `Au mètre linéaire de film posé, aux tarifs publiés sur cette page, surface par surface : façades, plan de travail, crédence. Le chiffre dépend de la complexité de la pose (${FACTEURS_PRIX}), pas du seul revêtement choisi. Le devis est gratuit et vous répond ${DELAI_REPONSE}.` },
     ],
+    guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Prix d'un covering de cuisine : la fourchette et ce qui la fait varier" },
     simulateur: "cuisine",
     crmTypeProjet: "CUISINE",
   },
@@ -133,14 +137,15 @@ export const PRESTATIONS: Prestation[] = [
     slug: "meubles",
     nom: "Covering meubles",
     court: "Meubles",
-    titreSeo: "Covering meubles à Montpellier, sans poncer",
-    descriptionSeo: `Commodes, buffets, dressings, meubles TV, têtes de lit recouverts d'un film Cover Styl'. Prix au mètre linéaire, fourni et posé. Devis ${DELAI_REPONSE}.`,
-    h1: "Donner un nouveau style à un meuble, sans poncer ni peindre",
-    titreCourt: "Un meuble relooké, sans poncer ni peindre",
+    titreSeo: "Covering meuble Montpellier : simulation, devis",
+    descriptionSeo: `Covering de meubles à Montpellier : commode, buffet, dressing, meuble sur mesure. ${majuscule(PRIX_SOCLE.meuble)}. Simulation gratuite et devis en ligne.`,
+    h1: "Covering de meubles à Montpellier, sans poncer ni peindre",
+    titreCourt: "Covering de meubles à Montpellier",
     libelleSimuler: "Simuler mes meubles",
     accroche: "Commode, buffet, dressing, meuble TV, tête de lit : un film texturé posé sur place, sans odeur ni séchage.",
     intro: [
-      "Un meuble solide mais démodé se recouvre en quelques heures. Le film adhésif Cover Styl' épouse les façades, les côtés, les plateaux et les moulures légères, en gardant poignées et charnières.",
+      `Commode, buffet, dressing ou meuble fait sur mesure : un meuble solide mais démodé se recouvre en une journée, ${PRIX_SOCLE.meuble}. Le film adhésif Cover Styl' épouse les façades, les côtés, les plateaux et les moulures légères.`,
+      "Voyez d'abord le résultat sur la photo de votre meuble avec le simulateur gratuit, puis demandez votre devis en ligne : le prix exact s'y lit, meuble par meuble.",
       "Contrairement à la peinture, il n'y a ni ponçage, ni sous-couche, ni odeur, ni temps de séchage. Le meuble reste chez vous, dans sa pièce.",
     ],
     fond: "/images/fonds/photo-1764526624453-db32c24eca55",
@@ -154,20 +159,27 @@ export const PRESTATIONS: Prestation[] = [
       { titre: "Sans ponçage ni sous-couche", texte: "Le film adhère sur mélaminé, stratifié, bois verni, métal." },
       { titre: "Sans odeur", texte: "Pas de solvant, pose en pièce habitée." },
       { titre: "Réversible", texte: "Retrait à chaud, sans trace." },
-      { titre: "Quelques heures", texte: "Un meuble se recouvre en une demi-journée au plus." },
+      { titre: "En une journée", texte: "Le meuble reste chez vous et se recouvre dans la journée." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,
     prix: {
-      texte: `Au mètre linéaire de film posé, ${PRIX_PLAGE} fourni et posé selon la complexité de la pose. Le prix d'un meuble dépend du nombre de faces, de tiroirs, de moulures et de découpes. Plusieurs meubles dans la même intervention font baisser le prix au mètre.`,
-      fourchette: "sur devis",
+      texte: `${majuscule(PRIX_SOCLE.meuble)}, fourni et posé. Le prix exact dépend du nombre de faces, de tiroirs, de moulures et de découpes, et se fixe au devis.`,
+      fourchette: `${PRIX_SOCLE.meuble}`,
     },
     faq: [
       { q: "Sur quels matériaux le film tient-il ?", a: "Sur les surfaces lisses et saines : mélaminé, stratifié, bois verni ou laqué, MDF peint, métal. Un bois brut ou une surface poreuse doit être préparé au préalable." },
       { q: "Les meubles en kit se recouvrent-ils ?", a: "Oui, c'est même le cas le plus fréquent : les panneaux mélaminés des meubles de grande distribution sont un support idéal." },
       { q: "Et les moulures ou les arrondis ?", a: "Le film se pose à chaud et suit les reliefs légers et les arrondis. Les moulures très profondes sont étudiées au cas par cas." },
       { q: "Peut-on recouvrir un plateau de table ?", a: "Oui. Le plateau résiste à l'usage courant et au nettoyage ; protégez-le des objets brûlants et des coupures." },
-      { q: "Combien ça coûte ?", a: `Au mètre linéaire de film posé, aux tarifs publiés sur cette page, selon la taille du meuble et la complexité de la pose (tiroirs, moulures, découpes). Devis gratuit ${DELAI_REPONSE} sur photos.` },
+      { q: "Combien coûte le covering d'un meuble ?", a: `${majuscule(PRIX_SOCLE.meuble)}, fourni et posé. Le prix exact dépend de la taille du meuble, du nombre de tiroirs, des moulures et des découpes : il se fixe au devis, gratuit et en ligne.` },
+      { q: "Peut-on recouvrir un dressing ?", a: "Oui : portes battantes ou coulissantes, recouvertes porte par porte, ainsi que les côtés visibles. Vous gardez l'aménagement intérieur." },
+      { q: "Et un meuble fait sur mesure ?", a: "Oui. Un meuble sur mesure en mélaminé, stratifié ou bois verni se recouvre comme un meuble standard ; le devis suit ses dimensions réelles." },
+      { q: "Combien de temps dure la pose ?", a: "Le meuble est recouvert en une journée, chez vous, sans travaux ni poussière." },
+      { q: "Quelle garantie ?", a: "La pose est garantie 10 ans." },
+      { q: "Comment l'entretenir ?", a: "Avec un produit ménager habituel et une éponge douce, comme une surface ordinaire." },
+      { q: "Peut-on faire un covering de meuble de cuisine sans démontage ?", a: "Nous démontons les façades pour un meilleur résultat : le film couvre aussi les chants et les bords. Vous n'avez pas à vider les placards, et la cuisine est nettoyée à la fin." },
     ],
+    guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Le prix d'un covering, cuisine et meubles" },
     simulateur: "meubles",
     crmTypeProjet: "MEUBLES",
   },

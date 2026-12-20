@@ -287,17 +287,25 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
           </p>
         )}
         <PhraseTarif className="mt-6 max-w-2xl" />
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-3">
           {lienSimulation ? (
             <Lien href={lienSimulation} variante="secondaire">
               Estimer sur ma photo
             </Lien>
-          ) : (
+          ) : null}
+          {lienSimulation && !p.guide ? null : (
             <Lien href={lienDevis} variante="secondaire">
-              Devis gratuit {DELAI_REPONSE}
+              {lienSimulation ? "Demander mon devis" : `Devis gratuit ${DELAI_REPONSE}`}
             </Lien>
           )}
         </div>
+        {p.guide ? (
+          <p className="mt-6 max-w-2xl">
+            <Link href={p.guide.href} className="text-[16px] font-medium text-encre underline underline-offset-4">
+              {p.guide.libelle}
+            </Link>
+          </p>
+        ) : null}
       </Section>
 
       {/* ── 7. Les villes ── */}

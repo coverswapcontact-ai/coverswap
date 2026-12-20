@@ -119,10 +119,12 @@ describe("les trois guides du lot C7 : les données", () => {
     for (const a of articles) {
       // Seule la plage au mètre linéaire d'offre.ts peut s'écrire (« 50 à 150 € ») ; aucune fourchette par pièce.
       const montants = [...texteGuide(a).matchAll(/(\d[\d\s]*)\s?€/g)].map((m) => Number(m[1].replace(/\D/g, "")));
-      assert.deepEqual(montants.filter((n) => n !== 50 && n !== 150), [], a.slug);
+      // Décembre (référencement) : le guide du prix cite les prix du socle (fourchette ou « à partir de »), rien d'autre.
+      const permis = a.slug === "prix-renovation-cuisine-covering" ? [50, 150, 1200, 3500, 250, 80] : [50, 150];
+      assert.deepEqual(montants.filter((n) => !permis.includes(n)), [], a.slug);
       assert.doesNotMatch(texteGuide(a), /fourchettes? (réelles|constatées)|ordre de grandeur, une (cuisine|salle)/i, a.slug);
     }
-    for (const slug of ["prix-renovation-cuisine-covering", "covering-adhesif-vs-peinture-cuisine", "covering-salle-de-bain-carrelage", "renovation-locataire-covering"]) {
+    for (const slug of ["covering-adhesif-vs-peinture-cuisine", "covering-salle-de-bain-carrelage", "renovation-locataire-covering"]) {
       assert.ok(guide(slug).content.sections.some((s) => s.prix?.length), `${slug} : les tarifs publiés`);
     }
   });
