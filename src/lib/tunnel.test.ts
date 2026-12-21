@@ -396,6 +396,6 @@ describe("/pro et /contact", () => {
     assert.match(String(simulateur.description), /devis covering en ligne, gratuit et sans engagement/);
     // Partie 5 : description de 160 caractères au plus (`metadonneesPage`) ; la promesse sur les coordonnées reste dans la page (HowTo).
     assert.ok(String(simulateur.description).length <= 160);
-    assert.match(lire("app/simulateur/page.tsx"), /Vos coordonnées ne sont demandées que pour le recevoir avec un devis/);
+    assert.match(lire("app/simulateur/page.tsx"), /Le rendu est gratuit : nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis/);
   });
 });

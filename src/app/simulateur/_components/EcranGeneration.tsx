@@ -34,6 +34,8 @@ type Props = {
   onPrevenir?: (demande: DemandePrevenir) => Promise<{ ok: boolean; message?: string }>;
   /** La demande de secours est partie : le message de confirmation remplace le formulaire. */
   envoye: boolean;
+  /** Le contact est déjà pris (écran des coordonnées) : la demande « à la main » ne redemande rien. */
+  contactConnu?: boolean;
   formulaire: Formulaire;
   onFormulaire: (f: Formulaire) => void;
   avecVille: boolean;
@@ -46,7 +48,7 @@ type Props = {
   exemple?: string | null;
 };
 
-export function EcranGeneration({ piece, photo, selections, analyse, sondage, travail, echec, peutReessayer, attenteReessai, onReessayer, onPrevenir, envoye, formulaire, onFormulaire, avecVille, envoiEnCours, onEnvoyer, onRevenir, onNouvelle, onJeton, exemple = null }: Props) {
+export function EcranGeneration({ piece, photo, selections, analyse, sondage, travail, echec, peutReessayer, attenteReessai, onReessayer, onPrevenir, envoye, contactConnu = false, formulaire, onFormulaire, avecVille, envoiEnCours, onEnvoyer, onRevenir, onNouvelle, onJeton, exemple = null }: Props) {
   const films: FilmChoisi[] = piece.zones.flatMap((zone) => {
     const sel = selections[zone.id];
     return sel ? [{ zone: zone.id, libelle: zone.libelle, nom: sel.nom, image: urlVignette(sel.ref) }] : [];
@@ -93,7 +95,7 @@ export function EcranGeneration({ piece, photo, selections, analyse, sondage, tr
                   : `Nous faisons la simulation pour vous à partir de cette photo et de vos choix. Devis gratuit ${DELAI_REPONSE}, sans engagement.`}
               </p>
             </div>
-            <ChampsContact prefixe="echec" formulaire={formulaire} onChange={onFormulaire} avecVille={avecVille} emailRequis />
+            {contactConnu ? null : <ChampsContact prefixe="echec" formulaire={formulaire} onChange={onFormulaire} avecVille={avecVille} emailRequis />}
             <Bouton type="submit" plein occupe={envoiEnCours} libelleOccupe="Envoi…">
               {exemple ? "Recevoir une simulation faite à la main" : "Envoyer ma photo et recevoir ma simulation"}
             </Bouton>

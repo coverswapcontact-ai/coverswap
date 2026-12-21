@@ -36,6 +36,8 @@ export function DemandeApresRendu(props: {
   formulaire: Formulaire;
   onFormulaire: (f: Formulaire) => void;
   avecVille: boolean;
+  /** Le contact pris avant la génération (`coordonnees.ts`) : les coordonnées ne sont pas redemandées. */
+  contactConnu?: { name: string; phone: string; email: string } | null;
   occupe: boolean;
   envoye: DemandeEnvoyee | null;
   onEnvoyer: (extra: ExtraDemande) => void;
@@ -85,7 +87,13 @@ export function DemandeApresRendu(props: {
           <h3 className="font-display text-[20px] font-semibold text-encre">Recevoir mon devis</h3>
           <p className="text-[14.5px] leading-relaxed text-encre-2">Gratuit, {DELAI_REPONSE}, sans engagement. Votre espace s&apos;ouvre avec ce rendu.</p>
         </div>
-        <ChampsContact prefixe="sim" formulaire={props.formulaire} onChange={props.onFormulaire} avecVille={props.avecVille} />
+        {props.contactConnu ? (
+          <p className="text-[14.5px] leading-relaxed text-encre-2">
+            Nous avons vos coordonnées : {props.contactConnu.name}, {props.contactConnu.phone}, {props.contactConnu.email}. Le rendu vous est aussi envoyé par e-mail.
+          </p>
+        ) : (
+          <ChampsContact prefixe="sim" formulaire={props.formulaire} onChange={props.onFormulaire} avecVille={props.avecVille} />
+        )}
         {rendu.references.length > 0 ? (
           <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-[15px] leading-snug text-encre">
             <input type="checkbox" name="echantillons" checked={!!props.formulaire.echantillons} onChange={(e) => props.onFormulaire({ ...props.formulaire, echantillons: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 rounded border-trait accent-[var(--color-encre)]" />

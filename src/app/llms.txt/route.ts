@@ -41,7 +41,7 @@ export function GET() {
     `- Délais : devis gratuit ${DELAI_REPONSE} ; pose en une journée pour une cuisine ou une salle de bain courante ; pièce utilisable le soir même.`,
     `- Garantie : ${GARANTIE_ANS} ans sur les films et la pose (décollement, décoloration en usage normal).`,
     `- Matériaux : films Cover Styl', ${NB_REFERENCES} références — ${familles} —, résistants à l'humidité et au nettoyage courant ; retrait à chaud sans trace.`,
-    `- Simulateur : rendu sur la photo du visiteur en ${DELAI_RENDU}, gratuit, sans inscription, puis une estimation du prix et un devis : ${s}/simulateur`,
+    `- Simulateur : rendu sur la photo du visiteur en ${DELAI_RENDU}, gratuit (coordonnées demandées pour envoyer le rendu et préparer le devis), puis une estimation du prix et un devis : ${s}/simulateur`,
     `- Contact : ${ENTREPRISE.telephone}, ${ENTREPRISE.email}, ${ENTREPRISE.horaires.jours} ${ENTREPRISE.horaires.heures}.`,
     "",
     "## Le parcours",

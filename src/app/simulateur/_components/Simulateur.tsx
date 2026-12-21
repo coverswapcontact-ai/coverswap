@@ -8,6 +8,7 @@ import { consentementPourEnvoi } from "@/lib/consentement";
 import { envoyerEvenement } from "@/lib/evenements-site";
 import { adopterParcoursId, obtenirParcoursId } from "@/lib/parcours";
 import { phraseRappel, rappelDuCreneau } from "@/lib/rappel";
+import { etapeAuClic, type ContactSimulateur } from "@/lib/simulateur/coordonnees";
 import { corpsDemandeSimulation, type ExtraDemande } from "@/lib/simulateur/demande";
 import { ecranAtteignable, ecranDepuisEtape, reduireEcran, type Ecran } from "@/lib/simulateur/ecrans";
 import { changerDeSource, creerEmetteur, lireDepuis, rouvrirGeneration, type Emetteur } from "@/lib/simulateur/entonnoir";
@@ -27,11 +28,13 @@ import { acquisitionPourEnvoi, lireOrigine, sourceCourte } from "@/lib/utm";
 import { attendreLeMoment } from "@/lib/prechargement-liens";
 import type { DemandeEnvoyee } from "./DemandeApresRendu";
 import { DemandeApresRendu, EcranGeneration, EcranResultat, EcranSansPhoto, FeuilleCatalogue, prechargerLesEcrans } from "./ecrans-differes";
+import { EcranCoordonnees } from "./EcranCoordonnees";
 import { EcranMatieres } from "./EcranMatieres";
 import { EcranPhoto } from "./EcranPhoto";
 import { EcranPiece, type DemoSimulateur } from "./EcranPiece";
 import { FORMULAIRE_VIDE, type Formulaire } from "./Formulaires";
 import { useAnalyse } from "./useAnalyse";
+import { useCoordonnees } from "./useCoordonnees";
 import { useFeuilleCatalogue } from "./useFeuilleCatalogue";
 import { useMatiereDemandee } from "./useMatiereDemandee";
 import { useSondage } from "./useSondage";
@@ -253,9 +256,10 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
   const peutGenerer = !raisonBloque && !!etat.photo && occupe === null && !enAttente;
   const attenteReessai = captchaActif && !jetonCaptcha ? "Vérification anti-robot en cours…" : null;
 
-
-  const generer = async () => {
-    if (!etat.photo || !etat.parcoursId || !peutGenerer) return;
+  const rendu = etat.rendus.find((r) => r.travailId === renduAffiche) ?? etat.rendus[etat.rendus.length - 1] ?? null;
+  const references = () => selectionsActives.map(({ zone, sel }) => ({ zone: zone.id, libelle: zone.libelle, ref: sel!.ref, nom: sel!.nom }));
+  const lancer = async (jetonCaptcha: string | null, connu: ContactSimulateur | null) => {
+    if (!etat.photo || !etat.parcoursId) return;
     setErreur(null);
     setEchecGeneration(null);
     setMessageRefus(null);
@@ -277,6 +281,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
       });
       if (lancement.ok) {
         mettreAJour({ travailEnCours: { travailId: lancement.travailId, lanceLe: Date.now(), attenteEstimeeS: lancement.attenteEstimeeS } });
+        if (connu) void demanderAEtrePrevenu({ travailId: lancement.travailId, parcoursId: etat.parcoursId, email: connu.email, telephone: connu.phone });
       } else if (lancement.raison === "zone-non-visible") {
         // Le CRM refuse avant de dépenser : la zone est marquée, le message est affiché tel quel, rien d'autre ne change.
         setZonesRefusees(lancement.zones ?? []);
@@ -293,6 +298,13 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
       setJetonCaptcha(null);
     }
   };
+  const coord = useCoordonnees({ etat, projetId: projet.id, formulaire, references, captchaActif, jetonCaptcha, setJetonCaptcha, mettreAJour, setOccupe, lancer });
+  const generer = async () => {
+    if (!etat.photo || !etat.parcoursId || !peutGenerer) return;
+    if (etapeAuClic(coord.contact) === "generation") return lancer(jetonCaptcha, coord.contact);
+    setFormulaire((f) => ({ ...f, codePostal: f.codePostal || etat.codePostal || "" }));
+    coord.ouvrir();
+  };
 
   const prevenir = async (demande: { email?: string; telephone?: string }) => {
     if (!etat.travailEnCours || !etat.parcoursId) return { ok: false, message: "La simulation n'est plus en cours." };
@@ -300,8 +312,6 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
   };
 
   /* ── Écran 4 : demande de devis (ou, après un échec, « simulation à la main ») ── */
-  const rendu = etat.rendus.find((r) => r.travailId === renduAffiche) ?? etat.rendus[etat.rendus.length - 1] ?? null;
-  const references = () => selectionsActives.map(({ zone, sel }) => ({ zone: zone.id, libelle: zone.libelle, ref: sel!.ref, nom: sel!.nom }));
   const envoyer = async (e: React.FormEvent | null, depuisEchec = false, extra?: ExtraDemande) => {
     e?.preventDefault();
     if (depuisEchec ? !etat.photo : !rendu) return;
@@ -386,6 +396,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
     if (transition.ecran === ecran) return;
     // Le retour arrière ne garde pas l'écran d'échec ni le refus 409 : la photo et les choix, eux, restent.
     effacerEchec();
+    coord.fermer();
     setEcran(transition.ecran);
   };
 
@@ -465,7 +476,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
                 rouvrir();
                 void generer();
               }}
-              onPrevenir={enAttente ? prevenir : undefined}
+              onPrevenir={enAttente && !coord.contact ? prevenir : undefined} contactConnu={!!coord.contact}
               envoye={!!envoye}
               formulaire={formulaire}
               onFormulaire={setFormulaire}
@@ -483,7 +494,9 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
           ) : null}
 
           {ecran === 3 && !enAttente && !echecGeneration ? (
-            etat.photo ? (
+            coord.ouvert && etat.photo ? (
+              <EcranCoordonnees formulaire={formulaire} onFormulaire={setFormulaire} occupe={occupe === "lancement"} erreur={coord.erreur} onValider={() => void coord.valider()} onRetour={coord.fermer} captcha={<Turnstile action="simulateur-coordonnees" theme="light" onToken={coord.surJeton} />} />
+            ) : etat.photo ? (
               <EcranMatieres
                 piece={piece}
                 photo={etat.photo}
@@ -518,7 +531,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
                 tarifs={tarifs}
                 formulaire={formulaire}
                 onFormulaire={setFormulaire}
-                avecVille={!(etat.ville && etat.codePostal)}
+                avecVille={!(etat.ville && etat.codePostal)} contactConnu={coord.contact}
                 occupe={occupe === "envoi"}
                 envoye={envoye}
                 onEnvoyer={(extra) => void envoyer(null, false, extra)}

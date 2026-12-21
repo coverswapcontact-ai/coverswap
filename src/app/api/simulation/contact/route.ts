@@ -62,11 +62,13 @@ export async function POST(req: NextRequest) {
       simulationIds: c.simulationIds,
       notes: c.echec
         ? `SIMULATION À RÉALISER À LA MAIN — la génération n'a pas abouti sur le site (${c.echec}). Projet ${projet.id}${c.references ? ` : ${c.references}` : ""}. ${c.exemple ? `Essai sur la pièce d'exemple ${c.exemple} : aucune photo du visiteur, la lui demander.` : c.photoAvant ? "Photo du visiteur jointe." : "Photo non transmise."}`
-        : c.references
+        : c.avantGeneration
+          ? `Coordonnées laissées avant le rendu, génération lancée sur le site. Projet ${projet.id}${c.references ? ` : ${c.references}` : ""}. ${c.exemple ? `Essai sur la pièce d'exemple ${c.exemple}.` : c.photoAvant ? "Photo du visiteur jointe." : "Photo non transmise."}`
+          : c.references
           ? `Simulation ${projet.id} : ${c.references}`
           : `Simulation ${projet.id}`,
       // Génération non aboutie (crédit épuisé, panne, photo refusée) : la photo du visiteur part avec sa demande. ~6 Mo au plus.
-      photos: c.photoAvant && c.echec && !c.exemple ? [c.photoAvant] : undefined,
+      photos: c.photoAvant && (c.echec || c.avantGeneration) && !c.exemple ? [c.photoAvant] : undefined,
       // Relecture D, E, F : le CRM marque la simulation « pièce d'exemple » (un CRM d'avant ignore le champ).
       exemple: c.exemple,
       campagne: c.campagne,

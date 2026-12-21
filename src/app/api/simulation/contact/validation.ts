@@ -33,6 +33,8 @@ export type ContactSimulation = {
   rappelCreneau?: CreneauRappel;
   /** Le navigateur affichera le lien de l'espace (formulaire après un rendu) ; jamais avec une demande après échec. */
   afficherLienEspace?: true;
+  /** Coordonnées laissées AVANT la génération : la photo part avec le lead, la génération suit. */
+  avantGeneration?: true;
   consentementMail?: boolean;
   consentementTexte?: string;
   /** Relecture D, E, F : la pièce d'exemple de la simulation (connue du site) ; sa photo n'est jamais celle du visiteur. */
@@ -85,6 +87,7 @@ export function validerContactSimulation(brut: unknown): ResultatValidation {
       pageEntree: texte(body.pageEntree, 200),
       ...fourchette,
       rappelCreneau: estCreneauRappel(creneau) ? creneau : undefined,
+      avantGeneration: body.avantGeneration === true && !texte(body.simulationEchouee, 60) ? true : undefined,
       afficherLienEspace: body.afficherLienEspace === true && !texte(body.simulationEchouee, 60) ? true : undefined,
       ...(typeof body.consentementMail === "boolean" ? { consentementMail: body.consentementMail, consentementTexte: texte(body.consentementTexte, 1000) } : {}),
       ...(exemple ? { exemple } : {}),

@@ -26,6 +26,8 @@ export type EntreeDemande = {
   references: readonly { libelle: string; ref: string; nom: string }[];
   /** Après un échec de génération : la photo part, pour une simulation faite à la main. */
   echec: { photo: string; raison: string } | null;
+  /** Coordonnées avant la génération (`coordonnees.ts`) : le lead part AVANT le rendu, avec la photo et les matières choisies. */
+  avantGeneration?: { photo: string } | null;
   /** Lot E3 : la pièce d'exemple de la simulation (absente sur la photo du visiteur). */
   exemple?: string | null;
   /** Lot E4 : la personne veut les échantillons des matières du rendu (« Recevoir ces échantillons chez moi »). */
@@ -60,7 +62,12 @@ export function corpsDemandeSimulation(e: EntreeDemande): Record<string, unknown
     references: e.references.map((r) => `${r.libelle} : ${r.ref} (${r.nom})`).join(" | "),
     // Après un rendu, le navigateur AFFICHERA le lien de l'espace : le CRM ne l'ouvre que sur cette demande. Après un
     // échec (la photo seule, simulation faite à la main), rien n'est affiché : pas de drapeau, pas d'espace ouvert d'ici.
-    ...(e.echec ? { ...(e.exemple ? {} : { photoAvant: e.echec.photo }), simulationEchouee: e.echec.raison } : { afficherLienEspace: true }),
+    // Avant la génération : la photo (jamais celle d'une pièce d'exemple) et le drapeau `avantGeneration`, pas de lien d'espace.
+    ...(e.echec
+      ? { ...(e.exemple ? {} : { photoAvant: e.echec.photo }), simulationEchouee: e.echec.raison }
+      : e.avantGeneration
+        ? { ...(e.exemple ? {} : { photoAvant: e.avantGeneration.photo }), avantGeneration: true }
+        : { afficherLienEspace: true }),
     ...(e.exemple ? { exemple: e.exemple } : {}),
     turnstileToken: e.jetonCaptcha,
     ...e.acquisition,

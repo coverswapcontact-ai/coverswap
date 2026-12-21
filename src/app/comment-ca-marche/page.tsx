@@ -257,7 +257,7 @@ export default async function PageCommentCaMarche() {
       </Section>
 
       {/* ── 11. Dernier appel, en encre ── */}
-      <Section id="dernier-appel" large differee ton="encre" titre="Voyez votre pièce transformée avant de décider" intro="Une photo suffit. Vos coordonnées ne sont demandées que si vous voulez recevoir le rendu et un devis.">
+      <Section id="dernier-appel" large differee ton="encre" titre="Voyez votre pièce transformée avant de décider" intro="Une photo suffit. Le rendu est gratuit : nous demandons vos coordonnées pour vous l'envoyer et préparer votre devis.">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
           <FormulaireRappel depuis={DEPUIS} variante="sur-encre" />

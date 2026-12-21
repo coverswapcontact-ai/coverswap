@@ -19,7 +19,7 @@ import Simulateur from "./_components/Simulateur";
  * Mission 16 (partie 4) : /devis est redirigée ici (301) ; son vocabulaire (« devis covering en ligne, gratuit, sans
  * engagement ») passe dans la description et les mots-clés. Ses textes entiers sont sur /comment-ca-marche.
  * Partie 5 : métadonnées par `metadonneesPage` (Open Graph propre, description de 160 caractères au plus) ; la phrase
- * « coordonnées demandées seulement pour recevoir le rendu » reste dans la page (étape 4 du HowTo, FAQ).
+ * « coordonnées demandées pour envoyer le rendu et préparer le devis » reste dans la page (étape 4 du HowTo, FAQ).
  * Mission 22 (partie B) : la démo du simulateur (21 s, verticale) sur l'écran Pièce, au clic (« Voir la démo · 20 s »),
  * dans un cadre de téléphone à droite dès 1 024 px, en lien sous les cartes au téléphone ; l'affiche est résolue ici
  * (`sourcesPhoto`, comme les photos des cartes : le simulateur n'emporte pas le manifeste) et le `VideoObject` posé ici.
@@ -39,7 +39,7 @@ const etapesDe = (zonesMax: number) => [
   { titre: "Choisir la pièce", texte: "Cuisine, salle de bain, meubles, murs ou local professionnel." },
   { titre: "Photographier", texte: "Une photo de face, bien éclairée, toute la zone visible. Téléphone ou ordinateur, HEIC compris." },
   { titre: "Choisir les matières", texte: `Jusqu'à ${zonesMaxEnLettres(zonesMax)} zones, et pour chacune une matière parmi ${NB_REFERENCES} références Cover Styl'.` },
-  { titre: "Voir le résultat", texte: `Le rendu s'affiche en avant / après en ${DELAI_RENDU} ; vous pouvez quitter la page, la simulation continue. Vos coordonnées ne sont demandées que pour le recevoir avec un devis.` },
+  { titre: "Voir le résultat", texte: `Le rendu s'affiche en avant / après en ${DELAI_RENDU} ; vous pouvez quitter la page, la simulation continue. Le rendu est gratuit : nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis.` },
 ];
 
 export default async function PageSimulateur() {
@@ -52,7 +52,7 @@ export default async function PageSimulateur() {
   const demo = { video: VIDEOS.demoSimulateur, affiche: sourcesPhoto(VIDEOS.demoSimulateur.affiche), libelle: LIBELLES_VIDEO.demoSimulateur };
   return (
     <div data-theme="simulation" data-page="simulateur" className="min-h-[100dvh] bg-fond text-encre">
-      <HowToSchema name="Simuler un covering sur sa propre photo" description="Quatre étapes, sans inscription." etapes={ETAPES} dureeTotale="PT3M" />
+      <HowToSchema name="Simuler un covering sur sa propre photo" description="Quatre étapes, gratuites : vos coordonnées servent à vous envoyer le rendu et à préparer votre devis." etapes={ETAPES} dureeTotale="PT3M" />
       <FAQSchema faqs={FAQ_SIMULATEUR} />
       <VideoSchema video={VIDEOS.demoSimulateur} />
       <EnteteSimulateur />

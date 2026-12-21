@@ -91,7 +91,7 @@ export function EcranPhoto({ projet, photo, rapport, occupe, onFichier, onGarder
         <h2 id="etape-photo" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance">
           {projet.uploadHint}
         </h2>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">{projet.uploadTip}. Vos coordonnées ne sont pas demandées à cette étape.</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">{projet.uploadTip}. Le rendu est gratuit : vos coordonnées vous seront demandées pour vous l&apos;envoyer et préparer votre devis.</p>
       </div>
 
       {photo ? (

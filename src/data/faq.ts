@@ -63,8 +63,8 @@ export const FAQ_GENERALE: QuestionReponse[] = [
 
 export const FAQ_SIMULATEUR: QuestionReponse[] = [
   {
-    q: "Dois-je laisser mes coordonnées pour essayer ?",
-    a: "Non. Vous simulez d'abord. Vos coordonnées ne sont demandées que si vous voulez recevoir votre rendu et un devis.",
+    q: "Pourquoi demandez-vous mes coordonnées avant le rendu ?",
+    a: "Le rendu est gratuit. Nous demandons votre prénom, votre téléphone et votre e-mail juste avant de le lancer, pour vous l'envoyer et préparer votre devis, sans engagement. Les pièces d'exemple, elles, se regardent sans rien laisser.",
   },
   {
     q: "Quelle photo donne le meilleur résultat ?",
@@ -94,7 +94,7 @@ export const QUESTIONS_ACCUEIL: QuestionReponse[] = [
   question(FAQ_GENERALE, "Combien de temps dure la pose ?"),
   FAQ_RETRAIT,
   FAQ_EAU_CHALEUR,
-  question(FAQ_SIMULATEUR, "Dois-je laisser mes coordonnées pour essayer ?"),
+  question(FAQ_SIMULATEUR, "Pourquoi demandez-vous mes coordonnées avant le rendu ?"),
   FAQ_GARANTIE,
   question(FAQ_GENERALE, "Où intervenez-vous ?"),
 ];

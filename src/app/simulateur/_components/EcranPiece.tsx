@@ -44,7 +44,7 @@ export function EcranPiece({ zones, projet, onChoisir, photos, demo }: { zones: 
           <h2 id="etape-piece" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance max-sm:min-h-[2.5em]">
             Quelle pièce transformons-nous ?
           </h2>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">Choisissez, puis prenez une photo : le rendu se fait sur votre propre photo, sans inscription.</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">Choisissez, puis prenez une photo : le rendu se fait sur votre propre photo, gratuitement.</p>
         </div>
         <CartesPieces pieces={zones.pieces.map((p) => ({ id: p.id, libelle: p.libelle, description: p.zones.map((z) => z.libelle).join(", ") }))} valeur={projet} onChoisir={onChoisir} photosImmediates={PHOTOS_IMMEDIATES} photos={photos} />
         {demo ? (
