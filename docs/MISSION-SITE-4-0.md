@@ -118,15 +118,17 @@ textes resserrés. L'espace client passe aux nouveaux jetons sans changer de fon
 ## 6. Conduite
 
 - Branche `site-4-0` (elle existe, avec ce texte). Un lot = un commit qui passe `npm test`, `npx eslint .` et
-  `npm run build`, puis `git push origin site-4-0` : prévisualisation Vercel seulement. **Jamais de push sur `main`** :
-  Lucas valide la prévisualisation, puis demande la mise en ligne.
+  `npm run build`, puis `git push origin site-4-0` : prévisualisation Vercel.
+- **Mise en ligne à la fin** (décision de Lucas du 25/12) : quand tous les lots sont finis et que la vérification du
+  § 7 est passée sur la prévisualisation, fusionne dans `main` et pousse. Puis vérifie le site réel ; un défaut se
+  corrige tout de suite, ou tu reviens au commit précédent de `main` et tu le notes. Pas de mise en ligne partielle.
 - Captures à 390 et à 1440 de chaque page touchée, dans `docs/captures/site-4-0/`. Regarde-les : compare à
   `maquettes.png`, corrige avant de passer au lot suivant.
 - Lots, dans l'ordre : 1. jetons, police, composants de base ; 2. gabarit, barre du bas, « Être rappelé » ;
   3. l'accueil ; 4. le simulateur (les quatre écrans) ; 5. matières ; 6. les autres pages ; 7. l'espace client ;
   8. `docs/DESIGN.md` réécrit pour le site 4.0, la reprise, le rapport.
 - Arrête-toi à la fin d'un lot vert plutôt que d'en bâcler un. Note chaque décision prise seul.
-- Le rapport final, quinze lignes au plus : ce qui est fait, l'adresse de prévisualisation, Lighthouse avant et après,
+- Le rapport final, quinze lignes au plus : ce qui est fait et en ligne, Lighthouse avant et après,
   les décisions à faire confirmer par Lucas (la police, les teintes « les plus choisies », les fourchettes
   affichées), et ce qu'il doit fournir (photos de vrais chantiers, avis).
 
@@ -150,5 +152,5 @@ rapport. Ce n'est pas une relecture : c'est un passage réel, au navigateur (Pla
   clavier seul (tabulation, focus visible) ; aucun débordement à 360 px ; `prefers-reduced-motion`.
 - Suite complète, `eslint`, build, Lighthouse.
 - Tout défaut trouvé est corrigé, puis le parcours concerné est rejoué. Ce que tu ne peux pas vérifier sans envoi
-  réel ni appel payant va dans le rapport, sous « À essayer par Lucas sur la prévisualisation » : une vraie
+  réel ni appel payant va dans le rapport, sous « À essayer par Lucas sur le site en ligne » : une vraie
   simulation avec sa photo, et une vraie demande de rappel, pour voir le contact arriver dans le CRM.
