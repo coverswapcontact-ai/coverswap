@@ -11,8 +11,7 @@ import type { DepuisAccueil } from "./sections";
  * du simulateur : « Simulation »), les échantillons chez vous (« Ambiance »), la pose en une journée (« Ambiance ») —,
  * puis la preuve de finition (`detail-chant`, « Ambiance ») et les garanties concrètes : sans démontage, sans
  * poussière, devis gratuit sous 48 h, un seul interlocuteur. C'est ICI, et nulle part ailleurs sur l'accueil, que le
- * covering est expliqué (une phrase, `PHRASE_COVERING`). Puis le bouton principal, ancré pour le bouton collé
- * (`etapes-simuler`).
+ * covering est expliqué (une phrase, `PHRASE_COVERING`). Puis le bouton principal.
  *
  * Fait pour l'accueil, repris par `/comment-ca-marche` (lot C3) : `id` garde l'ancre de la page (`#comment-ca-marche`),
  * `intro={null}` retire la phrase sur le covering (la FAQ de la page l'explique déjà : une fois par page), `note` pose
@@ -48,7 +47,7 @@ const TAILLES_ETAPE = "(min-width: 1024px) 330px, (min-width: 640px) 45vw, calc(
 /** L'affiche du film : toute la largeur de la section (1 152 px au plus), comme l'ouverture. */
 export const TAILLES_VIDEO_LARGE = "(min-width: 1200px) 1152px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
 
-export function CommentOnTravaille({ id = "comment-on-travaille", depuis, idBouton, preuve = false, titre = "Comment on travaille", intro = PHRASE_COVERING, note, enTete = false, video = true }: { id?: string; /** La section ouvre la page (`/comment-ca-marche`) : rendue tout de suite, la photo de la première étape chargée tout de suite (l'affiche du film, posée par la page, est le LCP). */ enTete?: boolean; depuis?: DepuisAccueil | "comment-ca-marche"; idBouton?: string; preuve?: boolean; titre?: string; /** `null` : pas de phrase sous le titre. */ intro?: string | null; /** Une ligne sous les étapes (`/comment-ca-marche`). */ note?: string; /** Le film au-dessus des étapes (mission 22) ; `false` quand la page le pose elle-même. */ video?: boolean }) {
+export function CommentOnTravaille({ id = "comment-on-travaille", depuis, preuve = false, titre = "Comment on travaille", intro = PHRASE_COVERING, note, enTete = false, video = true }: { id?: string; /** La section ouvre la page (`/comment-ca-marche`) : rendue tout de suite, la photo de la première étape chargée tout de suite (l'affiche du film, posée par la page, est le LCP). */ enTete?: boolean; depuis?: DepuisAccueil | "comment-ca-marche"; preuve?: boolean; titre?: string; /** `null` : pas de phrase sous le titre. */ intro?: string | null; /** Une ligne sous les étapes (`/comment-ca-marche`). */ note?: string; /** Le film au-dessus des étapes (mission 22) ; `false` quand la page le pose elle-même. */ video?: boolean }) {
   const lien = lienSimuler({ depuis: depuis ?? "accueil-etapes" });
   return (
     <Section id={id} large differee={!enTete} titre={titre} intro={intro ?? undefined}>
@@ -83,13 +82,13 @@ export function CommentOnTravaille({ id = "comment-on-travaille", depuis, idBout
                 </div>
               ))}
             </dl>
-            <div id={idBouton} className="mt-6">
+            <div className="mt-6">
               <Lien href={lien}>Simuler ma pièce</Lien>
             </div>
           </div>
         </div>
       ) : (
-        <div id={idBouton} className="mt-10">
+        <div className="mt-10">
           <Lien href={lien}>Simuler ma pièce</Lien>
         </div>
       )}

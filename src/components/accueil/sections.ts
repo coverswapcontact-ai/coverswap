@@ -36,29 +36,19 @@ export const TITRE_META_ACCUEIL = `Rénover sa cuisine sans travaux, en ${DUREE_
 export const DESCRIPTION_META_ACCUEIL = `Covering adhésif à Montpellier : votre cuisine rénovée en ${DUREE_POSE_TEXTE}, sans travaux. ${PRIX_PLAGE} fourni et posé. Simulation gratuite sur votre photo.`;
 
 /**
- * D'où vient un clic vers le simulateur depuis l'accueil : l'ouverture, le bouton collé du téléphone, « Comment on
- * travaille », le dernier appel ; site 3.0 (lot B6) : les pictos de « Par où commencer ? » (`accueil`) et les
+ * D'où vient un clic vers le simulateur depuis l'accueil : l'ouverture, « Comment on travaille », le dernier appel (la
+ * barre du bas du téléphone dit `barre`, `BarreDuBas`) ; site 3.0 (lot B6) : les pictos de « Par où commencer ? » (`accueil`) et les
  * compositions de « Des cuisines comme la vôtre » (`accueil-cuisines`). Porté par `?depuis=` et repris par le
  * simulateur dans le meta de PIECE_CHOISIE (docs/SUIVI.md).
  */
-export type DepuisAccueil = "accueil-ouverture" | "accueil-colle" | "accueil-etapes" | "accueil-final" | "accueil" | "accueil-cuisines";
+export type DepuisAccueil = "accueil-ouverture" | "accueil-etapes" | "accueil-final" | "accueil" | "accueil-cuisines";
 
-/** « Simuler ma pièce » (ouverture, étapes, dernier appel, bouton collé) : le simulateur à l'écran 1, sans pièce imposée. */
+/** « Simuler ma pièce » (ouverture, étapes, dernier appel) : le simulateur à l'écran 1, sans pièce imposée. */
 export function lienSimulerAccueil(depuis: DepuisAccueil): string {
   return lienSimuler({ depuis });
 }
 
-/**
- * Les ancres que le bouton collé du téléphone surveille : il n'apparaît qu'une fois le bouton de l'ouverture sorti de
- * l'écran, et s'efface tant qu'un autre appel est à l'écran (les pictos de « Par où commencer ? », le bouton de
- * « Comment on travaille », le dernier appel) ou que le pied de page l'est (il cacherait les liens du bas).
- */
 export const ANCRES_ACCUEIL = {
-  boutonOuverture: "ouverture-simuler",
   parOuCommencer: "par-ou-commencer",
-  boutonEtapes: "etapes-simuler",
   dernierAppel: "dernier-appel",
-  pied: "pied-de-page",
 } as const;
-
-export const CIBLES_BOUTON_COLLE: string[] = [ANCRES_ACCUEIL.boutonOuverture, ANCRES_ACCUEIL.parOuCommencer, ANCRES_ACCUEIL.boutonEtapes, ANCRES_ACCUEIL.dernierAppel, ANCRES_ACCUEIL.pied];

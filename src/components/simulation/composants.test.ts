@@ -8,7 +8,6 @@ import { AvantApres } from "./AvantApres";
 import { PAS_CURSEUR, PAS_PAGE_CURSEUR, positionAuClavier } from "./curseur-clavier";
 import { Etiquette } from "./Etiquette";
 import { Photo, type ProprietesPhoto } from "./Photo";
-import { RESERVE_BOUTON_COLLE, RESERVE_BOUTON_COLLE_MOBILE } from "./reserve-bouton-colle";
 
 /**
  * Mission 16 (partie 1, relecture) — les composants communs :
@@ -133,13 +132,5 @@ describe("site 3.0, lot B3 : le curseur avant / après au clavier, sa place rés
       }
     }
     assert.ok(appels.length >= 5, `${appels.length} appels relus`);
-  });
-});
-
-describe("réserve du bouton collé", () => {
-  test("des chaînes de classes (pas des références client)", () => {
-    assert.equal(typeof RESERVE_BOUTON_COLLE, "string");
-    assert.equal(RESERVE_BOUTON_COLLE, "pb-28");
-    assert.equal(RESERVE_BOUTON_COLLE_MOBILE, "pb-28 md:pb-0");
   });
 });

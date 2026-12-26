@@ -14,6 +14,7 @@ import { LocalBusinessSchema, OrganizationSchema } from "@/components/JsonLd";
 import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
 import BaliseGoogle from "@/components/BaliseGoogle";
+import BarreDuBas from "@/components/BarreDuBas";
 import { IMAGE_PARTAGE } from "@/lib/partage";
 /**
  * Site 4.0 : une seule famille, Radio Canada Big, pour les titres et le texte (docs/DESIGN.md dit pourquoi elle plutôt
@@ -120,6 +121,10 @@ export default function RootLayout({
         <PrechargementDiffere />
         <HorsEspaceClient>
           <PiedDePage />
+          {/* Site 4.0 : « Être rappelé » et « Simuler ma cuisine », collés en bas du téléphone ; le simulateur a ses propres boutons. */}
+          <HorsSimulateur>
+            <BarreDuBas />
+          </HorsSimulateur>
         </HorsEspaceClient>
       </body>
     </html>

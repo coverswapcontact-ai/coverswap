@@ -3,6 +3,7 @@ import { MESSAGE_ECHEC_TOTAL, sendLeadToCRM, splitName, mapTypeProjet, resolveSo
 import { MESSAGE_CAPTCHA, verifierTurnstile } from "@/lib/turnstile";
 import { parcoursIdValide } from "@/lib/parcours";
 import { estCreneauRappel } from "@/lib/rappel";
+import { telephonePlausible } from "@/lib/telephone";
 
 // L'envoi au CRM est attendu (photos comprises) : au-delà des 10 s par défaut de Vercel.
 export const maxDuration = 30;
@@ -23,14 +24,6 @@ setInterval(() => {
     }
   }
 }, 15 * 60 * 1000);
-
-// Validation téléphone volontairement PERMISSIVE : on préfère capturer un lead
-// avec un numéro fixe / étranger / légèrement mal formaté que de le rejeter.
-// On exige juste un nombre plausible de chiffres (9 à 15) pour bloquer le junk.
-function isPlausiblePhone(phone: string): boolean {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length >= 9 && digits.length <= 15;
-}
 
 function getClientIp(req: NextRequest): string {
   return (
@@ -115,7 +108,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Le champ téléphone est requis." }, { status: 400 });
   }
 
-  if (!isPlausiblePhone(phone)) {
+  if (!telephonePlausible(phone)) {
     return NextResponse.json(
       { error: "Numéro de téléphone invalide. Vérifiez votre saisie (au moins 9 chiffres)." },
       { status: 400 }

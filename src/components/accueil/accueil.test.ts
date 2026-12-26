@@ -36,7 +36,7 @@ import { Presentoir } from "./Presentoir";
 import { ProAccueil } from "./ProAccueil";
 import { QuestionsAccueil } from "./QuestionsAccueil";
 import { AMBIANCES_ACCUEIL, RealisationsAccueil, realisationsAccueil } from "./RealisationsAccueil";
-import { ANCRES_ACCUEIL, CIBLES_BOUTON_COLLE, DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, TITRE_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type DepuisAccueil } from "./sections";
+import { DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, TITRE_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type DepuisAccueil } from "./sections";
 
 /**
  * L'accueil du site 3.0 (lot B6 ; énoncé, § C.1), réécrit section par section avec les intentions de la mission 16 :
@@ -100,7 +100,7 @@ describe("les neuf sections, dans l'ordre de l'énoncé (§ C.1)", () => {
   });
 
   test("chaque lien vers le simulateur dit d'où il vient, et le simulateur sait le lire", () => {
-    const depuis: DepuisAccueil[] = ["accueil-ouverture", "accueil-colle", "accueil-etapes", "accueil-final", "accueil", "accueil-cuisines"];
+    const depuis: DepuisAccueil[] = ["accueil-ouverture", "accueil-etapes", "accueil-final", "accueil", "accueil-cuisines"];
     for (const d of depuis) {
       assert.equal(lienSimulerAccueil(d), `/simulateur?depuis=${d}`);
       assert.equal(lireDepuis(new URLSearchParams(lienSimulerAccueil(d).split("?")[1]).get("depuis")), d);
@@ -119,15 +119,8 @@ describe("les neuf sections, dans l'ordre de l'énoncé (§ C.1)", () => {
     for (const texte of ["`accueil-cuisines`", "`accueil`", "choix=1", "coverswap.fr/rappel", "## 8. L'accueil (site 3.0, lot B6"]) assert.ok(suivi.includes(texte), texte);
   });
 
-  test("le bouton collé du téléphone : « Simuler ma pièce », masqué pendant une saisie, et ses cibles existent toutes", () => {
-    const page = lire("src/app/page.tsx");
-    assert.match(page, /<BoutonColle mobileSeulement masquerSurSaisie cibles=\{CIBLES_BOUTON_COLLE\}>\s+<Lien href=\{lienSimulerAccueil\("accueil-colle"\)\} plein>\s+Simuler ma pièce/);
-    assert.deepEqual(CIBLES_BOUTON_COLLE, ["ouverture-simuler", "par-ou-commencer", "etapes-simuler", "dernier-appel", "pied-de-page"]);
-    assert.match(rendre(createElement(Ouverture, { choix: choisirOuverture([]) })), /id="ouverture-simuler"/);
-    assert.match(rendre(createElement(ParOuCommencer)), /^<section id="par-ou-commencer"/);
-    assert.match(rendre(createElement(CommentOnTravaille, { idBouton: ANCRES_ACCUEIL.boutonEtapes, preuve: true })), /id="etapes-simuler"/);
-    assert.match(rendre(createElement(DernierAppel)), /id="dernier-appel"/);
-    assert.match(lire("src/components/PiedDePage.tsx"), /<footer id="pied-de-page"/);
+  test("site 4.0 : plus de bouton collé propre à l'accueil, la barre du gabarit le remplace", () => {
+    assert.doesNotMatch(lire("src/app/page.tsx"), /BoutonColle|BarreDuBas/, "une seule barre, celle de layout.tsx");
   });
 });
 
@@ -157,8 +150,9 @@ describe("1. Ouverture", () => {
     // Une action principale, un bouton clair (« Être rappelé », un <button>), comptées par leurs classes.
     assert.equal(boutons(html, "principal"), 1);
     assert.equal(boutons(html, "clair"), 1);
-    assert.match(html, new RegExp(`id="${ANCRES_ACCUEIL.boutonOuverture}"[^>]*><a [^>]*href="/simulateur\\?depuis=accueil-ouverture"[^>]*>Voir ma pièce transformée</a><button type="button" class="`));
-    assert.ok(html.includes(`<button type="button" class="${classesBouton("clair")} w-full sm:w-auto">Être rappelé</button>`));
+    // Site 4.0 : au téléphone, la barre du bas porte ces deux actions ; elles ne s'affichent ici qu'à partir de 768 px.
+    assert.match(html, /<div class="[^"]*max-md:hidden[^"]*"><a [^>]*href="\/simulateur\?depuis=accueil-ouverture"[^>]*>Voir ma pièce transformée<\/a><button type="button" class="/);
+    assert.ok(html.includes(`<button type="button" class="${classesBouton("clair")}">Être rappelé</button>`));
     // Dans le document : le titre et le bouton d'abord (clavier, lecteur d'écran) ; sur téléphone, la photo en haut.
     assert.ok(html.indexOf("<h1") < html.indexOf("<picture>") && html.indexOf("Voir ma pièce transformée") < html.indexOf('role="slider"'));
     assert.match(html, /<figure class="[^"]*max-md:order-first/);
@@ -345,7 +339,7 @@ describe("4. Comment on travaille", () => {
     assert.deepEqual(ETAPES_TRAVAIL.map((e) => e.titre), ["Votre photo", "La simulation", "Les échantillons chez vous", `La pose en ${DUREE_POSE_TEXTE}`]);
     assert.deepEqual(GARANTIES.map((g) => g.titre), ["Sans démontage", "Sans poussière", "Devis gratuit", "Un seul interlocuteur"]);
     assert.ok(GARANTIES[2].texte.includes(DELAI_REPONSE) && DELAI_REPONSE === "sous 48 h");
-    const html = rendre(createElement(CommentOnTravaille, { depuis: "accueil-etapes", idBouton: ANCRES_ACCUEIL.boutonEtapes, preuve: true }));
+    const html = rendre(createElement(CommentOnTravaille, { depuis: "accueil-etapes", preuve: true }));
     assert.equal(compter(html, "<li"), 4);
     ETAPES_TRAVAIL.forEach((e, i) => assert.match(html, new RegExp(`<h3 class="titre-3[^"]*">${i + 1}<!-- -->\\. <!-- -->${e.titre}</h3>|<h3 class="titre-3[^"]*">${i + 1}\\. ${e.titre}</h3>`), e.titre));
     assert.equal(compter(html, "<picture>"), 6, "l'affiche du film (mission 22), quatre étapes et la preuve de finition");
@@ -359,7 +353,7 @@ describe("4. Comment on travaille", () => {
     assert.match(html, /aria-label="Voir en 30 s : Comment ça marche, en 30 secondes"/);
     assert.ok(!html.includes("<video"));
     assert.equal(boutons(html, "principal"), 1);
-    assert.match(html, /id="etapes-simuler"[^>]*><a [^>]*href="\/simulateur\?depuis=accueil-etapes"[^>]*>Simuler ma pièce<\/a>/);
+    assert.match(html, /<a [^>]*href="\/simulateur\?depuis=accueil-etapes"[^>]*>Simuler ma pièce<\/a>/);
     // Sans la preuve (une autre page) : les quatre étapes et le bouton.
     assert.equal(compter(rendre(createElement(CommentOnTravaille, {})), "<picture>"), 5);
     assert.equal(compter(rendre(createElement(CommentOnTravaille, { video: false })), "<picture>"), 4, "sans le film (/comment-ca-marche le pose en tête)");
@@ -709,6 +703,17 @@ describe("« Être rappelé » : une feuille, un vrai formulaire, rien d'envoyé
     assert.match(source, /export function FeuilleRappel\(\{ depuis, ouverte, onFermer, options \}/);
     assert.match(source, /const creneau = choix \?\? options\[0\]\?\.code \?\? null;/, "le premier créneau par défaut, un choix gardé");
     assert.match(source, /import \{ FORMULAIRE_RAPPEL \} from "\.\/FormulaireRappel";/);
+    // Site 4.0, lot 2 : deux champs, un moment déjà choisi, « Rappelez-moi » en noir (le rouge reste à la page).
+    assert.equal(compter(source, "<Champ "), 2);
+    assert.match(source, /<Bouton type="submit" form=\{idFormulaire\} variante="fort" plein [^>]*>\s*Rappelez-moi\s*<\/Bouton>/);
+    // L'usage des données et le consentement restent, dépliables ; la case n'est jamais pré-cochée.
+    assert.match(source, /<details [^\n]*>[\s\S]*<CaseConsentement [\s\S]*<\/details>/);
+    assert.match(source, /const \[consentement, setConsentement\] = useState\(false\);/);
+    // Un numéro incomplet se dit sous son champ, avant tout envoi, avec la règle de la route.
+    assert.match(source, /telephonePlausible\(telephone\)[\s\S]*return;\s*\}\s*setEnvoi\(true\);/);
+    assert.match(lire("src/app/api/contact/route.ts"), /if \(!telephonePlausible\(phone\)\)/);
+    // La confirmation prend le focus (le bouton d'envoi a disparu) et relit le numéro.
+    assert.match(source, /if \(confirmation\) blocConfirmation\.current\?\.focus\(\);/);
     // La route transmet le créneau au CRM, validé comme dans /api/simulation/contact.
     assert.match(lire("src/app/api/contact/route.ts"), /\.\.\.\(estCreneauRappel\(body\.rappelCreneau\) \? \{ rappelCreneau: body\.rappelCreneau \} : \{\}\),/);
   });

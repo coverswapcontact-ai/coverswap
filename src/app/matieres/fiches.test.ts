@@ -210,7 +210,7 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.ok(html.includes("md:aspect-[595/790]"), "l'image entière dès 768 px");
 
     // Une action principale (« Essayer chez moi », en haut et au dernier appel), « La voir en vrai chez moi » à côté.
-    const principaux = [...html.matchAll(new RegExp(`<a class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
+    const principaux = [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
     assert.deepEqual(principaux, [
       [lienEssayer("NF13", DEPUIS_FICHE), "Essayer chez moi"],
       [lienEssayer("NF13", DEPUIS_FICHE), "Essayer chez moi"],

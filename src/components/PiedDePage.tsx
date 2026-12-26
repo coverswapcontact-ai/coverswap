@@ -12,7 +12,8 @@ import { LIENS_PIED } from "@/lib/navigation";
  * menu). Sur l'encre (`ton-encre`) : le texte principal en blanc
  * (18,42:1), les liens et le secondaire en `sur-encre-2` (9,75:1), jamais
  * `encre-2` (2,46:1), le focus en blanc (globals.css), les séparations en blanc
- * à 20 %. Composant serveur.
+ * à 20 %. Sous 768 px, il garde en bas la place de la barre (`BarreDuBas`) : ses derniers liens restent atteignables.
+ * Composant serveur.
  */
 const RESEAUX = [
   { href: ENTREPRISE.reseaux.instagram, libelle: "Instagram" },
@@ -57,7 +58,7 @@ export default function PiedDePage() {
           </ul>
         </nav>
 
-        <div className="flex flex-col gap-x-6 gap-y-1 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[14px] sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-x-6 gap-y-1 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[14px] max-md:pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:flex-row sm:flex-wrap sm:items-center">
           <p className="text-sur-encre-2">&copy; {new Date().getFullYear()} {ENTREPRISE.nom}</p>
           <Link href="/mentions-legales" className={LIEN}>
             Mentions légales

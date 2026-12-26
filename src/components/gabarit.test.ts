@@ -2,17 +2,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { contraste, lireJetons } from "../../scripts/jetons.mjs";
+import { ENTREPRISE } from "@/lib/entreprise";
 import { LIENS_PIED } from "@/lib/navigation";
 import PiedDePage from "./PiedDePage";
-import { ATTRIBUT_FEUILLE_OUVERTE, estChampDeSaisie, masquerPendantSaisie, retenirLeFocus } from "./simulation/saisie";
+import BarreDuBas from "./BarreDuBas";
+import { classesPuce } from "./base/Puce";
+import EnteteSite from "./EnteteSite";
+import { Bouton, classesBouton } from "./simulation/Bouton";
+import { Lien } from "./simulation/Lien";
+import { estChampDeSaisie, retenirLeFocus } from "./simulation/saisie";
 
 /**
- * Site 3.0, lot B5, puis site 4.0, lot 1 — le gabarit : l'en-tête (60 px, blanc, un trait fin, le menu en casse
- * normale, le lien rouge « Simuler ma pièce »), le menu du téléphone, le pied de page en ton encre (liens inchangés,
- * contrastes tenus sur l'encre), le bouton collé qui s'efface pendant une saisie, à l'accueil seulement.
+ * Le gabarit (site 4.0, lot 2) : l'en-tête (60 px, blanc, un trait fin ; « Appeler » et « Menu », rien de rouge), le menu
+ * du téléphone, la barre du bas qui s'efface devant un bouton rouge, un champ ou une saisie, le pied de page en ton
+ * encre (liens inchangés, contrastes tenus), le focus rendu par les feuilles.
  */
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), "src", chemin), "utf8");
@@ -37,15 +44,23 @@ describe("gabarit : l'en-tête", () => {
   test("le menu d'ordinateur et le bouton « Menu » du téléphone basculent à la même largeur (jamais les deux, jamais aucun)", () => {
     assert.match(entete, /<nav aria-label="Menu principal" className="hidden lg:block">/);
     const menu = lire("components/MenuMobile.tsx");
-    const bouton = menu.match(/<button type="button" aria-haspopup="dialog".*?className="([^"]+)"/s)?.[1] ?? "";
-    assert.ok(bouton.split(" ").includes("lg:hidden"), bouton);
-    assert.ok(!/\bmd:hidden\b/.test(bouton), "ancien seuil de 768 px");
+    assert.match(menu, /<button type="button" aria-haspopup="dialog"[^\n]*className=\{`\$\{classesPuce\(\)\} max-sm:px-3\.5! lg:hidden`\}>\s*Menu\s*<\/button>/);
   });
 
-  test("« Simuler ma pièce » : un lien rouge (pas un bouton plein), sur une ligne, vers LIEN_SIMULER (depuis=entete)", () => {
-    const rouge = entete.match(/const LIEN_ROUGE = "([^"]+)"/)?.[1] ?? "";
-    for (const classe of ["text-accent", "font-bold", "whitespace-nowrap", "shrink-0", "min-h-[44px]"]) assert.ok(rouge.split(" ").includes(classe), classe);
-    assert.match(entete, /<Link href=\{LIEN_SIMULER\.href\} className=\{LIEN_ROUGE\}>\s*\{LIEN_SIMULER\.libelle\}/);
+  test("« Appeler » compose le numéro ; à partir de 1 280 px, il s'écrit en entier ; une pilule de 44 px", () => {
+    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(EnteteSite)));
+    const lien = html.match(/<a href="tel:([^"]+)" aria-label="([^"]+)" class="([^"]+)">(.*?)<\/a>/);
+    assert.ok(lien, "pas de lien tel: dans l'en-tête");
+    assert.equal(lien[1], ENTREPRISE.telephoneInternational);
+    // Le nom lu contient le texte vu, à toutes les largeurs (WCAG 2.5.3).
+    assert.ok(lien[2].startsWith("Appeler") && lien[2].includes(ENTREPRISE.telephone), lien[2]);
+    assert.ok(lien[3].startsWith(classesPuce()), lien[3]);
+    assert.equal(lien[4], `<span class="xl:hidden">Appeler</span><span class="hidden xl:inline">${ENTREPRISE.telephone}</span>`);
+  });
+
+  test("un seul rouge par écran : rien de rouge dans l'en-tête hors du logo ; le simulateur est une entrée comme les autres", () => {
+    assert.doesNotMatch(entete.replace(/\/\*\*[\s\S]*?\*\//g, ""), /accent|variante="principal"|<Lien\b/);
+    assert.match(entete, /<Link href=\{LIEN_SIMULER\.href\} className=\{ENTREE_MENU\}>\s*Simulateur\s*<\/Link>/);
     assert.ok(!entete.includes('"/simulateur'), "l'adresse vient de lib/navigation");
   });
 });
@@ -53,15 +68,14 @@ describe("gabarit : l'en-tête", () => {
 describe("gabarit : le menu du téléphone", () => {
   const menu = lire("components/MenuMobile.tsx");
 
-  test("des lignes de 56 px en 19 px, séparées d'un trait fin ; un bouton « Menu » de 44 px", () => {
+  test("des lignes de 56 px en 19 px, séparées d'un trait fin ; « Menu » est une pilule de 44 px", () => {
     const lien = menu.match(/const LIEN = "([^"]+)"/)?.[1] ?? "";
     for (const classe of ["text-[19px]", "border-trait", "text-encre", "min-h-[56px]"]) assert.ok(lien.split(" ").includes(classe), classe);
     assert.match(menu, /<ul className="border-t border-trait">/);
-    const bouton = menu.match(/<button type="button" aria-haspopup="dialog".*?className="([^"]+)"/s)?.[1] ?? "";
-    for (const classe of ["text-[16px]", "min-h-[44px]", "min-w-[44px]"]) assert.ok(bouton.split(" ").includes(classe), classe);
+    assert.match(classesPuce(), /(^| )min-h-\[44px\]( |$)/);
   });
 
-  test("le bouton principal « Simuler ma pièce » au pied de la feuille, qui ferme la feuille avant de naviguer", () => {
+  test("le bouton principal « Simuler ma cuisine » au pied de la feuille, qui ferme la feuille avant de naviguer", () => {
     assert.match(menu, /pied=\{\s*<Lien href=\{LIEN_SIMULER\.href\} onClick=\{aller\(LIEN_SIMULER\.href\)\} plein>\s*\{LIEN_SIMULER\.libelle\}\s*<\/Lien>/);
   });
 });
@@ -70,8 +84,9 @@ describe("gabarit : le pied de page en ton encre", () => {
   const source = lire("components/PiedDePage.tsx");
   const html = renderToStaticMarkup(createElement(PiedDePage));
 
-  test("un bloc encre (ton-encre : focus au blanc), sans autre fond, toujours id=pied-de-page (cible du bouton collé)", () => {
+  test("un bloc encre (ton-encre : focus au blanc), sans autre fond, la place de la barre du bas gardée sous ses derniers liens au téléphone", () => {
     assert.match(html, /^<footer id="pied-de-page" class="ton-encre bg-encre [^"]*text-fond/);
+    assert.match(html, /max-md:pb-\[calc\(7\.5rem\+env\(safe-area-inset-bottom\)\)\]/);
     assert.doesNotMatch(html, /class="[^"]*(?:\bpapier\b|\bbg-fond-2\b|\bbg-fond\b)/);
   });
 
@@ -126,33 +141,53 @@ describe("gabarit : une feuille fermée rend le focus (relecture des lots B et C
   });
 });
 
-describe("gabarit : le bouton collé s'efface pendant une saisie (accueil seulement)", () => {
+describe("gabarit : la barre du bas", () => {
+  const source = lire("components/BarreDuBas.tsx");
+  const html = renderToStaticMarkup(createElement(BarreDuBas));
+
+  test("« Être rappelé » en clair, puis « Simuler ma cuisine » en rouge, qui disent d'où ils viennent (depuis=barre) ; sous 768 px seulement", () => {
+    assert.match(html, /^<section aria-label="[^"]+" class="fixed inset-x-0 bottom-0 [^"]*\bmd:hidden\b/);
+    assert.ok(html.includes(`<button type="button" class="${classesBouton("clair")} `), "Être rappelé en clair");
+    assert.match(html, />Être rappelé<\/button><a [^>]*href="\/simulateur\?projet=cuisine&amp;depuis=barre"[^>]*>Simuler ma cuisine<\/a>/);
+    assert.ok(html.includes(`class="${classesBouton("principal")} `));
+    assert.match(source, /<FormulaireRappel depuis="barre"/);
+  });
+
+  test("montée une fois, dans le gabarit : ni dans le simulateur, ni dans l'espace client, ni sur la désinscription", () => {
+    assert.match(lire("app/layout.tsx"), /<HorsEspaceClient>\s*<PiedDePage \/>[\s\S]*?<HorsSimulateur>\s*<BarreDuBas \/>\s*<\/HorsSimulateur>\s*<\/HorsEspaceClient>/);
+  });
+
+  test("un seul rouge par écran : chaque bouton rouge d'une page se signale, la barre s'efface quand il est visible", () => {
+    const principal = renderToStaticMarkup(createElement(Lien, { href: "/simulateur" } as Parameters<typeof Lien>[0], "Simuler"));
+    assert.match(principal, / data-principal=""/);
+    assert.match(renderToStaticMarkup(createElement(Bouton, { type: "submit" } as Parameters<typeof Bouton>[0], "Envoyer")), / data-principal=""/);
+    for (const variante of ["fort", "clair", "sur-encre", "discret"] as const) assert.doesNotMatch(renderToStaticMarkup(createElement(Lien, { href: "/", variante } as Parameters<typeof Lien>[0], "x")), /data-principal/, variante);
+    assert.match(source, /const ACTIONS = "\[data-principal\]";/);
+    // Avant le JavaScript : l'ouverture ou un formulaire a son bouton rouge, la barre attend.
+    assert.match(html, /\[body:has\(main_:is\(section:first-of-type,form\)_\[data-principal\]\)_&amp;\]:invisible/);
+  });
+
+  test("un bouton de page qui double la barre ne s'affiche qu'à partir de 768 px, et ne l'efface pas", () => {
+    const double = renderToStaticMarkup(createElement(Lien, { href: "/simulateur", doubleBarre: true } as Parameters<typeof Lien>[0], "Simuler"));
+    assert.match(double, /class="[^"]* max-md:hidden"/);
+    assert.doesNotMatch(double, /data-principal|doubleBarre/i);
+  });
+
+  test("jamais sur un champ ni sur le bouton d'un formulaire : formulaires et champs suivis à sa hauteur, saisie comprise", () => {
+    assert.match(source, /const CHAMPS = "form, input, select, textarea";/);
+    assert.match(source, /new IntersectionObserver\(constater, \{ rootMargin: HAUTEUR_DE_LA_BARRE \}\)/);
+    assert.match(source, /addEventListener\("focusin", relire\)/);
+    assert.match(source, /addEventListener\("focusout", relire\)/);
+    // Le champ d'une feuille ne compte pas : masquée à la fermeture, la barre ne pourrait pas reprendre le focus.
+    assert.match(source, /estChampDeSaisie\([^)]*\) && !!document\.getElementById\("main-content"\)\?\.contains\(document\.activeElement\)/);
+  });
+
   test("un champ où l'on tape : texte, téléphone, e-mail, zone de texte, liste, élément éditable", () => {
     for (const el of [{ tagName: "INPUT" }, { tagName: "INPUT", type: "tel" }, { tagName: "input", type: "email" }, { tagName: "INPUT", type: "number" }, { tagName: "TEXTAREA" }, { tagName: "SELECT" }, { tagName: "DIV", isContentEditable: true }]) assert.equal(estChampDeSaisie(el), true, JSON.stringify(el));
     for (const el of [null, undefined, { tagName: "BODY" }, { tagName: "A" }, { tagName: "BUTTON" }, { tagName: "INPUT", type: "checkbox" }, { tagName: "INPUT", type: "radio" }, { tagName: "INPUT", type: "submit" }, { tagName: "INPUT", type: "range" }, { tagName: "INPUT", type: "file" }]) assert.equal(estChampDeSaisie(el), false, JSON.stringify(el));
   });
 
-  test("masqué pendant une saisie ou tant qu'une feuille est ouverte, visible sinon", () => {
-    assert.equal(masquerPendantSaisie(false, { tagName: "BODY" }), false);
-    assert.equal(masquerPendantSaisie(true, { tagName: "BODY" }), true);
-    assert.equal(masquerPendantSaisie(false, { tagName: "INPUT", type: "tel" }), true);
-  });
-
-  test("les feuilles et les pleins écrans modaux posent l'attribut sur <html>, le bouton l'observe", () => {
-    assert.equal(ATTRIBUT_FEUILLE_OUVERTE, "data-feuille-ouverte");
-    const feuille = lire("components/simulation/Feuille.tsx");
-    assert.match(feuille, /html\.setAttribute\(ATTRIBUT_FEUILLE_OUVERTE, ""\)/);
-    assert.match(feuille, /restaurer = \(\) => \{\s*html\.removeAttribute\(ATTRIBUT_FEUILLE_OUVERTE\);/);
-    const bouton = lire("components/simulation/BoutonColle.tsx");
-    assert.match(bouton, /masquerSurSaisie = false/);
-    assert.match(bouton, /addEventListener\("focusin", relire\)/);
-    assert.match(bouton, /addEventListener\("focusout", relire\)/);
-    assert.match(bouton, /attributeFilter: \[ATTRIBUT_FEUILLE_OUVERTE\]/);
-    assert.match(bouton, /if \(cibleVisible \|\| enSaisie\) return null;/);
-  });
-
-  test("l'accueil le demande ; le simulateur a sa propre barre d'action, jamais ce bouton", () => {
-    assert.match(lire("app/page.tsx"), /<BoutonColle mobileSeulement masquerSurSaisie cibles=\{CIBLES_BOUTON_COLLE\}>/);
-    for (const f of ["Simulateur.tsx", "EcranPiece.tsx", "EcranTeinte.tsx", "EcranGeneration.tsx", "EcranResultat.tsx", "Cadre.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /BoutonColle/, f);
+  test("le simulateur a sa propre barre d'action : jamais celle du site", () => {
+    for (const f of ["Simulateur.tsx", "EcranPiece.tsx", "EcranTeinte.tsx", "EcranGeneration.tsx", "EcranResultat.tsx", "Cadre.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /BarreDuBas/, f);
   });
 });

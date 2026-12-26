@@ -223,10 +223,10 @@ describe("composants et pages (hors espace client) : plus rien du thème sombre"
 
 describe("le rouge réservé aux actions", () => {
   /**
-   * Le rouge s'écrit dans ces fichiers seulement : les boutons, le lien « Simuler » de l'en-tête et la marque.
+   * Le rouge s'écrit dans ces fichiers seulement : les boutons et la marque (site 4.0, lot 2 : plus l'en-tête).
    * Lot C6 : l'espace client y entre ; ses boutons principaux prennent `TEINTE_PRINCIPALE` de `Bouton.tsx` (aucun fichier de plus).
    */
-  const PERMIS = ["components/simulation/Bouton.tsx", "components/EnteteSite.tsx", "components/Logo.tsx"];
+  const PERMIS = ["components/simulation/Bouton.tsx", "components/Logo.tsx"];
   /** Une classe Tailwind au rouge (`bg-accent`, `hover:text-accent-survol`, `ring-accent/40`…), sa variable CSS ou sa valeur. */
   const ROUGE = /(?<![\w-])(?:bg|text|border(?:-[trblxy])?|ring|outline|fill|stroke|decoration|from|via|to|shadow|divide|caret|placeholder)-accent(?![\w])|--color-accent|#B3261E|#8F1E18/i;
   const SOURCES = [...fichiers(SRC, ".tsx"), ...fichiers(SRC, ".ts")].filter((f) => !/\.test\.tsx?$/.test(f));
@@ -248,12 +248,9 @@ describe("le rouge réservé aux actions", () => {
     for (const non of ["accent-[var(--color-encre)]", '"mur-accent"', "text-alerte-texte", "bg-alerte-fond", "border-alerte-texte/40", "une couleur d'accent"]) assert.doesNotMatch(non, ROUGE, non);
   });
 
-  test("le rouge des fichiers permis : le bouton principal, le lien « Simuler », la marque", () => {
+  test("le rouge des fichiers permis : le bouton principal et la marque", () => {
     assert.match(lire(join(SRC, "components", "simulation", "Bouton.tsx")), /TEINTE_PRINCIPALE = "bg-accent text-blanc hover:bg-accent-survol/);
-    const entete = lire(join(SRC, "components", "EnteteSite.tsx"));
-    assert.match(entete, /const LIEN_ROUGE = "[^"]*\btext-accent\b[^"]*\bhover:text-accent-survol\b/);
-    assert.match(entete, /<Link href=\{LIEN_SIMULER\.href\} className=\{LIEN_ROUGE\}>/);
-    assert.doesNotMatch(entete, /bg-accent/, "l'en-tête n'a pas de bouton rouge plein (le principal est celui de la page)");
+    assert.match(lire(join(SRC, "components", "Logo.tsx")), /\btext-accent\b/);
   });
 
   test("les erreurs passent au brun (alerte-*) : les anciens jetons ont disparu, le contraste tient 4,5:1", () => {

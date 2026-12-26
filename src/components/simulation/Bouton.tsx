@@ -10,7 +10,8 @@ import { useId, type ReactNode } from "react";
  *  - `clair` : la surface grise (le blanc sur une carte), pour tout le reste ;
  *  - `sur-encre` : le clair, posé sur un bloc noir ;
  *  - `discret` : le lien souligné.
- * Ce fichier est, avec l'en-tête et le logo, le seul endroit où le rouge s'écrit (theme.test.ts).
+ * Ce fichier est, avec le logo, le seul endroit où le rouge s'écrit (theme.test.ts). `data-principal` : la barre du bas
+ * s'efface quand un bouton rouge de la page est à l'écran (`BarreDuBas`).
  */
 export type ProprietesBouton = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
   variante?: VarianteBouton;
@@ -54,7 +55,7 @@ export function Bouton({ variante = "principal", occupe = false, libelleOccupe, 
   const desactive = occupe || !!raisonDesactive;
   return (
     <div className={plein ? "w-full" : "inline-flex flex-col"}>
-      <button type={type} {...props} disabled={desactive} aria-busy={occupe || undefined} aria-describedby={raisonDesactive ? idRaison : props["aria-describedby"]} className={`${classesBouton(variante, plein)} ${className ?? ""}`}>
+      <button type={type} {...props} data-principal={variante === "principal" ? "" : undefined} disabled={desactive} aria-busy={occupe || undefined} aria-describedby={raisonDesactive ? idRaison : props["aria-describedby"]} className={`${classesBouton(variante, plein)} ${className ?? ""}`}>
         {occupe ? (libelleOccupe ?? "Un instant…") : children}
       </button>
       {raisonDesactive ? (

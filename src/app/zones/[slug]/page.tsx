@@ -117,7 +117,9 @@ export default async function ZonePage({
             adhésif Cover Styl&apos;&nbsp;: pose en {DUREE_POSE}, {NB_REFERENCES} références au catalogue, garanti {GARANTIE}.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
+            <Lien href="/simulateur?projet=cuisine" doubleBarre>
+              Simuler ma cuisine
+            </Lien>
             <Lien href="/contact" variante="clair">
               Devis gratuit {DELAI_REPONSE}
             </Lien>

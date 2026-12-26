@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { classesPuce } from "@/components/base/Puce";
 import { apresHistorique, entrerFeuille } from "./historique-feuilles";
-import { ATTRIBUT_FEUILLE_OUVERTE, retenirLeFocus } from "./saisie";
+import { retenirLeFocus } from "./saisie";
 
 /**
  * La feuille qui monte du bas (site 4.0) : un choix court, un formulaire de deux champs, le menu, le catalogue. Sur
@@ -20,7 +20,7 @@ import { ATTRIBUT_FEUILLE_OUVERTE, retenirLeFocus } from "./saisie";
  *    de page, ni sur iOS où `overflow: hidden` ne suffit pas) ; la barre de défilement d'ordinateur est compensée ; une
  *    seule feuille verrouille, la dernière fermée libère ;
  *  - clavier ouvert, elle se pose juste au-dessus de lui (`visualViewport`) : le bouton du `pied` reste sous le pouce ;
- *  - z-index au-dessus de tout ce que le site pose (en-tête 50, bouton collé 40).
+ *  - z-index au-dessus de tout ce que le site pose (en-tête 50, barre du bas 40).
  */
 
 export const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
@@ -70,16 +70,11 @@ export function useLiensDeFeuille(ouverte: boolean, fermer: () => void) {
 let verrous = 0;
 let restaurer: (() => void) | null = null;
 
-/**
- * Verrouille la page derrière un panneau (feuille, plein écran modal) ; chaque appel est rendu par `liberer()`.
- * Tant qu'un panneau est ouvert, `<html>` porte `data-feuille-ouverte` (site 3.0, lot B5) : le bouton collé de
- * l'accueil (`BoutonColle masquerSurSaisie`) s'efface pendant ce temps.
- */
+/** Verrouille la page derrière un panneau (feuille, plein écran modal) ; chaque appel est rendu par `liberer()`. */
 export function verrouillerLaPage() {
   verrous++;
   if (verrous > 1) return;
   const html = document.documentElement;
-  html.setAttribute(ATTRIBUT_FEUILLE_OUVERTE, "");
   const body = document.body;
   const scrollY = window.scrollY;
   const barre = window.innerWidth - html.clientWidth;
@@ -92,7 +87,6 @@ export function verrouillerLaPage() {
   body.style.overflow = "hidden";
   if (barre > 0) body.style.paddingRight = `${barre}px`;
   restaurer = () => {
-    html.removeAttribute(ATTRIBUT_FEUILLE_OUVERTE);
     body.style.position = avant.position;
     body.style.top = avant.top;
     body.style.left = avant.left;
@@ -238,14 +232,14 @@ export function Feuille({ ouverte, onFermer, titre, sousTitre, children, pied, l
         }}
       >
         <span aria-hidden className="mx-auto mt-3 block h-1 w-10 shrink-0 rounded-full bg-sur-encre-2 md:hidden" />
-        <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-3 pb-3 md:px-6 md:pt-6">
-          <div className="min-w-0 pt-2">
-            <h2 className="titre-2">{titre}</h2>
-            {sousTitre ? <div className="texte-2 mt-1.5">{sousTitre}</div> : null}
+        <div className="shrink-0 px-5 pt-3 pb-3 md:px-6 md:pt-6">
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="titre-2 min-w-0 pt-2">{titre}</h2>
+            <button type="button" onClick={onFermer} className={classesPuce()}>
+              {libelleFermer}
+            </button>
           </div>
-          <button type="button" onClick={onFermer} className={classesPuce()}>
-            {libelleFermer}
-          </button>
+          {sousTitre ? <div className="texte-2 mt-1.5">{sousTitre}</div> : null}
         </div>
         {entete ? <div className="shrink-0 px-5 pb-3 md:px-6">{entete}</div> : null}
         <div ref={defilement} className={cx("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 md:px-6", pied ? "pb-4" : "pb-[calc(1.5rem+env(safe-area-inset-bottom))]")}>

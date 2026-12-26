@@ -2152,6 +2152,36 @@ pastille « 497 matières », les teintes par prestation. Honnêteté, prix, ré
 - Espaces insécables devant « : ; ? » : corrigées là où une capture montrait un signe seul en début de ligne, pas partout.
 - Non vérifiable ici : le clavier réel d'un iPhone au-dessus d'une feuille.
 
+## Site 4.0, lot 2 : gabarit, barre du bas, « Être rappelé » (26/12/2026)
+
+**Fait**
+- En-tête : le logo, « Appeler » (`tel:`), « Menu ». Le lien rouge est parti ; sur ordinateur, « Simulateur » est la première entrée et
+  le numéro s'écrit en entier dès 1 280 px.
+- Barre du bas (`components/BarreDuBas.tsx`), sous 768 px, sur tout le site hors simulateur, espace client et désinscription. Elle
+  s'efface devant un bouton rouge de la page, un formulaire, un champ ou une saisie. Elle remplace le bouton collé de l'accueil.
+- « Être rappelé » : deux champs, un moment déjà choisi, « Rappelez-moi », puis « C'est noté » avec le numéro relu.
+- `Feuille` : le sous-titre prend toute la largeur (il se serrait à gauche de « Fermer »).
+
+**Décisions**
+1. Un seul rouge par écran, tenu par le code : `Bouton` et `Lien` en `principal` se signalent (`data-principal`), la barre leur laisse
+   la place. Un bouton d'ouverture qui double la barre prend `doubleBarre` (accueil, Comment ça marche, zones, villes, guides).
+2. Créneaux : les trois du circuit (« Ce soir 18 h », « Demain 10 h », « Demain 18 h » ; lundi le week-end). Le CRM ignore tout autre code :
+   « dès que possible », « ce matin », « cet après-midi » demandent d'abord un ajout côté CRM (`rappelDuCreneau`), puis `lib/rappel.ts`.
+3. Origine : `depuis=barre` pour la demande et pour le simulateur. `depuis` est un texte libre côté CRM : rien à y ajouter. Le reste de
+   l'envoi (route, `formulaire`, source, consentement, anti-robot, événements) est celui d'avant.
+4. « Rappelez-moi » est noir, comme dans la maquette.
+5. L'usage des données et la case des e-mails (jamais cochée) se déplient sous les champs ; « jamais vendu » reste sous le bouton.
+6. La règle du numéro (9 à 15 chiffres) est partagée par la feuille et la route (`lib/telephone.ts`).
+
+**Tests** : 613 avant, 617 après. Retirés avec ce qu'ils décrivaient : le lien rouge de l'en-tête, le bouton collé de l'accueil et ses
+cibles, la réserve `RESERVE_BOUTON_COLLE_MOBILE`, l'attribut `data-feuille-ouverte` (une feuille recouvre la barre). Ajoutés : la barre,
+« Appeler », le rouge absent de l'en-tête (le test du rouge ne le permet plus), les deux champs et la confirmation, le numéro plausible.
+
+**À reprendre**
+- « Simuler ma cuisine » s'affiche aussi sur les pages salle de bain, meubles et pro (énoncé § 4) : à revoir au lot 6 si besoin.
+- Un « : » (page Zones, « sur devis : la simulation ») et un « ; » (CGV, article 12) commencent une ligne à 390 px : espace insécable à poser.
+- Vérifié avec le moteur d'Edge, pas sur un iPhone : la barre au-dessus de l'indicateur d'accueil et le clavier réel restent à regarder.
+
 ## Site 4.0, lot 4 : le simulateur (26/12/2026)
 
 **Fait**

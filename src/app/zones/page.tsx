@@ -42,8 +42,10 @@ export default function ZonesIndexPage() {
             Basés à Pérols, nous intervenons en priorité sur l&apos;agglomération de Montpellier et tout l&apos;Hérault, ainsi
             qu&apos;à Nancy et dans le Grand Nancy. Partout ailleurs en France, chaque demande est étudiée sur devis.
           </p>
-          <div className="mt-8">
-            <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
+          <div className="mt-8 max-md:hidden">
+            <Lien href="/simulateur?projet=cuisine" doubleBarre>
+              Simuler ma cuisine
+            </Lien>
           </div>
         </div>
       </section>

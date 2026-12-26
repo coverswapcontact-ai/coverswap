@@ -5,13 +5,11 @@ import { classesBouton, type VarianteBouton } from "@/components/simulation/Bout
 import { creneauxRappel, type OptionRappel } from "@/lib/rappel";
 
 /**
- * « Être rappelé » (site 3.0, lot B6) : le second bouton de l'ouverture (et du dernier appel, en `sur-encre`), qui
- * ouvre une feuille (`FeuilleRappel` : prénom, téléphone, un créneau, le consentement, le captcha au premier geste).
+ * « Être rappelé » : le bouton de la barre du bas (`BarreDuBas`), des ouvertures et des derniers appels (`sur-encre`).
+ * Il ouvre une feuille (`FeuilleRappel` : prénom, téléphone, un moment).
  *
- * Lot F7 : ce composant n'est plus que le bouton. La feuille, son formulaire et le captcha (`Turnstile`) sont chargés au
- * premier geste vers le bouton — survol, focus, toucher, au plus tard le clic — et non plus avec la page : sur
- * l'accueil, une prestation, `/pro` et « Comment ça marche », leur JavaScript ne part plus au démarrage. Le rendu du
- * bouton ne change pas ; la feuille s'ouvre au clic comme avant (sur un réseau lent, le temps de recevoir son code).
+ * Lot F7 : ce composant n'est que le bouton. La feuille, son formulaire et le captcha (`Turnstile`) sont chargés au
+ * premier geste vers lui — survol, focus, toucher, au plus tard le clic — et non avec la page.
  */
 export const FORMULAIRE_RAPPEL = "coverswap.fr/rappel";
 
