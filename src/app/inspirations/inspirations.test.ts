@@ -80,7 +80,7 @@ describe("/inspirations : la page rendue", () => {
     assert.equal(cartes.length, 52);
     assert.equal(cartesInspirations().length, 52, "chaque image est préparée");
     for (const c of cartes) assert.match(c, /^<li id="[a-z0-9-]+" data-inspiration="" data-piece="[a-z-]+" data-teintes="[a-z- ]+"/);
-    assert.equal(compter(html, "<h2"), 52);
+    assert.equal(compter(html, "<h2"), 52 + 1, "un titre par carte, et celui du dernier appel");
     assert.match(html, /<ul class="sm:columns-2 sm:gap-x-6 lg:columns-3">/);
     for (const { ambiance } of cuisinesAccueil()) assert.ok(html.includes(`<li id="${ambiance.id}"`), `l'ancre de l'accueil #${ambiance.id}`);
   });
@@ -93,7 +93,8 @@ describe("/inspirations : la page rendue", () => {
     for (const c of cartes) assert.equal(compter(c, ">Ambiance</span>") + compter(c, ">Ambiance · avant / après</span>"), 1);
     assert.equal(compter(html, ">Ambiance · avant / après</span>"), 41, "un curseur par paire");
     assert.equal(compter(html, 'role="slider"'), 41);
-    assert.equal(compter(html, ">Ambiance</span>"), 11 + 1, "les photos seules et l'étiquette de tête");
+    assert.equal(compter(html, ">Ambiance</span>"), 11, "les photos seules");
+    assert.ok(html.indexOf("Des images d&#x27;ambiance, pas des chantiers.") < html.indexOf("data-inspiration="), "dit avant la première image (site 4.0, lot 6 : une phrase, plus l'étiquette de tête)");
     // Un avant n'est montré que dans le curseur de ses « après » : autant d'images que de paires qui le portent.
     for (const avant of new Set(paires.map((a) => a.avant!))) {
       const nb = paires.filter((a) => a.avant === avant).length;
@@ -120,14 +121,14 @@ describe("/inspirations : la page rendue", () => {
     }
   });
 
-  test("relecture des lots B et C : une action principale, « Simuler ma pièce » depuis=inspirations, après la grille ; « Voir les matières » en clair", async () => {
+  test("une action principale, « Simuler ma pièce » depuis=inspirations, à l'ouverture (dès 768 px) et après la grille ; « Voir les matières » sur l'encre", async () => {
     const html = await rendre();
     const echapper = (t: string) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-    const boutons = (variante: "principal" | "clair") => [...html.matchAll(new RegExp(`<a[^>]* class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
-    assert.deepEqual(boutons("principal"), [["/simulateur?depuis=inspirations", "Simuler ma pièce"]]);
+    const boutons = (variante: "principal" | "sur-encre") => [...html.matchAll(new RegExp(`<a[^>]* class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
+    assert.deepEqual(boutons("principal"), [["/simulateur?depuis=inspirations", "Simuler ma pièce"], ["/simulateur?depuis=inspirations", "Simuler ma pièce"]]);
     assert.equal(lireDepuis(new URLSearchParams(boutons("principal")[0][0].split("?")[1]).get("depuis")), "inspirations");
-    assert.deepEqual(boutons("clair"), [["/matieres", "Voir les matières"]]);
-    assert.ok(html.indexOf('href="/simulateur?depuis=inspirations"') > html.lastIndexOf("data-inspiration="), "après la grille");
+    assert.deepEqual(boutons("sur-encre"), [["/matieres", "Voir les matières"]]);
+    assert.ok(html.lastIndexOf('href="/simulateur?depuis=inspirations"') > html.lastIndexOf("data-inspiration="), "après la grille");
   });
 
   test("une seule image prioritaire, la première carte (une photo seule) ; les paires jamais ; rien d'autre au premier chargement", async () => {
@@ -152,6 +153,6 @@ describe("/inspirations : la page rendue", () => {
     for (const f of ["app/inspirations/page.tsx", "app/inspirations/_components/FiltresInspirations.tsx", "app/inspirations/_components/ordre.ts"]) assert.doesNotMatch(lire(f), /"use client"/, f);
     assert.doesNotMatch(lire("app/inspirations/page.tsx"), /PhotoAmbiance|LegendeMatieres/);
     // L'accueil mène aux ambiances par un lien de page (l'ancre `:target` passe la suite), jamais par `Link`.
-    assert.match(lire("components/accueil/Preuve.tsx"), /<a href=\{href\} className="group block">/);
+    assert.match(lire("components/ambiances/VueBandeau.tsx"), /<a href=\{href\} className="group block">/);
   });
 });

@@ -183,7 +183,8 @@ Une `Feuille` : les cinq entrées et le contact, une ligne de 56 px chacune, pui
 ### La barre du bas — `BarreDuBas.tsx` (client)
 
 Sous 768 px : « Être rappelé » (clair) et « Simuler ma cuisine » (rouge), `depuis=barre`. Montée une fois, dans
-`layout.tsx` : **ne pas en remettre une dans une page**. Elle s'efface toute seule :
+`layout.tsx` : **ne pas en remettre une dans une page**. Le bouton rouge suit la page quand elle ne parle pas de cuisine
+(`ACTIONS_DES_PAGES`, par exemple « Simuler mes meubles »). Elle s'efface toute seule :
 
 | Quand | Comment |
 |---|---|
@@ -254,6 +255,46 @@ l'ordre de `SECTIONS_ACCUEIL` ; la moitié de ce qu'il y avait. Captures : `docs
 `icone-64.png` (le losange seul), les cinq `images/partage/partage-*.jpg` et `og-image.jpg` (l'adresse d'avant, que de
 vieux partages citent). `npm run og` recompose les 33 avant / après. Rien de payant ; à relancer après un changement de jeton.
 
+## Les pages de lecture
+
+Site 4.0, lot 6 : `/realisations`, `/inspirations`, `/comment-ca-marche`, `/prestations/<slug>`, `/pro`, `/zones`, les pages
+de ville, les guides, `/contact`, les pages légales, la 404 et la désinscription. Un seul gabarit : une ouverture, du blanc,
+des bandeaux, des listes, un dernier appel noir. Captures : `docs/captures/site-4-0/<page>-390.jpg` et `-1440.jpg`.
+
+**Les briques**
+
+| Composant | Ce qu'il fait |
+|---|---|
+| `OuverturePage` | le fil d'Ariane, le `h1`, une phrase, « Simuler… » en rouge et « Être rappelé » **dès 768 px** (au téléphone, la barre du bas les porte) ; `media` : une image à droite dès 1 024 px |
+| `AppelFinal` | le dernier écran, en encre : le bouton rouge, « Être rappelé », un lien de plus au besoin |
+| `ambiances/VueBandeau` | l'avant / après en deux moitiés de l'accueil et son titre, d'un seul lien ; `Moities` seul dans les cartes |
+| `BandeauCuisines` | « La même cuisine, avant et après » : les six cuisines de l'accueil, dites « Ambiance », pour les pages de ville |
+| `ambiances/CarteAmbiance` | l'image d'abord, le titre dessous, les matières, le lien. `bandeau` : deux moitiés au lieu du curseur |
+| `BlocsPrestation` | étapes, surfaces, atouts, questions repliées, villes : du texte sur du blanc, sans carte ni filet de couleur ; `BandeauMatieres` : les échantillons |
+
+**Les règles**
+
+- **Un bandeau plutôt qu'une pile** : cas, lieux, matières et avant / après défilent au doigt. Jamais de curseur dans un
+  bandeau (le doigt sert à faire défiler) : le curseur reste à l'ouverture et dans la grille de `/inspirations`.
+- **Un seul rouge à la fois**, et la barre du bas dit l'action de la page (`ACTIONS_DES_PAGES`) : « Simuler ma pièce » (salle
+  de bain), « Simuler mes meubles », « Demander un devis » (vitrages vers `/contact`, `/pro` vers son formulaire).
+- **Une image d'ambiance est dite telle deux fois** : l'étiquette sur l'image, « Des images d'ambiance, pas des chantiers »
+  dans la phrase d'introduction. Les vrais chantiers passent toujours devant, dans leur propre section.
+- Un prix n'est jamais au mètre ; un montant est une « estimation » (`ESTIMATIONS`).
+
+| Page | Ce qui lui est propre |
+|---|---|
+| `/prestations/<slug>` (`ContenuPrestation`) | l'ouverture est le curseur de la pièce : une réalisation publiée si elle a ses deux photos, sinon la paire d'ambiance, seul couple prioritaire. Au téléphone l'image vient avant le titre et le bouton rouge est au premier écran. Les cas (`cas-prestations.ts`), les matières, les textes, le prix (« Demander un devis » en clair), les villes, les questions. Vitrages : aucune image d'ambiance, « Demander un devis » |
+| `/pro` | la même ouverture (`vue.ts`), les lieux en un bandeau, trois arguments, le formulaire (inchangé), le détail. Aucun lien vers le simulateur |
+| `/realisations` | « Ce que ça donne ». Les réalisations publiées en grille ; sinon une phrase qui le dit et renvoie à Instagram, puis les quatre paires d'ambiance (`paires.ts`) : jamais une section vide ni une promesse. Avis s'il y en a, les cinq pièces |
+| `/comment-ca-marche` | le film derrière la photo de pose (son affiche d'origine, à l'ancien style, ne sert plus qu'au balisage), les quatre étapes au doigt, puis le déroulé, ce qui reste en place, l'entretien, le budget, les objections et les questions repliées, le devis, les guides en liste. Ancres inchangées |
+| `/inspirations` | les 52 ambiances, une grille dense (1, 2, 3 colonnes), les pièces mêlées (`ordreInspirations`), filtres et « Voir toutes les ambiances » sans JavaScript ; une ambiance visée par `#<id>` se montre toujours |
+| `/zones` | une ligne par ville (code postal, distance ; l'habitat dès 640 px), les grandes villes en pilules |
+| `/zones/<slug>`, `/renovation-cuisine/<ville>` | le `h1` garde tous ses mots (la seconde moitié en plus petit). Les vrais chantiers de la ville s'il y en a, le bandeau, puis ce qui la distingue : présentation, quartiers, habitat, questions |
+| `/blog/<slug>` | l'image du guide (curseur, photo utile ou photo de fond), une colonne de lecture de 768 px ; dès 1 024 px, l'action suit la lecture dans la colonne de droite, sous l'article avant. Le texte n'a pas changé. Espaces insécables par `insecables` |
+| `/contact` | le numéro et « Être rappelé » en deux boutons clairs, le formulaire tout de suite après ; le rouge est « Envoyer ma demande » |
+| pages légales, 404, désinscription | le même titre, une colonne ; la 404 propose « Simuler ma cuisine », l'accueil et les pages du menu |
+
 ---
 
 **À partir d'ici, le document décrit encore le site 3.0, page par page.** La mécanique (données, ordre des preuves, règles de
@@ -267,151 +308,6 @@ guides) mène à la fiche de chacune de ses matières — les cartels sont des l
 cartels, à sa prestation : « La prestation : Covering cuisine » (`LiensAmbiance`, lien de 44 px ; le professionnel à
 `/pro` ; les murs n'ont pas de page de prestation : rien, relecture D, E, F), omis sur la page de cette prestation. Même ligne sous les ambiances « Vue dans »
 d'une fiche. Les cartels des ouvertures (prestations, `/pro`, comptoir de l'accueil, guide) sont aussi des liens.
-
-## Les pages de prestation
-
-Lot C1, `src/components/ContenuPrestation.tsx`, données `src/data/cas-prestations.ts` (énoncé, § C.2). Captures de
-référence : `docs/captures/site-3-0/prestation-cuisine-390.jpg` et `prestation-cuisine-1440.jpg`. La page porte la
-teinte de sa prestation (`styleTeinte`) : le trait devant le surtitre, les filets des cas et des villes, le filet des
-cartels et des échantillons, la bande de matière de la teinte (RM20, M6, NH12) après les cas. Les « autres
-prestations » portent chacune la leur. Vitrages : aucune teinte, ni image, ni cas, ni vedettes (page inchangée).
-
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Ouverture | papier | téléphone : l'image, la légende, le titre, les boutons, l'accroche, les cartels ; dès 1 024 px, le texte à gauche (5/12) et l'image à droite (7/12), les cartels sous l'image |
-| 2. Les cas | papier-2 | « Nos chantiers » (réalisations publiées de la pièce) d'abord, puis l'étiquette « Ambiance » et les cas en colonnes (1, 2 puis 3), séparés par un filet à la teinte |
-| — bande | la teinte | |
-| 3. Les matières | papier | 8 échantillons (`Echantillon`, filet à la teinte), « Voir les 497 matières » |
-| 4. Présentation, surfaces | papier-2 | les textes de `data/prestations.ts`, cartes des surfaces et des atouts |
-| 5. Déroulement | papier | |
-| 6. Prix | papier-2 | site 4.0, lot 3 : « Votre budget », une estimation (cuisine, meubles) ou « sur devis », « Estimer sur ma photo » |
-| 7. Villes | papier | huit villes, de la plus proche, entre filets |
-| 8. Questions | papier-2 | |
-| 9. Autres prestations | papier | pastilles à la teinte de chacune |
-| 10. Dernier appel | encre | principal rouge, « Être rappelé » et « Demander un devis » en `sur-encre` |
-
-- **L'ouverture** : la première réalisation publiée de la pièce qui a ses deux photos (« Réalisation, <ville> »), sinon
-  la paire d'ambiance de la page (« Ambiance · avant / après », sa légende, ses cartels) ; c'est le seul couple en
-  `fetchPriority="high"`, et son « avant » est préchargé comme à l'accueil. Sur téléphone, l'accroche passe sous les
-  boutons : le principal tient au premier écran (390 × 660 : 573-621 px).
-- **Une seule action principale** : le simulateur de la pièce (`depuis=prestation-<slug>`), en haut et au dernier
-  appel ; « Demander un devis » toujours visible en secondaire ; chaque cas a son lien « Essayer cette composition
-  chez moi ».
-- **Les cas** (`components/ambiances/CarteAmbiance.tsx`) : titre,
-  curseur ou photo seule étiquetés, cartels (2 colonnes au téléphone, 1 dans une colonne de cas), lien. Aucune image
-  n'est à la fois l'ouverture et un cas ; l'après d'une paire est celui au plus petit ΔE affiché (sauf la bordeaux).
-
-## La page Pro
-
-Lot C2, `src/app/pro/page.tsx`, ce qu'elle montre dans `src/app/pro/vue.ts` (pur, testé), textes dans `contenu.ts`
-(énoncé, § C.2). Captures de référence : `docs/captures/site-3-0/pro-390.jpg` et `pro-1440.jpg`. La page porte les
-**deux teintes du professionnel** : Black Mat K1 (`--teinte`) sur les filets, Classic Walnut D1 (`--teinte-2`) sur le
-filet des cartels et la bande de matière ; le trait du surtitre est double (K1 puis D1).
-
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Ouverture | papier | la grille des prestations : téléphone, l'image, la légende, le titre, le bouton, la ligne ; dès 1 024 px, le texte à gauche (5/12), l'image et les cartels à droite (7/12) |
-| 2. Des lieux comme le vôtre | papier-2 | « Nos chantiers » (réalisations PRO publiées), puis le bar en paire (4xl au plus), l'hôtel, la boutique, les bureaux en trois colonnes, chacun sous un filet K1 |
-| — bande | Classic Walnut D1 | |
-| 3. Trois arguments | papier | titres en Playfair, entre filets K1 |
-| 4. Le formulaire | papier-2 | `FormulairePro`, inchangé |
-| 5. En détail | papier | les textes de l'ancienne page, `BlocsPrestation` |
-| 6. Dernier appel | encre | « Demander un devis pro » (principal, vers le formulaire) et « Être rappelé » (`sur-encre`, `depuis=pro`) |
-
-- **Les vraies d'abord** : la première réalisation PRO publiée qui a ses deux photos prend l'ouverture (« Réalisation,
-  <ville> »), les autres suivent sous « Nos chantiers » ; le comptoir descend alors en tête des lieux. Sans
-  réalisation : le comptoir d'accueil avant → après bois (D1 + K1, le même que sur l'accueil), seul couple en
-  `fetchPriority="high"`, son « avant » préchargé.
-- **Aucun lien vers le simulateur** : les lieux sont des `CarteAmbiance sansLien` (titre, image étiquetée, cartels, une
-  ligne). « Ambiance » sur l'hôtel, la boutique et les bureaux ; « Ambiance · avant / après » sur le comptoir et le bar.
-  La section le dit dans son intro, sans pastille de tête (trois « Ambiance » exactement, testé).
-- Une seule action : le devis pro. Sur téléphone, la ligne passe sous le bouton pour qu'il tienne au premier écran
-  (390 × 660 : 591-639 px).
-- Lot F5 (maillage) : le même comptoir dans son autre direction (vert sauge RM20, dessus marbre NE31) suit le bar,
-  en paire (trois avant / après sur la page, jamais l'image de l'ouverture répétée) ; les cartels de l'ouverture et
-  des lieux mènent aux fiches ; après « En détail », « Les matières de ces lieux » (huit échantillons, papier foncé,
-  vers leur fiche) puis « Où nous intervenons » (les villes, `VillesIntervention`, le bloc des prestations), avant le
-  dernier appel.
-
-## La page Réalisations
-
-Lot C5, `src/app/realisations/page.tsx`, paires dans `src/app/realisations/paires.ts` (pur, testé). Les vraies d'abord,
-les images d'ambiance ensuite, dans une section à part :
-
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Titre | papier | « Ce que ça donne », une phrase qui dit ce que la page montre vraiment |
-| 2. Nos chantiers | papier | les réalisations publiées (`CarteRealisation`), puis « Simuler ma pièce » ; sans réalisation, « Les premières réalisations arrivent », Instagram et le même bouton |
-| 3. Avant / après en ambiance | papier-2 | l'étiquette « Ambiance · avant / après » en tête, quatre paires en deux colonnes (une au téléphone), chacune `<article>` sous un filet à la teinte de sa prestation |
-| 4. Avis clients | papier | s'il y en a |
-| 5. Ce que nous recouvrons | papier ou papier-2 | les cinq pièces, les textes de l'ancien index `/prestations` |
-
-- Les quatre paires sont les ouvertures des pages de prestation (cuisine bordeaux → NF13, salle de bain → NF13,
-  buffet → NH29 + AA14) et le comptoir de `/pro` : une paire raconte la même histoire partout.
-- Chaque paire : titre, curseur, cartels (filet à la teinte ; D1 pour le pro), « Essayer cette
-  composition chez moi » (`depuis=realisations`). Aucun prix (site 4.0, lot 3).
-- « Simuler ma pièce » de la page part avec `depuis=realisations` (il partait sans).
-
-## La page Comment ça marche
-
-Lot C3, `src/app/comment-ca-marche/page.tsx`, textes dans `contenu.ts` (énoncé, § C.2). La page qui rassure : le procédé,
-les délais, ce qui reste en place, l'entretien, le prix, les objections ; une seule action, « Simuler ma pièce »
-(`depuis=comment-ca-marche`), sous le titre (relecture des lots B et C : elle n'était au premier écran ni à 390 ni à
-1 440 px), sous les étapes et au dernier appel. Captures de référence :
-`docs/captures/site-3-0/comment-ca-marche-390.jpg` et `comment-ca-marche-1440.jpg`.
-
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Titre | papier | « Comment ça marche », une phrase, le principal, puis le film « Comment ça marche » au clic (mission 22 : son affiche est l'image prioritaire de la page) |
-| 2. De la photo à la pose (`#comment-ca-marche`) | papier | `CommentOnTravaille enTete video={false}` : les quatre étapes (photo de la première en `immediat`, section non différée), la ligne « pas de démontage… », la preuve de finition `detail-chant`, les garanties, le principal |
-| 3. Le déroulé, et ses délais (`#deroule`) | papier-2 | six moments entre filets d'encre : le quand en petites capitales, le titre en Playfair, `mesure-visite` à la visite, `outils-pose` au jour de la pose (à droite dès 1 024 px) |
-| 4. Ce qui reste en place (`#en-place`) | papier | quatre choses qui ne bougent pas, puis « Ce que vous préparez » |
-| 5. L'entretien (`#entretien`) | papier-2 | quatre gestes, le guide ; puis la bande de chêne AG13 |
-| 6. Le prix (`#prix`) | papier | site 4.0, lot 3 : « Quel budget ? », l'estimation d'une cuisine complète sur une carte grise, « Estimer sur ma photo », ce qui fait varier le prix ; aucun prix au mètre |
-| 7. Vos questions (`#objections`, `#faq`) | papier-2 | les objections entre filets, puis la FAQ repliée ; un seul `FAQPage` |
-| 8. Quand rénover ? (`#quand-renover`) | papier | l'encart entre deux filets d'encre : `usure-detail`, les signes, et quand le film ne suffit pas |
-| 9. Le devis en ligne (`#devis`) | papier-2 | étapes à grand numéro et atouts sous filets |
-| 10. Pour aller plus loin (`#guides`) | papier | les guides entre filets |
-| 11. Dernier appel | encre | principal rouge, « Être rappelé » en `sur-encre` |
-
-- **Chaque photo une fois** : les six photos utiles (« Ambiance ») et la capture du simulateur (« Simulation ») ; les
-  photos du déroulé et de l'encart sont décrites (texte de la bibliothèque), celles des étapes sont décoratives. La
-  capture (`etape-simulation`) est recadrée sur le curseur avant / après (538 × 359) : l'écran entier montrait une
-  fourchette de prix écrite dans l'image.
-- **Aucun délai inventé** : ceux d'`offre.ts` (rendu, devis, validité, acompte, pose) ; le temps entre la commande et la
-  pose n'est pas promis (la date se fixe avec le client).
-
-### Les blocs aux filets — `BlocsPrestation.tsx`
-
-Les cartes blanches encadrées des pages de prestation, de `/pro` et de `/comment-ca-marche` (surfaces, atouts, étapes,
-questions) détonnaient avec les filets : chaque bloc se pose désormais **sous un filet** (`.filet`, la teinte de la
-page, l'encre sans teinte), sans fond ni cadre ; les étapes portent leur **grand numéro** (comme « Comment on
-travaille ») ; les questions se replient entre des filets, comme celles de l'accueil. Restent en carte blanche, pour
-l'instant : les formulaires (`DevisForm`, `FormulairePro`), les avis, les cartes de réalisation et les pages hors
-tunnel (zones, CGV). Les guides du blog les ont quittées au lot C7.
-
-## La page Inspirations
-
-Lot C4, `src/app/inspirations/page.tsx`, ordre dans `_components/ordre.ts`, filtres et suite dans
-`_components/FiltresInspirations.tsx` (énoncé, § C.2). Toutes les ambiances : la série 1, les 36 « après » de la série
-2, les 2 ambiances ; jamais un « avant » seul (il n'apparaît que dans le curseur de ses « après »).
-
-- **La carte** est celle des pages de prestation (`CarteAmbiance`) : titre (`h2`), curseur « Ambiance · avant / après »
-  si c'est une paire, sinon la photo « Ambiance », les cartels de sa composition (chacun mène à sa matière),
-  « Essayer cette composition chez moi » (`depuis=inspirations`). Sous un filet d'encre.
-- **Une grille dense** : 1 colonne, 2 dès 640 px, 3 dès 1 024 px (en colonnes : les images portrait ne laissent pas
-  de trou).
-- **Les pièces mêlées** (`ordreInspirations`) : une photo seule de cuisine en tête (la seule image prioritaire ; une
-  paire ne l'est jamais), puis une pièce après l'autre ; les deux « après » d'un même avant ne se suivent jamais.
-- **Praticable** : les 12 premières du choix en cours, puis « Voir toutes les ambiances » (bouton secondaire, avec ce
-  qu'il reste : « 40 de plus »). Le tout sans JavaScript : une case à cocher et des règles CSS écrites par le serveur
-  (`reglesSuite`), comme les filtres. Les 52 sont dans la page (référencement) ; la suite est masquée, ses images ne se
-  chargent pas. Une ambiance visée par l'adresse (`#<id>`, `:target`) se montre toujours : les liens qui y mènent
-  sont des liens de page (pas `Link`, dont la navigation ne pose pas `:target` ; le « Vue dans » de `/matieres` en est
-  un depuis le lot D2). La page passe de 18 800 à 3 700 px de haut à
-  1 440 px de large, et mesure 8 800 px à 390 px.
-- **L'action principale** (relecture des lots B et C : la page n'en avait pas) : « Simuler ma pièce »
-  (`depuis=inspirations`) après la grille, « Voir les matières » à côté en secondaire.
 
 ## Le présentoir — `/matieres`
 
@@ -496,29 +392,6 @@ en grand, et deux gestes, l'essayer sur sa photo ou la voir chez soi. Captures d
   **Finition** : le mot du cartel et ce qu'il veut dire (`GLOSES_FINITIONS`).
 - Une fiche non indexée a tout le reste, sans la note (`noindex, follow`) ; aucune n'est vide : repères de sa famille,
   voisines, liens.
-
-## Les guides du blog
-
-Lot C7, `src/app/blog/[slug]/page.tsx`, images dans `illustration.ts`, textes dans `src/data/blog-articles.ts` (énoncé,
-§ C.2). Une page qu'on lit : le titre sur le papier, puis une colonne de lecture (768 px au plus) et, dès 1 024 px, une
-colonne de 300 px à droite ; au téléphone, la colonne passe sous l'article.
-
-- **Sans carte blanche** : le papier du gabarit (son grain), des filets d'encre en tête des blocs de la colonne
-  (« Envie de tester ? », le catalogue, les articles similaires) et de « Pour aller plus loin » ; l'astuce reste un
-  encart `fond-2` à filet gauche d'encre.
-- **L'ouverture** : la photo de fond des premiers guides (une vraie photo, décorative, sans étiquette), ou, pour les
-  guides écrits avec la bibliothèque, le curseur « Ambiance · avant / après » de leur paire (prioritaire, « Comparer »
-  seul au téléphone) avec sa phrase, les cartels de sa composition et « Essayer cette composition chez moi », ou une
-  photo utile « Ambiance » décrite par le texte de la bibliothèque.
-- **Dans le texte** : une section peut porter une image de plus (le second « après » de la paire en `CarteAmbiance`,
-  une photo utile). Un montant n'y paraît que comme « estimation » (`ESTIMATIONS`, `offre-legere.ts` ; testé par
-  `src/app/prix.test.ts`), jamais au mètre. Le texte qui commente une image le dit : « ces deux images d'ambiance », jamais « sur cette cuisine, on a
-  essayé ».
-- **Une seule action principale** : « Simuler ma cuisine » (guide de cuisine) ou « Simuler ma pièce », dans la
-  colonne, `depuis=blog`, et la même sous le titre jusqu'à 1 024 px (`lg:hidden` : au téléphone, la colonne arrive
-  après l'article) ; le reste en liens de texte entre filets (prestation, simulateur, guides voisins).
-- **Typographie** : l'espace devant « : ; ? ! % € » est insécable dans tout ce que la page affiche (`insecables`) : jamais
-  un deux-points en début de ligne d'un titre.
 
 ## L'espace client
 

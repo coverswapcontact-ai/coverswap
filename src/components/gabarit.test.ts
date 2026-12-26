@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { contraste, lireJetons } from "../../scripts/jetons.mjs";
+import { ANCRE_DEVIS_PRO } from "@/app/pro/contenu";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { LIENS_PIED } from "@/lib/navigation";
 import PiedDePage from "./PiedDePage";
@@ -151,6 +153,22 @@ describe("gabarit : la barre du bas", () => {
     assert.match(html, />Être rappelé<\/button><a [^>]*href="\/simulateur\?projet=cuisine&amp;depuis=barre"[^>]*>Simuler ma cuisine<\/a>/);
     assert.ok(html.includes(`class="${classesBouton("principal")} `));
     assert.match(source, /<FormulaireRappel depuis="barre"/);
+  });
+
+  test("là où l'on ne parle pas de cuisine, elle dit l'action de la page (site 4.0, lot 6)", () => {
+    const sur = (chemin: string) => renderToStaticMarkup(createElement(PathnameContext.Provider, { value: chemin }, createElement(BarreDuBas)));
+    for (const [chemin, href, libelle] of [
+      ["/prestations/cuisine", "/simulateur?projet=cuisine&amp;depuis=barre", "Simuler ma cuisine"],
+      ["/zones/covering-lattes", "/simulateur?projet=cuisine&amp;depuis=barre", "Simuler ma cuisine"],
+      ["/prestations/salle-de-bain", "/simulateur?projet=salle-de-bain&amp;depuis=barre", "Simuler ma pièce"],
+      ["/prestations/meubles", "/simulateur?projet=meubles&amp;depuis=barre", "Simuler mes meubles"],
+      ["/prestations/vitrages", "/contact", "Demander un devis"],
+      ["/pro", `#${ANCRE_DEVIS_PRO}`, "Demander un devis"],
+    ]) {
+      const barre = sur(chemin);
+      assert.ok(barre.includes(`href="${href}"`) && barre.includes(`>${libelle}</a>`), `${chemin} : ${barre.match(/<a [^>]*>[^<]*<\/a>/)?.[0]}`);
+      assert.equal(barre.split(`class="${classesBouton("principal")}`).length - 1, 1, `${chemin} : un seul rouge`);
+    }
   });
 
   test("montée une fois, dans le gabarit : ni dans le simulateur, ni dans l'espace client, ni sur la désinscription", () => {

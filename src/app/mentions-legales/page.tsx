@@ -18,7 +18,7 @@ const MISE_A_JOUR = "17 septembre 2026";
 function Section({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="titre-2 text-encre">{titre}</h2>
+      <h2 className="titre-3 text-encre">{titre}</h2>
       {children}
     </section>
   );
@@ -26,7 +26,7 @@ function Section({ titre, children }: { titre: string; children: React.ReactNode
 
 export default function MentionsLegales() {
   return (
-    <div className="bg-fond px-5 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+    <div className="bg-fond px-5 pt-3 pb-[var(--espace-5)] md:px-6 md:pt-8">
       <div className="mx-auto max-w-6xl *:max-w-3xl">
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Mentions légales", href: "/mentions-legales" }]} />
         <h1 className="titre-1 mb-2 text-encre">Mentions légales</h1>
@@ -39,7 +39,7 @@ export default function MentionsLegales() {
               entrepreneur individuel exerçant sous le nom commercial CoverSwap.
             </p>
             <ul className="list-disc list-inside space-y-1">
-              <li>SIRET : {SITE.siret} — code APE : {SITE.ape} (travaux de peinture et vitrerie)</li>
+              <li>SIRET : {SITE.siret}, code APE : {SITE.ape} (travaux de peinture et vitrerie)</li>
               <li>Siège : {SITE.address}, France</li>
               <li>Téléphone : {SITE.phone}</li>
               <li>E-mail : {SITE.email}</li>

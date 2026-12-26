@@ -352,7 +352,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Le rendu",
-          text: "La peinture donne une couleur unie, mate ou satinée, avec le risque de traces de pinceau ou de rouleau sur un mélaminé. Le covering propose aussi des couleurs unies, mais surtout des textures — bois, pierre, béton, métal, textile — avec un relief au toucher qu'une peinture ne peut pas imiter.",
+          text: "La peinture donne une couleur unie, mate ou satinée, avec le risque de traces de pinceau ou de rouleau sur un mélaminé. Le covering propose aussi des couleurs unies, mais surtout des textures (bois, pierre, béton, métal, textile) avec un relief au toucher qu'une peinture ne peut pas imiter.",
         },
         {
           title: "La tenue",
@@ -368,7 +368,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Quand la peinture reste le bon choix",
-          text: "Sur du bois massif brut que l'on veut garder visible, sur des surfaces très irrégulières, ou pour un mur : là, la peinture est plus adaptée. Le covering excelle sur les surfaces lisses et planes — mélaminé, stratifié, laqué, métal, carrelage sain.",
+          text: "Sur du bois massif brut que l'on veut garder visible, sur des surfaces très irrégulières, ou pour un mur : là, la peinture est plus adaptée. Le covering excelle sur les surfaces lisses et planes : mélaminé, stratifié, laqué, métal, carrelage sain.",
         },
       ],
       conclusion: "Peinture : bon marché en matériel, long, résultat uni, définitif. Covering : une journée, textures réalistes, garanti, réversible. Pour des façades de cuisine en mélaminé, le covering est presque toujours le choix le plus durable.",

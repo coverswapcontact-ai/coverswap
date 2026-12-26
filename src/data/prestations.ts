@@ -56,7 +56,7 @@ export const PRESTATIONS: Prestation[] = [
     libelleSimuler: "Simuler ma cuisine",
     accroche: "Façades, plan de travail et crédence recouverts d'un film texturé, en une journée, sans démontage ni gravats.",
     intro: [
-      "Une cuisine qui fonctionne n'a pas besoin d'être remplacée pour changer de style. Le covering recouvre les surfaces visibles — portes et tiroirs, plan de travail, crédence — d'un film adhésif Cover Styl' posé à chaud, qui imite le bois, la pierre, le béton, le métal ou une couleur mate.",
+      "Une cuisine qui fonctionne n'a pas besoin d'être remplacée pour changer de style. Le covering recouvre les surfaces visibles (portes et tiroirs, plan de travail, crédence) d'un film adhésif Cover Styl' posé à chaud, qui imite le bois, la pierre, le béton, le métal ou une couleur mate.",
       "La structure, l'électroménager, l'évier et les poignées restent en place. Nous nettoyons, dégraissons, posons et finissons chaque arête. Vous cuisinez le soir même.",
     ],
     fond: "/images/fonds/photo-1758315417321-83eb30a39710",

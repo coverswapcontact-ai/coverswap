@@ -2280,3 +2280,48 @@ Honnêteté, prix, accessibilité, référencement, formulaires : aucune règle 
 - `EcranAttente.tsx` (partagé avec l'espace client) garde des branches d'échec que plus personne n'appelle.
 - L'en-tête compact (`EnteteSite`, `compact`) n'est plus utilisé par le simulateur.
 - Les textes d'échec du CRM et le mail « simulation prête » n'ont pas changé.
+
+## Site 4.0, lot 6 : les pages de lecture (26/12/2026)
+
+**Fait**
+- `/realisations`, `/inspirations`, `/comment-ca-marche`, les quatre `/prestations/<slug>`, `/pro`, `/zones` et les deux gabarits de
+  ville, les guides, `/contact`, les pages légales, la 404 et la désinscription : le gabarit et les titres de l'accueil. Le détail par
+  page est dans `docs/DESIGN.md`, « Les pages de lecture ».
+- « Simuler… » et « Être rappelé » dès le premier écran partout. Au téléphone, la barre du bas les porte, et son bouton rouge suit la page
+  (`ACTIONS_DES_PAGES`).
+- Piles de cartes devenues des bandeaux ; sections qui redisaient l'accueil retirées. À 390 px : prestation cuisine 13 500 → 7 200 px,
+  comment ça marche 13 300 → 9 600 px, réalisations 4 900 → 3 000 px.
+- `/realisations` : « Les premières réalisations arrivent » a disparu. Le CRM ne rend aucune réalisation aujourd'hui : la page s'ouvre sur
+  les quatre avant / après, dits « Ambiance ».
+
+**Référencement** : 67 pages comparées au site en ligne (titre, description, `h1`, adresse canonique, liens internes, types de données
+structurées). Plan du site identique (129 adresses), aucun lien interne perdu. Les écarts de description et `UnitPriceSpecification` viennent
+du retrait des prix (lot 3). Au lot 6, un seul écart : le `h1` des pages `/zones/<ville>` n'a plus son tiret, ses mots sont les mêmes.
+
+**Mesures** : tableau avant / après dans `docs/SEO.md`. `/realisations` perd trois points (91 → 88), les autres pages en gagnent.
+
+**Décisions**
+1. Le film de `/comment-ca-marche` reste, au clic, derrière la photo de la pose. Son affiche d'origine ne sert plus qu'au balisage `VideoObject`.
+2. Pas de curseur dans un bandeau : le doigt sert à faire défiler. Le curseur reste à l'ouverture et sur `/inspirations`.
+3. Le bandeau cache « Précédent » et « Suivant » quand tout tient à l'écran, et se mesure par `ResizeObserver` (`base/Bandeau`).
+4. `/contact` : le rouge est « Envoyer ma demande » ; le numéro et « Être rappelé » sont clairs.
+5. Pages légales : les mots n'ont pas changé, sauf la ponctuation et « Article N. » dans les titres.
+6. `/comment-ca-marche` garde les quatre avantages du devis en ligne : ces textes de l'ancienne `/devis` sont protégés par un test.
+7. Les vitrages n'ont pas d'image : la bibliothèque n'en contient aucune, et rien n'est montré à la place.
+
+**Tests** : 632 avant, 633 après (un ajouté : l'action de la barre du bas selon la page). Aucun retiré. Réécrits parce qu'ils décrivaient
+l'ancienne page : `autres-pages`, `donnees-structurees`, `maillage`, `inspirations`, `metadonnees` (le fil d'Ariane passe par `OuverturePage`,
+qui est vérifiée à son tour), `videos`, `tunnel`, `accueil`. Honnêteté, prix, accessibilité, formulaires : règles inchangées.
+
+**À trancher par Lucas** (rien n'a été changé)
+- Horaires : 8 h – 17 h vient de `src/lib/entreprise.ts` (page contact, `llms.txt`, horaires envoyés à Google) ; 9 h – 19 h vient de
+  `src/lib/rappel.ts` (créneaux du CRM).
+- Démontage : `data/prestations.ts` (meubles) et le guide du prix disent que les façades se démontent et que les placards n'ont pas à être
+  vidés ; `/comment-ca-marche` et `/realisations` disent « sans démontage », et de vider les tiroirs.
+- Mentions légales : deux « [À compléter …] » sont publics (assureur, médiateur de la consommation). Le lien vers la plateforme européenne de
+  règlement des litiges est à vérifier.
+- `reel-avant-apres.mp4` et `presentoir.mp4` ne sont montrés nulle part (`git grep`) ; ils sont toujours dans le dépôt.
+
+**Reste**
+- L'intérieur du film `comment-ca-marche.mp4` est à l'ancien style.
+- Non vérifiable ici : un vrai iPhone (clavier, bandeaux au doigt), l'anti-robot, un envoi réel de formulaire.

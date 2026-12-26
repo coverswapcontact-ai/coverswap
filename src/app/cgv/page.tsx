@@ -19,8 +19,8 @@ const MISE_A_JOUR = "17 septembre 2026";
 function Article({ numero, titre, children }: { numero: number; titre: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="titre-2 text-encre">
-        Article {numero} — {titre}
+      <h2 className="titre-3 text-encre">
+        Article {numero}. {titre}
       </h2>
       {children}
     </section>
@@ -29,7 +29,7 @@ function Article({ numero, titre, children }: { numero: number; titre: string; c
 
 export default function CGV() {
   return (
-    <div className="bg-fond px-5 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+    <div className="bg-fond px-5 pt-3 pb-[var(--espace-5)] md:px-6 md:pt-8">
       <div className="mx-auto max-w-6xl *:max-w-3xl">
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Conditions générales de vente", href: "/cgv" }]} />
         <h1 className="titre-1 mb-2 text-encre">Conditions générales de vente</h1>

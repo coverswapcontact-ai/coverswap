@@ -268,8 +268,11 @@ describe("/pro et /contact", () => {
     assert.ok(!ouverture.includes("sous-traitance"), "l'accroche longue n'est pas dans l'ouverture");
     // Site 3.0 (lot C2) : l'hôtel, la boutique, les bureaux en photo seule (« Ambiance ») ; le comptoir et le bar en paire (« Ambiance · avant / après ») ; jamais « Simulation » ni « Réalisation ».
     // Lot F5 (trois avant / après par prestation) : le même comptoir dans son autre direction, en paire lui aussi.
-    assert.equal((html.match(/>Ambiance</g) ?? []).length, 3);
-    assert.equal((html.match(/>Ambiance · avant \/ après</g) ?? []).length, 3);
+    // Site 4.0 (lot 6) : le curseur (« Ambiance · avant / après ») à l'ouverture ; les cinq lieux du bandeau, « Ambiance »,
+    // dont deux avant / après en deux moitiés.
+    assert.equal((html.match(/>Ambiance</g) ?? []).length, 5);
+    assert.equal((html.match(/>Ambiance · avant \/ après</g) ?? []).length, 1);
+    assert.equal((html.match(/>Avant</g) ?? []).length, 3);
     assert.ok(!html.includes(">Simulation<") && !/>Réalisation/.test(html));
     for (const r of REFERENCES_PRO) assert.ok(html.includes(`/images/prep/${r.nom}-`), r.nom);
     const echappe = (t: string) => t.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
@@ -323,7 +326,7 @@ describe("/pro et /contact", () => {
     assert.ok(chantier > 0 && chantier < lieux.indexOf("pro-comptoir-accueil-avant-"), "les vraies d'abord, puis le comptoir en ambiance");
     assert.ok(lieux.indexOf("Nos chantiers") < chantier);
     assert.ok(lieux.indexOf("pro-comptoir-accueil-avant-") < lieux.indexOf("pro-restaurant-avant-"));
-    assert.equal((html.match(/>Ambiance · avant \/ après</g) ?? []).length, 3, "le comptoir (ses deux directions) et le bar, toujours étiquetés");
+    assert.equal((html.match(/>Ambiance</g) ?? []).length, 6, "le comptoir (ses deux directions), le bar, l'hôtel, la boutique, les bureaux : toujours étiquetés");
     const { vueDuPro } = await import("@/app/pro/vue");
     assert.deepEqual(vueDuPro([]).lieux.map((l) => l.cas.ambiance.image), ["pro-restaurant", "pro-comptoir-accueil-apres-couleur", "pro-hotel", "pro-commerce", "pro-bureaux"]);
   });

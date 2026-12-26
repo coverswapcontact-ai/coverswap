@@ -135,7 +135,8 @@ describe("maillage (site 3.0, lot F5)", () => {
     const villes = ZONES.map((z) => `/zones/${getZoneSlug(z)}`);
     for (const slug of ["cuisine", "salle-de-bain", "meubles", "professionnel"] as const) {
       const html = slug === "professionnel" ? await rendre("@/app/pro/page") : await rendre("@/app/prestations/[slug]/page", parametres("slug", slug));
-      assert.ok(compter(html, 'role="slider"') >= 3, `${slug} : ${compter(html, 'role="slider"')} avant / après`);
+      // La pastille « Avant » : au curseur de l'ouverture comme sur les deux moitiés du bandeau (site 4.0, lot 6).
+      assert.ok(compter(html, ">Avant</span>") >= 3, `${slug} : ${compter(html, ">Avant</span>")} avant / après`);
       const ici = liens(html);
       const vedettes = slug === "professionnel" ? (await import("@/app/pro/vue")).vueDuPro([]).vedettes.map((m) => m.id) : CAS_PRESTATIONS[slug].vedettes;
       assert.ok(vedettes.length >= 4, `${slug} : des vedettes`);
@@ -144,7 +145,7 @@ describe("maillage (site 3.0, lot F5)", () => {
       for (const v of villes) assert.ok(ici.has(v), `${slug} : ${v}`);
     }
     const vitrages = await rendre("@/app/prestations/[slug]/page", parametres("slug", "vitrages"));
-    assert.equal(compter(vitrages, 'role="slider"'), 0);
+    assert.equal(compter(vitrages, ">Avant</span>"), 0);
     for (const v of villes) assert.ok(liens(vitrages).has(v), `vitrages : ${v}`);
   });
 
@@ -176,7 +177,7 @@ describe("maillage (site 3.0, lot F5)", () => {
     ];
     try {
       const lattes = await rendre("@/app/zones/[slug]/page", parametres("slug", "covering-lattes"));
-      assert.ok(lattes.includes(">Nos réalisations à Lattes</h3>") && lattes.includes("/api/site/photos/l1/apres"));
+      assert.ok(lattes.includes(">Nos réalisations à Lattes</h2>") && lattes.indexOf(">Nos réalisations à Lattes</h2>") < lattes.indexOf(">Ambiance</span>") && lattes.includes("/api/site/photos/l1/apres"));
       assert.ok(!lattes.includes("Sans photo"), "une réalisation sans photo n'est pas montrée");
       assert.ok(liens(lattes).has("/realisations"));
       const montpellier = await rendre("@/app/zones/[slug]/page", parametres("slug", "covering-montpellier"));

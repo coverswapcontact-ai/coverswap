@@ -1,10 +1,14 @@
+import { Bandeau } from "@/components/base/Bandeau";
+import { Echantillon } from "@/components/base/Echantillon";
 import type { Prestation } from "@/data/prestations";
+import type { MatiereCartel } from "@/lib/cartel";
 import { ENTREPRISE } from "@/lib/entreprise";
+import { lienMatiere } from "@/lib/matieres-vedettes";
 
 /**
  * Les blocs d'une page de prestation (mission 16, partie 4), dessinés UNE fois et rendus par `ContenuPrestation`
  * (`/prestations/[slug]`), par `/pro` et par `/comment-ca-marche` : surfaces et atouts, déroulement numéroté, phrase du
- * tarif, questions fréquentes. `titre` : la balise du titre de chaque bloc — `h3` sous un titre de section (`h2`), `h4`
+ * tarif, questions fréquentes, matières vedettes. `titre` : la balise du titre de chaque bloc — `h3` sous un titre de section (`h2`), `h4`
  * quand le bloc est déjà sous un `h3` (sur /pro, « en détail »). Composants serveur, textes de `data/prestations.ts`.
  * Site 4.0 : du texte sur le blanc, séparé par de l'espace ; un trait fin seulement entre les questions repliées.
  */
@@ -57,6 +61,17 @@ export function EtapesPrestation({ etapes, titre = "h3" }: { etapes: Prestation[
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Les matières vedettes, en vrais échantillons, vers leur fiche. */
+export function BandeauMatieres({ matieres }: { matieres: readonly MatiereCartel[] }) {
+  return (
+    <Bandeau nom="Les matières" largeur="w-[42%] sm:w-[28%] md:w-[calc(25%-18px)] lg:w-[calc(20%-19px)]">
+      {matieres.map((m) => (
+        <Echantillon key={m.id} matiere={m} href={lienMatiere(m.id)} />
+      ))}
+    </Bandeau>
   );
 }
 

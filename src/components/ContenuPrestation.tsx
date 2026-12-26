@@ -1,16 +1,16 @@
 import Link from "@/components/LienSite";
 import Breadcrumb, { type BreadcrumbItem } from "@/components/Breadcrumb";
-import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
+import { BandeauMatieres, CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { MatieresPosees } from "@/components/ambiances/MatieresPosees";
+import { Bandeau } from "@/components/base/Bandeau";
 import { classesPuce } from "@/components/base/Puce";
 import { CarteAmbiance, regrouperMatieres, resoudreCas, type CasAmbiance } from "@/components/ambiances/CarteAmbiance";
+import { AppelFinal } from "@/components/AppelFinal";
 import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
 import { choisirOuverture, imageObjetOuverture, type ChoixOuverture } from "@/components/accueil/etudes";
 import { DonneesStructurees, FAQSchema, HowToSchema, ServiceSchema, refImage } from "@/components/JsonLd";
-import { Echantillon } from "@/components/base/Echantillon";
 import { AvantApres } from "@/components/simulation/AvantApres";
-import { Etiquette } from "@/components/simulation/Etiquette";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { VillesIntervention } from "@/components/VillesIntervention";
@@ -22,7 +22,7 @@ import { versEtudeReelle, type EtudeReelle } from "@/lib/etude-de-cas";
 import type { ManifesteImages } from "@/lib/images-preparees";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
+import { matiereCartel } from "@/lib/matieres-vedettes";
 import { DELAI_REPONSE, GARANTIE_ANS, NB_REFERENCES } from "@/lib/offre";
 import type { Publication } from "@/lib/publications";
 
@@ -31,14 +31,14 @@ import type { Publication } from "@/lib/publications";
  *  1. Ouverture : l'avant / après de la pièce — sa première réalisation publiée qui a ses deux photos (« Réalisation,
  *     <ville> »), sinon sa paire d'ambiance (`data/cas-prestations`, « Ambiance · avant / après ») —, le curseur, la
  *     légende et les matières posées ; le titre court, l'accroche, UNE action principale (le simulateur de
- *     la pièce, `depuis=prestation-<slug>`) et « Demander un devis » en clair. L'« avant » est le LCP (préchargé
+ *     la pièce, `depuis=prestation-<slug>`) et « Être rappelé » en clair. L'« avant » est le LCP (préchargé
  *     par la page) : c'est le seul couple prioritaire.
- *  2. Ce que ça donne : les autres réalisations publiées de la pièce d'abord, puis les cas d'ambiance (`CarteAmbiance`,
- *     étiquetés), chacun avec « Essayer cette composition chez moi ».
- *  3. Les matières vedettes, en vrais échantillons, vers leur fiche.
+ *  2. Ce que ça donne : les autres réalisations publiées de la pièce d'abord, puis le bandeau des cas d'ambiance
+ *     (`CarteAmbiance`, étiquetés), chacun avec « Essayer cette composition chez moi ».
+ *  3. Les matières vedettes, en vrais échantillons, vers leur fiche : un bandeau aussi.
  *  4. La présentation (l'ancien titre de la page quand il est plus long que le titre court, et ses paragraphes), les
- *     surfaces et les atouts ; 5. le déroulement ; 6. le prix (ce qui le fait varier, puis une
- *     estimation ou « Sur devis ») ; 7. les villes ; 8. la FAQ ; 9. les autres prestations ; 10. le dernier
+ *     surfaces et les atouts ; 5. le déroulement ; 6. le prix (ce qui le fait varier, une estimation ou « Sur devis »,
+ *     « Demander un devis ») ; 7. les villes ; 8. la FAQ ; 9. les autres prestations ; 10. le dernier
  *     appel, en encre (le même principal, « Être rappelé » et le devis en `sur-encre`).
  * Textes et balisage (`Service`, `FAQPage`, `HowTo`, fil d'Ariane) : ceux de `data/prestations.ts`, rien de réécrit.
  * Sans simulateur (vitrages, page inchangée) : ni image, ni cas, ni vedettes ; « Demander un devis » est le
@@ -60,7 +60,7 @@ export type ProprietesContenuPrestation = {
 
 /** L'attribut `sizes` de l'image de l'ouverture : 7/12 de 1 152 px dès 1 024 px, toute la largeur avant. */
 export const TAILLES_OUVERTURE_PRESTATION = "(min-width: 1152px) 644px, (min-width: 1024px) 56vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
-const TAILLES_CAS = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, calc(100vw - 40px)";
+const INTRO_AMBIANCES = "Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue.";
 const TAILLES_REALISATION = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
 
 /** Les réalisations publiées montrées sous l'ouverture, au plus (hors celle de l'ouverture). */
@@ -113,28 +113,8 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
   // Site 3.0 (lot F4) : l'ImageObject de l'avant / après de l'ouverture, auquel le Service renvoie.
   const imageOuverture = imageObjetOuverture(ouverture);
 
-  const boutons = (surEncre: boolean) => (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      {devisEnPremier ? (
-        <>
-          <Lien href={lienDevis}>Demander un devis</Lien>
-          {lienSimulation ? (
-            <Lien href={lienSimulation} variante={surEncre ? "sur-encre" : "clair"}>
-              {libelleSimuler}
-            </Lien>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Lien href={lienSimulation!}>{libelleSimuler}</Lien>
-          {surEncre ? <FormulaireRappel depuis={depuis} variante="sur-encre" /> : null}
-          <Lien href={lienDevis} variante={surEncre ? "sur-encre" : "clair"}>
-            Demander un devis
-          </Lien>
-        </>
-      )}
-    </div>
-  );
+  const action = devisEnPremier ? { href: lienDevis, libelle: "Demander un devis" } : { href: lienSimulation!, libelle: libelleSimuler };
+  const seconde = devisEnPremier ? (lienSimulation ? { href: lienSimulation, libelle: libelleSimuler } : null) : { href: lienDevis, libelle: "Demander un devis" };
 
   return (
     <div>
@@ -154,7 +134,10 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
                 {p.titreCourt}
               </h1>
               <p className="texte mt-5 max-w-2xl text-encre-2 max-sm:order-1 sm:mt-4">{p.accroche}</p>
-              <div className="mt-5 sm:mt-6 md:mt-8">{boutons(false)}</div>
+              <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap md:mt-8">
+                <Lien href={action.href}>{action.libelle}</Lien>
+                <FormulaireRappel depuis={depuis} />
+              </div>
               <p className="mt-6 text-[14px] text-encre-2 max-sm:order-2">
                 Devis gratuit {DELAI_REPONSE} · pose garantie {GARANTIE_ANS} ans · {ENTREPRISE.zone.principale}, France entière sur devis
               </p>
@@ -182,11 +165,11 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
 
       {/* ── 2. Ce que ça donne : les réalisations de la pièce d'abord, puis les cas d'ambiance ── */}
       {reelles.length > 0 || cas.length > 0 ? (
-        <Section id="cas" large differee titre={donnees?.titreCas} intro={cas.some((c) => c.preparees.avant) ? "Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue." : undefined}>
+        <Section id="cas" large differee titre={donnees?.titreCas} intro={reelles.length > 0 ? undefined : INTRO_AMBIANCES}>
           {reelles.length > 0 ? (
             <>
               <h3 className="titre-3 text-encre">Nos chantiers</h3>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
                 {reelles.map((e) => (
                   <CarteRealisation key={e.id} etude={e} avecTexte tailles={TAILLES_REALISATION} />
                 ))}
@@ -194,18 +177,15 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
             </>
           ) : null}
           {cas.length > 0 ? (
-            <div className={reelles.length > 0 ? "mt-14" : undefined}>
-              <p className="flex flex-wrap items-center gap-3">
-                <Etiquette>Ambiance</Etiquette>
-                <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
-              </p>
-              <ul className="mt-8 flex flex-col gap-12 md:block md:columns-2 md:gap-x-6 lg:columns-3">
+            <div className={reelles.length > 0 ? "mt-12" : undefined}>
+              {reelles.length > 0 ? <p className="texte-2 mb-4 max-w-2xl">{INTRO_AMBIANCES}</p> : null}
+              <Bandeau nom={donnees?.titreCas ?? "Ambiances"}>
                 {cas.map((c) => (
-                  <li key={c.ambiance.id} className="flex flex-col md:mb-12 md:break-inside-avoid">
-                    <CarteAmbiance cas={c} tailles={TAILLES_CAS} cartelsColonnes="" ici={lienPrestation(p.slug)} />
-                  </li>
+                  <div key={c.ambiance.id}>
+                    <CarteAmbiance cas={c} bandeau ici={lienPrestation(p.slug)} />
+                  </div>
                 ))}
-              </ul>
+              </Bandeau>
             </div>
           ) : null}
         </Section>
@@ -214,14 +194,8 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
       {/* ── 3. Les matières vedettes, en vrais échantillons ── */}
       {vedettes.length > 0 ? (
         <Section id="matieres" large differee titre={`Des matières pour ${donnees?.pourVotre ?? "votre pièce"}`} intro={`Huit références parmi les ${NB_REFERENCES} du catalogue, à voir en vrai : on apporte les échantillons chez vous.`}>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-6">
-            {vedettes.map((m) => (
-              <li key={m.id}>
-                <Echantillon matiere={m} href={lienMatiere(m.id)} />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10">
+          <BandeauMatieres matieres={vedettes} />
+          <div className="mt-6">
             <Lien href="/matieres" variante="clair">
               Voir les {NB_REFERENCES} matières
             </Lien>
@@ -236,9 +210,9 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
             <p key={para}>{para}</p>
           ))}
         </div>
-        <h2 className="titre-2 mt-14 mb-8 text-encre md:mb-10">Ce que nous recouvrons</h2>
+        <h2 className="titre-2 mt-12 mb-6 text-encre md:mb-10">Ce que nous recouvrons</h2>
         <CartesSurfaces surfaces={p.surfaces} />
-        <CartesAtouts atouts={p.atouts} className="mt-6" />
+        <CartesAtouts atouts={p.atouts} className="mt-10" />
       </Section>
 
       {/* ── 5. Déroulement ── */}
@@ -251,25 +225,16 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
         <p className="texte max-w-2xl text-encre-2">{p.prix.texte}</p>
         <p className="titre-3 mt-6 text-encre">{p.prix.fourchette}</p>
         <PhrasePrix className="mt-2 max-w-2xl" />
-        <div className="mt-8 flex flex-wrap gap-3">
-          {lienSimulation ? (
-            <Lien href={lienSimulation} variante="clair">
-              Estimer sur ma photo
-            </Lien>
-          ) : null}
-          {lienSimulation && !p.guide ? null : (
-            <Lien href={lienDevis} variante="clair">
-              {lienSimulation ? "Demander mon devis" : `Devis gratuit ${DELAI_REPONSE}`}
-            </Lien>
-          )}
-        </div>
         {p.guide ? (
-          <p className="mt-6 max-w-2xl">
-            <Link href={p.guide.href} className="text-[16px] font-medium text-encre underline underline-offset-4">
-              {p.guide.libelle}
-            </Link>
-          </p>
+          <Link href={p.guide.href} className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4">
+            {p.guide.libelle}
+          </Link>
         ) : null}
+        <div className="mt-6">
+          <Lien href={lienDevis} variante="clair">
+            Demander un devis
+          </Lien>
+        </div>
       </Section>
 
       {/* ── 7. Les villes ── */}
@@ -293,16 +258,19 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
       </Section>
 
       {/* ── 10. Dernier appel, en encre : le titre et la phrase disent le geste du bouton principal. ── */}
-      <Section
-        id="dernier-appel"
-        large
-        differee
-        ton="encre"
+      <AppelFinal
         titre={devisEnPremier ? "Recevoir un devis détaillé" : "Voir le résultat sur votre propre photo"}
         intro={devisEnPremier ? `Envoyez vos photos et vos mesures, vous recevez un devis détaillé ${DELAI_REPONSE}.` : "Envoyez une photo, choisissez une finition, jugez sur pièce. Coordonnées demandées seulement pour recevoir le rendu et un devis."}
+        href={action.href}
+        libelle={action.libelle}
+        depuis={depuis}
       >
-        {boutons(true)}
-      </Section>
+        {seconde ? (
+          <Lien href={seconde.href} variante="sur-encre">
+            {seconde.libelle}
+          </Lien>
+        ) : null}
+      </AppelFinal>
     </div>
   );
 }

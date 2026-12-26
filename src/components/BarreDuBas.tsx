@@ -13,8 +13,15 @@ import { lienSimuler } from "@/lib/liens-simulateur";
  *  - quand le bouton rouge de la page est à l'écran (`data-principal`) : un seul rouge à la fois ;
  *  - quand un formulaire ou un champ arrive à sa hauteur, et tant qu'on écrit dans la page (clavier ouvert).
  * Une feuille ouverte la recouvre : rien à faire. Le pied de page lui réserve sa place.
+ * Lot 6 : sur une page qui ne parle pas de cuisine, son bouton rouge dit l'action de la page (la même qu'en haut).
  */
-const LIEN = lienSimuler({ projet: "cuisine", depuis: "barre" });
+const ACTION = { href: lienSimuler({ projet: "cuisine", depuis: "barre" }), libelle: "Simuler ma cuisine" };
+const ACTIONS_DES_PAGES: Readonly<Record<string, typeof ACTION>> = {
+  "/prestations/salle-de-bain": { href: lienSimuler({ projet: "salle-de-bain", depuis: "barre" }), libelle: "Simuler ma pièce" },
+  "/prestations/meubles": { href: lienSimuler({ projet: "meubles", depuis: "barre" }), libelle: "Simuler mes meubles" },
+  "/prestations/vitrages": { href: "/contact", libelle: "Demander un devis" },
+  "/pro": { href: "#devis-pro", libelle: "Demander un devis" },
+};
 const ACTIONS = "[data-principal]";
 const CHAMPS = "form, input, select, textarea";
 /** Le cinquième bas de l'écran : la barre (100 px environ) et un peu d'air. */
@@ -73,14 +80,15 @@ export default function BarreDuBas() {
     };
   }, []);
 
+  const action = ACTIONS_DES_PAGES[chemin ?? ""] ?? ACTION;
   const place = genee || saisie ? "invisible translate-y-full" : genee === null ? "[body:has(main_:is(section:first-of-type,form)_[data-principal])_&]:invisible" : "";
 
   return (
-    <section aria-label="Être rappelé ou simuler" className={`fixed inset-x-0 bottom-0 z-40 border-t border-trait bg-fond px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-[var(--duree-courte)] ease-[var(--ease)] md:hidden [@media(max-height:26rem)]:py-2 ${place}`}>
+    <section aria-label="Actions rapides" className={`fixed inset-x-0 bottom-0 z-40 border-t border-trait bg-fond px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-[var(--duree-courte)] ease-[var(--ease)] md:hidden [@media(max-height:26rem)]:py-2 ${place}`}>
       <div className="flex gap-2.5">
         <FormulaireRappel depuis="barre" className="flex-1 px-2!" />
-        <Lien href={LIEN} className="flex-[1.5] px-2!">
-          Simuler ma cuisine
+        <Lien href={action.href} className="flex-[1.5] px-2!">
+          {action.libelle}
         </Lien>
       </div>
     </section>

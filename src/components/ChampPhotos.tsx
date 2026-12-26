@@ -16,7 +16,7 @@ export function ChampPhotos({
   occupe,
   setOccupe,
   titre = "Photos du projet",
-  precision = "(recommandé — accélère votre devis)",
+  precision = "(recommandé, pour un devis plus rapide)",
 }: {
   photos: string[];
   setPhotos: Dispatch<SetStateAction<string[]>>;

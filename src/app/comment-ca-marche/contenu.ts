@@ -17,25 +17,25 @@ export const DESCRIPTION_PAGE = `Une photo, une simulation en ${DELAI_RENDU}, un
 // « pas de démontage… » passe sous les étapes, la réversibilité et la garantie sont dites dans « Vos questions ».
 export const INTRO_PAGE = "Cuisine, salle de bain, meubles, locaux professionnels : un film Cover Styl' posé sur vos surfaces existantes.";
 
-/** Sous les trois étapes (l'habillage du module de simulation de l'ancien accueil). */
-export const NOTE_ETAPES = "Pas de démontage, pas de poussière, pas de séchage : la pièce sert le soir même. Pendant le rendu, vous pouvez quitter la page : la simulation continue.";
+/** Sous les étapes (l'habillage du module de simulation de l'ancien accueil). */
+export const NOTE_ETAPES = "Pas de démontage, pas de poussière, pas de séchage : la pièce sert le soir même, et on repart avec nos chutes. Pendant le rendu, vous pouvez quitter la page : la simulation continue.";
 
 /**
  * Site 3.0 (lot C3) : le déroulé complet, ses délais, ce qui reste en place, l'entretien, « Quand rénover ? ». Matière :
  * les guides « Comment se passe une pose » et « Entretenir un revêtement adhésif » (`data/blog-articles.ts`), les
  * chiffres d'`offre.ts` ; aucun délai qui n'y soit pas écrit (le temps entre la commande et la pose n'est pas promis :
- * la date se fixe avec le client). Les photos sont des images générées : étiquette « Ambiance », une fois chacune.
+ * la date se fixe avec le client). Site 4.0 (lot 6) : du texte seul, les photos sont aux quatre étapes juste au-dessus.
  */
-export type EtapeDeroule = { quand: string; titre: string; texte: string; photo?: string };
+export type EtapeDeroule = { quand: string; titre: string; texte: string };
 
 export const TITRE_DEROULE = "Le déroulé, et ses délais";
 export const INTRO_DEROULE = "De votre photo à la pièce finie : ce qui se passe, et quand.";
 export const DEROULE: readonly EtapeDeroule[] = [
   { quand: "Tout de suite", titre: "Votre photo, votre simulation", texte: `Une photo de face, lumière allumée, et les matières de votre choix : le rendu arrive en ${DELAI_RENDU}.` },
   { quand: `Sous ${DELAI_REPONSE_COURT}`, titre: "Le devis", texte: `On relève les surfaces sur vos photos et on chiffre surface par surface, avec la référence de chaque film. Gratuit, valable ${VALIDITE_DEVIS_JOURS} jours.` },
-  { quand: "Sur rendez-vous", titre: "La visite : échantillons et mesures", texte: "On vient chez vous avec les vrais échantillons : vous choisissez à la lumière de votre pièce. On mesure chaque surface au passage.", photo: "mesure-visite" },
+  { quand: "Sur rendez-vous", titre: "La visite : échantillons et mesures", texte: "On vient chez vous avec les vrais échantillons : vous choisissez à la lumière de votre pièce. On mesure chaque surface au passage." },
   { quand: "À la commande", titre: "Le film commandé", texte: `Devis signé et acompte de ${ACOMPTE_POURCENT} % : on commande le film au fabricant et on fixe la date de pose avec vous.` },
-  { quand: "Le jour de la pose", titre: `La pose, en ${DUREE_POSE_TEXTE}`, texte: "On protège la pièce, on nettoie et on dégraisse chaque surface, puis on pose le film à chaud, panneau par panneau, chants compris. Un meuble seul prend quelques heures ; plusieurs pièces, deux jours.", photo: "outils-pose" },
+  { quand: "Le jour de la pose", titre: `La pose, en ${DUREE_POSE_TEXTE}`, texte: "On protège la pièce, on nettoie et on dégraisse chaque surface, puis on pose le film à chaud, panneau par panneau, chants compris. Un meuble seul prend quelques heures ; plusieurs pièces, deux jours." },
   { quand: "Le soir même", titre: "La vérification, ensemble", texte: "On passe chaque surface en revue avec vous ; une réserve est notée par écrit, puis reprise. Rien ne sèche : la pièce sert tout de suite." },
 ];
 

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/LienSite";
-import Breadcrumb from "@/components/Breadcrumb";
+import { AppelFinal } from "@/components/AppelFinal";
+import { BandeauCuisines } from "@/components/BandeauCuisines";
 import { QuestionsPrestation } from "@/components/BlocsPrestation";
-import { Carte } from "@/components/base/Carte";
 import { classesPuce } from "@/components/base/Puce";
 import { FAQSchema, ServiceSchema } from "@/components/JsonLd";
+import { OuverturePage } from "@/components/OuverturePage";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { ENTREPRISE } from "@/lib/entreprise";
@@ -17,7 +18,8 @@ import { VILLES_FRANCE, villeFrance } from "@/data/villes-france";
  * Mission de décembre 2026 (lot 11) — la rénovation de cuisine par revêtement adhésif dans les grandes villes de France.
  * Une page par ville (données : data/villes-france.ts) : l'habitat de la ville, ce qu'on y rénove, ses questions, puis
  * le simulateur et le formulaire. Aucune adresse, aucun avis, aucune réalisation inventée dans la ville ; la page dit
- * honnêtement si la ville est dans le secteur où CoverSwap intervient lui-même.
+ * honnêtement si la ville est dans le secteur où CoverSwap intervient lui-même. Site 4.0 (lot 6) : les avant / après
+ * d'ambiance de l'accueil suivent l'ouverture. « Être rappelé » : `depuis=ville-<ville>` (docs/SUIVI.md).
  */
 export const dynamicParams = false;
 
@@ -38,10 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<{ ville: st
   };
 }
 
-
 export default async function PageVille({ params }: { params: Promise<{ ville: string }> }) {
   const v = villeFrance((await params).ville);
   if (!v) notFound();
+  const depuis = `ville-${v.slug}`;
   const url = `${ENTREPRISE.site}/renovation-cuisine/${v.slug}`;
   const faq = [
     ...v.faq,
@@ -59,39 +61,31 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
       />
       <FAQSchema faqs={faq.map((f) => ({ q: f.q, a: texteOffre(f.a) }))} />
 
-      <section className="px-5 pt-6 pb-2 md:px-6 md:pt-12">
-        <div className="mx-auto max-w-6xl">
-          <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Zones d'intervention", href: "/zones" }, { label: `Rénovation de cuisine à ${v.ville}`, href: `/renovation-cuisine/${v.slug}` }]} />
-          <h1 className="titre-1 max-w-4xl text-encre">Rénover sa cuisine sans travaux à {v.ville}</h1>
-          <p className="texte mt-4 mb-8 max-w-3xl text-encre-2">
-            Le revêtement adhésif Cover Styl&apos; recouvre les façades, le plan de travail et la crédence de votre cuisine
-            existante : pas de démolition, pas de gravats, une pose en {DUREE_POSE} pour une cuisine courante.{" "}
+      <OuverturePage
+        fil={[{ label: "Accueil", href: "/" }, { label: "Zones d'intervention", href: "/zones" }, { label: `Rénovation de cuisine à ${v.ville}`, href: `/renovation-cuisine/${v.slug}` }]}
+        titre={`Rénover sa cuisine sans travaux à ${v.ville}`}
+        intro={
+          <>
+            Le revêtement adhésif Cover Styl&apos; recouvre les façades, le plan de travail et la crédence de votre cuisine existante, sans démolition. Une cuisine courante se pose en {DUREE_POSE}.{" "}
             {v.secteur ? `${v.ville} fait partie du secteur où nous intervenons nous-mêmes.` : `Votre devis précise les conditions d'intervention à ${v.ville}.`}
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Lien href="/simulateur?projet=cuisine" doubleBarre>
-              Simuler ma cuisine
-            </Lien>
-            <Lien href="/contact" variante="clair">
-              Demander un devis
-            </Lien>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+        action={{ href: "/simulateur?projet=cuisine", libelle: "Simuler ma cuisine", depuis }}
+      />
 
-      <Section titre={`La cuisine à ${v.ville}`}>
-        <p className="texte max-w-3xl text-encre-2">{texteOffre(v.habitat)}</p>
-        <Carte className="mt-8 p-5 md:p-6">
-          <h2 className="titre-3 mb-3 text-encre">Ce qu&apos;on rénove le plus à {v.ville}</h2>
-          <ul className="texte-2 list-disc space-y-1 pl-5">
-            {v.renovations.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </Carte>
+      <BandeauCuisines />
+
+      <Section titre={`La cuisine à ${v.ville}`} differee>
+        <p className="texte text-encre-2">{texteOffre(v.habitat)}</p>
+        <h3 className="titre-3 mt-8 text-encre">Ce qu&apos;on rénove le plus à {v.ville}</h3>
+        <ul className="texte-2 mt-2 list-disc space-y-1 pl-5">
+          {v.renovations.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
       </Section>
 
-      <Section large titre="Comment se passe un projet">
+      <Section large differee titre="Comment se passe un projet">
         <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
           {[
             { t: "1. Une photo", d: `Vous lancez la simulation avec une photo de votre cuisine : le rendu arrive en ${DELAI_RENDU}.` },
@@ -106,11 +100,11 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
         </ol>
       </Section>
 
-      <Section titre={`Questions fréquentes — ${v.ville}`}>
+      <Section differee titre={`Questions fréquentes à ${v.ville}`}>
         <QuestionsPrestation faq={faq.map((f) => ({ q: f.q, a: texteOffre(f.a) }))} />
       </Section>
 
-      <Section large titre="Ailleurs en France">
+      <Section large differee titre="Ailleurs en France">
         <div className="flex flex-wrap gap-2">
           {autres.map((x) => (
             <Link key={x.slug} href={`/renovation-cuisine/${x.slug}`} className={classesPuce()}>
@@ -120,14 +114,11 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
         </div>
       </Section>
 
-      <Section titre={`Votre cuisine à ${v.ville}, en simulation`} intro={`Une photo suffit : le rendu en ${DELAI_RENDU}, le devis ${DELAI_REPONSE}.`}>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
-          <Lien href="/contact" variante="clair">
-            Demander un devis
-          </Lien>
-        </div>
-      </Section>
+      <AppelFinal titre={`Votre cuisine à ${v.ville}, en simulation`} intro={`Une photo suffit : le rendu en ${DELAI_RENDU}, le devis ${DELAI_REPONSE}.`} href="/simulateur?projet=cuisine" libelle="Simuler ma cuisine" depuis={depuis}>
+        <Lien href="/contact" variante="sur-encre">
+          Demander un devis
+        </Lien>
+      </AppelFinal>
     </div>
   );
 }

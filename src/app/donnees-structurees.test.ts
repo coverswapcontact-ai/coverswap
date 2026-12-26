@@ -48,33 +48,35 @@ function blocs(html: string): { brut: string; objet: Record<string, unknown> }[]
 }
 const types = (html: string) => blocs(html).map((b) => String(b.objet["@type"]));
 const compter = (texte: string, motif: string) => texte.split(motif).length - 1;
+/** La pastille « Avant » d'un avant / après : au curseur comme sur les deux moitiés d'un bandeau (site 4.0, lot 6). */
+const AVANT = ">Avant</span>";
 const decoder = (t: string) => t.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 const parametres = (cle: string, valeur: string) => ({ params: Promise.resolve({ [cle]: valeur }) });
 
 /** Les pages publiques, leur adresse et les types attendus (comptés). */
-const PAGES: { chemin: string; module: string; props?: Record<string, unknown>; attendus: Record<string, number | "curseurs"> }[] = [
+const PAGES: { chemin: string; module: string; props?: Record<string, unknown>; attendus: Record<string, number | "paires"> }[] = [
   // Mission 22 (partie B) : un `VideoObject` par vidéo portée par la page. Site 4.0 : plus de film sur l'accueil, donc plus
   // de `VideoObject` ; ses avant / après n'ont plus de curseur : l'image de l'ouverture et les six cuisines du bandeau.
   { chemin: "/", module: "@/app/page", attendus: { Service: 1, FAQPage: 1, ImageObject: 7 } },
   { chemin: "/simulateur", module: "@/app/simulateur/page", attendus: { HowTo: 1, FAQPage: 1, BreadcrumbList: 1, VideoObject: 1 } },
   { chemin: "/matieres", module: "@/app/matieres/page", attendus: { BreadcrumbList: 1, VideoObject: 1 } },
-  { chemin: "/matieres/bois", module: "@/app/matieres/[famille]/page", props: parametres("famille", "bois"), attendus: { BreadcrumbList: 1, ImageObject: "curseurs" } },
+  { chemin: "/matieres/bois", module: "@/app/matieres/[famille]/page", props: parametres("famille", "bois"), attendus: { BreadcrumbList: 1, ImageObject: "paires" } },
   { chemin: "/matieres/metal", module: "@/app/matieres/[famille]/page", props: parametres("famille", "metal"), attendus: { BreadcrumbList: 1 } },
   { chemin: "/matieres/couleur/NF13", module: "@/app/matieres/[famille]/[ref]/page", props: { params: Promise.resolve({ famille: "couleur", ref: "NF13" }) }, attendus: { BreadcrumbList: 1 } },
-  ...["cuisine", "salle-de-bain", "meubles"].map((slug) => ({ chemin: `/prestations/${slug}`, module: "@/app/prestations/[slug]/page", props: parametres("slug", slug), attendus: { Service: 1, FAQPage: 1, HowTo: 1, BreadcrumbList: 1, ImageObject: "curseurs" as const } })),
+  ...["cuisine", "salle-de-bain", "meubles"].map((slug) => ({ chemin: `/prestations/${slug}`, module: "@/app/prestations/[slug]/page", props: parametres("slug", slug), attendus: { Service: 1, FAQPage: 1, HowTo: 1, BreadcrumbList: 1, ImageObject: "paires" as const } })),
   { chemin: "/prestations/vitrages", module: "@/app/prestations/[slug]/page", props: parametres("slug", "vitrages"), attendus: { Service: 1, FAQPage: 1, HowTo: 1, BreadcrumbList: 1 } },
-  { chemin: "/pro", module: "@/app/pro/page", attendus: { Service: 1, FAQPage: 1, HowTo: 1, BreadcrumbList: 1, ImageObject: "curseurs" } },
+  { chemin: "/pro", module: "@/app/pro/page", attendus: { Service: 1, FAQPage: 1, HowTo: 1, BreadcrumbList: 1, ImageObject: "paires" } },
   { chemin: "/comment-ca-marche", module: "@/app/comment-ca-marche/page", attendus: { FAQPage: 1, BreadcrumbList: 1, VideoObject: 1 } },
-  { chemin: "/inspirations", module: "@/app/inspirations/page", attendus: { BreadcrumbList: 1, ImageObject: "curseurs" } },
-  { chemin: "/realisations", module: "@/app/realisations/page", attendus: { BreadcrumbList: 1, ImageObject: "curseurs" } },
+  { chemin: "/inspirations", module: "@/app/inspirations/page", attendus: { BreadcrumbList: 1, ImageObject: "paires" } },
+  { chemin: "/realisations", module: "@/app/realisations/page", attendus: { BreadcrumbList: 1, ImageObject: "paires" } },
   { chemin: "/zones", module: "@/app/zones/page", attendus: { BreadcrumbList: 1 } },
   { chemin: "/zones/covering-montpellier", module: "@/app/zones/[slug]/page", props: parametres("slug", "covering-montpellier"), attendus: { Service: 1, FAQPage: 1, BreadcrumbList: 1 } },
   { chemin: "/contact", module: "@/app/contact/page", attendus: { BreadcrumbList: 1 } },
   { chemin: "/cgv", module: "@/app/cgv/page", attendus: { BreadcrumbList: 1 } },
   { chemin: "/mentions-legales", module: "@/app/mentions-legales/page", attendus: { BreadcrumbList: 1 } },
   { chemin: "/politique-confidentialite", module: "@/app/politique-confidentialite/page", attendus: { BreadcrumbList: 1 } },
-  { chemin: "/blog/cuisine-bordeaux-brillante-renover-sans-changer", module: "@/app/blog/[slug]/page", props: parametres("slug", "cuisine-bordeaux-brillante-renover-sans-changer"), attendus: { Article: 1, BreadcrumbList: 1, ImageObject: "curseurs" } },
+  { chemin: "/blog/cuisine-bordeaux-brillante-renover-sans-changer", module: "@/app/blog/[slug]/page", props: parametres("slug", "cuisine-bordeaux-brillante-renover-sans-changer"), attendus: { Article: 1, BreadcrumbList: 1, ImageObject: "paires" } },
   { chemin: "/blog/entretenir-revetement-adhesif", module: "@/app/blog/[slug]/page", props: parametres("slug", "entretenir-revetement-adhesif"), attendus: { Article: 1, BreadcrumbList: 1 } },
 ];
 
@@ -86,16 +88,16 @@ async function page(chemin: string): Promise<string> {
 }
 
 describe("données structurées des pages rendues (site 3.0, lot F4)", () => {
-  test("les types attendus par page, comptés : un ImageObject par curseur avant / après, rien d'autre", async () => {
+  test("les types attendus par page, comptés : un ImageObject par avant / après montré, rien d'autre", async () => {
     publications = [];
     for (const p of PAGES) {
       const html = await page(p.chemin);
       const vus: Record<string, number> = {};
       for (const t of types(html)) vus[t] = (vus[t] ?? 0) + 1;
-      const curseurs = compter(html, 'role="slider"');
-      const attendus = Object.fromEntries(Object.entries(p.attendus).map(([t, n]) => [t, n === "curseurs" ? curseurs : n]));
+      const paires = compter(html, AVANT);
+      const attendus = Object.fromEntries(Object.entries(p.attendus).map(([t, n]) => [t, n === "paires" ? paires : n]));
       assert.deepEqual(vus, attendus, p.chemin);
-      if (p.attendus.ImageObject === "curseurs") assert.ok(curseurs >= 1, `${p.chemin} : au moins un avant / après`);
+      if (p.attendus.ImageObject === "paires") assert.ok(paires >= 1, `${p.chemin} : au moins un avant / après`);
     }
     // Les comptes du rendu du 06/10/2026 (bibliothèque série 2) : ils changent avec les pages, pas en silence.
     const nombre = async (chemin: string) => types(await page(chemin)).filter((t) => t === "ImageObject").length;
@@ -175,7 +177,7 @@ describe("données structurées des pages rendues (site 3.0, lot F4)", () => {
     try {
       const html = await rendre("@/app/realisations/page");
       const objets = blocs(html).filter((b) => b.objet["@type"] === "ImageObject").map((b) => b.objet);
-      assert.equal(objets.length, compter(html, 'role="slider"'));
+      assert.equal(objets.length, compter(html, AVANT));
       const reelle = objets.find((o) => String(o.contentUrl).includes("/photos/r1/apres"));
       assert.ok(reelle, "le chantier est balisé");
       assert.equal(reelle.creditText, undefined);

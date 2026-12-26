@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Breadcrumb from "@/components/Breadcrumb";
+import { AppelFinal } from "@/components/AppelFinal";
 import { CarteAmbiance } from "@/components/ambiances/CarteAmbiance";
-import { Etiquette } from "@/components/simulation/Etiquette";
+import { OuverturePage } from "@/components/OuverturePage";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { PIECES_INSPIRATION, TEINTES, type AmbianceResolue } from "@/lib/ambiances";
@@ -23,8 +23,8 @@ import { cartesInspirations } from "./_components/ordre";
  * ancres `#<id>` de l'accueil et des matières, montrées même dans la suite) ; les images de la suite, différées, ne se
  * chargent pas. La première carte est une photo seule : la seule image prioritaire de la page.
  *
- * L'action principale (relecture des lots B et C : la page n'en avait pas) : « Simuler ma pièce » en fin de grille
- * (`depuis=inspirations`, comme les « Essayer » des cartes), « Voir les matières » à côté, en clair.
+ * L'action principale : « Simuler ma pièce » (`depuis=inspirations`, comme les « Essayer » des cartes), à l'ouverture dès
+ * 768 px (site 4.0, lot 6) et au dernier appel, avec « Être rappelé » et « Voir les matières ».
  */
 const CHEMIN = "/inspirations";
 const LIEN_SIMULER = lienSimuler({ depuis: "inspirations" });
@@ -64,22 +64,16 @@ export default function PageInspirations() {
   return (
     <div className="filtrable">
       <style>{`${reglesFiltres(".filtrable", filtrables, idsPieces, idsTeintes)}\n${reglesSuite(".filtrable", filtrables, idsPieces, idsTeintes)}`}</style>
-      <section className="px-5 pt-10 md:px-6 md:pt-14">
-        <div className="mx-auto max-w-6xl">
-          <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Inspirations", href: CHEMIN }]} />
-          <h1 className="titre-1 text-encre">Inspirations</h1>
-          <p className="texte mt-4 max-w-2xl text-encre-2">
-            Une ambiance, c&apos;est une association de matières. Chaque image donne les siennes, surface par surface, aux teintes réelles du catalogue : essayez-la chez vous en un geste.
-          </p>
-          <p className="mt-4 flex flex-wrap items-center gap-3">
-            <Etiquette>Ambiance</Etiquette>
-            <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers. Sur les avant / après, glissez le curseur.</span>
-          </p>
-          <div className="mt-6">
-            <FiltresInspirations pieces={pieces} teintes={teintes} />
-          </div>
+      <OuverturePage
+        fil={[{ label: "Accueil", href: "/" }, { label: "Inspirations", href: CHEMIN }]}
+        titre="Inspirations"
+        intro="Des images d'ambiance, pas des chantiers. Chacune donne ses matières, surface par surface, aux teintes réelles du catalogue : essayez-la chez vous en un geste."
+        action={{ href: LIEN_SIMULER, libelle: "Simuler ma pièce", depuis: "inspirations" }}
+      >
+        <div className="mt-5 md:mt-8">
+          <FiltresInspirations pieces={pieces} teintes={teintes} />
         </div>
-      </section>
+      </OuverturePage>
       <Section large className="pt-6 md:pt-8">
         <ul className="sm:columns-2 sm:gap-x-6 lg:columns-3">
           {cartes.map(({ ambiance: a, cas }, rang) => (
@@ -97,16 +91,12 @@ export default function PageInspirations() {
           ))}
         </ul>
         <VoirLaSuite />
-        <div className="mt-14 flex flex-col items-start gap-3">
-          <p className="texte-2">Une ambiance vous plaît ? Essayez ses matières sur la photo de votre pièce. Une matière seule ? Elles sont toutes dans le catalogue.</p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
-            <Lien href="/matieres" variante="clair">
-              Voir les matières
-            </Lien>
-          </div>
-        </div>
       </Section>
+      <AppelFinal titre="Une ambiance vous plaît&nbsp;?" intro="Essayez ses matières sur la photo de votre pièce. Une matière seule&nbsp;? Elles sont toutes dans le catalogue." href={LIEN_SIMULER} libelle="Simuler ma pièce" depuis="inspirations">
+        <Lien href="/matieres" variante="sur-encre">
+          Voir les matières
+        </Lien>
+      </AppelFinal>
     </div>
   );
 }

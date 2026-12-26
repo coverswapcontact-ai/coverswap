@@ -1,9 +1,8 @@
 import { imageObjetCas, resoudreCas, type CasAmbiance } from "@/components/ambiances/cas";
+import { VueBandeau } from "@/components/ambiances/VueBandeau";
 import { Bandeau } from "@/components/base/Bandeau";
 import { altApres } from "@/components/CarteRealisation";
 import { DonneesStructurees } from "@/components/ScriptJsonLd";
-import { Etiquette } from "@/components/simulation/Etiquette";
-import { ImagePreparee } from "@/components/simulation/ImagePreparee";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { lienInspiration } from "@/lib/ambiances";
@@ -11,7 +10,7 @@ import type { BlocAvis } from "@/lib/avis-google";
 import { imageObjet } from "@/lib/donnees-images";
 import { versEtudeReelle, type EtudeReelle } from "@/lib/etude-de-cas";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
-import type { ManifesteImages, SourcesImage, SourcesPhoto } from "@/lib/images-preparees";
+import type { ManifesteImages, SourcesPhoto } from "@/lib/images-preparees";
 import { sourcesPhotoCrm, type Publication } from "@/lib/publications";
 import { AvisGoogle } from "./AvisGoogle";
 
@@ -35,7 +34,6 @@ export const CUISINES_ACCUEIL: readonly { nom: string; apres: string }[] = [
   { nom: "Hêtre des années 2000", apres: "cuisine-l-hetre-apres-couleur" },
 ];
 export const REALISATIONS_ACCUEIL_MAX = 3;
-const TAILLES_VUE = "(min-width: 1024px) 480px, (min-width: 768px) 50vw, 86vw";
 
 /** Une cuisine d'ambiance de l'accueil : toujours une paire (l'avant est là), nommée. */
 export type CuisineAccueil = CasAmbiance & { preparees: { avant: SourcesPhoto; apres: SourcesPhoto } };
@@ -54,37 +52,6 @@ export function realisationsAccueil(realisations: readonly Publication[], idOuve
     .map((p) => versEtudeReelle(p));
 }
 
-type VueProps = { href: string; nom: string; texte: string | null; alt: string; altAvant: string; avant: SourcesImage | null; apres: SourcesImage; etiquette: "Réalisation" | "Ambiance" };
-
-function Vue({ href, nom, texte, alt, altAvant, avant, apres, etiquette }: VueProps) {
-  const image = { tailles: TAILLES_VUE, loading: "lazy", decoding: "async", className: "absolute inset-0 h-full w-full object-cover" } as const;
-  return (
-    // Un lien de page, pas `Link` : l'ancre (`:target`) montre l'ambiance même si elle est dans la suite de /inspirations.
-    <a href={href} className="group block">
-      <span className="relative block aspect-[3/2] overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
-        <ImagePreparee sources={apres} alt={alt} {...image} />
-        {avant ? (
-          <>
-            <span className="absolute inset-0 [clip-path:inset(0_50%_0_0)]">
-              <ImagePreparee sources={avant} alt={altAvant} {...image} />
-            </span>
-            <span aria-hidden className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-fond" />
-            <Etiquette muette className="absolute bottom-3 left-3">
-              Avant
-            </Etiquette>
-            <Etiquette muette className="absolute right-3 bottom-3">
-              Après
-            </Etiquette>
-          </>
-        ) : null}
-        <Etiquette className="absolute top-3 left-3">{etiquette}</Etiquette>
-      </span>
-      <span className="titre-3 mt-3 block text-encre group-hover:underline">{nom}</span>
-      {texte ? <span className="texte-2 block">{texte}</span> : null}
-    </a>
-  );
-}
-
 export function Preuve({ reelles, ouvertureReelle = false, avis = null, cuisines = cuisinesAccueil() }: { reelles: EtudeReelle[]; /** L'ouverture montre déjà une réalisation (retirée de `reelles`). */ ouvertureReelle?: boolean; avis?: BlocAvis | null; cuisines?: CuisineAccueil[] }) {
   const publiees = reelles.length > 0 || ouvertureReelle;
   return (
@@ -101,14 +68,14 @@ export function Preuve({ reelles, ouvertureReelle = false, avis = null, cuisines
             e.apres ? (
               <div key={e.id}>
                 {e.avant ? <DonneesStructurees data={imageObjet({ src: e.apres, legende: e.legende ? `${e.titre} (${e.legende}).` : `${e.titre}.`, description: `Réalisation. ${altApres(e)}`, ambiance: false })} /> : null}
-                <Vue href="/realisations" nom={e.titre} texte={e.legende} alt={altApres(e)} altAvant={`Avant la pose — ${e.titre}`} avant={e.avant ? sourcesPhotoCrm(e.avant) : null} apres={sourcesPhotoCrm(e.apres)} etiquette="Réalisation" />
+                <VueBandeau href="/realisations" nom={e.titre} texte={e.legende} alt={altApres(e)} altAvant={`Avant la pose — ${e.titre}`} avant={e.avant ? sourcesPhotoCrm(e.avant) : null} apres={sourcesPhotoCrm(e.apres)} etiquette="Réalisation" />
               </div>
             ) : null
           ),
           ...cuisines.map((c) => (
             <div key={c.ambiance.id}>
               <DonneesStructurees data={imageObjetCas(c)} />
-              <Vue href={lienInspiration(c.ambiance.id)} nom={c.nom} texte={`Refaite en ${c.matieres.map((m) => m.matiere.nom).join(" et ")}`} alt={c.ambiance.alt} altAvant={c.altAvant ?? ""} avant={c.preparees.avant} apres={c.preparees.apres} etiquette="Ambiance" />
+              <VueBandeau href={lienInspiration(c.ambiance.id)} nom={c.nom} texte={`Refaite en ${c.matieres.map((m) => m.matiere.nom).join(" et ")}`} alt={c.ambiance.alt} altAvant={c.altAvant ?? ""} avant={c.preparees.avant} apres={c.preparees.apres} etiquette="Ambiance" />
             </div>
           )),
         ]}

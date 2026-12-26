@@ -77,18 +77,20 @@ describe("/realisations", () => {
   /** Les liens « Essayer cette composition chez moi » : leurs adresses. */
   const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => texteHtml(m[1]));
 
-  test("sans réalisation publiée : « Ce que ça donne », « Les premières réalisations arrivent », puis les avant / après EN AMBIANCE étiquetés, « Simuler ma pièce »", async () => {
+  test("sans réalisation publiée : « Ce que ça donne » s'ouvre sur les avant / après EN AMBIANCE étiquetés, ni section vide ni promesse ; « Simuler ma pièce », puis le dernier appel", async () => {
     publications = [];
     const html = await rendrePage("@/app/realisations/page");
     assert.match(html, /<h1 class="titre-1 max-w-3xl text-encre">Ce que ça donne<\/h1>/);
     assert.equal(compter(html, "<h1"), 1);
-    assert.ok(html.includes("Les premières réalisations arrivent"));
-    // Site 3.0 (lot C5) : quatre paires d'ambiance, chacune « Ambiance · avant / après » (+ l'étiquette en tête de section), jamais « Simulation ».
+    // Site 4.0 (lot 6) : on n'annonce plus ce qui manque ; l'ouverture dit ce que sont les images.
+    assert.doesNotMatch(html, /réalisations arrivent|En attendant|bientôt/i);
+    assert.ok(html.indexOf("Des images d'ambiance, pas des chantiers") < html.indexOf("<article"));
+    // Quatre paires, chacune étiquetée « Ambiance », puis les cinq photos des pièces ; jamais « Simulation ».
     assert.equal(compter(html, "<article"), 4);
-    assert.equal(compter(html, ">Ambiance · avant / après</span>"), 4 + 1);
+    assert.equal(compter(html.slice(html.indexOf('id="en-ambiance"'), html.indexOf("Ce que nous recouvrons")), ">Ambiance</span>"), 4);
     assert.ok(!html.includes(">Simulation</span>") && !/simulés?/.test(html), "des images générées, jamais présentées comme des rendus du simulateur");
     assert.ok(!html.includes("€"), "aucun prix (site 4.0)");
-    assert.deepEqual(boutons(html, "principal"), [["/simulateur?depuis=realisations", "Simuler ma pièce"]], "le principal dit d'où il vient (relecture des lots B et C)");
+    assert.deepEqual(boutons(html, "principal"), [["/simulateur?depuis=realisations", "Simuler ma pièce"], ["/simulateur?depuis=realisations", "Simuler ma pièce"]], "à l'ouverture (dès 768 px) et au dernier appel ; il dit d'où il vient");
     assert.ok(!/Lattes|Réalisation, |>Réalisation</.test(html), "jamais une ville, jamais « Réalisation » sur une image d'ambiance");
     // La description (Open Graph, carte de partage) ne promet pas de photos de chantier qui n'existent pas.
     const { generateMetadata } = await import("@/app/realisations/page");
@@ -112,10 +114,13 @@ describe("/realisations", () => {
       const html = await rendrePage("@/app/realisations/page");
       const debut = html.indexOf('id="en-ambiance"');
       assert.ok(debut > 0);
-      assert.ok(debut > html.indexOf(avecChantiers ? "Nos chantiers" : "Les premières réalisations arrivent"), "les vraies d'abord");
+      assert.ok(debut > html.indexOf(avecChantiers ? "Nos chantiers" : "Ce que ça donne"), "les vraies d'abord");
       const section = html.slice(debut, html.indexOf("Ce que nous recouvrons"));
       assert.ok(section.includes(">Avant / après en ambiance</h2>"));
-      assert.equal(compter(section, 'role="slider"'), 4);
+      // Site 4.0 : un bandeau, l'avant et l'après en deux moitiés (le doigt sert à faire défiler), jamais un curseur.
+      assert.match(section, /role="group" aria-label="Avant \/ après en ambiance"/);
+      assert.equal(compter(section, ">Avant</span>"), 4);
+      assert.equal(compter(section, 'role="slider"'), 0);
       assert.equal(compter(section, "<article"), 4);
       for (const p of paires) {
         assert.ok(section.includes(`>${p.cas.nom}</h3>`), p.cas.nom);
@@ -150,7 +155,7 @@ describe("/realisations", () => {
     assert.ok(html.includes('href="/contact"') && html.includes('href="/prestations/vitrages"'));
   });
 
-  test("avec des réalisations publiées : une carte chacune (photos du CRM réduites), les avis, un seul bouton principal", async () => {
+  test("avec des réalisations publiées : une carte chacune (photos du CRM réduites), les avis, l'action de l'ouverture reprise au dernier appel", async () => {
     publications = [publication({ id: "r1" }), publication({ id: "r2", typeProjet: "SDB", ville: "Pérols", prix: 2400 }), { ...publication({ id: "a1" }), type: "AVIS", texte: "Très propre.", note: 5, auteur: "M. D.", photoAvant: null, photoApres: null }];
     const html = await rendrePage("@/app/realisations/page");
     assert.equal(compter(html, "<article"), 2 + 4, "les deux chantiers, puis les quatre avant / après en ambiance");
@@ -159,8 +164,7 @@ describe("/realisations", () => {
     assert.ok(html.includes(euros(2400)));
     assert.ok(!html.includes("Prix habituel"), "sans prix publié, aucun prix sur la carte d'un chantier (relecture des lots B et C)");
     assert.ok(html.includes("Avis clients") && html.includes("« Très propre. »"));
-    assert.ok(!html.includes("Les premières réalisations arrivent"));
-    assert.deepEqual(boutons(html, "principal"), [["/simulateur?depuis=realisations", "Simuler ma pièce"]]);
+    assert.deepEqual(boutons(html, "principal"), [["/simulateur?depuis=realisations", "Simuler ma pièce"], ["/simulateur?depuis=realisations", "Simuler ma pièce"]]);
     assert.equal(lireDepuis(new URLSearchParams(boutons(html, "principal")[0][0].split("?")[1]).get("depuis")), "realisations");
     // Plan de titres : h1, puis un h2 (masqué à l'œil) au-dessus des titres h3 des cartes.
     const titres = [...html.matchAll(/<h([1-6])/g)].map((t) => Number(t[1]));
@@ -203,7 +207,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       const types = balisage(html).map((b) => b["@type"]);
       assert.deepEqual([...new Set(types)].sort(), ["BreadcrumbList", "FAQPage", "HowTo", "ImageObject", "Service"]);
       for (const t of ["BreadcrumbList", "FAQPage", "HowTo", "Service"]) assert.equal(types.filter((x) => x === t).length, 1, `${slug} : un seul ${t}`);
-      assert.equal(types.filter((x) => x === "ImageObject").length, compter(html, 'role="slider"'), `${slug} : un ImageObject par curseur`);
+      assert.equal(types.filter((x) => x === "ImageObject").length, compter(html, ">Avant</span>"), `${slug} : un ImageObject par avant / après`);
       const service = balisage(html).find((b) => b["@type"] === "Service") as { "@id": string; image: { "@id": string }; offers: { url: string }; provider: { "@id": string } };
       assert.deepEqual(Object.keys(service).slice(0, 4), ["@context", "@type", "@id", "image"], "@id et image juste après @type");
       assert.equal(service["@id"], `https://coverswap.fr/prestations/${slug}#service`);
@@ -239,16 +243,19 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     assert.ok(cuisine.includes(">Deep Green</span>") && cuisine.includes("Couleur · NF13"), "cuisine : la bordeaux passée en Deep Green NF13");
   });
 
-  test("les cas : chacun étiqueté, avec son curseur (paire) ou sa photo seule, ses matières et « Essayer cette composition chez moi » (depuis=prestation-<slug>) ; aucun doublon avec l'ouverture", async () => {
+  test("les cas : un bandeau, chacun étiqueté, son avant / après en deux moitiés (paire) ou sa photo seule, ses matières et « Essayer cette composition chez moi » (depuis=prestation-<slug>) ; aucun doublon avec l'ouverture", async () => {
     publications = [];
     for (const slug of PIECES) {
       const html = await page(slug);
       const vue = vueDeLaPrestation(getPrestation(slug)!);
       assert.equal(vue.cas.length, CAS_PRESTATIONS[slug].cas.length, `${slug} : toutes les images préparées`);
       const paires = vue.cas.filter((c) => c.preparees.avant).length;
-      assert.equal(compter(html, 'role="slider"'), 1 + paires, slug);
-      assert.equal(compter(html, ">Ambiance · avant / après</span>"), 1 + paires, slug);
-      assert.equal(compter(html, ">Ambiance</span>"), vue.cas.length - paires + 1, `${slug} : les photos seules, et l'étiquette en tête des cas`);
+      // Site 4.0 (lot 6) : le curseur reste à l'ouverture ; dans le bandeau, le doigt sert à faire défiler.
+      assert.equal(compter(html, 'role="slider"'), 1, slug);
+      assert.equal(compter(html, ">Avant</span>"), 1 + paires, slug);
+      assert.equal(compter(html, ">Ambiance · avant / après</span>"), 1, slug);
+      assert.equal(compter(html, ">Ambiance</span>"), vue.cas.length, `${slug} : chaque image du bandeau porte son étiquette`);
+      assert.ok(html.includes("Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue."), slug);
       const liens = essais(html);
       assert.equal(liens.length, vue.cas.length, slug);
       for (const lien of liens) {
@@ -331,6 +338,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     publications = [publication({ id: "x", typeProjet: "AUTRE" })];
     const p = getPrestation("vitrages")!;
     const html = await page("vitrages");
+    assert.equal(compter(html, ">Être rappelé</button>"), 2, "à l'ouverture et au dernier appel (site 4.0, lot 6)");
     assert.ok(html.includes(`>${p.titreCourt}</h1>`));
     assert.ok(boutons(html, "principal").length > 0 && boutons(html, "principal").every(([href, libelle]) => href === "/contact" && libelle === "Demander un devis"));
     assert.equal(compter(html, "<picture"), 0);
@@ -393,42 +401,42 @@ describe("/comment-ca-marche", () => {
     assert.ok(ordre.every((i) => i > 0), JSON.stringify(ordre));
     assert.deepEqual([...ordre].sort((a, b) => a - b), ordre);
     assert.equal(compter(html, "<h1"), 1);
-    // Une seule action, trois fois (sous le titre, sous les étapes, au dernier appel) : « Simuler ma pièce », qui dit
+    // Une seule action, deux fois (sous le titre, au dernier appel ; site 4.0, lot 6) : « Simuler ma pièce », qui dit
     // d'où elle vient (avant le lot C3 : « Simuler ma cuisine », /simulateur?projet=cuisine).
     const principaux = boutons(html, "principal");
-    assert.ok(principaux.length === 3 && principaux.every(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Simuler ma pièce"), JSON.stringify(principaux));
+    assert.ok(principaux.length === 2 && principaux.every(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Simuler ma pièce"), JSON.stringify(principaux));
     assert.equal(lireDepuis(new URLSearchParams(principaux[0][0].split("?")[1]).get("depuis")), "comment-ca-marche");
     // Relecture des lots B et C : le premier au premier écran, sous le titre et sa phrase, avant les étapes.
     const premier = html.indexOf(`href="${principaux[0][0]}"`);
     assert.ok(premier > html.indexOf("</h1>") && premier < html.indexOf('id="comment-ca-marche"'), "le premier principal sous le titre");
-    assert.ok(html.indexOf(`href="${principaux[0][0]}"`, premier + 1) < html.indexOf('id="deroule"'), "le deuxième sous les étapes");
-    // Les huit photos (3 avant le lot C3) : les quatre étapes, la preuve de finition, les deux du déroulé, l'encart ;
-    // plus l'affiche du film « Comment ça marche » (mission 22), sous le titre, l'image prioritaire de la page.
-    assert.equal(compter(html, "<picture"), 9);
-    assert.ok(html.indexOf("/images/prep/affiche-comment-ca-marche-") < html.indexOf('id="comment-ca-marche"'), "le film sous le titre, avant les étapes");
-    assert.equal(compter(html, 'fetchpriority="high"') + compter(html, 'fetchPriority="high"'), 1, "une seule image prioritaire : l'affiche");
+    // Les six photos : les quatre étapes, la finition de près, l'encart ; plus, à l'ouverture, une photo de pose devant le
+    // film (l'affiche tirée du film était d'un ancien style), l'image prioritaire de la page.
+    assert.equal(compter(html, "<picture"), 7);
+    assert.ok(!sansScripts(html).includes("/images/prep/affiche-"), "plus d'affiche à l'ancien style");
+    assert.ok(html.indexOf("/images/prep/etape-pose-") < html.indexOf('id="comment-ca-marche"'), "le film sous le titre, avant les étapes");
+    assert.equal(compter(html, 'fetchpriority="high"') + compter(html, 'fetchPriority="high"'), 1, "une seule image prioritaire : la photo du film");
     assert.ok(!html.includes("<video"), "aucun <video> au premier affichage");
     const photos = [...html.matchAll(/<picture>[\s\S]*?<\/picture>/g)].map((m) => m[0]);
-    for (const nom of ["etape-photo", "etape-simulation", "echantillons-table", "pose-mains", "detail-chant", "mesure-visite", "outils-pose", "usure-detail"]) assert.equal(photos.filter((p) => p.includes(`/images/prep/${nom}-`)).length, 1, `${nom} : une fois`);
+    for (const nom of ["etape-photo", "etape-simulation", "echantillons-table", "pose-mains", "detail-chant", "usure-detail"]) assert.equal(photos.filter((p) => p.includes(`/images/prep/${nom}-`)).length, 1, `${nom} : une fois`);
   });
 
-  test("les six photos utiles, chacune une fois et étiquetée « Ambiance » ; la capture du simulateur seule en « Simulation » ; jamais « Réalisation »", async () => {
+  test("les photos utiles, chacune une fois et étiquetée « Ambiance » ; la capture du simulateur seule en « Simulation » ; jamais « Réalisation »", async () => {
     const html = await rendre();
-    assert.equal(compter(html, ">Ambiance</span>"), 8, "l'affiche du film (mission 22), étape 1 et les six photos utiles");
+    assert.equal(compter(html, ">Ambiance</span>"), 6, "la photo du film, trois étapes, la finition et l'encart");
     assert.equal(compter(html, ">Simulation</span>"), 1);
     assert.ok(!html.includes(">Réalisation<"));
     const photos = [...html.matchAll(/<picture>[\s\S]*?<\/picture>/g)].map((m) => m[0]);
-    // Le déroulé : mesure-visite à la visite, outils-pose au jour de la pose ; usure-detail dans « Quand rénover ? ».
+    // Le déroulé est du texte seul (site 4.0, lot 6 : les étapes en photos sont juste au-dessus) ; usure-detail dans « Quand rénover ? ».
     const section = (id: string) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
-    assert.ok(section("deroule").includes("/images/prep/mesure-visite-") && section("deroule").includes("/images/prep/outils-pose-"));
+    assert.ok(!section("deroule").includes("<picture"));
     assert.ok(section("quand-renover").includes("/images/prep/usure-detail-"));
     for (const nom of ["detail-chant", "echantillons-table", "pose-mains"]) assert.ok(section("comment-ca-marche").includes(`/images/prep/${nom}-`), nom);
-    // Les photos du déroulé et de l'encart sont décrites (texte alternatif de la bibliothèque) : leur étiquette est lue.
-    for (const p of PHOTOS_UTILES.filter((x) => ["mesure-visite", "outils-pose", "usure-detail"].includes(x.image))) assert.ok(html.includes(`alt="${p.alt}"`), p.image);
-    // Mission 22 : l'affiche du film, sous le titre, est au premier écran, c'est le LCP — la seule prioritaire ; la
+    // La photo de l'encart est décrite (texte alternatif de la bibliothèque) : son étiquette est lue.
+    for (const p of PHOTOS_UTILES.filter((x) => x.image === "usure-detail")) assert.ok(html.includes(`alt="${p.alt}"`), p.image);
+    // Mission 22 : la photo du film, sous le titre, est au premier écran, c'est le LCP — la seule prioritaire ; la
     // première photo des étapes charge tout de suite (`immediat`), et la section des étapes n'est pas différée.
     assert.equal(compter(html, 'fetchPriority="high"'), 1);
-    assert.ok(photos.find((p) => p.includes('fetchPriority="high"'))!.includes("/images/prep/affiche-comment-ca-marche-"));
+    assert.ok(photos.find((p) => p.includes('fetchPriority="high"'))!.includes("/images/prep/etape-pose-"));
     assert.ok(photos.find((p) => p.includes("/images/prep/etape-photo-"))!.includes('loading="eager"'));
     assert.doesNotMatch(html.slice(html.lastIndexOf("<section", html.indexOf('id="comment-ca-marche"') + 20), html.indexOf('id="comment-ca-marche"') + 200), /sous-la-ligne/);
   });
@@ -436,7 +444,6 @@ describe("/comment-ca-marche", () => {
   test("les délais (d'offre.ts seulement), ce qui reste en place, l'entretien, « Quand rénover ? », le dernier appel en encre", async () => {
     const html = sansScripts(await rendre());
     assert.equal(DEROULE.length, 6);
-    assert.deepEqual(DEROULE.filter((e) => e.photo).map((e) => e.photo), ["mesure-visite", "outils-pose"]);
     for (const e of DEROULE) assert.ok(html.includes(e.quand) && html.includes(e.titre) && html.includes(e.texte), e.titre);
     for (const delai of [DELAI_RENDU, `Sous ${DELAI_REPONSE_COURT}`, `${VALIDITE_DEVIS_JOURS} jours`, `${ACOMPTE_POURCENT} %`, `La pose, en ${DUREE_POSE_TEXTE}`]) assert.ok(DEROULE.some((e) => `${e.quand} ${e.titre} ${e.texte}`.includes(delai)), delai);
     // Aucun délai inventé : pas de semaines promises entre la commande et la pose.
@@ -462,7 +469,7 @@ describe("/comment-ca-marche", () => {
     const devis = html.slice(html.indexOf('id="devis"'), html.indexOf('id="guides"'));
     for (const e of [...ETAPES_DEVIS_EN_LIGNE, ...AVANTAGES_DEVIS_EN_LIGNE]) assert.ok(texteHtml(devis).includes(e.titre), e.titre);
     assert.match(texteHtml(devis).replace(/<!-- -->/g, ""), new RegExp(`>3\\. ${echapper(ETAPES_DEVIS_EN_LIGNE[2].titre)}<`), "l'ordre des étapes se lit dans leur titre");
-    assert.equal(compter(html, "<details"), FAQ_RESTANTE.length, "les questions repliées");
+    assert.equal(compter(html, "<details"), OBJECTIONS.length + FAQ_RESTANTE.length, "toutes les questions repliées (les objections aussi : site 4.0, lot 6)");
     assert.ok(!existsSync(join(SRC, "components", "accueil", "CommentCaMarche.tsx")), "les trois étapes d'avant sont retirées");
   });
 
@@ -475,7 +482,7 @@ describe("/comment-ca-marche", () => {
     assert.ok(boutons(html, "clair").some(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Estimer sur ma photo"));
   });
 
-  test("les objections : une ligne, deux phrases au plus ; la FAQ générale fondue dedans, sans doublon (un seul FAQPage)", async () => {
+  test("les objections (repliées) : une ligne, deux phrases au plus ; la FAQ générale fondue dedans, sans doublon (un seul FAQPage)", async () => {
     assert.deepEqual(OBJECTIONS.map((o) => o.sujet), ["durabilité", "entretien", "garantie", "chaleur et eau", "cuisine neuve", "location"]);
     const phrasesDe = (texte: string) => texte.split(/(?<=[.!?])\s+/).filter(Boolean);
     for (const o of OBJECTIONS) {
@@ -511,7 +518,7 @@ describe("/comment-ca-marche", () => {
     assert.ok(html.includes(INTRO_GUIDES));
     assert.ok(INTRO_GUIDES.startsWith("Les vraies questions, les vraies réponses"));
     // Textes de l'ancien accueil (« Ce que ça change ») : pas de travaux, réversible et garanti.
-    assert.ok(html.includes("Pas de démontage, pas de poussière, pas de séchage"));
+    assert.ok(html.includes("Pas de démontage, pas de poussière, pas de séchage : la pièce sert le soir même, et on repart avec nos chutes."));
     // L'ouverture provisoire de l'ancien accueil et l'habillage de son module de simulation.
     assert.ok(html.includes("Cuisine, salle de bain, meubles, locaux professionnels : un film Cover Styl' posé sur vos surfaces existantes."));
     assert.ok(html.includes("vous pouvez quitter la page : la simulation continue"));
@@ -542,7 +549,7 @@ describe("pages locales et guides", () => {
   test("l'index des zones : « Simuler ma cuisine » en principal, la demande pour une autre ville en clair", async () => {
     const { default: Page } = await import("@/app/zones/page");
     const html = texteHtml(renderToStaticMarkup(createElement(Page)));
-    assert.deepEqual(boutons(html, "principal"), [["/simulateur?projet=cuisine", "Simuler ma cuisine"]]);
+    assert.deepEqual(boutons(html, "principal"), [["/simulateur?projet=cuisine", "Simuler ma cuisine"], ["/simulateur?projet=cuisine", "Simuler ma cuisine"]], "à l'ouverture (dès 768 px) et au dernier appel");
     assert.ok(boutons(html, "clair").some(([href]) => href === "/contact"));
     for (const z of ZONES) assert.ok(html.includes(`href="/zones/${getZoneSlug(z)}"`), z.ville);
   });

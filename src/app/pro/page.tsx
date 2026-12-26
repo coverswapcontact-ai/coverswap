@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "@/components/LienSite";
 import { notFound } from "next/navigation";
+import { AppelFinal } from "@/components/AppelFinal";
+import { Bandeau } from "@/components/base/Bandeau";
 import Breadcrumb from "@/components/Breadcrumb";
-import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
+import { BandeauMatieres, CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { TAILLES_OUVERTURE_PRESTATION } from "@/components/ContenuPrestation";
 import { MatieresPosees } from "@/components/ambiances/MatieresPosees";
@@ -11,14 +13,12 @@ import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
 import { imageObjetOuverture, partageOuverture, prechargementsOuverture } from "@/components/accueil/etudes";
 import { Prechargements } from "@/components/Prechargements";
 import { DonneesStructurees, FAQSchema, HowToSchema, ServiceSchema, refImage } from "@/components/JsonLd";
-import { Echantillon } from "@/components/base/Echantillon";
 import { VillesIntervention } from "@/components/VillesIntervention";
 import { AvantApres } from "@/components/simulation/AvantApres";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { getPrestation } from "@/data/prestations";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { lienMatiere } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { DELAI_REPONSE, NB_REFERENCES } from "@/lib/offre";
 import { chargerPublications } from "@/lib/publications";
@@ -29,10 +29,10 @@ import { vueDuPro } from "./vue";
 /**
  * « Pro » (mission 16, partie 4 ; site 3.0, lot C2) : une page, un but — le devis pro :
  *  1. Ouverture : l'avant / après — la première réalisation PRO publiée par le CRM, sinon le comptoir d'accueil
- *     (`vueDuPro`, « Ambiance · avant / après », sans lien vers le simulateur) —, le titre, une ligne, UN bouton vers
- *     le formulaire. L'« avant » est le LCP : préchargé ici, comme sur l'accueil et les prestations.
- *  2. Les autres réalisations PRO publiées (« Nos chantiers »), puis les lieux de la série 1 en images d'ambiance
- *     étiquetées : le bar du restaurant (avant / après), l'hôtel, la boutique, les bureaux, avec leurs
+ *     (`vueDuPro`, « Ambiance · avant / après », sans lien vers le simulateur) —, le titre, une ligne, UN bouton rouge
+ *     vers le formulaire, « Être rappelé » en clair. L'« avant » est le LCP : préchargé ici, comme sur l'accueil et les prestations.
+ *  2. Les autres réalisations PRO publiées (« Nos chantiers »), puis le bandeau des lieux de la série 1 en images
+ *     d'ambiance étiquetées : le bar du restaurant (avant / après), l'hôtel, la boutique, les bureaux, avec leurs
  *     matières.
  *  3. Trois arguments ; 4. le formulaire, INCHANGÉ (photos + surface, source `SITE_PRO`) ; 5. les textes de l'ancienne
  *     `/prestations/professionnel` (301 vers ici) repris EN ENTIER sous « En détail » : accroche, présentation,
@@ -52,15 +52,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TAILLES_REALISATION = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
-const TAILLES_PAIRE = "(min-width: 1152px) 896px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
-const TAILLES_LIEU = "(min-width: 1024px) 360px, (min-width: 768px) 33vw, calc(100vw - 40px)";
 
 export default async function PagePro() {
   if (!PRO) notFound();
   const { realisations } = await chargerPublications();
   const { ouverture, reelles, lieux, vedettes } = vueDuPro(realisations);
-  const paires = lieux.filter((l) => l.cas.preparees.avant);
-  const photos = lieux.filter((l) => !l.cas.preparees.avant);
   const lienDevis = `#${ANCRE_DEVIS_PRO}`;
   // Site 3.0 (lot F4) : l'ImageObject de l'avant / après de l'ouverture, auquel le Service renvoie.
   const imageOuverture = imageObjetOuverture(ouverture);
@@ -85,8 +81,9 @@ export default async function PagePro() {
               </h1>
               {/* Téléphone : la ligne passe sous le bouton, pour que le principal tienne au premier écran (390 × 660). */}
               <p className="texte mt-5 max-w-2xl text-encre-2 max-sm:order-1 sm:mt-4">{LIGNE_PRO}</p>
-              <div className="mt-5 sm:mt-6 md:mt-8">
+              <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap md:mt-8">
                 <Lien href={lienDevis}>Demander un devis pro</Lien>
+                <FormulaireRappel depuis="pro" />
               </div>
               <p className="mt-6 text-[14px] text-encre-2 max-sm:order-2">
                 Devis gratuit {DELAI_REPONSE} · {ENTREPRISE.zone.principale}, France entière sur devis
@@ -119,34 +116,23 @@ export default async function PagePro() {
           {reelles.length > 0 ? (
             <>
               <h3 className="titre-3 text-encre">Nos chantiers</h3>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 mb-12 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
                 {reelles.map((e) => (
                   <CarteRealisation key={e.id} etude={e} avecTexte tailles={TAILLES_REALISATION} />
                 ))}
               </div>
             </>
           ) : null}
-          {paires.length > 0 ? (
-            <ul className={`flex flex-col gap-12${reelles.length > 0 ? " mt-14" : ""}`}>
-              {paires.map(({ cas, ligne }) => (
-                <li key={cas.ambiance.id} className="flex max-w-4xl flex-col">
-                  <CarteAmbiance cas={cas} tailles={TAILLES_PAIRE} cartelsColonnes="sm:grid-cols-2 lg:grid-cols-3" sansLien ici="/pro">
+          {lieux.length > 0 ? (
+            <Bandeau nom="Des lieux en ambiance">
+              {lieux.map(({ cas, ligne }) => (
+                <div key={cas.ambiance.id}>
+                  <CarteAmbiance cas={cas} bandeau sansLien ici="/pro">
                     {ligne ? <p className="texte-2 mt-3">{ligne}</p> : null}
                   </CarteAmbiance>
-                </li>
+                </div>
               ))}
-            </ul>
-          ) : null}
-          {photos.length > 0 ? (
-            <ul className={`grid gap-12 md:grid-cols-3 md:gap-6${paires.length > 0 || reelles.length > 0 ? " mt-12" : ""}`}>
-              {photos.map(({ cas, ligne }) => (
-                <li key={cas.ambiance.id} className="flex flex-col">
-                  <CarteAmbiance cas={cas} tailles={TAILLES_LIEU} cartelsColonnes="" sansLien ici="/pro">
-                    {ligne ? <p className="texte-2 mt-3">{ligne}</p> : null}
-                  </CarteAmbiance>
-                </li>
-              ))}
-            </ul>
+            </Bandeau>
           ) : null}
         </Section>
       ) : null}
@@ -178,7 +164,7 @@ export default async function PagePro() {
 
         <h3 className="titre-3 mt-10 mb-4 text-encre">Ce que nous recouvrons</h3>
         <CartesSurfaces surfaces={PRO.surfaces} titre="h4" />
-        <CartesAtouts atouts={PRO.atouts} className="mt-6" />
+        <CartesAtouts atouts={PRO.atouts} className="mt-8" />
 
         <h3 className="titre-3 mt-10 mb-4 text-encre">Comment ça se passe</h3>
         <EtapesPrestation etapes={PRO.deroulement} titre="h4" />
@@ -204,24 +190,13 @@ export default async function PagePro() {
       {/* ── Site 3.0 (lot F5, maillage) : les matières de ces lieux, vers leur fiche ; puis les villes ── */}
       {vedettes.length > 0 ? (
         <Section id="matieres" large differee titre="Les matières de ces lieux" intro={`Les références posées sur ces comptoirs, ce bar, cet hôtel, cette boutique et ces bureaux, parmi les ${NB_REFERENCES} du catalogue. On apporte les échantillons sur place.`}>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-6">
-            {vedettes.map((m) => (
-              <li key={m.id}>
-                <Echantillon matiere={m} href={lienMatiere(m.id)} />
-              </li>
-            ))}
-          </ul>
+          <BandeauMatieres matieres={vedettes} />
         </Section>
       ) : null}
       <VillesIntervention />
 
       {/* ── 6. Dernier appel, en encre : le formulaire en principal, « Être rappelé » en clair ── */}
-      <Section id="dernier-appel" large differee ton="encre" titre="Un devis pour votre lieu" intro={`Quelques photos et une surface approximative, ou un appel : réponse ${DELAI_REPONSE}.`}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Lien href={lienDevis}>Demander un devis pro</Lien>
-          <FormulaireRappel depuis="pro" variante="sur-encre" />
-        </div>
-      </Section>
+      <AppelFinal titre="Un devis pour votre lieu" intro={`Quelques photos et une surface approximative, ou un appel : réponse ${DELAI_REPONSE}.`} href={lienDevis} libelle="Demander un devis pro" depuis="pro" />
     </div>
   );
 }

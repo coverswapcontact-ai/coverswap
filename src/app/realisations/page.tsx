@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/components/LienSite";
-import Breadcrumb from "@/components/Breadcrumb";
-import { CarteRealisation } from "@/components/CarteRealisation";
-import { CLASSES_CARTE } from "@/components/base/Carte";
+import { AppelFinal } from "@/components/AppelFinal";
 import { CarteAmbiance } from "@/components/ambiances/CarteAmbiance";
+import { Bandeau } from "@/components/base/Bandeau";
+import { CLASSES_CARTE } from "@/components/base/Carte";
+import { CarteRealisation } from "@/components/CarteRealisation";
+import { OuverturePage } from "@/components/OuverturePage";
 import { CartesPieces } from "@/components/simulation/CartesPieces";
-import { Etiquette } from "@/components/simulation/Etiquette";
-import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { lienPiece } from "@/data/prestations";
 import { lienSimuler } from "@/lib/liens-simulateur";
@@ -22,20 +22,19 @@ import { chargerZonesSimulateur } from "@/lib/simulateur/zones";
 import { pairesRealisations } from "./paires";
 
 /**
- * « Réalisations » (mission 16, partie 5 ; site 3.0, lot C5) : se projeter, puis simuler. Les vraies d'abord :
+ * « Réalisations » (mission 16, partie 5 ; site 4.0) : se projeter, puis simuler. Les vraies d'abord :
  *  - Les réalisations publiées par le CRM (`chargerPublications`, accord écrit du client) : une carte par
  *    réalisation (`CarteRealisation` : avant / après, matières → leur fiche, prix et durée publiés sinon
- *    habituels libellés comme tels, ville), puis « Simuler ma pièce ». Sans réalisation : « Les premières réalisations
- *    arrivent », le lien Instagram et le même bouton.
- *  - Puis, SÉPARÉE et clairement étiquetée, la section « Avant / après en ambiance » : quatre paires de la série 2
- *    (cuisine, salle de bain, meubles, pro ; `./paires`), chacune « Ambiance · avant / après », avec ses matières, le
- *    tarif de sa famille lu au CRM et « Essayer cette composition chez moi »
- *    (`depuis=realisations`).
- *    Jamais présentées comme des chantiers, jamais « Simulation ».
+ *    habituels libellés comme tels, ville). Sans réalisation, la page s'ouvre sur les ambiances et le dit en une
+ *    phrase : ni section vide, ni promesse.
+ *  - Puis, SÉPARÉE et étiquetée, la section « Avant / après en ambiance » : le bandeau de quatre paires de la série 2
+ *    (cuisine, salle de bain, meubles, pro ; `./paires`), chacune « Ambiance », avec ses matières et « Essayer cette
+ *    composition chez moi » (`depuis=realisations`). Jamais présentées comme des chantiers, jamais « Simulation ».
  *  - Les avis publiés (`PublicationSite` ne relie pas un avis à une réalisation : ils ont leur section).
  *  - En bas : les cinq pièces (`CartesPieces`, photos d'ambiance) → les pages par pièce (/prestations/cuisine,
  *    /salle-de-bain, /meubles, /pro ; murs et plafond → le simulateur), avec les textes de l'ancien index
  *    /prestations (301 ici) : présentation, tarif, « Un doute sur ce qui est possible chez vous ? », vitrages.
+ *  - Le dernier appel (`AppelFinal`).
  */
 export const revalidate = 300;
 
@@ -65,8 +64,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return metadonneesPage({ titre: avis.length > 0 ? TITRE_AVEC_AVIS : TITRE_SANS_AVIS, description, chemin: CHEMIN, image });
 }
 
+const TITRE_AMBIANCE = "Avant / après en ambiance";
 const TAILLES_CARTE = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
-const TAILLES_PAIRE = "(min-width: 1152px) 552px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)";
 
 function CarteAvis({ p }: { p: Publication }) {
   return (
@@ -83,66 +82,57 @@ export default async function PageRealisations() {
   const pieces = zones.pieces.map((piece) => ({ id: piece.id, libelle: piece.libelle, description: piece.zones.map((z) => z.libelle).join(", ") }));
   const liens = Object.fromEntries(pieces.map((piece) => [piece.id, lienPiece(piece.id)]));
   const lienTexte = "text-encre underline underline-offset-4";
+  const reelles = realisations.length > 0;
 
   return (
     <div className="bg-fond">
-      <section className="px-5 pt-10 md:px-6 md:pt-14">
-        <div className="mx-auto max-w-6xl">
-          <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Réalisations", href: CHEMIN }]} />
-          <h1 className="titre-1 max-w-3xl text-encre">Ce que ça donne</h1>
-          <p className="texte mt-4 max-w-2xl text-encre-2">
-            {realisations.length > 0 ? "Photos prises à la fin des chantiers, publiées avec l'accord des personnes. Pas d'image de catalogue présentée comme une pose." : "Des avant / après en ambiance, étiquetés comme tels, en attendant les photos de nos chantiers."}
-          </p>
-        </div>
-      </section>
+      <OuverturePage
+        fil={[{ label: "Accueil", href: "/" }, { label: "Réalisations", href: CHEMIN }]}
+        titre="Ce que ça donne"
+        intro={
+          reelles ? (
+            "Photos prises à la fin des chantiers, publiées avec l'accord des personnes. Pas d'image de catalogue présentée comme une pose."
+          ) : (
+            <>
+              Des images d&apos;ambiance, pas des chantiers : les teintes sont celles du catalogue. Nos poses, elles, sont sur{" "}
+              <a href={ENTREPRISE.reseaux.instagram} target="_blank" rel="noopener noreferrer" className={lienTexte}>
+                Instagram
+              </a>
+              .
+            </>
+          )
+        }
+        action={{ href: LIEN_SIMULER, libelle: "Simuler ma pièce", depuis: "realisations" }}
+      />
 
-      {realisations.length > 0 ? (
+      {reelles ? (
         <Section large>
           {/* Le h2 des cartes (leurs titres sont des h3) : lu par les lecteurs d'écran, le h1 dit déjà la même chose à l'œil. */}
           <h2 className="sr-only">Nos chantiers</h2>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
             {realisations.map((p) => (
               <CarteRealisation key={p.id} etude={versEtudeReelle(p)} avecTexte tailles={TAILLES_CARTE} />
             ))}
           </div>
-          <div className="mt-8 md:mt-10">
-            <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
-          </div>
         </Section>
-      ) : (
-        <Section large titre="Les premières réalisations arrivent" intro={
-          <>
-            Chaque chantier terminé est photographié&nbsp;; les photos paraissent ici avec l&apos;accord des clients. En attendant, nos poses sont visibles sur{" "}
-            <a href={ENTREPRISE.reseaux.instagram} target="_blank" rel="noopener noreferrer" className={lienTexte}>
-              Instagram
-            </a>
-            .
-          </>
-        }>
-          <div>
-            <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
-          </div>
-        </Section>
-      )}
+      ) : null}
 
       {/* ── Les avant / après en ambiance : une section à part, toujours après les vrais chantiers ── */}
       {paires.length > 0 ? (
-        <Section id="en-ambiance" large differee titre="Avant / après en ambiance" intro="Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue.">
-          <p className="flex flex-wrap items-center gap-3">
-            <Etiquette>Ambiance · avant / après</Etiquette>
-            <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
-          </p>
-          <ul className="mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6">
-            {paires.map(({ cas, duree }) => (
-              <li key={cas.ambiance.id} className="flex flex-col">
-                <article className="flex grow flex-col">
-                  <CarteAmbiance cas={cas} tailles={TAILLES_PAIRE}>
-                    {duree ? <p className="mt-4 text-[15px] font-semibold text-encre">{duree}</p> : null}
-                  </CarteAmbiance>
-                </article>
-              </li>
+        <Section id="en-ambiance" large differee={reelles} {...(reelles ? { titre: TITRE_AMBIANCE, intro: "Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue." } : {})}>
+          {reelles ? null : <h2 className="sr-only">{TITRE_AMBIANCE}</h2>}
+          <Bandeau nom={TITRE_AMBIANCE}>
+            {paires.map(({ cas, duree }, rang) => (
+              <article key={cas.ambiance.id}>
+                <CarteAmbiance cas={cas} bandeau immediat={!reelles && rang === 0}>
+                  {duree ? <p className="mt-2 text-[15px] font-semibold text-encre">{duree}</p> : null}
+                </CarteAmbiance>
+              </article>
             ))}
-          </ul>
+          </Bandeau>
+          <Link href="/inspirations" className="mt-4 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4">
+            Voir toutes les ambiances
+          </Link>
         </Section>
       ) : null}
 
@@ -175,6 +165,8 @@ export default async function PageRealisations() {
           </p>
         </div>
       </Section>
+
+      <AppelFinal titre="Et chez vous, ça donne quoi&nbsp;?" intro="Prenez votre pièce en photo : vous voyez le résultat avant de décider. C'est gratuit." href={LIEN_SIMULER} libelle="Simuler ma pièce" depuis="realisations" />
     </div>
   );
 }

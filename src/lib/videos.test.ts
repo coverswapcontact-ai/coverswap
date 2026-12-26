@@ -198,7 +198,10 @@ describe("aucun octet de vidéo au premier affichage", () => {
         assert.ok(!/<link[^>]*rel="preload"[^>]*as="video"/.test(html), chemin);
         assert.ok(!sansBalisage(html).includes(".mp4"), `${chemin} : une adresse de film hors du VideoObject`);
         // Site 4.0 (lot 4) : le simulateur ne garde qu'un lien vers la démo ; son affiche ne sert qu'au plein écran.
-        assert.equal(sansBalisage(html).includes("/images/prep/affiche-"), !chemin.includes("simulateur"), `${chemin} : l'affiche`);
+        // Lot 6 : /comment-ca-marche montre une photo de pose devant le film (son affiche était d'un ancien style) ; le
+        // `VideoObject` garde la vraie image du film.
+        assert.equal(sansBalisage(html).includes("/images/prep/affiche-"), chemin.includes("matieres"), `${chemin} : l'affiche`);
+        if (chemin.includes("comment-ca-marche")) assert.ok(sansBalisage(html).includes("/images/prep/etape-pose-") && /"thumbnailUrl":\["[^"]*affiche-comment-ca-marche-/.test(html), "la photo devant le film, l'image du film au balisage");
       }
       // Site 4.0 : l'accueil ne montre plus de film (ni affiche, ni bouton, ni balise).
       const accueil = await page("@/app/page");

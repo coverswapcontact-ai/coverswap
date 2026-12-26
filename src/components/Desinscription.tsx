@@ -33,13 +33,13 @@ export default function Desinscription({ base, lien }: { base: string; lien: { e
   }
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-fond px-4 py-12 text-encre sm:items-center">
+    <div className="flex min-h-screen items-start justify-center bg-fond px-5 py-12 text-encre sm:items-center">
       <div className="w-full max-w-[480px] sur-surface rounded-[var(--rayon-md)] bg-fond-2 px-6 py-7 sm:px-7">
         <Logo />
 
         {!lien ? (
           <div className="mt-6 space-y-3 text-[17px] leading-relaxed">
-            <h1 className="text-[19px] font-semibold">Ce lien est incomplet</h1>
+            <h1 className="titre-2 text-encre">Ce lien est incomplet</h1>
             <p>
               Écrivez-nous à{" "}
               <a href={`mailto:${SITE.email}?subject=D%C3%A9sinscription`} className="font-medium text-encre underline underline-offset-2 hover:text-encre-2">
@@ -50,7 +50,7 @@ export default function Desinscription({ base, lien }: { base: string; lien: { e
           </div>
         ) : etat === "fait" ? (
           <div className="mt-6 space-y-3 text-[17px] leading-relaxed" role="status">
-            <h1 className="text-[19px] font-semibold">C&apos;est fait</h1>
+            <h1 className="titre-2 text-encre">C&apos;est fait</h1>
             <p>
               <span className="font-medium break-all">{lien.adresse}</span> ne recevra plus nos relances par e-mail. C&apos;est définitif.
             </p>
@@ -58,7 +58,7 @@ export default function Desinscription({ base, lien }: { base: string; lien: { e
           </div>
         ) : (
           <div className="mt-6 space-y-4 text-[17px] leading-relaxed">
-            <h1 className="text-[19px] font-semibold">Ne plus recevoir nos relances</h1>
+            <h1 className="titre-2 text-encre">Ne plus recevoir nos relances</h1>
             <p>
               Adresse&nbsp;: <span className="font-medium break-all">{lien.adresse}</span>
             </p>
@@ -70,11 +70,11 @@ export default function Desinscription({ base, lien }: { base: string; lien: { e
                 {erreur}
               </p>
             ) : null}
-            <p className="text-[14px] text-encre-2">Les messages liés à un projet en cours (votre devis, votre espace) ne sont pas des relances&nbsp;: ils continuent.</p>
+            <p className="text-[15px] text-encre-2">Les messages liés à un projet en cours (votre devis, votre espace) ne sont pas des relances&nbsp;: ils continuent.</p>
           </div>
         )}
 
-        <p className="mt-7 border-t border-trait pt-4 text-[13px] text-encre-2">
+        <p className="mt-7 border-t border-trait pt-4 text-[15px] text-encre-2">
           CoverSwap · {SITE.phone}
         </p>
       </div>

@@ -655,3 +655,25 @@ Même procédé, même poste, même page que « avant » : build local de la cop
 Ce qui a compté : une seule image au premier écran (l'« après », dans un cadrage fait pour le téléphone) au lieu de deux,
 plus de curseur ni de films, six sections au lieu de douze. Les deux audits en échec (`target-size`,
 `label-content-name-mismatch`) sont passés avec les sections qui les portaient. LCP des trois passages : 3,19 / 3,30 / 3,23 s.
+
+## Site 4.0, les pages de lecture après le lot 6 (26/12/2026)
+
+Même procédé et même poste que « avant » (commit 0180c19) : build local de la copie de travail, trois passages, le meilleur gardé.
+
+| Page | Moment | Perf | Access. | Bonnes prat. | SEO | LCP | CLS | TBT | Perf des passages | Poids |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `/comment-ca-marche` | avant | 90 | 100 | 100 | 100 | 3,5 s | 0,000 | 101 ms | 90 / 90 / 88 | 391 Ko |
+| | après | 91 | 100 | 100 | 100 | 3,2 s | 0,000 | 169 ms | 91 / 89 / 76 | 387 Ko |
+| `/prestations/cuisine` | avant | 88 | 100 | 100 | 100 | 3,9 s | 0,000 | 89 ms | 88 / 87 / 87 | 604 Ko |
+| | après | 90 | 100 | 100 | 100 | 3,4 s | 0,000 | 143 ms | 90 / 83 / 80 | 520 Ko |
+| `/pro` | avant | 88 | 100 | 100 | 100 | 3,8 s | 0,000 | 125 ms | 88 / 87 / 83 | 547 Ko |
+| | après | 90 | 100 | 100 | 100 | 3,4 s | 0,000 | 129 ms | 90 / 88 / 87 | 440 Ko |
+| `/realisations` | avant | 91 | 100 | 100 | 100 | 3,5 s | 0,000 | 91 ms | 91 / 90 / 88 | 536 Ko |
+| | après | 88 | 100 | 100 | 100 | 3,6 s | 0,000 | 110 ms | 88 / 87 / 87 | 707 Ko |
+| `/zones/covering-montpellier` | après | 91 | 100 | 100 | 100 | 3,3 s | 0,000 | 132 ms | 91 / 88 / 85 | 538 Ko |
+
+- `/realisations` recule de trois points : les avant / après sont maintenant au premier écran, et l'image du premier est la plus grande de
+  l'écran (elle est prioritaire). Son poids varie de 587 à 707 Ko d'un passage à l'autre, selon les images différées déjà chargées.
+- Aucune page de ville n'avait de mesure « avant ».
+- D'autres travaux tournaient sur le poste pendant les mesures : l'écart entre passages est plus grand qu'« avant », le TBT est à lire avec prudence.
+- Seule `/realisations` a été remesurée après les deux dernières retouches (priorité de cette image, boutons du bandeau).

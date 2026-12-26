@@ -14,7 +14,7 @@ import { MEDIA_ECRAN_LARGE, MEDIA_TELEPHONE, type ManifesteImages } from "@/lib/
 import { avecDepuis, lienSimuler } from "@/lib/liens-simulateur";
 import { ficheDe } from "@/lib/fiches-matieres";
 import { MATIERES_VEDETTES, lienMatiere, matiereCartel, matieresVedettes, referenceDeLAdresse } from "@/lib/matieres-vedettes";
-import { DELAI_REPONSE, DUREE_POSE, DUREE_POSE_TEXTE, GARANTIE, NB_REFERENCES, NOTE_REPERE_PRIX, REPERE_PRIX, euros } from "@/lib/offre";
+import { DUREE_POSE, DUREE_POSE_TEXTE, GARANTIE, NB_REFERENCES, NOTE_REPERE_PRIX, REPERE_PRIX, euros } from "@/lib/offre";
 import { LARGEURS_PHOTO_CRM, sourcesPhotoCrm, type Publication } from "@/lib/publications";
 import { creneauxProposes } from "@/lib/rappel";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
@@ -23,7 +23,7 @@ import { classesBouton } from "@/components/simulation/Bouton";
 import { AvisGoogle } from "./AvisGoogle";
 import { BoutonWhatsApp } from "./BoutonWhatsApp";
 import { ChoixCreneau } from "./ChoixCreneau";
-import { CommentOnTravaille, ETAPES_TRAVAIL, GARANTIES } from "./CommentOnTravaille";
+import { CommentOnTravaille, ETAPES_TRAVAIL } from "./CommentOnTravaille";
 import { Decouvrir, ECHANTILLONS_DECOUVRIR } from "./Decouvrir";
 import { DernierAppel } from "./DernierAppel";
 import { ALT_OUVERTURE, IMAGE_ACCUEIL_TELEPHONE, IMAGE_OUVERTURE, LEGENDE_OUVERTURE, choisirOuverture, imageObjetOuverture, partageOuverture, prechargementsAccueil } from "./etudes";
@@ -518,7 +518,7 @@ describe("5. Trois questions, puis le dernier appel", () => {
 });
 
 describe("les quatre étapes (/comment-ca-marche)", () => {
-  test("quatre étapes numérotées dans leur titre, chacune avec sa photo étiquetée ; la preuve de finition ; les garanties", () => {
+  test("quatre étapes numérotées dans leur titre, chacune avec sa photo étiquetée ; la finition de près et l'interlocuteur unique ; pas de bouton de plus", () => {
     assert.deepEqual(ETAPES_TRAVAIL.map((e) => [e.image, e.etiquette]), [["etape-photo", "Ambiance"], ["etape-simulation", "Simulation"], ["echantillons-table", "Ambiance"], ["pose-mains", "Ambiance"]]);
     // Relecture des lots B et C : la capture du simulateur montrait une fourchette de prix écrite dans l'image, qui
     // contredisait les tarifs du CRM ; elle est recadrée en local (sharp, sans génération) sur le curseur avant / après
@@ -528,9 +528,7 @@ describe("les quatre étapes (/comment-ca-marche)", () => {
     assert.ok(Math.abs(capture.largeur / capture.hauteur - 3 / 2) < 0.01);
     assert.equal(capture.empreinte, "73d354f50b42", "l'original recadré, commité dans public/images/sources");
     assert.deepEqual(ETAPES_TRAVAIL.map((e) => e.titre), ["Votre photo", "La simulation", "Les échantillons chez vous", `La pose en ${DUREE_POSE_TEXTE}`]);
-    assert.deepEqual(GARANTIES.map((g) => g.titre), ["Sans démontage", "Sans poussière", "Devis gratuit", "Un seul interlocuteur"]);
-    assert.ok(GARANTIES[2].texte.includes(DELAI_REPONSE) && DELAI_REPONSE === "sous 48 h");
-    const html = rendre(createElement(CommentOnTravaille, { id: "etapes", titre: "De la photo à la pose", depuis: "comment-ca-marche" }));
+    const html = rendre(createElement(CommentOnTravaille, { id: "etapes", titre: "De la photo à la pose" }));
     assert.equal(compter(html, "<li"), 4);
     ETAPES_TRAVAIL.forEach((e, i) => assert.match(html, new RegExp(`<h3 class="titre-3[^"]*">${i + 1}<!-- -->\\. <!-- -->${e.titre}</h3>|<h3 class="titre-3[^"]*">${i + 1}\\. ${e.titre}</h3>`), e.titre));
     assert.equal(compter(html, "<picture>"), 5, "quatre étapes et la preuve de finition");
@@ -539,8 +537,10 @@ describe("les quatre étapes (/comment-ca-marche)", () => {
     assert.equal(compter(html, 'alt=""'), 5);
     assert.equal(compter(html, ">Simulation</span>"), 1, "la capture du simulateur, seule");
     assert.equal(compter(html, ">Ambiance</span>"), 4, "les quatre photos");
-    assert.equal(boutons(html, "principal"), 1);
-    assert.match(html, /<a [^>]*href="\/simulateur\?depuis=comment-ca-marche"[^>]*>Simuler ma pièce<\/a>/);
+    // Site 4.0 (lot 6) : le démontage, la poussière et le devis sont dits une fois ailleurs sur la page ; l'action est à
+    // l'ouverture, au dernier appel et dans la barre du bas.
+    assert.ok(html.includes("La même personne de la simulation à la pose, et après."));
+    assert.equal(boutons(html, "principal"), 0);
   });
 });
 

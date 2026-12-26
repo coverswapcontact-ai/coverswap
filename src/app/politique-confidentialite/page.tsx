@@ -19,7 +19,7 @@ const MISE_A_JOUR = "30 septembre 2026";
 function Section({ titre, id, children }: { titre: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 space-y-3">
-      <h2 className="titre-2 text-encre">{titre}</h2>
+      <h2 className="titre-3 text-encre">{titre}</h2>
       {children}
     </section>
   );
@@ -38,7 +38,7 @@ const SOUS_TRAITANTS: { nom: string; role: string; lieu: string }[] = [
 
 export default function PolitiqueConfidentialite() {
   return (
-    <div className="bg-fond px-5 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+    <div className="bg-fond px-5 pt-3 pb-[var(--espace-5)] md:px-6 md:pt-8">
       <div className="mx-auto max-w-6xl *:max-w-3xl">
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Politique de confidentialité", href: "/politique-confidentialite" }]} />
         <h1 className="titre-1 mb-2 text-encre">Politique de confidentialité</h1>
@@ -154,7 +154,7 @@ export default function PolitiqueConfidentialite() {
             </p>
             <p>
               Pour vous répondre plus vite, nous pouvons nous faire aider d&apos;un assistant de rédaction (Anthropic). Il ne reçoit que ce
-              qui est utile à la réponse — votre message, nos échanges précédents, l&apos;état de votre projet —, jamais vos photos. Chaque
+              qui est utile à la réponse (votre message, nos échanges précédents, l&apos;état de votre projet), jamais vos photos. Chaque
               réponse est relue et envoyée par nous. Selon les conditions de son API, Anthropic n&apos;utilise pas ces données pour entraîner
               ses modèles.
             </p>
@@ -165,7 +165,7 @@ export default function PolitiqueConfidentialite() {
             <ul className="list-disc list-inside space-y-1 text-sm">
               {SOUS_TRAITANTS.map((s) => (
                 <li key={s.nom}>
-                  <strong className="text-encre">{s.nom}</strong> — {s.role} — {s.lieu}
+                  <strong className="text-encre">{s.nom}</strong>&nbsp;: {s.role}. Lieu&nbsp;: {s.lieu}.
                 </li>
               ))}
             </ul>

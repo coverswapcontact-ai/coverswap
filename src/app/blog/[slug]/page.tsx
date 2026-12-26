@@ -3,6 +3,7 @@ import Link from "@/components/LienSite";
 import { fondSrc, fondSrcSet } from "@/lib/images";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
 import Breadcrumb from "@/components/Breadcrumb";
 import { ArticleSchema, FAQSchema } from "@/components/JsonLd";
 import { CarteAmbiance, imageObjetCas } from "@/components/ambiances/CarteAmbiance";
@@ -119,11 +120,11 @@ export default async function BlogPostPage({ params }: Props) {
       />
 
       {/* Titre */}
-      <section className="px-5 pt-6 pb-8 md:px-6 md:pt-10 md:pb-10">
+      <section className="px-5 pt-3 pb-6 md:px-6 md:pt-8 md:pb-10">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: GUIDES }, { label: article.titreSeo ?? article.title, href: `/blog/${article.slug}` }]} />
           <h1 className="titre-1 max-w-3xl text-balance text-encre">{insecables(article.title)}</h1>
-          <p className="mt-4 text-[14px] text-encre-2">
+          <p className="mt-3 text-[15px] text-encre-2">
             {article.category} · {article.date} · {article.readTime} de lecture
           </p>
           {/* Jusqu'à 1 024 px, la colonne passe sous l'article : son bouton principal aussi au premier écran ; au téléphone, la barre du bas le porte. */}
@@ -230,21 +231,25 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           </article>
 
-          <aside className="space-y-10">
+          {/* Sur ordinateur, l'action suit la lecture. */}
+          <aside className="space-y-10 lg:sticky lg:top-[84px] lg:self-start">
             <div>
-              <h2 className="titre-3 mb-2 text-encre">Envie de tester ?</h2>
-              <p className="texte-2 mb-5">Voyez le rendu sur votre propre photo, gratuitement, en {DELAI_RENDU}.</p>
-              <Lien href={action.href} plein>
-                {action.libelle}
-              </Lien>
+              <h2 className="titre-3 mb-1 text-encre">Envie de tester ?</h2>
+              <p className="texte-2 mb-4">Voyez le rendu sur votre propre photo, gratuitement, en {DELAI_RENDU}.</p>
+              <div className="flex flex-col gap-3">
+                <Lien href={action.href} plein>
+                  {action.libelle}
+                </Lien>
+                <FormulaireRappel depuis="blog" className="w-full" />
+              </div>
             </div>
 
             <div>
-              <h2 className="titre-3 mb-2 text-encre">{NB_REFERENCES} finitions</h2>
-              <p className="texte-2 mb-5">Le catalogue complet des revêtements Cover Styl&apos; : bois, marbre, béton, métal et plus.</p>
-              <Lien href="/matieres" variante="clair" plein>
+              <h2 className="titre-3 mb-1 text-encre">{NB_REFERENCES} finitions</h2>
+              <p className="texte-2">Le catalogue complet des revêtements Cover Styl&apos; : bois, marbre, béton, métal et plus.</p>
+              <Link href="/matieres" className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4">
                 Voir le catalogue
-              </Lien>
+              </Link>
             </div>
 
             <div>
@@ -259,14 +264,13 @@ export default async function BlogPostPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+              <div className="mt-5">
+                <Lien href={GUIDES} variante="clair">
+                  Voir tous les guides
+                </Lien>
+              </div>
             </div>
           </aside>
-        </div>
-
-        <div className="mt-12 text-center">
-          <Lien href={GUIDES} variante="clair">
-            Voir tous les guides
-          </Lien>
         </div>
       </div>
     </div>
