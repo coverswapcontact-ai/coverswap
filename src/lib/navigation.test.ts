@@ -37,8 +37,8 @@ describe("navigation du site", () => {
     assert.equal(new Set(hrefs).size, hrefs.length, "un lien en double au pied");
   });
 
-  test("« Simuler ma pièce » dit d'où il vient (depuis=entete), et le simulateur sait le lire (docs/SUIVI.md)", () => {
-    assert.equal(LIEN_SIMULER.libelle, "Simuler ma pièce");
+  test("« Simuler ma cuisine » dit d'où il vient (depuis=entete), et le simulateur sait le lire (docs/SUIVI.md)", () => {
+    assert.equal(LIEN_SIMULER.libelle, "Simuler ma cuisine");
     const [chemin, requete] = LIEN_SIMULER.href.split("?");
     assert.equal(chemin, "/simulateur");
     assert.equal(lireDepuis(new URLSearchParams(requete).get("depuis")), "entete");

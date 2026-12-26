@@ -1,19 +1,16 @@
 import Link from "@/components/LienSite";
 import { Logo } from "@/components/Logo";
+import { classesPuce } from "@/components/base/Puce";
+import { ENTREPRISE } from "@/lib/entreprise";
 import { ENTREES_MENU, LIEN_SIMULER } from "@/lib/navigation";
 import MenuMobile from "./MenuMobile";
 
 /**
- * L'en-tête du site (mission 16 ; site 3.0, lot B5) : un seul composant, deux rendus.
- *  - le site : le lien d'évitement « Aller au contenu » (visible au clavier
- *    seulement, premier arrêt de la page) ; le logo à gauche ; à droite, à
- *    partir de 1 024 px, les cinq entrées du menu (`lib/navigation`), et « Simuler ma pièce » ; en dessous, « Simuler ma
- *    pièce » et le bouton « Menu » qui ouvre une feuille (cinq
- *    entrées ne tiennent pas avec le logo et le lien à 768 px). « Simuler ma
- *    pièce » est un lien rouge (lot B2 : le rouge des actions), pas un bouton :
- *    le bouton principal de l'écran reste celui de la page (un seul par écran) ;
- *    il dit d'où il vient (`?depuis=entete`). Collé en haut (`sticky`, pas
- *    `fixed`), 60 px, blanc, un trait fin dessous, sans ombre ni verre, sans sous-menu ;
+ * L'en-tête du site (site 4.0, lot 2) : un seul composant, deux rendus.
+ *  - le site : le lien d'évitement « Aller au contenu » (visible au clavier seulement, premier arrêt de la page) ; le
+ *    logo ; « Appeler » (lien `tel:`) et « Menu », deux pilules grises de 44 px. À partir de 1 024 px, les entrées
+ *    remplacent « Menu » ; à partir de 1 280 px, le numéro s'écrit en entier. Rien de rouge ici hors du logo : le seul
+ *    rouge de l'écran est celui de la page ou de la barre du bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ;
  *  - `compact` (le simulateur) : le logo et « Accueil », dans le flux.
  * Composant serveur : seul le menu du téléphone est client.
  */
@@ -26,12 +23,6 @@ function LienLogo() {
     </Link>
   );
 }
-
-/**
- * Le lien « Simuler ma pièce » : le rouge sur le blanc (6,54:1), en gras ; plus sombre et souligné au survol. Sous
- * 640 px, 14 px sans la flèche : avec le logo et « Menu », il tient sur une ligne dès 360 px (mesuré au lot B5).
- */
-const LIEN_ROUGE = "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--rayon-sm)] px-1 text-[14px] font-bold sm:px-1.5 sm:text-[15px] whitespace-nowrap text-accent underline-offset-4 transition-colors duration-[var(--duree-courte)] hover:text-accent-survol hover:underline";
 
 /** Une entrée du menu : à l'encre, soulignée au survol, cible de 44 px. */
 const ENTREE_MENU = "inline-flex min-h-[44px] items-center rounded-[var(--rayon-sm)] px-3 text-[16px] font-semibold whitespace-nowrap text-encre underline-offset-[6px] transition-colors duration-[var(--duree-courte)] hover:underline";
@@ -59,11 +50,16 @@ export default function EnteteSite({ compact = false }: { compact?: boolean }) {
         Aller au contenu
       </a>
       <header className="sticky top-0 z-50 border-b border-trait bg-fond px-5 md:px-6">
-        <div className="mx-auto flex h-[60px] w-full max-w-6xl items-center justify-between gap-1.5">
+        <div className="mx-auto flex h-[60px] w-full max-w-6xl items-center justify-between gap-2">
           <LienLogo />
-          <div className="flex items-center gap-1 sm:gap-3 lg:gap-6">
+          <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-4">
             <nav aria-label="Menu principal" className="hidden lg:block">
               <ul className="flex items-center gap-1">
+                <li>
+                  <Link href={LIEN_SIMULER.href} className={ENTREE_MENU}>
+                    Simulateur
+                  </Link>
+                </li>
                 {ENTREES_MENU.map((entree) => (
                   <li key={entree.href}>
                     <Link href={entree.href} className={ENTREE_MENU}>
@@ -73,12 +69,10 @@ export default function EnteteSite({ compact = false }: { compact?: boolean }) {
                 ))}
               </ul>
             </nav>
-            <Link href={LIEN_SIMULER.href} className={LIEN_ROUGE}>
-              {LIEN_SIMULER.libelle}
-              <span aria-hidden className="hidden sm:inline">
-                →
-              </span>
-            </Link>
+            <a href={`tel:${ENTREPRISE.telephoneInternational}`} aria-label={`Appeler CoverSwap au ${ENTREPRISE.telephone}`} className={`${classesPuce()} max-sm:px-3.5!`}>
+              <span className="xl:hidden">Appeler</span>
+              <span className="hidden xl:inline">{ENTREPRISE.telephone}</span>
+            </a>
             <MenuMobile />
           </div>
         </div>

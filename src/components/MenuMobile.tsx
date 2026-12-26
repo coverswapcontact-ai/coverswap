@@ -1,21 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { classesPuce } from "@/components/base/Puce";
 import Link from "@/components/LienSite";
 import { Feuille, useLiensDeFeuille } from "@/components/simulation/Feuille";
 import { Lien } from "@/components/simulation/Lien";
 import { ENTREES_MENU, LIEN_CONTACT, LIEN_SIMULER } from "@/lib/navigation";
 
 /**
- * Le menu du téléphone (mission 16 ; site 3.0, lot B5, au style de l'en-tête) :
- * un bouton « Menu » de 44 px qui ouvre une feuille
- * (Échap, glisser vers le bas et le geste retour la ferment) avec les cinq
- * entrées et le contact, séparés d'un trait fin (l'espace
- * client est au pied de page, pas au menu : énoncé § 5), et, en bas, le bouton
- * principal « Simuler ma pièce » (`depuis=entete`, comme le lien de l'en-tête).
- * Masqué à partir de 1 024 px : l'en-tête montre alors les entrées. Un lien
- * ferme la feuille puis navigue (`useLiensDeFeuille`) : sans cela, le retour
- * d'historique de la feuille annulerait la navigation.
+ * Le menu du téléphone et de la tablette (site 4.0, lot 2) : la pilule « Menu » ouvre une feuille avec les cinq entrées
+ * et le contact, une par ligne (l'espace client est au pied de page), et, en bas, « Simuler ma cuisine »
+ * (`depuis=entete`). Masqué à partir de 1 024 px : l'en-tête montre alors les entrées. Un lien ferme la feuille puis
+ * navigue (`useLiensDeFeuille`) : sans cela, le retour d'historique de la feuille annulerait la navigation.
  */
 const ENTREES = [...ENTREES_MENU, LIEN_CONTACT];
 const LIEN = "flex min-h-[56px] items-center border-b border-trait text-[19px] font-semibold text-encre";
@@ -26,7 +22,7 @@ export default function MenuMobile() {
   const aller = useLiensDeFeuille(ouvert, fermer);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => setOuvert(true)} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[var(--rayon-sm)] px-0.5 text-[16px] font-semibold text-encre sm:px-1.5 lg:hidden">
+      <button type="button" aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => setOuvert(true)} className={`${classesPuce()} max-sm:px-3.5! lg:hidden`}>
         Menu
       </button>
       <Feuille

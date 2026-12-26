@@ -62,7 +62,7 @@ async function rendreGuide(slug: string): Promise<string> {
 }
 const balisage = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, unknown>);
 const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => m[1]);
-const principaux = (html: string) => [...html.matchAll(new RegExp(`<a class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
+const principaux = (html: string) => [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
 
 describe("les trois guides du lot C7 : les données", () => {
   test("les titres de l'énoncé, la bibliothèque prévue (paires bordeaux et blanche-jaunie, usure-detail, pose-mains, outils-pose)", () => {
@@ -197,10 +197,10 @@ describe("les trois guides du lot C7 : la page rendue", () => {
         assert.ok(lireComposition(parametres.get("ref")), lien);
       }
       assert.equal(essais(html).length, a.paire ? 2 : 0, a.slug);
-      // Relecture des lots B et C : au téléphone, la colonne arrivait après l'article (≈ 5 100 px) ; le même bouton est
-      // posé sous le titre, masqué dès 1 024 px (la colonne est alors à côté, au premier écran).
+      // Relecture des lots B et C : la colonne arrive après l'article (≈ 5 100 px) sous 1 024 px ; le même bouton est posé
+      // sous le titre. Site 4.0 : au téléphone, la barre du bas le remplace.
       assert.deepEqual(principaux(html), [["/simulateur?projet=cuisine&depuis=blog", "Simuler ma cuisine"], ["/simulateur?projet=cuisine&depuis=blog", "Simuler ma cuisine"]], a.slug);
-      const sousLeTitre = html.indexOf('<div class="mt-6 lg:hidden"><a class="');
+      const sousLeTitre = html.indexOf('<div class="mt-6 max-md:hidden lg:hidden"><a class="');
       assert.ok(sousLeTitre > html.indexOf("</h1>") && sousLeTitre < html.indexOf("<article"), `${a.slug} : sous le titre, avant l'article`);
       assert.ok(html.includes('href="/prestations/cuisine"'), a.slug);
       for (const s of a.relatedSlugs) assert.ok(html.includes(`href="/blog/${s}"`), `${a.slug} → ${s}`);

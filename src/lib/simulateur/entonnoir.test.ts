@@ -36,7 +36,7 @@ describe("entonnoir du simulateur", () => {
   });
 
   test("mission 16 (partie 3) : ?depuis= d'un bouton de l'accueil, repris dans le meta de PIECE_CHOISIE, rien d'autre", () => {
-    for (const valeur of ["accueil-ouverture", "accueil-final", "accueil-colle", "accueil-etapes"]) assert.equal(lireDepuis(valeur), valeur);
+    for (const valeur of ["accueil-ouverture", "accueil-final", "barre", "accueil-etapes"]) assert.equal(lireDepuis(valeur), valeur);
     for (const valeur of [null, undefined, "", "Accueil", "accueil ouverture", "a".repeat(41), "<script>", "x@y.fr", "0612345678+33"]) assert.equal(lireDepuis(valeur), null, String(valeur));
     const partis: { type: EtapeEntonnoir; meta: Record<string, unknown> }[] = [];
     const e = creerEmetteur((type, meta) => partis.push({ type, meta }));

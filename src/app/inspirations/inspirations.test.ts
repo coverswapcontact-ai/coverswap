@@ -123,7 +123,7 @@ describe("/inspirations : la page rendue", () => {
   test("relecture des lots B et C : une action principale, « Simuler ma pièce » depuis=inspirations, après la grille ; « Voir les matières » en clair", async () => {
     const html = await rendre();
     const echapper = (t: string) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-    const boutons = (variante: "principal" | "clair") => [...html.matchAll(new RegExp(`<a class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
+    const boutons = (variante: "principal" | "clair") => [...html.matchAll(new RegExp(`<a[^>]* class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
     assert.deepEqual(boutons("principal"), [["/simulateur?depuis=inspirations", "Simuler ma pièce"]]);
     assert.equal(lireDepuis(new URLSearchParams(boutons("principal")[0][0].split("?")[1]).get("depuis")), "inspirations");
     assert.deepEqual(boutons("clair"), [["/matieres", "Voir les matières"]]);

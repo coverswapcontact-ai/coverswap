@@ -69,7 +69,9 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
             {v.secteur ? `${v.ville} fait partie du secteur où nous intervenons nous-mêmes.` : `Votre devis précise les conditions d'intervention à ${v.ville}.`}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
+            <Lien href="/simulateur?projet=cuisine" doubleBarre>
+              Simuler ma cuisine
+            </Lien>
             <Lien href="/contact" variante="clair">
               Demander un devis
             </Lien>

@@ -4,14 +4,14 @@ import { Lien } from "@/components/simulation/Lien";
 import { sourcesPhoto } from "@/lib/images-preparees";
 import { LIBELLES_VIDEO, VIDEOS } from "@/lib/videos";
 import { FormulaireRappel } from "./FormulaireRappel";
-import { ANCRES_ACCUEIL, LIGNE_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
+import { LIGNE_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
 import { TAILLES_OUVERTURE, type ChoixOuverture } from "./etudes";
 
 /**
  * 1. L'ouverture (site 3.0, lot B6 ; énoncé, § C.1) : l'avant / après en pleine largeur, avec son curseur, son
  * étiquette (« Ambiance · avant / après », ou « Réalisation, <ville> ») et sa légende ; la promesse en très grand
  * (`titre-1`) ; UNE action principale, « Voir ma pièce transformée » (`depuis=accueil-ouverture`), et
- * une secondaire, « Être rappelé » (une feuille, `FormulaireRappel`).
+ * une secondaire, « Être rappelé » (une feuille, `FormulaireRappel`). Au téléphone, la barre du bas porte les deux.
  *
  * Mise en page : dans le document, le titre et les boutons viennent AVANT l'image (lecteurs d'écran, clavier : le
  * bouton est le premier arrêt après l'en-tête). Sur téléphone, l'image passe en haut (`max-md:order-first`), le titre
@@ -47,11 +47,11 @@ export function Ouverture({ choix }: { choix: ChoixOuverture | null }) {
           </h1>
           <div className="mt-3 flex flex-col gap-4 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-10">
             <p className="texte max-w-md text-encre-2">{LIGNE_ACCUEIL}</p>
-            <div id={ANCRES_ACCUEIL.boutonOuverture} className="flex flex-col gap-3 sm:flex-row md:shrink-0">
-              <Lien href={lienSimulerAccueil("accueil-ouverture")} className="w-full sm:w-auto">
+            <div className="flex shrink-0 gap-3 max-md:hidden">
+              <Lien href={lienSimulerAccueil("accueil-ouverture")} doubleBarre>
                 Voir ma pièce transformée
               </Lien>
-              <FormulaireRappel depuis="accueil-ouverture" className="w-full sm:w-auto" />
+              <FormulaireRappel depuis="accueil-ouverture" />
             </div>
           </div>
         </div>

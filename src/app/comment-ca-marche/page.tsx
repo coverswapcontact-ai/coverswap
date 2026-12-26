@@ -96,8 +96,10 @@ export default async function PageCommentCaMarche() {
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: CHEMIN }]} />
           <h1 className="titre-1 max-w-3xl text-encre">Comment ça marche</h1>
           <p className="texte mt-4 max-w-2xl text-encre-2">{INTRO_PAGE}</p>
-          <div className="mt-6">
-            <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
+          <div className="mt-6 max-md:hidden">
+            <Lien href={LIEN_SIMULER} doubleBarre>
+              Simuler ma pièce
+            </Lien>
           </div>
           {/* Mission 22 (partie B) : le film « Comment ça marche » (30 s) sous le titre, au clic ; son affiche est l'image
               prioritaire de la page (le LCP), la première étape passe en `immediat`. */}
@@ -106,7 +108,7 @@ export default async function PageCommentCaMarche() {
       </section>
 
       {/* ── 2. Les quatre étapes, la preuve de finition, les garanties, le bouton principal ── */}
-      <CommentOnTravaille id="comment-ca-marche" titre="De la photo à la pose" intro={null} note={NOTE_ETAPES} depuis={DEPUIS} idBouton="etapes-simuler" preuve enTete video={false} />
+      <CommentOnTravaille id="comment-ca-marche" titre="De la photo à la pose" intro={null} note={NOTE_ETAPES} depuis={DEPUIS} preuve enTete video={false} />
 
       {/* ── 3. Le déroulé complet et ses délais ── */}
       <Section id="deroule" large differee titre={TITRE_DEROULE} intro={INTRO_DEROULE}>

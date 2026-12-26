@@ -1,30 +1,38 @@
 "use client";
 
-import { useId, useState } from "react";
-import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
+import { useEffect, useId, useRef, useState } from "react";
+import { Champ } from "@/components/base/Champ";
 import { classesPuce } from "@/components/base/Puce";
 import CaseConsentement from "@/components/CaseConsentement";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Feuille } from "@/components/simulation/Feuille";
 import Turnstile, { reinitialiserTurnstile } from "@/components/Turnstile";
 import { consentementPourEnvoi } from "@/lib/consentement";
+import { ENTREPRISE } from "@/lib/entreprise";
 import { envoyerEvenement } from "@/lib/evenements-site";
 import { obtenirParcoursId } from "@/lib/parcours";
 import { phraseRappel, rappelDuCreneau, type CreneauRappel, type OptionRappel } from "@/lib/rappel";
+import { telephonePlausible } from "@/lib/telephone";
 import { acquisitionPourEnvoi } from "@/lib/utm";
 import { FORMULAIRE_RAPPEL } from "./FormulaireRappel";
 
 /**
- * La feuille « Être rappelé » (site 3.0, lot B6 ; séparée du bouton au lot F7) : prénom, téléphone, un créneau (« Ce
- * soir 18 h », « Demain 10 h »… en heure de Paris, `lib/rappel`, calculés par le bouton à chaque ouverture), le
- * consentement aux e-mails (facultatif, jamais pré-coché), le captcha au premier geste, un pot de miel. Envoi à
- * `/api/contact` (`formulaire: "coverswap.fr/rappel"`, source `SITE_CONTACT`, `rappelCreneau` : le CRM date le
- * rappel). Événements : `CONTACT_ENVOYE` et `RAPPEL_DEMANDE` (`creneau`, `depuis`), `FORMULAIRE_ECHEC` en cas d'échec.
- * Feuille ouverte : le bouton collé de l'accueil s'efface (`data-feuille-ouverte`).
+ * La feuille « Être rappelé » (site 4.0, lot 2) : prénom, téléphone, un moment déjà choisi (« Ce soir 18 h », « Demain
+ * 10 h »… en heure de Paris, `lib/rappel` : les seuls codes que le CRM accepte), « Rappelez-moi », puis la confirmation.
+ * L'usage des données et le consentement aux e-mails (facultatif, jamais pré-coché) sont dépliables sous les champs.
  *
- * Chargée par `FormulaireRappel` au premier geste vers le bouton (survol, focus, toucher, au plus tard le clic), puis
- * gardée : ses réponses et sa confirmation restent d'une ouverture à l'autre, comme avant.
+ * Envoi à `/api/contact` (`formulaire: "coverswap.fr/rappel"`, source `SITE_CONTACT`, `rappelCreneau` : le CRM date le
+ * rappel) avec le captcha au premier geste et un pot de miel. Événements : `CONTACT_ENVOYE` et `RAPPEL_DEMANDE`
+ * (`creneau`, `depuis`), `FORMULAIRE_ECHEC` en cas d'échec.
+ *
+ * Chargée par `FormulaireRappel` au premier geste, puis gardée : ses réponses et sa confirmation restent d'une
+ * ouverture à l'autre.
  */
+
+type Erreurs = { prenom?: string; telephone?: string };
+
+/** « 06 12 34 56 78 » : le numéro relu par la personne, espacé quand il est français. */
+const relisible = (numero: string) => (/^0\d{9}$/.test(numero.replace(/[\s.-]/g, "")) ? numero.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ") : numero);
 
 export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[] }) {
   const id = useId();
@@ -35,26 +43,44 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
   const [jeton, setJeton] = useState<string | null>(null);
   const [touche, setTouche] = useState(false);
   const [envoi, setEnvoi] = useState(false);
-  const [erreur, setErreur] = useState("");
-  const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [erreurs, setErreurs] = useState<Erreurs>({});
+  const [echec, setEchec] = useState("");
+  const [confirmation, setConfirmation] = useState<{ phrase: string; telephone: string } | null>(null);
+  const blocConfirmation = useRef<HTMLDivElement>(null);
   const idFormulaire = `rappel-${id.replace(/[^a-zA-Z0-9-]/g, "")}`;
+
+  // Le bouton d'envoi disparaît avec le formulaire : le focus passe à la confirmation, que le lecteur d'écran lit.
+  useEffect(() => {
+    if (confirmation) blocConfirmation.current?.focus();
+  }, [confirmation]);
 
   const toucher = () => setTouche(true);
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!creneau) return;
-    setEnvoi(true);
-    setErreur("");
     const formulaire = e.currentTarget;
     const champ = (nom: string) => String(new FormData(formulaire).get(nom) ?? "").trim();
+    const telephone = champ("telephone");
+    const manques: Erreurs = {
+      prenom: champ("prenom") ? undefined : "Écrivez votre prénom.",
+      telephone: telephonePlausible(telephone) ? undefined : telephone ? "Ce numéro semble incomplet." : "Écrivez votre numéro.",
+    };
+    setErreurs(manques);
+    setEchec("");
+    const premier = manques.prenom ? "prenom" : manques.telephone ? "telephone" : null;
+    if (premier) {
+      (formulaire.elements.namedItem(premier) as HTMLInputElement).focus();
+      return;
+    }
+    setEnvoi(true);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: champ("prenom"),
-          phone: champ("telephone"),
+          phone: telephone,
           website: champ("website"),
           rappelCreneau: creneau,
           source: FORMULAIRE_RAPPEL,
@@ -67,18 +93,16 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        setErreur(`${d?.error || "Une erreur est survenue."} Vos réponses sont conservées : vous pouvez réessayer.`);
+        setEchec(`${d?.error || "Une erreur est survenue."} Vos réponses sont conservées : vous pouvez réessayer.`);
         envoyerEvenement("FORMULAIRE_ECHEC", { formulaire: "rappel", statut: res.status, raison: d?.reason });
         return;
       }
       envoyerEvenement("CONTACT_ENVOYE", { formulaire: "rappel", depuis });
       envoyerEvenement("RAPPEL_DEMANDE", { creneau, depuis });
       const maintenant = new Date();
-      setConfirmation(phraseRappel(rappelDuCreneau(creneau, maintenant), maintenant));
-      formulaire.reset();
-      setConsentement(false);
+      setConfirmation({ phrase: phraseRappel(rappelDuCreneau(creneau, maintenant), maintenant), telephone: relisible(telephone) });
     } catch {
-      setErreur("Connexion interrompue. Vos réponses sont conservées : réessayez.");
+      setEchec("Connexion interrompue. Vos réponses sont conservées : réessayez.");
       envoyerEvenement("FORMULAIRE_ECHEC", { formulaire: "rappel", raison: "reseau" });
     } finally {
       setEnvoi(false);
@@ -87,69 +111,80 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
     }
   }
 
-  return (
-    <Feuille
+  if (confirmation) {
+    return (
+      <Feuille
         ouverte={ouverte}
         onFermer={onFermer}
-        titre="Être rappelé"
-        sousTitre={confirmation ? undefined : "Votre prénom, votre numéro, un moment : Lucas vous appelle. Gratuit, sans engagement."}
+        titre="C'est noté"
         pied={
-          confirmation ? null : (
-            <Bouton type="submit" form={idFormulaire} plein occupe={envoi} libelleOccupe="Envoi en cours…" raisonDesactive={creneau ? null : "Choisissez un moment"}>
-              Être rappelé
-            </Bouton>
-          )
+          <Bouton variante="clair" plein onClick={onFermer}>
+            Revenir au site
+          </Bouton>
         }
       >
-        {confirmation ? (
-          <div role="status" className="space-y-2 pt-2">
-            <p className="text-[17px] font-semibold text-encre">C&apos;est noté.</p>
-            <p className="texte-2">{confirmation}</p>
+        <div ref={blocConfirmation} tabIndex={-1} role="status" className="outline-none">
+          <p className="texte text-encre">{confirmation.phrase}</p>
+          <p className="titre-2 mt-4 text-encre">{confirmation.telephone}</p>
+          <p className="texte-2 mt-4 pb-2">
+            Une erreur dans le numéro, un empêchement ? Appelez-nous au{" "}
+            <a href={`tel:${ENTREPRISE.telephoneInternational}`} className="font-semibold whitespace-nowrap text-encre underline underline-offset-4">
+              {ENTREPRISE.telephone}
+            </a>
+            .
+          </p>
+        </div>
+      </Feuille>
+    );
+  }
+
+  return (
+    <Feuille
+      ouverte={ouverte}
+      onFermer={onFermer}
+      titre="Être rappelé"
+      sousTitre="Laissez votre numéro. Lucas vous rappelle et s'occupe de tout avec vous."
+      pied={
+        <>
+          {echec ? (
+            <p role="alert" className="rounded-[var(--rayon-sm)] bg-alerte-fond px-4 py-3 text-[14.5px] text-alerte-texte">
+              {echec}
+            </p>
+          ) : null}
+          <Bouton type="submit" form={idFormulaire} variante="fort" plein occupe={envoi} libelleOccupe="Envoi en cours…" raisonDesactive={creneau ? null : "Choisissez un moment"}>
+            Rappelez-moi
+          </Bouton>
+          <p className="text-center text-[14px] text-encre-2">Gratuit. Votre numéro n&apos;est jamais vendu.</p>
+        </>
+      }
+    >
+      <form id={idFormulaire} noValidate onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-3">
+        <Champ etiquette="Votre prénom" name="prenom" required autoComplete="given-name" erreur={erreurs.prenom} onChange={() => setErreurs((e) => ({ ...e, prenom: undefined }))} />
+        <Champ etiquette="Votre téléphone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" erreur={erreurs.telephone} onChange={() => setErreurs((e) => ({ ...e, telephone: undefined }))} />
+        <fieldset className="pt-2">
+          <legend className="intertitre mb-2.5 text-encre">Quand vous appeler ?</legend>
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
+            {options.map((o) => (
+              <button key={o.code} type="button" aria-pressed={creneau === o.code} onClick={() => setCreneau(o.code)} className={`${classesPuce(creneau === o.code)} px-1!`}>
+                {o.libelle}
+              </button>
+            ))}
           </div>
-        ) : (
-          <form id={idFormulaire} onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-5 pt-2">
-            <div>
-              <label htmlFor={`${idFormulaire}-prenom`} className={CLASSES_ETIQUETTE}>
-                Prénom *
-              </label>
-              <input id={`${idFormulaire}-prenom`} name="prenom" required autoComplete="given-name" className={CLASSES_CHAMP} />
-            </div>
-            <div>
-              <label htmlFor={`${idFormulaire}-telephone`} className={CLASSES_ETIQUETTE}>
-                Téléphone *
-              </label>
-              <input id={`${idFormulaire}-telephone`} name="telephone" type="tel" inputMode="tel" required autoComplete="tel" className={CLASSES_CHAMP} />
-            </div>
-            <fieldset>
-              <legend className={CLASSES_ETIQUETTE}>Quand vous appeler ?</legend>
-              <div className="flex flex-wrap gap-2">
-                {options.map((o) => (
-                  <button
-                    key={o.code}
-                    type="button"
-                    aria-pressed={creneau === o.code}
-                    onClick={() => setCreneau(o.code)}
-                    className={classesPuce(creneau === o.code)}
-                  >
-                    {o.libelle}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+        </fieldset>
+        {/* Déplié, le texte passerait sous le bouton : on l'amène en haut de la feuille. */}
+        <details onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: "start" })}>
+          <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-[14.5px] text-encre-2 underline underline-offset-4">Vos données et nos e-mails</summary>
+          <div className="pt-2 pb-1">
             <CaseConsentement id={`${idFormulaire}-consentement`} checked={consentement} onChange={setConsentement} />
-            {/* Pot de miel : invisible pour une personne. */}
-            <div className="absolute overflow-hidden" style={{ width: 0, height: 0, opacity: 0, position: "absolute", top: "-9999px", left: "-9999px" }} aria-hidden="true" tabIndex={-1}>
-              <label htmlFor={`${idFormulaire}-website`}>Website</label>
-              <input type="text" id={`${idFormulaire}-website`} name="website" autoComplete="off" tabIndex={-1} />
-            </div>
-            <Turnstile action="rappel" theme="light" onToken={setJeton} actif={touche} />
-            {erreur ? (
-              <p role="alert" className="rounded-[var(--rayon-sm)] bg-alerte-fond px-4 py-3 text-[14.5px] text-alerte-texte">
-                {erreur}
-              </p>
-            ) : null}
-          </form>
-        )}
+          </div>
+        </details>
+        {/* Pot de miel : invisible pour une personne. */}
+        <div className="absolute overflow-hidden" style={{ width: 0, height: 0, opacity: 0, position: "absolute", top: "-9999px", left: "-9999px" }} aria-hidden="true" tabIndex={-1}>
+          <label htmlFor={`${idFormulaire}-website`}>Website</label>
+          <input type="text" id={`${idFormulaire}-website`} name="website" autoComplete="off" tabIndex={-1} />
+        </div>
+        <Turnstile action="rappel" theme="light" onToken={setJeton} actif={touche} />
+      </form>
     </Feuille>
   );
 }

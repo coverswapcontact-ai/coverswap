@@ -171,28 +171,45 @@ matière, bouton « secondaire » devenu « clair ») ne l'est plus. Le lot qui 
 
 ## Le gabarit
 
-Lot B5. Ce qui entoure toutes les pages (hors simulateur, qui garde son en-tête `compact`). Testé par
-`src/components/gabarit.test.ts`.
+Site 4.0, lot 2. Ce qui entoure toutes les pages (le simulateur garde son en-tête `compact` ; l'espace client et la
+désinscription n'ont rien de tout cela). Testé par `src/components/gabarit.test.ts`.
+
+**Un seul rouge par écran** : le bouton rouge de la page, ou celui de la barre du bas. L'en-tête n'en a pas (hors logo).
 
 ### L'en-tête — `EnteteSite.tsx` (serveur)
 
-- Collé en haut (`sticky`), **60 px** plus le filet, le papier et son grain (`.papier`), un **filet d'encre** dessous ;
-  ni ombre, ni verre, ni sous-menu. Le lien d'évitement « Aller au contenu » reste le premier arrêt du clavier.
-- À gauche le `Logo`. À droite, dès **1 024 px**, le menu en **petites capitales** à l'encre (13 px, espacées de
-  0,08 em, soulignées au survol, cibles de 44 px) : Matières, Inspirations, Réalisations, Comment ça marche, Pro
-  (`ENTREES_MENU` de `lib/navigation.ts`, seule liste lue par l'en-tête, le menu du téléphone et le pied).
-- Puis le **lien rouge « Simuler ma pièce »** vers `/simulateur?depuis=entete` (`LIEN_SIMULER`) : la valeur `entete`
-  part avec `PIECE_CHOISIE` (docs/SUIVI.md). Sous 640 px, 14 px sans la flèche : avec le logo et « Menu », il tient
-  sur une ligne dès 360 px.
-- Sous 1 024 px, le menu laisse la place au bouton **« MENU »** (mêmes petites capitales) : cinq entrées en
-  capitales, le logo et le lien ne tiennent pas sur une ligne à 768 px. Le menu d'ordinateur et le bouton basculent
-  au même seuil (`lg`), jamais les deux, jamais aucun.
+- Collé en haut, **60 px**, blanc, un trait fin dessous. Le lien d'évitement « Aller au contenu » est le premier arrêt du
+  clavier.
+- Le logo, puis deux pilules grises de 44 px (`classesPuce`) : **« Appeler »** (`tel:`) et **« Menu »**.
+- Dès 1 024 px, les entrées remplacent « Menu » : Simulateur, puis `ENTREES_MENU` (`lib/navigation.ts`, seule liste lue
+  par l'en-tête, le menu et le pied). Dès 1 280 px, le numéro s'écrit en entier à la place de « Appeler ».
 
-### Le menu du téléphone — `MenuMobile.tsx` (client)
+### Le menu — `MenuMobile.tsx` (client)
 
-Une `Feuille` : les cinq entrées et le contact en petites capitales (15 px) entre des filets d'encre, puis, au pied
-de la feuille, le bouton principal rouge « Simuler ma pièce » (même adresse, `depuis=entete`). Chaque lien ferme la
-feuille avant de naviguer (`useLiensDeFeuille`). L'espace client reste au pied de page, pas au menu.
+Une `Feuille` : les cinq entrées et le contact, une ligne de 56 px chacune, puis « Simuler ma cuisine »
+(`depuis=entete`). Chaque lien ferme la feuille avant de naviguer (`useLiensDeFeuille`). L'espace client reste au pied.
+
+### La barre du bas — `BarreDuBas.tsx` (client)
+
+Sous 768 px : « Être rappelé » (clair) et « Simuler ma cuisine » (rouge), `depuis=barre`. Montée une fois, dans
+`layout.tsx` : **ne pas en remettre une dans une page**. Elle s'efface toute seule :
+
+| Quand | Comment |
+|---|---|
+| un bouton rouge de la page est à l'écran | `Bouton` et `Lien` en `principal` portent `data-principal` |
+| un formulaire ou un champ arrive à sa hauteur, ou l'on écrit dans la page | rien à faire |
+
+- Un bouton de page qui dit la même chose qu'elle (« Simuler ma cuisine » dans une ouverture) prend `doubleBarre` sur
+  `Lien` : il ne s'affiche qu'à partir de 768 px. Un bouton plus précis (« Essayer chez moi » d'une fiche) reste, la barre
+  lui laisse la place.
+- Le pied de page garde 7,5 rem sous ses derniers liens au téléphone.
+- L'écran des matières du simulateur a son propre bouton collé (`simulation/BoutonColle.tsx`).
+
+### « Être rappelé » — `accueil/FormulaireRappel.tsx` et `FeuilleRappel.tsx` (client)
+
+Le bouton, puis la feuille (chargée au premier geste) : prénom, téléphone, un moment déjà choisi, « Rappelez-moi » en
+noir. Un champ vide ou un numéro incomplet se dit sous le champ, sans envoi. L'usage des données et la case des e-mails
+sont sous « Vos données et nos e-mails ». Puis « C'est noté » : le moment, le numéro relu, comment corriger.
 
 ### Le pied de page — `PiedDePage.tsx` (serveur)
 
@@ -209,15 +226,6 @@ chaque lien de 44 px de haut et de large au moins — lot F6 : « Bois » mesura
 l'accueil n'en a pas ; le simulateur l'a **sous l'outil** (au-dessus de « Comment ça marche »), le premier écran
 reste à l'outil. Le dernier élément d'un guide est son titre court (`titreSeo`) ; sur téléphone le fil passe alors
 sur deux lignes, le bouton principal reste au premier écran.
-
-### Le bouton collé — `simulation/BoutonColle.tsx`
-
-Option **`masquerSurSaisie`**, prise par **l'accueil seul** : le bouton s'efface tant qu'un champ de saisie a le
-focus (texte, téléphone, e-mail, nombre, zone de texte, liste, élément éditable ; pas une case, un bouton ou un
-curseur) — le clavier du téléphone le collerait sur le formulaire — et tant qu'une feuille ou un plein écran modal est
-ouvert : `verrouillerLaPage()` (`Feuille.tsx`) pose `data-feuille-ouverte` sur `<html>`, que le bouton observe. La
-logique est dans `simulation/saisie.ts` (pure). Le bouton « Voir le résultat » de l'écran des matières du simulateur
-ne la prend pas : son action doit rester sous le pouce.
 
 ## L'accueil
 
@@ -246,8 +254,7 @@ référence : `docs/captures/site-3-0/accueil-390.jpg` et `accueil-1440.jpg`.
   toute la largeur au-dessus de la photo.
 - Deux bandes ne se suivent jamais : le vert profond ferme le présentoir au lieu de l'ouvrir (il aurait suivi le
   marbre).
-- Une seule action principale par écran ; le bouton collé « Simuler ma pièce » du téléphone s'efface sur les autres
-  appels, pendant une saisie et tant qu'une feuille est ouverte.
+- Une seule action principale par écran. Au téléphone, l'ouverture n'a plus de bouton : la barre du bas porte les deux.
 
 ## Le maillage des cartes d'ambiance (lot F5)
 

@@ -152,7 +152,7 @@ describe("/matieres/<famille> : la page rendue", () => {
       assert.ok(html.includes(degradeDeTeintes(nuancier.map((m) => m.hex)).slice(0, 60)), "le dégradé du nuancier");
 
       // Une action principale (le simulateur, en haut et au dernier appel), « Les voir en vrai chez moi » à côté.
-      const principaux = [...html.matchAll(new RegExp(`<a class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
+      const principaux = [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
       assert.deepEqual(principaux, [
         [`/simulateur?depuis=${DEPUIS_FAMILLE}`, t.essayer],
         [`/simulateur?depuis=${DEPUIS_FAMILLE}`, t.essayer],

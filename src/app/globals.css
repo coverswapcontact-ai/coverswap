@@ -71,6 +71,7 @@
   html {
     color-scheme: light;
     scroll-behavior: auto;
+    scroll-padding-bottom: 7rem; /* au clavier, un lien atteint ne se cache pas sous la barre du bas */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

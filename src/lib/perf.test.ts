@@ -71,7 +71,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/simulation/ZoomImage.tsx": "le zoom du plein écran",
   "src/components/simulation/Feuille.tsx": "les feuilles",
   "src/components/simulation/FeuilleCatalogue.tsx": "la feuille du catalogue (simulateur, espace)",
-  "src/components/simulation/BoutonColle.tsx": "le bouton collé (observe ses cibles)",
+  "src/components/BarreDuBas.tsx": "la barre du bas du téléphone : s'efface devant un bouton rouge, un champ, une saisie (site 4.0, lot 2)",
   "src/components/simulation/EcranAttente.tsx": "l'attente du rendu (simulateur, espace)",
   "src/components/simulation/FilEtapes.tsx": "le fil des étapes (simulateur, espace)",
   "src/components/simulation/FonduRendu.tsx": "l'arrivée du rendu (simulateur, espace)",
@@ -686,17 +686,19 @@ describe("lot F7 : le JavaScript du démarrage", () => {
     assert.ok(clientsDe("src/app/simulateur/page.tsx").includes("src/app/simulateur/_components/Simulateur.tsx"));
   });
 
-  test("le gabarit et `metadonneesPage` n'emportent plus le curseur : seuls le menu, le suivi des pages et les liens partent sur toutes les pages", () => {
+  test("le gabarit et `metadonneesPage` n'emportent plus le curseur : seuls le menu, la barre du bas, le suivi des pages et les liens partent sur toutes les pages", () => {
     // Avant F7 : layout → lib/partage → inspirations/_components/ordre → CarteAmbiance → AvantApres (avec le plein écran,
     // le calque des matières, le client de la génération et le manifeste des images) : 14 Ko compressés sur chaque page.
     assert.deepEqual(clientsDe("src/app/layout.tsx"), [
       "src/components/BaliseGoogle.tsx",
+      "src/components/BarreDuBas.tsx",
       "src/components/HorsEspaceClient.tsx",
       "src/components/HorsSimulateur.tsx",
       "src/components/MenuMobile.tsx",
       "src/components/PrechargementDiffere.tsx",
       "src/components/ScrollToTop.tsx",
       "src/components/SuiviParcours.tsx",
+      "src/components/accueil/FormulaireRappel.tsx",
       "src/components/simulation/Feuille.tsx",
     ]);
     for (const f of ["src/lib/metadonnees.ts", "src/lib/partage.ts", "src/components/ambiances/cas.ts", "src/app/inspirations/_components/ordre.ts", "src/app/pro/vue.ts", "src/app/realisations/paires.ts", "src/app/blog/[slug]/illustration.ts"]) {

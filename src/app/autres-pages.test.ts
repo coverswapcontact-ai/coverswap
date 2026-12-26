@@ -41,7 +41,7 @@ const sansScripts = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g,
 
 /** Les liens rendus en bouton principal (ou clair) : [adresse, libellé]. */
 function boutons(html: string, variante: VarianteBouton): [string, string][] {
-  const motif = new RegExp(`<a class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g");
+  const motif = new RegExp(`<a[^>]* class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g");
   return [...html.matchAll(motif)].map((m) => [texteHtml(m[1]), texteHtml(m[2])]);
 }
 
