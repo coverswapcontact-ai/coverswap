@@ -187,7 +187,7 @@ describe("gabarit : la barre du bas", () => {
     for (const el of [null, undefined, { tagName: "BODY" }, { tagName: "A" }, { tagName: "BUTTON" }, { tagName: "INPUT", type: "checkbox" }, { tagName: "INPUT", type: "radio" }, { tagName: "INPUT", type: "submit" }, { tagName: "INPUT", type: "range" }, { tagName: "INPUT", type: "file" }]) assert.equal(estChampDeSaisie(el), false, JSON.stringify(el));
   });
 
-  test("le bouton « Voir le résultat » de l'écran des matières garde le sien", () => {
-    assert.match(lire("app/simulateur/_components/EcranMatieres.tsx"), /<BoutonColle>\s*<Bouton plein[^>]*>\s*Voir le résultat/);
+  test("le simulateur a sa propre barre d'action : jamais celle du site", () => {
+    for (const f of ["Simulateur.tsx", "EcranPiece.tsx", "EcranTeinte.tsx", "EcranGeneration.tsx", "EcranResultat.tsx", "Cadre.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /BarreDuBas/, f);
   });
 });

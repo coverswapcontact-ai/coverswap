@@ -197,27 +197,27 @@ describe("aucun octet de vidéo au premier affichage", () => {
         assert.ok(!html.includes("<video"), `${chemin} : un <video> au premier affichage`);
         assert.ok(!/<link[^>]*rel="preload"[^>]*as="video"/.test(html), chemin);
         assert.ok(!sansBalisage(html).includes(".mp4"), `${chemin} : une adresse de film hors du VideoObject`);
-        assert.ok(sansBalisage(html).includes("/images/prep/affiche-"), `${chemin} : une affiche rendue`);
+        // Site 4.0 (lot 4) : le simulateur ne garde qu'un lien vers la démo ; son affiche ne sert qu'au plein écran.
+        assert.equal(sansBalisage(html).includes("/images/prep/affiche-"), !chemin.includes("simulateur"), `${chemin} : l'affiche`);
       }
       // Site 4.0 : l'accueil ne montre plus de film (ni affiche, ni bouton, ni balise).
       const accueil = await page("@/app/page");
       for (const trace of ["<video", ".mp4", "/images/prep/affiche-", "VideoObject", "Voir en 15 s", "Voir en 30 s"]) assert.ok(!accueil.includes(trace), `accueil : ${trace}`);
-      // /matieres : la boucle à droite du titre, « Lire » ; /simulateur : la démo dans son cadre de téléphone et en lien.
+      // /matieres : la boucle à droite du titre, « Lire » ; /simulateur : la démo en lien, sous les tuiles.
       const matieres = await page("@/app/matieres/page");
       assert.match(matieres, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-center/);
       assert.match(matieres, /aria-label="Lire : Le présentoir des matières"/);
       const simulateur = await page("@/app/simulateur/page");
-      assert.equal(compter(simulateur, 'aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"'), 2, "le lien (téléphone) et le cadre (ordinateur)");
-      assert.match(simulateur, /rounded-\[28px\] border-\[6px\] border-encre/);
+      assert.equal(compter(simulateur, 'aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"'), 1);
     } finally {
       globalThis.fetch = fetchOrigine;
     }
   });
 
-  test("le simulateur n'emporte ni le manifeste ni les films : l'écran Pièce reçoit l'affiche résolue par la page", () => {
+  test("le simulateur n'emporte ni le manifeste ni les films : l'étape 1 reçoit l'affiche résolue par la page", () => {
     assert.match(lire("src/app/simulateur/page.tsx"), /const demo = \{ video: VIDEOS\.demoSimulateur, affiche: sourcesPhoto\(VIDEOS\.demoSimulateur\.affiche\), libelle: LIBELLES_VIDEO\.demoSimulateur \};/);
-    assert.match(lire("src/app/simulateur/page.tsx"), /<Simulateur [^\n]*demo=\{demo\} photosPieces=/);
-    assert.doesNotMatch(lire("src/app/simulateur/_components/EcranPiece.tsx"), /from "@\/lib\/images-preparees";\n(?!import type)/);
+    assert.match(lire("src/app/simulateur/page.tsx"), /<Simulateur [^\n]*demo=\{demo\} \/>/);
+    assert.doesNotMatch(lire("src/app/simulateur/_components/EcranPiece.tsx"), /^import (?!type)[^\n]*from "@\/lib\/(images-preparees|images-manifeste|videos)";/m);
     assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /import type \{ SourcesPhoto \} from "@\/lib\/images-preparees";/);
     // Le plein écran reste chargé à la demande : jamais importé en statique par le curseur ni par le bouton.
     for (const f of ["src/components/simulation/AvantApres.tsx", "src/components/simulation/BoutonVideo.tsx", "src/components/simulation/CadreVideo.tsx", "src/components/base/Video.tsx"]) assert.doesNotMatch(lire(f), /^import [^\n]*from "\.\/PleinEcran"|^import [^\n]*PleinEcran"/m, f);

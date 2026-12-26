@@ -64,7 +64,7 @@ export const FAQ_GENERALE: QuestionReponse[] = [
 export const FAQ_SIMULATEUR: QuestionReponse[] = [
   {
     q: "Pourquoi demandez-vous mes coordonnées avant le rendu ?",
-    a: "Le rendu est gratuit. Nous demandons votre prénom, votre téléphone et votre e-mail juste avant de le lancer, pour vous l'envoyer et préparer votre devis, sans engagement. Les pièces d'exemple, elles, se regardent sans rien laisser.",
+    a: "Le rendu est gratuit. Nous demandons votre prénom et votre téléphone juste avant de le lancer, sur votre photo comme sur une pièce d'exemple, pour vous rappeler et préparer votre devis, sans engagement. L'e-mail et la ville ne servent qu'au devis : nous ne les demandons qu'à ce moment-là.",
   },
   {
     q: "Quelle photo donne le meilleur résultat ?",

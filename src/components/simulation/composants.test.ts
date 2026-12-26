@@ -128,7 +128,7 @@ describe("site 3.0, lot B3 : le curseur avant / après au clavier, sa place rés
       if (nom.startsWith("components/espace/") || nom === "components/simulation/FonduRendu.tsx") continue;
       for (const m of readFileSync(f, "utf8").matchAll(/<AvantApres\b([\s\S]*?)\/>/g)) {
         appels.push(nom);
-        assert.match(m[1], /\bratio=\{/, `${nom} : <AvantApres> sans ratio`);
+        assert.match(m[1], /\bratio=[{"]/, `${nom} : <AvantApres> sans ratio`);
       }
     }
     assert.ok(appels.length >= 5, `${appels.length} appels relus`);

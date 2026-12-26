@@ -5,7 +5,7 @@ import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import sitemap from "@/app/sitemap";
 import EcranResultat from "@/app/simulateur/_components/EcranResultat";
-import { ExemplesPhoto } from "@/app/simulateur/_components/ExemplesPhoto";
+import { EcranPiece } from "@/app/simulateur/_components/EcranPiece";
 import { ETAPES_TRAVAIL } from "@/components/accueil/CommentOnTravaille";
 import { AMBIANCES_SERIE_2, PAIRES_SERIE_2, PHOTOS_UTILES } from "@/data/ambiances-serie-2";
 import { ENTREPRISE } from "@/lib/entreprise";
@@ -13,6 +13,7 @@ import { exemplesSimulateur } from "@/lib/exemples-simulateur";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
 import type { Publication } from "@/lib/publications";
 import type { RenduSimulateur } from "@/lib/simulateur/reprise";
+import { ZONES_REPLI } from "@/lib/simulateur/zones";
 
 /**
  * Site 3.0, lot F6 (plan, F6 ; règle d'honnêteté de l'énoncé) : vérifié sur les pages RENDUES, pas sur les données —
@@ -21,7 +22,7 @@ import type { RenduSimulateur } from "@/lib/simulateur/reprise";
  *    après », « Simulation » pour la capture du simulateur, jamais « Réalisation » ;
  *  - la série 2 (bibliothèque du lot B4) ne porte donc jamais « Réalisation », ni dans l'étiquette ni dans le texte
  *    alternatif ;
- *  - un rendu fait sur une pièce d'exemple (`ExemplesPhoto`, résultat d'un exemple) ne porte jamais « Simulation » ;
+ *  - un rendu fait sur une pièce d'exemple (étape 1 du simulateur, résultat d'un exemple) ne porte jamais « Simulation » ;
  *  - un vrai chantier publié par le CRM porte « Réalisation » et passe devant les ambiances.
  * Pages rendues : toutes celles du plan du site (les pages indexées), comme par Next (routeur factice, CRM simulé :
  * aucune requête réseau).
@@ -169,14 +170,15 @@ describe("honnêteté des images (site 3.0, lot F6)", () => {
     assert.ok(exemples.length >= 18, `${exemples.length} exemples`);
     const rien = () => {};
     for (const exemple of exemples) {
-      const html = renderToStaticMarkup(createElement(ExemplesPhoto, { exemples, projet: exemple.piece, occupe: false, charge: null, erreur: null, onEssayer: rien, initial: exemple.id })).replace(/&#x27;/g, "'");
+      // Un seul exemple à la fois : l'étape 1 n'en montre que six avant « Voir d'autres cuisines ».
+      const html = renderToStaticMarkup(createElement(EcranPiece, { zones: ZONES_REPLI, projet: exemple.piece, element: null, onChoisirPiece: rien, onPhoto: rien, occupe: false, erreur: null, exemples: [exemple], reprise: null })).replace(/&#x27;/g, "'");
       const lesCadres = cadres(html).filter((c) => c.noms.includes(`${exemple.id}-avant`));
-      assert.equal(lesCadres.length, 1, `${exemple.id} : le curseur de l'exemple`);
-      assert.equal(lesCadres[0].etiquette, "Ambiance · avant / après", exemple.id);
+      assert.equal(lesCadres.length, 1, `${exemple.id} : la tuile de l'exemple`);
+      assert.equal(lesCadres[0].etiquette, "Ambiance", exemple.id);
       const pastilles = [...html.matchAll(PASTILLE)].map((m) => sansBalises(m[1]));
       assert.ok(!pastilles.includes("Simulation"), `${exemple.id} : « Simulation » sur un exemple`);
       const rendu: RenduSimulateur = { travailId: `cmun${exemple.id}`, simulationSiteId: null, urlApres: "https://crm.coverswap.fr/api/simulate/image?id=1", urlAvant: null, references: [], le: 1, exemple: exemple.id };
-      const resultat = renderToStaticMarkup(createElement(EcranResultat, { rendu, rendus: [rendu], photo: "data:image/jpeg;base64,AAAA", titre: "Votre cuisine", fondu: false, onFonduFini: rien, onChoisirRendu: rien, onAutresMatieres: rien }));
+      const resultat = renderToStaticMarkup(createElement(EcranResultat, { projet: exemple.piece, rendu, rendus: [rendu], photo: "data:image/jpeg;base64,AAAA", fondu: false, onFonduFini: rien, onChoisirRendu: rien, selections: {}, estimation: { type: "sur-devis" }, onRappel: rien, rappelEnCours: false, rappel: null, devis: null, erreur: null, onAutreTeinte: rien, onDevis: rien, onEchantillons: rien, onRecommencer: rien, onRetour: rien, captcha: null, contact: null }));
       const etiquettes = [...resultat.matchAll(PASTILLE)].map((m) => sansBalises(m[1])).filter((t) => t !== "Avant" && t !== "Après");
       assert.deepEqual(etiquettes, ["Ambiance · avant / après"], `${exemple.id} : le résultat`);
     }

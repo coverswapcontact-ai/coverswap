@@ -4,93 +4,152 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FORMULAIRE_VIDE } from "./Formulaires";
-import { EcranGeneration, EcranSansPhoto } from "./EcranGeneration";
-import type { Selection } from "@/lib/simulateur/reprise";
-import { ZONES_REPLI } from "@/lib/simulateur/zones";
+import { TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
+import { EcranGeneration, RenduEnPreparation } from "./EcranGeneration";
 
 /**
- * Site 3.0, lot E1 : `Simulateur.tsx` allégé, sans changer le comportement — l'écran 3 pendant et après une génération
- * (`EcranGeneration`, `EcranSansPhoto`) et le branchement de la feuille des matières (`useFeuilleCatalogue`) sortent du
- * composant ; les lignes que lisent `entonnoir.test.ts` et `tunnel.test.ts` y restent.
+ * Site 4.0, lot 4 : l'écran 3. Le contact d'abord (« Où vous joindre ? »), sans faire semblant de travailler ; puis l'attente,
+ * qui n'anime que la photo de la personne ; puis, s'il le faut, l'échec et la simulation faite à la main. `Simulateur.tsx`
+ * garde l'état et l'ordre des écrans ; les appels sont dans leurs hooks.
  */
 const lire = (f: string) => readFileSync(path.join(process.cwd(), "src/app/simulateur/_components", f), "utf8");
-const CUISINE = ZONES_REPLI.pieces[0];
-const film = (ref: string, nom: string): Selection => ({ ref, nom, famille: "couleur", finition: "mat", categorie: "", tags: [], image: "" });
 const PHOTO = "data:image/jpeg;base64,AAAA";
+const CONTACT = { name: "Camille", phone: "06 00 00 00 00", email: "" };
 const rien = () => undefined;
-const BASE: ComponentProps<typeof EcranGeneration> = {
-  piece: CUISINE,
+type Props = ComponentProps<typeof EcranGeneration>;
+const BASE: Props = {
+  phase: "contact",
   photo: PHOTO,
-  // Dans le désordre : l'écran suit l'ordre des zones de la pièce.
-  selections: { credence: film("NE31", "Marbre"), "facades-cuisine": film("NF13", "Deep Green") },
-  analyse: null,
+  projet: "cuisine",
+  exemple: false,
+  choix: [{ zone: "facades-cuisine", libelle: "Façades (toutes)", ref: "NF13", nom: "Deep Green", hex: "#2f4538" }],
+  contact: null,
+  saisie: { name: "", phone: "" },
+  onSaisie: rien,
+  erreur: null,
+  onValider: rien,
+  travail: null,
   sondage: null,
-  travail: { travailId: "cmun000000000001", lanceLe: 1, attenteEstimeeS: 75 },
+  onPrevenir: async () => ({ ok: true }),
   echec: null,
   peutReessayer: false,
-  attenteReessai: null,
   onReessayer: rien,
-  envoye: false,
-  formulaire: FORMULAIRE_VIDE,
-  onFormulaire: rien,
-  avecVille: true,
-  envoiEnCours: false,
-  onEnvoyer: rien,
-  onRevenir: rien,
-  onNouvelle: rien,
-  onJeton: rien,
+  onALaMain: null,
+  aLaMain: "",
+  onNouvellePhoto: rien,
+  onRetour: rien,
+  captcha: "CAPTCHA",
 };
-const rendre = (maj: Partial<ComponentProps<typeof EcranGeneration>> = {}) => renderToStaticMarkup(createElement(EcranGeneration, { ...BASE, ...maj })).replace(/&#x27;|&apos;/g, "'");
+const rendre = (maj: Partial<Props> = {}) => renderToStaticMarkup(createElement(EcranGeneration, { ...BASE, ...maj })).replace(/&#x27;|&apos;/g, "'");
+const principaux = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].filter(([, c]) => c.includes(TEINTE_PRINCIPALE)).length;
+const titre = (html: string) => /<h2[^>]*>([^<]*)<\/h2>/.exec(html)?.[1];
+const enRoute = (): Partial<Props> => ({ phase: "attente", contact: CONTACT, travail: { travailId: "cmun000000000001", lanceLe: Date.now() - 15_000, attenteEstimeeS: 60 } });
 
-describe("lot E1 : Simulateur.tsx allégé", () => {
-  test("nettement sous le plafond de 600 lignes ; l'attente, le secours et la feuille vivent ailleurs", () => {
+describe("Simulateur.tsx : l'état et l'ordre des écrans, rien d'autre", () => {
+  test("sous 560 lignes ; les écrans d'après sont chargés à part et préchargés ; les appels vivent dans leurs hooks", () => {
     const s = lire("Simulateur.tsx");
     const lignes = s.split("\n").length;
     assert.ok(lignes < 560, `Simulateur.tsx : ${lignes} lignes`);
-    // Lot F7 : l'attente, l'échec, le résultat et la feuille sont chargés à part (`ecrans-differes.ts`, préchargés à l'écran Photo).
-    assert.match(s, /import \{ DemandeApresRendu, EcranGeneration, EcranResultat, EcranSansPhoto, FeuilleCatalogue, prechargerLesEcrans \} from "\.\/ecrans-differes";/);
+    assert.match(s, /import \{ EcranGeneration, EcranResultat, EcranTeinte, FeuilleDevis, FeuilleTeintes, prechargerLesEcrans, RenduEnPreparation \} from "\.\/ecrans-differes";/);
     assert.match(lire("ecrans-differes.ts"), /export const EcranGeneration = lazy\(\(\) => chargerGeneration\(\)\.then\(\(m\) => \(\{ default: m\.EcranGeneration \}\)\)\);/);
-    assert.match(s, /useEffect\(\(\) => \{\s*if \(ecran >= 2\) prechargerLesEcrans\(\);\s*\}, \[ecran\]\);/);
-    assert.match(s, /useFeuilleCatalogue\(piece, etat\.selections, mettreAJour, /);
-    assert.match(s, /\{feuille \? \(\s*<Suspense fallback=\{null\}>\s*<FeuilleCatalogue \{\.\.\.feuille\} \/>\s*<\/Suspense>\s*\) : null\}/);
-    for (const parti of ["<EcranAttente", "formulaireSecours", "choisirTeinte", "useFavoris", "Commencez par une photo"]) assert.ok(!s.includes(parti), parti);
-    // La feuille garde ses règles : les zones incompatibles vidées, le focus rendu sans défilement, les autres zones proposées.
-    const h = lire("useFeuilleCatalogue.ts");
-    assert.match(h, /for \(const autre of piece\.zones\.find\(\(z\) => z\.id === id\)\?\.exclut \?\? \[\]\) suivantes\[autre\] = null;/);
-    assert.match(h, /window\.setTimeout\(\(\) => setFocusZone\(zoneId\), 0\);/);
-    assert.match(h, /!composantesDe\(piece, zone\.id\)\.includes\(z\.id\)/);
+    assert.match(s, /useEffect\(\(\) => attendreLeMoment\(window, document, prechargerLesEcrans\), \[\]\);/);
+    for (const parti of ["lancerGeneration", "corpsDemandeSimulation", "/api/simulation/contact", "useFavoris"]) assert.ok(!s.includes(parti), parti);
   });
 
-  test("pendant la génération : les films dans l'ordre des zones, la lecture de la photo, rien du secours", () => {
-    const html = rendre({ analyse: { empreinte: "e", statut: "PRETE", zonesVisibles: ["facades-cuisine", "credence"], zonesNonVisibles: [], verdict: "bonne", conseil: null, raison: null } });
-    assert.match(html, /Votre simulation se prépare/);
-    const films = [...html.matchAll(/<span class="text-encre-2">([^<]+) · <\/span>([^<]+)</g)].map((m) => `${m[1]} : ${m[2]}`);
-    assert.deepEqual(films, ["Façades (toutes) : Deep Green", "Crédence : Marbre"]);
-    assert.match(html, /Vu sur votre photo : Façades \(toutes\), Crédence\./);
-    assert.ok(!html.includes("Envoyer ma photo"), "pas de formulaire de secours");
-    assert.ok(!html.includes("Revenir à mes matières"));
+  test("les teintes gardent leur règle : une zone incompatible est vidée quand on en choisit une autre", () => {
+    assert.match(lire("useTeintes.ts"), /for \(const autre of piece\.zones\.find\(\(z\) => z\.id === zoneId\)\?\.exclut \?\? \[\]\) suivantes\[autre\] = null;/);
+  });
+});
+
+describe("l'écran 3, avant le contact", () => {
+  test("« Où vous joindre ? » : prénom et téléphone seulement, la photo nette, les teintes demandées, ni compte à rebours ni progression", () => {
+    const html = rendre();
+    assert.equal(titre(html), "Où vous joindre ?");
+    assert.deepEqual([...html.matchAll(/<input[^>]*name="([a-z]+)"/gi)].map((m) => m[1]), ["name", "phone"], "ni e-mail, ni ville, ni code postal");
+    assert.match(html, /autoComplete="given-name"/);
+    assert.match(html, /type="tel"[^>]*inputMode="tel"|inputMode="tel"[^>]*type="tel"/);
+    assert.match(html, />Recevoir mon résultat<\/button>/);
+    assert.match(html, /Deep Green/);
+    assert.match(html, /politique-confidentialite/);
+    assert.doesNotMatch(html, /blur-lg|role="progressbar"|Encore |se prépare|prennent leur teinte/, "rien n'est lancé, l'écran ne dit pas le contraire");
+    assert.match(html, /CAPTCHA/);
+    assert.equal((html.match(/<form/g) ?? []).length, 1);
   });
 
-  test("après un échec : « Revenir à mes matières » et la simulation à la main ; envoyée : la confirmation seule ; sans photo : « Nouvelle simulation »", () => {
-    const echec = { raison: "credit", message: "Le service est saturé." };
-    const html = rendre({ echec, peutReessayer: true });
-    assert.match(html, /Nous n'avons pas réussi cette fois-ci\./);
-    assert.match(html, />Réessayer</);
-    assert.match(html, />Revenir à mes matières</);
-    assert.match(html, /Recevoir ma simulation et un devis par e-mail/);
-    assert.match(html, /<button type="submit"[^>]*>[\s\S]*Envoyer ma photo et recevoir ma simulation/);
-    const envoyee = rendre({ echec, envoye: true });
-    assert.match(envoyee, /role="status"[^>]*>[\s\S]*Demande bien reçue/);
-    assert.ok(!envoyee.includes("Envoyer ma photo"));
-    const sansPhoto = rendre({ echec, photo: null });
-    assert.match(sansPhoto, />Nouvelle simulation</);
-    assert.ok(!sansPhoto.includes("Revenir à mes matières") && !sansPhoto.includes("Envoyer ma photo"));
+  test("une erreur du serveur se lit sous les champs, la saisie reste", () => {
+    const html = rendre({ saisie: { name: "Camille", phone: "06 00 00 00 00" }, erreur: "Envoi impossible pour le moment." });
+    assert.match(html, /role="alert"[^>]*>Envoi impossible pour le moment\.</);
+    assert.match(html, /value="Camille"/);
+  });
+});
+
+describe("l'écran 3, après le contact", () => {
+  test("pendant l'envoi : plus de formulaire, aucun chiffre promis", () => {
+    const html = rendre({ phase: "lancement", contact: CONTACT });
+    assert.equal(titre(html), "Votre résultat se prépare");
+    assert.doesNotMatch(html, /<form|Encore |role="progressbar"/);
   });
 
-  test("sans photo sur l'appareil, l'écran des matières le dit", () => {
-    const html = renderToStaticMarkup(createElement(EcranSansPhoto, { onPhoto: rien }));
-    assert.match(html, /<h2 id="etape-sans-photo"[^>]*>Commencez par une photo<\/h2>/);
-    assert.match(html, />Choisir une photo</);
+  test("l'attente : la même photo floutée et découverte, le temps restant, une barre jamais pleine, « Vous pouvez quitter la page »", () => {
+    const html = rendre(enRoute());
+    assert.equal(titre(html), "Votre résultat se prépare");
+    assert.match(html, /Vos façades prennent leur teinte…/);
+    assert.match(html, /Encore (35|40|45|50) secondes/);
+    assert.match(html, /Vous pouvez quitter la page/);
+    const valeur = Number(/aria-valuenow="(\d+)"/.exec(html)?.[1]);
+    assert.ok(valeur > 0 && valeur <= 95, `${valeur} %`);
+    // L'image floutée est la photo de la personne, cachée aux lecteurs d'écran : jamais une autre image.
+    const images = [...html.matchAll(/<img[^>]*src="([^"]*)"/g)].map((m) => m[1]).filter((src) => !src.includes("/api/site/echantillons/"));
+    assert.deepEqual([...new Set(images)], [PHOTO]);
+    assert.doesNotMatch(html, /CAPTCHA/, "le travail est parti : plus de widget");
+    assert.equal(principaux(html), 0);
+    assert.match(html, /<details/, "« Me prévenir par e-mail » est replié, facultatif");
+    assert.match(html, /<input type="checkbox"(?![^>]*checked)/, "jamais coché d'avance");
+  });
+
+  test("l'attente dépassée ne promet plus de chiffre ; hors ligne, l'écran le dit", () => {
+    const tard = rendre({ ...enRoute(), travail: { travailId: "t", lanceLe: Date.now() - 600_000, attenteEstimeeS: 60 } });
+    assert.match(tard, /Encore un instant/);
+    assert.match(tard, /aria-valuenow="95"/);
+    const travail = { travailId: "t", lanceLe: Date.now(), attenteEstimeeS: 60 };
+    assert.match(rendre({ ...enRoute(), travail, sondage: { ...travail, etape: null, horsLigne: true, echecsReseau: 2, statut: "EN_COURS" } }), /Connexion interrompue : nous réessayons\./);
+  });
+
+  test("après un échec : le souci dit simplement, « Réessayer » en rouge, la simulation à la main, changer de teinte ; rien n'est redemandé", () => {
+    const echec = { raison: "service-indisponible", message: "Laissez-nous vos coordonnées." };
+    const html = rendre({ phase: "echec", contact: CONTACT, echec, peutReessayer: true, onALaMain: rien });
+    assert.equal(titre(html), "Nous n'avons pas réussi cette fois-ci");
+    assert.match(html, /Le souci vient de chez nous/);
+    assert.doesNotMatch(html, /coordonnées/, "le message du CRM redemanderait un contact déjà donné");
+    for (const b of ["Réessayer", "Faites la simulation pour moi", "Changer de teinte"]) assert.match(html, new RegExp(`>${b}</button>`), b);
+    assert.equal(principaux(html), 1);
+    assert.doesNotMatch(html, /<form|<input/);
+    // Une panne qui ne se répare pas en réessayant : la simulation à la main devient l'action de l'écran.
+    const panne = rendre({ phase: "echec", contact: CONTACT, echec, peutReessayer: false, onALaMain: rien });
+    assert.ok(!panne.includes(">Réessayer<"));
+    assert.equal(principaux(panne), 1);
+    // Une raison inconnue du site garde le message reçu.
+    assert.match(rendre({ phase: "echec", contact: CONTACT, echec: { raison: "nouvelle", message: "Texte du CRM." } }), /Texte du CRM\./);
+  });
+
+  test("la simulation à la main demandée : la confirmation et le téléphone, plus de « Réessayer »", () => {
+    const html = rendre({ phase: "echec", contact: CONTACT, echec: { raison: "erreur", message: "" }, onALaMain: rien, aLaMain: "envoyee" });
+    assert.equal(titre(html), "C'est noté, nous nous en occupons");
+    assert.match(html, /role="status"[^>]*>Nous faisons la simulation nous-mêmes à partir de votre photo/);
+    assert.match(html, /href="tel:/);
+    assert.ok(!html.includes(">Réessayer<"));
+  });
+
+  test("sans photo sur l'appareil : « Nouvelle simulation » seulement", () => {
+    const html = rendre({ phase: "echec", photo: null, contact: CONTACT, echec: { raison: "erreur", message: "" }, onALaMain: rien });
+    assert.match(html, />Nouvelle simulation</);
+    assert.ok(!html.includes("Changer de teinte") && !html.includes("Faites la simulation"));
+  });
+
+  test("revenu en arrière pendant la génération : l'écran le dit et ramène au résultat", () => {
+    const html = renderToStaticMarkup(createElement(RenduEnPreparation, { onRetrouver: rien }));
+    assert.match(html, /Votre résultat se prépare/);
+    assert.match(html, />Retrouver mon résultat</);
+    assert.equal(principaux(html), 1);
   });
 });

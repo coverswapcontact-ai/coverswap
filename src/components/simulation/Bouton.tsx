@@ -29,7 +29,7 @@ export type ProprietesBouton = Omit<React.ButtonHTMLAttributes<HTMLButtonElement
 export const FOCUS_FICHIER = "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre";
 
 const BASE = "inline-flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-[var(--rayon-md)] text-center text-[17px] leading-tight font-semibold transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] disabled:cursor-not-allowed";
-/** Les teintes du bouton principal, sans la forme : pour un libellé-bouton de fichier (`EcranPhoto`) qui a sa propre forme. */
+/** Les teintes du bouton principal, sans la forme : pour un libellé-bouton de fichier (`EcranPiece`) qui a sa propre forme. */
 export const TEINTE_PRINCIPALE = "bg-accent text-blanc hover:bg-accent-survol active:bg-accent-survol";
 /** Pareil pour le bouton clair. */
 export const TEINTE_CLAIRE = "bg-pose text-encre hover:bg-trait active:bg-trait";

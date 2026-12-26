@@ -1,51 +1,24 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
 import { chargerCatalogue } from "@/lib/matieres";
 import { appliquerComposition, appliquerMatiereDemandee, lireComposition } from "@/lib/simulateur/matiere-demandee";
-import type { EtatSimulateur, Selection } from "@/lib/simulateur/reprise";
+import type { EtatSimulateur } from "@/lib/simulateur/reprise";
 import type { PieceSimulateur } from "@/lib/simulateur/zones";
+import { enSelection } from "./useTeintes";
 
 /**
- * Mission 16 (partie 4) : la matière demandée par `?ref=` est posée quand l'écran des matières s'affiche (`actif`),
- * une seule fois — la demande est oubliée ensuite, qu'elle ait été posée ou non (référence absente du catalogue).
- * Le catalogue n'est chargé qu'à ce moment-là, comme à l'ouverture de la feuille.
+ * Mission 16 (partie 4) : la matière demandée par `?ref=` est posée quand l'étape « Teinte » s'affiche (`actif`), une
+ * seule fois — la demande est oubliée ensuite, qu'elle ait été posée ou non (référence absente du catalogue).
  * Mission 19 : une composition (`?ref=zone:REF,…`, sous une photo d'ambiance) pose chaque référence sur sa zone.
- * Site 3.0 (lot B6) : `zoneDemandeeRef`, la zone d'un élément choisi sur l'accueil (`?element=`) — sa feuille de matières
- * s'ouvre d'abord (`ouvrirZone`), une seule fois, si la pièce a bien cette zone.
  */
-export function useMatiereDemandee(
-  actif: boolean,
-  etat: Pick<EtatSimulateur, "refDemandee" | "selections">,
-  piece: PieceSimulateur,
-  mettreAJour: (maj: Partial<EtatSimulateur>) => void,
-  zoneDemandeeRef?: RefObject<string | null>,
-  ouvrirZone?: (zone: string) => void
-) {
-  const { refDemandee, selections } = etat;
-  useEffect(() => {
-    const zone = zoneDemandeeRef?.current;
-    if (!actif || !zone) return;
-    zoneDemandeeRef.current = null;
-    if (piece.zones.some((z) => z.id === zone)) ouvrirZone?.(zone);
-    // Une seule ouverture par demande, à l'arrivée sur l'écran des matières.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actif, piece.id]);
+export function useMatiereDemandee(actif: boolean, { refDemandee, selections }: Pick<EtatSimulateur, "refDemandee" | "selections">, piece: PieceSimulateur, mettreAJour: (maj: Partial<EtatSimulateur>) => void) {
   useEffect(() => {
     if (!actif || !refDemandee) return;
     let annule = false;
     chargerCatalogue()
       .then((catalogue) => {
         if (annule) return;
-        const enSelection = (t: (typeof catalogue)[number]): Selection => ({
-          ref: t.id,
-          nom: t.nom,
-          famille: t.famille,
-          finition: t.finition,
-          categorie: t.categorie,
-          tags: t.tags,
-          image: t.image,
-        });
         const composition = lireComposition(refDemandee);
         let suivantes: EtatSimulateur["selections"] | null;
         if (composition) {

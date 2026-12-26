@@ -1,29 +1,53 @@
 /**
- * Les coordonnées AVANT la génération (demande de Lucas, décembre 2026) : aucune vraie génération du simulateur ne
- * part sans qu'on ait le contact. Au clic sur « Voir le résultat », un écran court demande prénom, téléphone et
- * e-mail (code postal facultatif) ; à sa validation, le lead est créé TOUT DE SUITE dans le CRM (photo et matières
- * choisies, `POST /api/simulation/contact`) — il existe même si la génération échoue ensuite —, PUIS la génération
- * part, et le rendu est rattaché au lead (même parcours) et envoyé par e-mail (`/api/simulate/prevenir`).
- * Les pièces d'exemple déjà calculées (« Pas de photo sous la main ? ») ne passent jamais par ici : elles ne
- * génèrent rien. Fonctions PURES, testées ; l'écran et le réseau restent dans `Simulateur.tsx`.
+ * Le contact et la génération (site 4.0, lot 4). La règle ne change pas : AUCUNE génération ne part, donc aucun résultat
+ * n'existe, tant que la personne n'a pas laissé son prénom et son téléphone, pièce d'exemple comprise.
+ *
+ * L'ordre, dans l'écran d'attente : elle touche « Voir ma cuisine en… », l'écran s'ouvre et demande le contact ; à la
+ * validation, le lead est créé TOUT DE SUITE dans le CRM (`POST /api/simulation/contact`, photo et teintes choisies), puis
+ * la génération part. Si elle échoue, le lead reste. Le contact est gardé avec le parcours sur l'appareil (7 jours au
+ * plus) : une autre teinte, un retour, une page rechargée ne le redemandent pas.
+ *
+ * La génération ne part pas « en avance », avant le contact : une génération se paie et compte dans le quota du jour ;
+ * lancée sans contact, elle serait à la portée de n'importe qui. Fonctions PURES, testées ; le réseau est dans
+ * `useGeneration`.
  */
 
-export type ContactSimulateur = { name: string; phone: string; email: string; codePostal: string };
+export type ContactSimulateur = { name: string; phone: string; email: string };
 
-/** Ce qui suit le clic sur « Voir le résultat » : l'écran des coordonnées tant que le contact n'est pas pris. */
-export function etapeAuClic(contact: ContactSimulateur | null): "coordonnees" | "generation" {
-  return contact ? "generation" : "coordonnees";
-}
+export type ErreursChamps<C extends string> = Partial<Record<C, string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const chiffres = (t: string) => t.replace(/\D/g, "").length;
 
-/** Le message à afficher si les coordonnées ne suffisent pas, sinon null. Le code postal est facultatif. */
-export function erreurCoordonnees(f: { name: string; phone: string; email: string; codePostal: string }): string | null {
-  if (!f.name.trim()) return "Indiquez votre prénom.";
-  if (f.phone.replace(/\D/g, "").length < 9) return "Indiquez un numéro de téléphone complet.";
-  if (!EMAIL.test(f.email.trim())) return "Indiquez une adresse e-mail valide : nous vous y envoyons le rendu.";
-  if (f.codePostal.trim() && !/^\d{5}$/.test(f.codePostal.trim())) return "Le code postal compte 5 chiffres (ou laissez le champ vide).";
-  return null;
+/** Un message par champ, posé sous lui ; objet vide = tout est bon. Le serveur garde les mêmes règles (`validation.ts`). */
+export function erreursContact(f: { name: string; phone: string }): ErreursChamps<"name" | "phone"> {
+  const nb = chiffres(f.phone);
+  return {
+    ...(f.name.trim() ? {} : { name: "Indiquez votre prénom." }),
+    ...(nb === 0 ? { phone: "Indiquez votre téléphone." } : nb < 9 || nb > 15 ? { phone: "Ce numéro n'est pas complet : dix chiffres, par exemple 06 12 34 56 78." } : {}),
+  };
+}
+
+/** La demande de devis : l'e-mail (le devis y arrive), la ville et le code postal (la visite). */
+export function erreursDevis(f: { email: string; ville: string; codePostal: string }): ErreursChamps<"email" | "ville" | "codePostal"> {
+  return {
+    ...(EMAIL.test(f.email.trim()) ? {} : { email: "Indiquez une adresse e-mail valide : le devis y arrive." }),
+    ...(f.ville.trim() ? {} : { ville: "Indiquez votre ville." }),
+    ...(/^\d{5}$/.test(f.codePostal.trim()) ? {} : { codePostal: "Cinq chiffres." }),
+  };
+}
+
+export const emailValide = (email: string): boolean => EMAIL.test(email.trim());
+
+export const sansErreur = (e: object): boolean => Object.keys(e).length === 0;
+
+/** Le contact lu dans la mémoire de l'appareil, ou null s'il ne suffit pas (il sera redemandé). */
+export function lireContact(v: unknown): ContactSimulateur | null {
+  if (!v || typeof v !== "object") return null;
+  const { name, phone, email } = v as Record<string, unknown>;
+  if (typeof name !== "string" || typeof phone !== "string") return null;
+  const contact = { name: name.trim().slice(0, 120), phone: phone.trim().slice(0, 30), email: typeof email === "string" ? email.trim().slice(0, 200) : "" };
+  return sansErreur(erreursContact(contact)) ? contact : null;
 }
 
 export type EnvoiLead = { ok: true; leadId: string | null } | { ok: false; message: string };

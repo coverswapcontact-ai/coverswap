@@ -250,7 +250,7 @@ export default function PolitiqueConfidentialite() {
               parcours tiré au hasard, qui relie les étapes du simulateur entre elles et à votre éventuelle demande.
             </p>
             <p>
-              Le simulateur garde votre photo, vos choix et vos rendus dans le stockage de votre navigateur (IndexedDB), pour que vous
+              Le simulateur garde votre photo, vos choix, vos rendus, votre prénom et votre téléphone dans le stockage de votre navigateur (IndexedDB), pour que vous
               retrouviez votre parcours : 7 jours au plus, puis tout est effacé et un nouveau parcours commence.
               Vos matières favorites (simulateur et page Matières) restent dans son stockage local, comme votre refus de la mesure
               d&apos;audience si vous l&apos;avez exprimé.
@@ -261,7 +261,7 @@ export default function PolitiqueConfidentialite() {
             </p>
             <p>
               Cloudflare Turnstile ne sert qu&apos;à protéger le simulateur et nos formulaires des robots. Il est chargé au premier geste dans
-              un formulaire, et aux étapes du simulateur qui s&apos;adressent à notre serveur (choix des matières, résultat).
+              un formulaire, et aux étapes du simulateur qui s&apos;adressent à notre serveur (vos coordonnées avant le rendu, votre rappel, votre devis).
             </p>
           </Section>
 

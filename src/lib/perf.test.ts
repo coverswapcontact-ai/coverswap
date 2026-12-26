@@ -507,9 +507,9 @@ describe("intégration continue", () => {
     assert.deepEqual(lireOptions(["--etat-resultat"]).pages, [PAGE_RESULTAT], "seul : le résultat seulement");
     assert.equal(PAGE_RESULTAT.nom, "simulateur-resultat");
     assert.equal(PAGE_RESULTAT.chemin, "/simulateur");
-    const avec = lireOptions(["sortie", "--pages=accueil,simulateur-exemples", "--etat-resultat", "--largeurs=390,1440"]);
-    assert.deepEqual(avec.pages.map((p: { nom: string }) => p.nom), ["accueil", "simulateur-exemples", "simulateur-resultat"]);
-    assert.equal(avec.pages[1].chemin, "/simulateur?projet=cuisine&choix=1", "l'écran Photo, cuisine choisie (« Pas de photo sous la main ? »)");
+    const avec = lireOptions(["sortie", "--pages=accueil,matieres-nf13", "--etat-resultat", "--largeurs=390,1440"]);
+    assert.deepEqual(avec.pages.map((p: { nom: string }) => p.nom), ["accueil", "matieres-nf13", "simulateur-resultat"]);
+    assert.equal(avec.pages[1].chemin, "/matieres?ref=NF13", "une page hors de la sélection par défaut, appelée par son nom");
     assert.equal(lireOptions([]).controlePlan, false);
     assert.equal(lireOptions(["--controle-plan"]).controlePlan, true);
     assert.throws(() => lireOptions(["--controle-plan=1"]), /ne prend pas de valeur/);
@@ -517,7 +517,7 @@ describe("intégration continue", () => {
     assert.deepEqual(cheminsDuPlan(xml), ["/", "/matieres/couleur/NF13", "/zones/montpellier?a=1&b=2"], "les chemins, ouverts sur le site mesuré");
     assert.deepEqual(cheminsDuPlan(""), []);
     const script = lire("scripts/captures.mjs");
-    // L'état est écrit là où le simulateur le lit (lib/simulateur/stockage.ts), et l'écran ouvert par « Reprendre ».
+    // L'état est écrit là où le simulateur le lit (lib/simulateur/stockage.ts), et l'écran ouvert par « Le revoir ».
     const stockage = lire("src/lib/simulateur/stockage.ts");
     assert.match(stockage, /const BASE = "coverswap-simulateur";/);
     assert.match(stockage, /const MAGASIN = "etat";/);
@@ -525,7 +525,7 @@ describe("intégration continue", () => {
     assert.match(stockage, /const VERSION = 2;/);
     assert.match(script, /indexedDB\.open\("coverswap-simulateur", 2\)/);
     assert.match(script, /objectStore\("etat"\)\.put\(\{ \.\.\.etatSansPhoto, photo \}, "courant"\)/);
-    assert.match(script, /getByRole\("button", \{ name: "Reprendre", exact: true \}\)/);
+    assert.match(script, /getByRole\("button", \{ name: "Le revoir", exact: true \}\)/);
     assert.ok(!/Recevoir mon devis|Essayer d'autres matières|\.fill\(|\.check\(/.test(script), "aucun formulaire touché, aucune génération");
   });
 
@@ -715,7 +715,7 @@ describe("lot F7 : le JavaScript du démarrage", () => {
 
   test("« Être rappelé » : au démarrage, le bouton seul ; la feuille, le formulaire et le captcha au premier geste", () => {
     const g = grapheStatique("src/components/accueil/FormulaireRappel.tsx");
-    for (const absent of ["src/components/accueil/FeuilleRappel.tsx", "src/components/Turnstile.tsx", "src/components/simulation/Feuille.tsx", "src/components/CaseConsentement.tsx", "src/app/simulateur/_components/Formulaires.tsx"]) assert.ok(!g.has(absent), absent);
+    for (const absent of ["src/components/accueil/FeuilleRappel.tsx", "src/components/Turnstile.tsx", "src/components/simulation/Feuille.tsx", "src/components/CaseConsentement.tsx"]) assert.ok(!g.has(absent), absent);
     const bouton = lire("src/components/accueil/FormulaireRappel.tsx");
     assert.match(bouton, /const chargerFeuille = \(\) => import\("\.\/FeuilleRappel"\);/);
     assert.match(bouton, /onClick=\{\(\) => ouvrir\(\)\} onPointerEnter=\{preparer\} onFocus=\{preparer\} onTouchStart=\{preparer\}/);
@@ -812,10 +812,10 @@ describe("lot F7 : le JavaScript du démarrage", () => {
     assert.match(lire("scripts/generate-assets.mjs"), /resize\(64, 64\)[^\n]*icone-64\.png/);
   });
 
-  test("le simulateur au démarrage : l'écran Pièce sans le manifeste ni les ambiances ; attente, résultat et feuille chargés à part", () => {
+  test("le simulateur au démarrage : l'étape 1 sans le manifeste ni les ambiances ; teinte, attente, résultat et feuilles chargés à part", () => {
     const g = grapheStatique("src/app/simulateur/_components/Simulateur.tsx");
-    for (const absent of ["src/lib/images-manifeste.ts", "src/data/ambiances.ts", "src/data/ambiances-serie-2.ts", "src/app/simulateur/_components/EcranGeneration.tsx", "src/app/simulateur/_components/EcranResultat.tsx", "src/app/simulateur/_components/DemandeApresRendu.tsx", "src/components/simulation/FeuilleCatalogue.tsx", "src/components/simulation/Photo.tsx"]) assert.ok(!g.has(absent), absent);
-    for (const present of ["src/app/simulateur/_components/EcranPiece.tsx", "src/app/simulateur/_components/EcranPhoto.tsx", "src/app/simulateur/_components/EcranMatieres.tsx", "src/app/simulateur/_components/ecrans-differes.ts"]) assert.ok(g.has(present), present);
+    for (const absent of ["src/lib/images-manifeste.ts", "src/data/ambiances.ts", "src/data/ambiances-serie-2.ts", "src/app/simulateur/_components/EcranTeinte.tsx", "src/app/simulateur/_components/EcranGeneration.tsx", "src/app/simulateur/_components/EcranResultat.tsx", "src/app/simulateur/_components/FeuilleTeintes.tsx", "src/app/simulateur/_components/FeuilleDevis.tsx", "src/components/simulation/FeuilleCatalogue.tsx", "src/components/simulation/Photo.tsx"]) assert.ok(!g.has(absent), absent);
+    for (const present of ["src/app/simulateur/_components/EcranPiece.tsx", "src/app/simulateur/_components/ecrans-differes.ts"]) assert.ok(g.has(present), present);
     // L'espace client rend les mêmes cartes : sans le manifeste non plus.
     assert.ok(!grapheStatique("src/components/espace/CreationEcrans.tsx").has("src/lib/images-manifeste.ts"));
   });

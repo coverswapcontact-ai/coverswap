@@ -30,8 +30,11 @@ describe("éléments précis", () => {
     assert.equal(zoneDeLElement(null, "cuisine"), null);
   });
 
-  test("le hook de l'écran des matières ouvre la zone une seule fois, si la pièce l'a", () => {
-    const source = readFileSync(path.join(process.cwd(), "src/app/simulateur/_components/useMatiereDemandee.ts"), "utf8");
-    assert.match(source, /zoneDemandeeRef\.current = null;\s+if \(piece\.zones\.some\(\(z\) => z\.id === zone\)\) ouvrirZone\?\.\(zone\);/);
+  test("l'étape « Teinte » s'ouvre sur la zone de l'élément, venue de l'adresse comme d'une tuile ; une zone d'une autre pièce est ignorée", () => {
+    const simulateur = readFileSync(path.join(process.cwd(), "src/app/simulateur/_components/Simulateur.tsx"), "utf8");
+    assert.match(simulateur, /teintes\.ouvrirZone\(zoneDeLElement\(precis, projet\)\);/);
+    assert.match(simulateur, /teintes\.ouvrirZone\(zoneDeLElement\(precis, id\)\);/);
+    const source = readFileSync(path.join(process.cwd(), "src/app/simulateur/_components/useTeintes.ts"), "utf8");
+    assert.match(source, /piece\.zones\.find\(\(z\) => z\.id === zoneVoulue\) \?\? piece\.zones\.find\(\(z\) => selections\[z\.id\]\) \?\? piece\.zones\[0\]/);
   });
 });

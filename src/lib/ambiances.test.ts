@@ -233,7 +233,7 @@ describe("intégration (mission 19)", () => {
       for (const f of [`${nom}-128.avif`, `${nom}-256.avif`, `${nom}-128.webp`, `${nom}-256.webp`, `sources/${nom}.png`]) assert.ok(existsSync(path.join(process.cwd(), "public", "images", "pictos", f)), f);
     }
     // Les appels : 64 px au moins partout.
-    for (const fichier of ["app/simulateur/_components/Estimation.tsx", "components/espace/EtapeProjet.tsx", "components/espace/EspaceClient.tsx", "components/espace/EspaceCompte.tsx"]) {
+    for (const fichier of ["app/simulateur/_components/TaillePiece.tsx", "components/espace/EtapeProjet.tsx", "components/espace/EspaceClient.tsx", "components/espace/EspaceCompte.tsx"]) {
       for (const m of lire(fichier).matchAll(/<(?:DessinFamille|PlanCuisine)[^>]*className="([^"]*)"/g)) assert.ok(/h-16|w-full/.test(m[1]), `${fichier} : ${m[1]}`);
     }
   });

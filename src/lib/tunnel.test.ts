@@ -2,21 +2,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DemandeApresRendu } from "@/app/simulateur/_components/DemandeApresRendu";
+import EcranResultat from "@/app/simulateur/_components/EcranResultat";
 import { EspacePret } from "@/app/simulateur/_components/EspacePret";
-import { Estimation } from "@/app/simulateur/_components/Estimation";
-import { ChampsContact, FORMULAIRE_VIDE } from "@/app/simulateur/_components/Formulaires";
-import { Rappel } from "@/app/simulateur/_components/Rappel";
+import { TaillePiece } from "@/app/simulateur/_components/TaillePiece";
 import { ARGUMENTS_PRO, LIGNE_PRO, PAIRE_COMPTOIR_PRO, REFERENCES_PRO, SOURCE_FORMULAIRE_PRO, TITRE_PRO } from "@/app/pro/contenu";
 import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE, INTRO_DEVIS_EN_LIGNE, LIEN_DEVIS_EN_LIGNE, TITRE_DEVIS_EN_LIGNE } from "@/app/comment-ca-marche/devis-en-ligne";
 import ContenuPrestation from "@/components/ContenuPrestation";
 import { classesBouton, TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
 import { getPrestation } from "@/data/prestations";
 import { resolveSource } from "./crm";
-import { estimer } from "./estimation";
+import { estimer, texteEstimation } from "./estimation";
 import { MAX_PHOTOS, photosARetenir } from "./photos-formulaire";
+import { creneauxRappel } from "./rappel";
 import { corpsDemandeSimulation } from "./simulateur/demande";
 import { appliquerMatiereDemandee, lireRefDemandee } from "./simulateur/matiere-demandee";
 import { migrerEtat, type RenduSimulateur } from "./simulateur/reprise";
@@ -79,7 +78,7 @@ describe("WhatsApp après le rendu", () => {
     assert.equal(messageWhatsAppSimulation("cuisine", RENDU.references), "Bonjour, je viens de simuler ma cuisine (façades K1 Black Mat, plan de travail MK15 Travertin) sur coverswap.fr.");
     assert.equal(messageWhatsAppSimulation("meubles", []), "Bonjour, je viens de simuler mes meubles sur coverswap.fr.");
     assert.equal(messageWhatsAppSimulation.length, 2, "plus de paramètre pour le lien");
-    const html = renderToStaticMarkup(createElement(DemandeApresRendu, { projet: "cuisine", rendu: RENDU, tarifs: TARIFS, formulaire: FORMULAIRE_VIDE, onFormulaire: () => undefined, avecVille: true, occupe: false, envoye: { lienEspace: "https://coverswap.fr/e/abcd1234-signature", phraseRappel: null }, onEnvoyer: () => undefined, onEstimationVue: () => undefined, captcha: null, onRecommencer: () => undefined }));
+    const html = renderToStaticMarkup(createElement(EspacePret, { lienEspace: "https://coverswap.fr/e/abcd1234-signature", phraseRappel: null, messageWhatsApp: messageWhatsAppSimulation("cuisine", RENDU.references) }));
     const liensWhatsApp = html.match(/href="https:\/\/wa\.me\/[^"]*"/g) ?? [];
     assert.ok(liensWhatsApp.length > 0);
     assert.ok(liensWhatsApp.every((l) => !l.includes("%2Fe%2F") && !l.includes("/e/")), "le lien de l'espace n'est pas dans l'adresse de WhatsApp");
@@ -106,7 +105,7 @@ describe("la demande de devis du simulateur", () => {
       [corps.name, corps.ville, corps.codePostal, corps.referenceChoisie, corps.estimationMin, corps.estimationMax, corps.formatPiece, corps.rappelCreneau, corps.canal, corps.pageEntree, corps.formulaire, "photoAvant" in corps, corps.afficherLienEspace],
       ["Aline", "Lattes", "34970", "K1", 1500, 1900, "Moyenne · En L, ≈ 5 m", "demain-10h", "meta/paid", "/", "simulateur · /simulateur", false, true]
     );
-    const secours = corpsDemandeSimulation({ formulaire: { ...FORMULAIRE_VIDE, name: "Basile", phone: "0611000002", ville: "Pérols", codePostal: "34470" }, connus: { ville: null, codePostal: null }, projet: "cuisine", parcoursId: null, simulationIds: [], references: [], echec: { photo: "data:image/jpeg;base64,AAAA", raison: "credit" }, jetonCaptcha: "jeton", acquisition: {}, consentement: {}, page: "/simulateur" });
+    const secours = corpsDemandeSimulation({ formulaire: { name: "Basile", phone: "0611000002", email: "", ville: "Pérols", codePostal: "34470" }, connus: { ville: null, codePostal: null }, projet: "cuisine", parcoursId: null, simulationIds: [], references: [], echec: { photo: "data:image/jpeg;base64,AAAA", raison: "credit" }, jetonCaptcha: "jeton", acquisition: {}, consentement: {}, page: "/simulateur" });
     // Après un échec, l'écran ne montre pas de lien : la demande ne demande pas l'ouverture de l'espace.
     assert.deepEqual([secours.ville, secours.photoAvant, secours.simulationEchouee, "estimationMin" in secours, "rappelCreneau" in secours, "afficherLienEspace" in secours], ["Pérols", "data:image/jpeg;base64,AAAA", "credit", false, false, false]);
     assert.match(lire("app/api/simulation/contact/route.ts"), /afficherLienEspace: c\.afficherLienEspace/);
@@ -114,13 +113,14 @@ describe("la demande de devis du simulateur", () => {
 
   test("le simulateur : `?ref=` lu au montage, ESTIMATION_VUE une fois par parcours, RAPPEL_DEMANDE après l'envoi, lien de l'espace lu dans la réponse", () => {
     const s = lire("app/simulateur/_components/Simulateur.tsx");
+    const d = lire("app/simulateur/_components/useDemande.ts");
     assert.match(s, /refDemandee: lireRefDemandee\(parametres\.get\("ref"\)\) \?\? base\.refDemandee/);
     assert.match(s, /if \(estimationVue\.current\) return;\s*estimationVue\.current = true;\s*envoyerEvenement\("ESTIMATION_VUE"/);
     assert.match(s, /estimationVue\.current = false;/, "« Nouvelle simulation » réarme (une fois par simulation)");
-    assert.match(s, /setEtat\(\{ \.\.\.ETAT_VIDE, projet: etat\.projet, parcoursId: etat\.parcoursId, parcoursNeLe: etat\.parcoursNeLe, ville: etat\.ville, codePostal: etat\.codePostal \}\)/, "« Nouvelle simulation » garde la ville connue");
-    assert.match(s, /if \(extra\?\.rappelCreneau\) envoyerEvenement\("RAPPEL_DEMANDE"/);
-    assert.match(s, /lienEspace: typeof data\.lienEspace === "string"/);
-    assert.ok(s.split("\n").length < 600, "Simulateur.tsx sous 600 lignes");
+    assert.match(s, /setEtat\(\{ \.\.\.ETAT_VIDE, projet: etat\.projet, parcoursId: etat\.parcoursId, parcoursNeLe: etat\.parcoursNeLe, ville: etat\.ville, codePostal: etat\.codePostal, contact: etat\.contact \}\)/, "« Nouvelle simulation » garde la ville et le contact connus");
+    assert.match(d, /if \(d\.creneau\) envoyerEvenement\("RAPPEL_DEMANDE"/);
+    assert.ok(d.indexOf('envoyerEvenement("RAPPEL_DEMANDE"') > d.indexOf("if (!res.ok)"), "après l'envoi réussi seulement");
+    assert.match(d, /lienEspace: typeof data\.lienEspace === "string"/);
     assert.match(lire("app/simulateur/page.tsx"), /chargerTarifs\(\)/);
   });
 });
@@ -167,65 +167,69 @@ describe("photos des formulaires", () => {
 });
 
 describe("écrans du tunnel (rendus)", () => {
-  test("estimation : trois formats en boutons de 44 px (plan vu de dessus), aria-pressed, fourchette et phrase fixe", () => {
-    const html = renderToStaticMarkup(createElement(Estimation, { famille: "CUISINE", formats: TARIFS.familles[0].formats, format: "en-l", onFormat: () => undefined, estimation: estimer({ famille: "CUISINE", format: "en-l", tarifs: TARIFS, zonesChoisies: ["facades-cuisine"] }) }));
+  const rien = () => undefined;
+  const cuisine = (zones: string[]) => estimer({ famille: "CUISINE", format: null, tarifs: TARIFS, zonesChoisies: zones });
+  const resultat = (maj: Partial<ComponentProps<typeof EcranResultat>> = {}) =>
+    renderToStaticMarkup(createElement(EcranResultat, { projet: "cuisine", rendu: RENDU, rendus: [RENDU], photo: null, fondu: false, onFonduFini: rien, onChoisirRendu: rien, selections: {}, estimation: cuisine(["facades-cuisine", "plan-de-travail"]), onRappel: rien, rappelEnCours: false, rappel: null, devis: null, erreur: null, onAutreTeinte: rien, onDevis: rien, onEchantillons: rien, onRecommencer: rien, onRetour: rien, captcha: null, contact: null, ...maj })).replace(/&#x27;/g, "'");
+
+  test("« Quelle taille ? » : trois formats en boutons de 44 px (plan vu de dessus), aria-pressed, autant de colonnes que de formats", () => {
+    const html = renderToStaticMarkup(createElement(TaillePiece, { famille: "CUISINE", formats: TARIFS.familles[0].formats, format: "en-l", onFormat: rien }));
     assert.equal((html.match(/<button/g) ?? []).length, 3);
     assert.equal((html.match(/min-h-\[44px\]/g) ?? []).length, 3);
     assert.deepEqual(html.match(/aria-pressed="(true|false)"/g), ['aria-pressed="false"', 'aria-pressed="true"', 'aria-pressed="false"']);
     assert.equal((html.match(/<svg/g) ?? []).length, 3);
-    assert.match(html.replace(/\s/g, " "), /Estimation : 1 500 à 1 900 €/);
-    assert.match(html, /Déplacement compris\. Le devis exact suit vos photos\./);
-    const sansChoix = renderToStaticMarkup(createElement(Estimation, { famille: "CUISINE", formats: TARIFS.familles[0].formats, format: null, onFormat: () => undefined, estimation: null }));
-    assert.match(sansChoix, /Choisissez une taille/);
-    // Autant de colonnes que de formats : trois pour la cuisine, deux pour la salle de bain (pas de case vide).
+    // Trois colonnes pour la cuisine, deux pour la salle de bain (pas de case vide).
     assert.match(html, /grid-template-columns:repeat\(3, minmax\(0, 1fr\)\)/);
-    const deux = renderToStaticMarkup(createElement(Estimation, { famille: "SDB", formats: [{ id: "un-lavabo", libelle: "Un lavabo", aide: "≈ 80 cm", metres: 0.8 }, { id: "deux-lavabos", libelle: "Deux lavabos", aide: "≈ 1,40 m", metres: 1.4 }], format: null, onFormat: () => undefined, estimation: null }));
+    const deux = renderToStaticMarkup(createElement(TaillePiece, { famille: "SDB", formats: [{ id: "un-lavabo", libelle: "Un lavabo", aide: "≈ 80 cm", metres: 0.8 }, { id: "deux-lavabos", libelle: "Deux lavabos", aide: "≈ 1,40 m", metres: 1.4 }], format: null, onFormat: rien }));
     assert.match(deux, /grid-template-columns:repeat\(2, minmax\(0, 1fr\)\)/);
-    assert.doesNotMatch(deux, /grid-cols-3/);
+    assert.equal(texteEstimation(estimer({ famille: "CUISINE", format: "en-l", tarifs: TARIFS, zonesChoisies: ["facades-cuisine"] })).replace(/\s/g, " "), "Estimation : 1 500 à 1 900 €");
   });
 
-  test("rappel : trois créneaux au plus, 44 px, facultatifs (aucun choisi)", () => {
-    const html = renderToStaticMarkup(createElement(Rappel, { choisi: null, onChoisir: () => undefined }));
-    const boutons = html.match(/<button[^>]*>/g) ?? [];
-    assert.ok(boutons.length >= 2 && boutons.length <= 3);
-    assert.ok(boutons.every((b) => b.includes("min-h-[44px]") && b.includes('aria-pressed="false"')));
-    assert.match(html, /<legend[^>]*>Être rappelé<\/legend>/);
+  test("le prix du résultat : la fourchette du calcul existant avec son astérisque, « Une estimation, pas un prix » ; « Prix sur devis » sans chiffre", () => {
+    const html = resultat().replace(/\s/g, " ");
+    assert.match(html, />1 200 à 3 500 €\*</);
+    assert.match(html, /\* Une estimation, pas un prix, selon les surfaces et les quantités\. Le prix exact, c'est votre devis, gratuit\./);
+    const surDevis = resultat({ estimation: { type: "sur-devis" } });
+    assert.match(surDevis, />Prix sur devis</);
+    assert.doesNotMatch(surDevis.replace(/<[^>]+>/g, " "), /€|\*/);
   });
 
-  test("coordonnées réduites : prénom et téléphone exigés, e-mail facultatif, ville seulement si inconnue", () => {
-    const rendre = (avecVille: boolean, emailRequis = false) => renderToStaticMarkup(createElement(ChampsContact, { prefixe: "t", formulaire: FORMULAIRE_VIDE, onChange: () => undefined, avecVille, emailRequis }));
-    const avec = rendre(true);
-    assert.match(avec, /Prénom \*/);
-    assert.match(avec, /id="t-email"(?![^>]*required)[^>]*>/);
-    assert.match(avec, /\(facultatif\)/);
-    assert.match(avec, /id="t-ville"/);
-    assert.doesNotMatch(avec, /t-message/, "plus de message libre");
-    assert.doesNotMatch(rendre(false), /id="t-ville"|id="t-cp"/);
-    assert.match(rendre(true, true), /id="t-email"[^>]*required/);
-  });
-
-  test("fin de l'écran Résultat : un seul bouton principal, WhatsApp en secondaire avec le message de la simulation, téléphone en cible de 44 px", () => {
-    const rendre = (rendu: RenduSimulateur) => renderToStaticMarkup(
-      createElement(DemandeApresRendu, { projet: "cuisine", rendu, tarifs: TARIFS, formulaire: FORMULAIRE_VIDE, onFormulaire: () => undefined, avecVille: true, occupe: false, envoye: null, onEnvoyer: () => undefined, onEstimationVue: () => undefined, captcha: null, onRecommencer: () => undefined })
-    );
-    // Façades seules : la taille change le chiffre, on la demande.
-    const html = rendre({ ...RENDU, references: [RENDU.references[0]] });
+  test("le résultat : une seule action rouge, « Recevoir mon devis » ; « Autre teinte » à côté ; aucun champ ; le devis envoyé se relit", () => {
+    const html = resultat();
     assert.equal(principaux(html), 1);
-    assert.ok(html.includes(`class="${classesBouton("principal")}`), "le principal est le bouton du site (classesBouton)");
-    assert.match(html, />Recevoir mon devis<\/button>/);
-    assert.match(html, /wa\.me\/33670352869\?text=Bonjour%2C%20je%20viens%20de%20simuler%20ma%20cuisine/);
-    assert.match(html, /Quelle taille \?/);
-    assert.match(html, /<a href="tel:[^"]*" class="inline-flex min-h-\[44px\] items-center/);
-    // Façades ET plan de travail : la taille ne changerait rien (fourchette de la pièce) — pas de geste pour rien.
-    const avecPlan = rendre(RENDU);
-    assert.doesNotMatch(avecPlan, /Quelle taille \?/);
-    assert.match(avecPlan, /Combien ça coûte \?/);
-    assert.match(avecPlan.replace(/\s/g, " "), /Cuisine : 1 200 à 3 500 €/);
+    assert.match(html, new RegExp(`<button[^>]*class="[^"]*${TEINTE_PRINCIPALE}[^"]*"[^>]*>Recevoir mon devis</button>`));
+    assert.match(html, />Autre teinte<\/button>/);
+    assert.doesNotMatch(html, /<input|<form/, "le long formulaire n'est plus sur le résultat");
+    assert.match(resultat({ devis: { travailId: RENDU.travailId, lienEspace: null, phraseRappel: null } }), />Voir ma demande<\/button>/);
+  });
+
+  test("« Lucas vous rappelle quand ? » : les créneaux de `creneauxRappel`, trois au plus, 44 px, aucun choisi d'avance ; confirmé, ils laissent la place à la date", () => {
+    const html = resultat();
+    const bloc = html.slice(html.indexOf("Lucas vous rappelle quand ?"));
+    const attendus = creneauxRappel(new Date()).map((c) => c.libelle);
+    assert.ok(attendus.length >= 1 && attendus.length <= 3);
+    for (const libelle of attendus) assert.match(bloc, new RegExp(`<button[^>]*min-h-\\[44px\\][^>]*>${libelle}</button>`), libelle);
+    const confirme = resultat({ rappel: { travailId: RENDU.travailId, lienEspace: "https://coverswap.fr/e/abcd1234-signature", phraseRappel: "Lucas vous appelle demain à 10 h." } });
+    assert.match(confirme, /Lucas vous appelle demain à 10 h\./);
+    assert.match(confirme, />Ouvrir mon espace, votre résultat y est<\/a>/);
+    assert.doesNotMatch(confirme, /Lucas vous rappelle quand/);
+  });
+
+  test("la feuille du devis : e-mail, ville et code postal demandés là seulement ; prénom et téléphone repris ; la taille si elle change le chiffre", () => {
+    // Un portail ne se rend pas côté serveur : la source ici, les gestes et l'envoi dans `scripts/parcours-simulateur.mjs`.
+    const f = lire("app/simulateur/_components/FeuilleDevis.tsx");
+    assert.match(f, /const \[modifie, setModifie\] = useState\(!contact\);/, "contact connu : rien n'est redemandé");
+    for (const champ of ["email", "codePostal", "ville"]) assert.match(f, new RegExp(`<Champ etiquette="[^"]+"[^>]*\\{\\.\\.\\.champ\\("${champ}"\\)\\}`), champ);
+    assert.match(f, /estimationCalculable\(\{ famille, tarifs, zonesChoisies: zones \}\) \? formatsDeLaFamille\(famille, tarifs\) : \[\]/);
+    assert.match(f, /Gratuit, \$\{DELAI_REPONSE\}, sans engagement\./);
+    const s = lire("app/simulateur/_components/Simulateur.tsx");
+    assert.match(s, /<BoutonWhatsApp depuis="simulateur-resultat" message=\{messageWhatsAppSimulation\(etat\.projet, rendu\.references\)\} \/>/, "WhatsApp cite la simulation");
+    assert.match(s, /<a href=\{`tel:\$\{ENTREPRISE\.telephoneInternational\}`\} className="inline-flex min-h-\[44px\]/);
   });
 
   test("« Votre espace est prêt » : le lien en clair, « Ouvrir mon espace », copie, rappel ; rien n'est envoyé d'ici", () => {
     const lien = "https://coverswap.fr/e/abcd1234-signature";
-    const html = renderToStaticMarkup(createElement(EspacePret, { lienEspace: lien, phraseRappel: "Lucas vous appelle demain à 10 h.", messageWhatsApp: "Bonjour", onRecommencer: () => undefined }));
+    const html = renderToStaticMarkup(createElement(EspacePret, { lienEspace: lien, phraseRappel: "Lucas vous appelle demain à 10 h.", messageWhatsApp: "Bonjour" }));
     assert.match(html, /Votre espace est prêt/);
     assert.ok(html.includes(`>${lien}</p>`), "lien affiché en clair");
     assert.match(html, new RegExp(`<a href="${lien}"[^>]*>Ouvrir mon espace</a>`));
@@ -233,10 +237,11 @@ describe("écrans du tunnel (rendus)", () => {
     assert.match(html, /Lucas vous appelle demain à 10 h\./);
     assert.equal(principaux(html), 1);
     assert.ok(html.includes(`class="${classesBouton("principal")}`), "le principal est le bouton du site (classesBouton)");
-    const sansLien = renderToStaticMarkup(createElement(EspacePret, { lienEspace: null, phraseRappel: null, messageWhatsApp: "Bonjour", onRecommencer: () => undefined }));
-    assert.match(sansLien, /Demande bien reçue/);
+    const sansLien = renderToStaticMarkup(createElement(EspacePret, { lienEspace: null, phraseRappel: null, messageWhatsApp: "Bonjour" }));
+    assert.match(sansLien, /Votre résultat et vos choix nous sont parvenus\./);
+    assert.match(lire("app/simulateur/_components/FeuilleDevis.tsx"), /titre="Votre demande est bien reçue"/, "le titre est celui de la feuille");
     assert.match(sansLien, /Nous vous rappelons pour finaliser\./);
-    for (const f of ["EspacePret.tsx", "DemandeApresRendu.tsx", "Estimation.tsx", "Rappel.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /fetch\(|sendBeacon|mailto:/, f);
+    for (const f of ["EspacePret.tsx", "EcranResultat.tsx", "FeuilleDevis.tsx", "TaillePiece.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /fetch\(|sendBeacon|mailto:/, f);
   });
 });
 
@@ -344,7 +349,7 @@ describe("/pro et /contact", () => {
       assert.match(source, /<Turnstile [^>]*actif=\{touche\}/, f);
       assert.doesNotMatch(source, /from "@\/lib\/offre"/, `${f} : offre-legere, pas le catalogue`);
     }
-    for (const f of ["app/simulateur/_components/Simulateur.tsx", "app/simulateur/_components/DemandeApresRendu.tsx", "app/simulateur/_components/EspacePret.tsx", "lib/estimation.ts"]) assert.doesNotMatch(lire(f), /from "(@\/lib|\.)\/offre"/, f);
+    for (const f of ["app/simulateur/_components/Simulateur.tsx", "app/simulateur/_components/EcranResultat.tsx", "app/simulateur/_components/FeuilleDevis.tsx", "app/simulateur/_components/EspacePret.tsx", "lib/estimation.ts"]) assert.doesNotMatch(lire(f), /from "(@\/lib|\.)\/offre"/, f);
     assert.doesNotMatch(lire("lib/offre-legere.ts"), /^import /m, "offre-legere n'importe rien (ni le catalogue)");
     const turnstile = lire("components/Turnstile.tsx");
     assert.match(turnstile, /if \(!TURNSTILE_SITE_KEY \|\| !actif\) return;/);
@@ -392,6 +397,6 @@ describe("/pro et /contact", () => {
     assert.match(String(simulateur.description), /devis covering en ligne, gratuit et sans engagement/);
     // Partie 5 : description de 160 caractères au plus (`metadonneesPage`) ; la promesse sur les coordonnées reste dans la page (HowTo).
     assert.ok(String(simulateur.description).length <= 160);
-    assert.match(lire("app/simulateur/page.tsx"), /Le rendu est gratuit\s: nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis/);
+    assert.match(lire("app/simulateur/page.tsx"), /Laissez votre prénom et votre téléphone\s: le résultat s'affiche en avant \/ après/);
   });
 });

@@ -20,7 +20,7 @@ export const SIMULATE_URL = process.env.NEXT_PUBLIC_SIMULATE_URL ?? "";
  */
 export const PANNES = ["service-indisponible", "global-quota", "ip-quota", "quota", "non-configure"];
 
-export const MESSAGE_NON_CONFIGURE = "Le simulateur n'est pas disponible pour l'instant. Votre photo et vos choix sont conservés : laissez-nous vos coordonnées, nous ferons la simulation pour vous.";
+export const MESSAGE_NON_CONFIGURE = "Le simulateur n'est pas disponible pour l'instant. Votre photo et vos choix sont conservés : demandez-nous la simulation, nous la ferons pour vous.";
 
 export { baseCrm, urlEchantillon, urlVignette } from "./adresses-crm";
 

@@ -13,7 +13,7 @@ import { RESULTAT_INJECTE, etatResultat } from "../../../scripts/captures.mjs";
 
 /**
  * Site 3.0, lot G1 : l'écran de résultat se capture SANS AUCUNE GÉNÉRATION (`scripts/captures.mjs --etat-resultat`) :
- * un état est écrit dans la mémoire locale du simulateur, puis « Reprendre ». Ces tests gardent cet état lisible par
+ * un état est écrit dans la mémoire locale du simulateur, puis « Le revoir ». Ces tests gardent cet état lisible par
  * le simulateur tel qu'il est : s'il change de forme, la capture le dit ici plutôt que de sortir un écran vide.
  * Et il reste honnête : une pièce d'exemple de la bibliothèque, son après réel, « Ambiance · avant / après ».
  */
@@ -34,8 +34,9 @@ describe("captures, lot G1 : l'état injecté pour l'écran de résultat", () =>
     assert.deepEqual(etat.rendus[0], { ...brut.rendus[0] }, "le rendu passe sans perte");
     assert.deepEqual(etat.selections, brut.selections);
     const decision = decisionAuMontage(etat, { maintenant: MAINTENANT + 1_000 });
-    assert.deepEqual(decision, { ecran: "bandeau", etape: 3 }, "le bandeau « Reprendre ma simulation », dernier rendu");
-    assert.equal(ecranDepuisEtape(3, etat), 4, "« Reprendre » ouvre le résultat");
+    assert.deepEqual(decision, { ecran: "bandeau", etape: 3 }, "la reprise proposée à l'étape 1, dernier rendu");
+    assert.equal(ecranDepuisEtape(3, etat), 4);
+    assert.deepEqual([etat.photoLe, etat.contact], [null, null], "un état d'avant le site 4.0 : ni date de photo, ni contact inventés");
   });
 
   test("honnête : une pièce d'exemple connue, « Ambiance · avant / après », jamais « Simulation »", () => {

@@ -94,18 +94,13 @@ describe("les photos des pièces : un seul endroit", () => {
     assert.deepEqual(Object.values(PHOTOS_PIECES).sort(), ["piece-cuisine", "piece-meubles", "piece-murs", "piece-pro", "piece-salle-de-bain"]);
   });
 
-  test("le simulateur passe PHOTOS_PIECES ; l'espace client, non (ses cartes restent des dessins) ; l'accueil n'a plus de cartes (site 3.0 : des pictos)", () => {
+  test("les réalisations passent PHOTOS_PIECES ; l'espace client, non (ses cartes restent des dessins) ; l'accueil et le simulateur n'ont plus de cartes (des pictos)", () => {
     const lire = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
-    // Lot F7 : la page du simulateur résout les photos (`photosDesCartes(PHOTOS_PIECES)`) et les passe jusqu'aux cartes ;
-    // l'écran Pièce (rendu dans le navigateur) n'importe ni les noms, ni le manifeste, ni les ambiances.
-    assert.match(lire("src/app/simulateur/page.tsx"), /<Simulateur [^\n]*photosPieces=\{photosDesCartes\(PHOTOS_PIECES\)\} \/>/);
-    assert.match(lire("src/app/simulateur/_components/Simulateur.tsx"), /<EcranPiece [^\n]*photos=\{photosPieces\} \/>/);
-    assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /<CartesPieces [^\n]*photos=\{photos\} \/>/);
     assert.match(lire("src/app/realisations/page.tsx"), /<CartesPieces [^\n]*photos=\{photosDesCartes\(PHOTOS_PIECES\)\}/);
-    for (const f of ["src/app/simulateur/_components/EcranPiece.tsx", "src/components/simulation/CartesPieces.tsx"]) assert.doesNotMatch(lire(f), /import \{[^}]*\b(PHOTOS_PIECES|sourcesPhoto|imagePreparee|PastillesMatieres|Photo)\b[^}]*\} from/, f);
-    // Premier écran du simulateur : les photos du premier rang en chargement immédiat.
-    assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /<CartesPieces [^\n]*photosImmediates=\{PHOTOS_IMMEDIATES\}/);
-    assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /const PHOTOS_IMMEDIATES = 3;/);
+    // Lot F7 : la page résout les photos ; les cartes n'importent ni les noms, ni le manifeste, ni les ambiances.
+    assert.doesNotMatch(lire("src/components/simulation/CartesPieces.tsx"), /import \{[^}]*\b(PHOTOS_PIECES|sourcesPhoto|imagePreparee|PastillesMatieres|Photo)\b[^}]*\} from/);
+    // Site 4.0 (lot 4) : l'étape 1 du simulateur montre des pièces d'exemple et des pictos, plus ces cartes.
+    assert.doesNotMatch(lire("src/app/simulateur/_components/EcranPiece.tsx"), /CartesPieces|PHOTOS_PIECES/);
     // Site 3.0 (lot B6) : le module photo de l'accueil (HomeClient) est remplacé par les pictos de « Par où commencer ? ».
     assert.ok(!existsSync(path.join(process.cwd(), "src/components/HomeClient.tsx")));
     assert.ok(!lire("src/components/espace/CreationEcrans.tsx").includes("photos="));

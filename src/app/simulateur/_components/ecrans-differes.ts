@@ -1,24 +1,25 @@
 import { lazy } from "react";
 
 /**
- * Lot F7 : les écrans qui ne sont jamais le premier — l'attente et l'échec de la génération (`EcranGeneration`,
- * `EcranSansPhoto`), le résultat et la demande qui le suit (`EcranResultat`, `DemandeApresRendu`), la feuille du
- * catalogue — sont chargés à part : leur JavaScript ne part plus avec la page. Ils sont préchargés dès que la personne
- * passe à l'écran Photo, ou au premier geste, ou trois secondes après `load` (`attendreLeMoment`) : prêts bien avant
- * d'être montrés (une génération dure plus de dix secondes). Le rendu de chaque écran ne change pas.
+ * Lot F7 : les écrans qui ne sont jamais le premier — la teinte (et « Tout voir »), l'attente, le résultat, la feuille du
+ * devis — sont chargés à part : leur JavaScript ne part plus avec la page. Ils sont préchargés au premier geste, ou trois
+ * secondes après `load` (`attendreLeMoment`) : prêts avant d'être montrés (choisir une photo prend plus longtemps).
  */
+const chargerTeinte = () => import("./EcranTeinte");
+const chargerTeintes = () => import("./FeuilleTeintes");
 const chargerGeneration = () => import("./EcranGeneration");
 const chargerResultat = () => import("./EcranResultat");
-const chargerDemande = () => import("./DemandeApresRendu");
-const chargerCatalogue = () => import("@/components/simulation/FeuilleCatalogue");
+const chargerDevis = () => import("./FeuilleDevis");
+export const EcranTeinte = lazy(() => chargerTeinte().then((m) => ({ default: m.EcranTeinte })));
+export const FeuilleTeintes = lazy(() => chargerTeintes().then((m) => ({ default: m.FeuilleTeintes })));
 export const EcranGeneration = lazy(() => chargerGeneration().then((m) => ({ default: m.EcranGeneration })));
-export const EcranSansPhoto = lazy(() => chargerGeneration().then((m) => ({ default: m.EcranSansPhoto })));
+export const RenduEnPreparation = lazy(() => chargerGeneration().then((m) => ({ default: m.RenduEnPreparation })));
 export const EcranResultat = lazy(chargerResultat);
-export const DemandeApresRendu = lazy(() => chargerDemande().then((m) => ({ default: m.DemandeApresRendu })));
-export const FeuilleCatalogue = lazy(() => chargerCatalogue().then((m) => ({ default: m.FeuilleCatalogue })));
+export const FeuilleDevis = lazy(() => chargerDevis().then((m) => ({ default: m.FeuilleDevis })));
 export function prechargerLesEcrans() {
+  void chargerTeinte();
+  void chargerTeintes();
   void chargerGeneration();
   void chargerResultat();
-  void chargerDemande();
-  void chargerCatalogue();
+  void chargerDevis();
 }

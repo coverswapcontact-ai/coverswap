@@ -5,11 +5,10 @@ import type { ExempleSimulateur } from "@/lib/exemples-simulateur";
 import { fichierExemple, type ExempleCharge } from "@/lib/simulateur/photo";
 
 /**
- * « Essayer d'autres matières sur cette pièce » (site 3.0, lot E3) : le seul endroit où une pièce d'exemple quitte
- * la bibliothèque. L'avant en pleine taille (`exemple.fichier`, une image du site, jamais le CRM) est lu, devient un
- * fichier JPEG (`fichierExemple`), puis passe par `onFichier` — le chemin d'une photo de visiteur : préparation,
- * analyse, `limite-abus.ts`, Turnstile et quotas à la génération. Rien avant ce geste : choisir un exemple ne fait
- * qu'afficher ses deux après (`ExemplesPhoto`).
+ * « Continuer avec « Hêtre » » : le seul endroit où une pièce d'exemple quitte la bibliothèque. L'avant en pleine taille
+ * (`exemple.fichier`, une image du site, jamais le CRM) est lu, devient un fichier JPEG (`fichierExemple`), puis passe par
+ * `onFichier`, le chemin d'une photo de visiteur : préparation, analyse, limites et quotas à la génération, et le contact
+ * avant elle. Rien ne part avant ce geste : toucher une tuile ne fait que la choisir.
  */
 export function useExemple(onFichier: (file: File, exemple: ExempleCharge) => void) {
   const [charge, setCharge] = useState<string | null>(null);
