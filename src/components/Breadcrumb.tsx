@@ -28,6 +28,7 @@ export function elementsBalisage(items: readonly BreadcrumbItem[]): { name: stri
  *  - Le dernier élément est en <span aria-current="page"> (pas un lien)
  *  - Séparateurs masqués aux lecteurs d'écran
  *  - Mission 16 : chaque lien est une cible de 44 px de haut (hors paragraphe)
+ * Toujours sur une ligne : au téléphone, c'est la page courante qui se coupe (« Rénovation de cuis… »), son titre est juste dessous.
  */
 export default function Breadcrumb({ items, className = "mb-2" }: { items: BreadcrumbItem[]; className?: string }) {
   if (items.length === 0) return null;
@@ -35,17 +36,17 @@ export default function Breadcrumb({ items, className = "mb-2" }: { items: Bread
   return (
     <>
       <BreadcrumbSchema items={elementsBalisage(items)} />
-      <nav aria-label="Fil d'Ariane" className={`${className} flex flex-wrap items-center gap-x-2 text-[14px] text-encre-2`}>
+      <nav aria-label="Fil d'Ariane" className={`${className} flex items-center gap-x-2 text-[14px] text-encre-2`}>
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <span key={`${item.label}-${idx}`} className="flex min-h-[44px] items-center gap-2">
+            <span key={`${item.label}-${idx}`} className={`flex min-h-[44px] items-center gap-2 ${isLast ? "min-w-0" : "shrink-0"}`}>
               {!isLast ? (
                 <Link href={item.href} className="inline-flex min-h-[44px] min-w-[44px] items-center transition-colors duration-[var(--duree-courte)] hover:text-encre">
                   {item.label}
                 </Link>
               ) : (
-                <span className="text-encre" aria-current="page">
+                <span className="truncate text-encre" aria-current="page">
                   {item.label}
                 </span>
               )}

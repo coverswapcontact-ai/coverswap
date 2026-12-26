@@ -1,3 +1,4 @@
+import { classesPuce } from "@/components/base/Puce";
 import { FOCUS_FICHIER, classesBouton } from "@/components/simulation/Bouton";
 
 /**
@@ -19,7 +20,7 @@ export const teinteJeton = (teinte: string) =>
     .replace(/^-|-$/g, "");
 
 const PASTILLE =
-  "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-[var(--rayon-sm)] border border-trait bg-white px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] hover:border-encre has-[:checked]:border-encre has-[:checked]:bg-encre has-[:checked]:text-blanc has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre";
+  `${classesPuce()} has-[:checked]:bg-encre has-[:checked]:text-blanc has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre`;
 
 function Groupe({ nom, libelle, choix }: { nom: "piece" | "teinte"; libelle: string; choix: ChoixFiltre[] }) {
   return (
@@ -112,8 +113,8 @@ export function reglesSuite(racine: string, ambiances: readonly { piece: string;
   return regles.join("\n");
 }
 
-/** Le libellé-bouton de la case : un bouton secondaire ; c'est lui qui montre le focus clavier. */
-const PASTILLE_SUITE = `${classesBouton("secondaire")} relative cursor-pointer ${FOCUS_FICHIER}`;
+/** Le libellé-bouton de la case : un bouton clair ; c'est lui qui montre le focus clavier. */
+const PASTILLE_SUITE = `${classesBouton("clair")} relative cursor-pointer ${FOCUS_FICHIER}`;
 
 /** « Voir toutes les ambiances » : masqué par défaut (`hidden`), montré par `reglesSuite` quand il reste une suite. */
 export function VoirLaSuite() {

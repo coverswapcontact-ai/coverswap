@@ -21,7 +21,7 @@ export type DemandeEnvoyee = { lienEspace: string | null; phraseRappel: string |
 /**
  * La fin de l'écran Résultat (mission 16, partie 4), sous les films : l'estimation (« Quelle taille ? » puis la
  * fourchette), les coordonnées réduites (prénom, téléphone, e-mail facultatif, ville seulement si inconnue,
- * consentement), « Être rappelé » (facultatif), UN bouton principal « Recevoir mon devis », WhatsApp en secondaire
+ * consentement), « Être rappelé » (facultatif), UN bouton principal « Recevoir mon devis », WhatsApp en clair
  * avec un message qui cite la simulation. Après l'envoi : « Votre espace est prêt » (`EspacePret`). Le simulateur
  * garde l'envoi (`onEnvoyer`) : cette partie ne parle pas au réseau.
  *
@@ -81,10 +81,10 @@ export function DemandeApresRendu(props: {
           e.preventDefault();
           props.onEnvoyer({ estimation, rappelCreneau: creneau });
         }}
-        className="space-y-5 rounded-[var(--rayon-md)] border border-trait bg-white p-4 sm:p-5"
+        className="space-y-5 sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-4 sm:p-5"
       >
         <div>
-          <h3 className="font-display text-[20px] font-semibold text-encre">Recevoir mon devis</h3>
+          <h3 className="titre-3 text-encre">Recevoir mon devis</h3>
           <p className="text-[14.5px] leading-relaxed text-encre-2">Gratuit, {DELAI_REPONSE}, sans engagement. Votre espace s&apos;ouvre avec ce rendu.</p>
         </div>
         {props.contactConnu ? (

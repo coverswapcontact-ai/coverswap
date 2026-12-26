@@ -619,3 +619,24 @@ du placeholder (mesuré dans le navigateur à 412 px : section « Comment on tra
 géométrie (les décalages dépendent des polices et du contenu). La CI garde son seuil (≥ 0,95). À relire en production.
 L'audit `label-content-name-mismatch` (la pastille « 497 matières », nom accessible « Voir les 497 matières ») était
 déjà en échec avant, sans effet sur le score (poids nul).
+
+## Site 4.0, avant (26/12/2026) : build local de `site-4-0`, avant tout changement
+
+Même méthode que B0, F6 et F7 : `npm run build` avec les variables de la CI (`NEXT_PUBLIC_SIMULATE_URL`,
+`NEXT_PUBLIC_SANS_EVENEMENTS=1`), `next start -p 3101`, Lighthouse 12.6.1 (celui du dépôt), mobile par défaut, trois
+passages par page, le meilleur gardé (performance la plus haute, puis LCP le plus court),
+`--blocked-url-patterns=*/api/site/evenements*`, Chrome sans interface, même poste. Branche `site-4-0` au commit 0180c19.
+
+| Page | Adresse | Perf | Access. | Bonnes prat. | SEO | LCP | CLS | TBT | Perf des passages | Poids |
+|---|---|---|---|---|---|---|---|---|---|---|
+| accueil | `/` | 84 | 97 | 100 | 100 | 4,0 s | 0,000 | 219 ms | 84 / 82 / 77 | 682 Ko |
+| simulateur | `/simulateur` | 86 | 100 | 100 | 100 | 3,7 s | 0,000 | 210 ms | 86 / 86 / 84 | 502 Ko |
+| matieres | `/matieres` | 87 | 100 | 100 | 100 | 3,5 s | 0,000 | 218 ms | 87 / 85 / 84 | 515 Ko |
+| realisations | `/realisations` | 91 | 100 | 100 | 100 | 3,5 s | 0,000 | 91 ms | 91 / 90 / 88 | 536 Ko |
+| comment-ca-marche | `/comment-ca-marche` | 90 | 100 | 100 | 100 | 3,5 s | 0,000 | 101 ms | 90 / 90 / 88 | 391 Ko |
+| pro | `/pro` | 88 | 100 | 100 | 100 | 3,8 s | 0,000 | 125 ms | 88 / 87 / 83 | 547 Ko |
+| prestation-cuisine | `/prestations/cuisine` | 88 | 100 | 100 | 100 | 3,9 s | 0,000 | 89 ms | 88 / 87 / 87 | 604 Ko |
+| fiche-nf13 | `/matieres/couleur/NF13` | 93 | 100 | 100 | 100 | 3,1 s | 0,000 | 123 ms | 93 / 91 / 89 | 431 Ko |
+
+À ne pas perdre au site 4.0. Les deux seuls audits en échec sont sur l'accueil : `target-size` (l'artefact de
+`content-visibility` décrit à la mission 22) et `label-content-name-mismatch` (la pastille « 497 matières », poids nul).

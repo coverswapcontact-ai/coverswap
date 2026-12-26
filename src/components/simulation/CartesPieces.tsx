@@ -10,7 +10,7 @@ import { CadrePhoto } from "./CadrePhoto";
 /**
  * Les cinq cartes « Quelle pièce transformons-nous ? » (mission 15, partie 4),
  * partagées par le simulateur, le module d'accueil et l'espace client. Une
- * carte = le dessin au trait fin de la pièce (`espace/Illustrations`), le
+ * carte = l'image ou le picto de la pièce, le
  * libellé et la description venus du CRM. Le dessin est en gris léger, et
  * passe en couleur avec le trait d'encre quand la carte est choisie. Jamais
  * un emoji. Hauteur fixe : les cartes ne font pas bouger la page. Des boutons
@@ -61,7 +61,7 @@ export function CartesPieces({ pieces, valeur = null, onChoisir, nom = "Pièce",
       {pieces.map((p, rang) => {
         const choisie = valeur === p.id;
         const photo = photos && Object.prototype.hasOwnProperty.call(photos, p.id) ? (photos[p.id as PieceId] ?? null) : null;
-        const classes = `group flex min-h-[172px] flex-col items-stretch rounded-[var(--rayon-md)] border bg-white p-3 text-left transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] ${choisie ? "border-encre ring-1 ring-encre" : "border-trait hover:border-encre-2"}`;
+        const classes = `group flex min-h-[172px] flex-col items-stretch rounded-[var(--rayon-md)] border-2 bg-fond-2 p-2.5 text-left transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] ${choisie ? "border-encre" : "border-transparent hover:border-trait"}`;
         const lien = liens && Object.prototype.hasOwnProperty.call(liens, p.id) ? liens[p.id] : undefined;
         const contenu = (
           <>
@@ -79,8 +79,8 @@ export function CartesPieces({ pieces, valeur = null, onChoisir, nom = "Pièce",
               </span>
             )}
             <span className="mt-2 block text-[15.5px] leading-snug font-semibold text-encre">{p.libelle}</span>
-            {/* Lot F6 : deux lignes réservées (2 × 1,375 em) : la carte garde sa hauteur quand Libre Franklin remplace la police de repli. */}
-            <span className="mt-0.5 line-clamp-2 block min-h-[2.75em] text-[13px] leading-snug text-encre-2">{p.description}</span>
+            {/* Lot F6 : deux lignes réservées (2 × 1,375 em) : la carte garde sa hauteur quand la police du site remplace celle de repli. */}
+            <span className="mt-0.5 line-clamp-2 min-h-[2.75em] text-[13px] leading-snug text-encre-2">{p.description}</span>
           </>
         );
         return lien ? (

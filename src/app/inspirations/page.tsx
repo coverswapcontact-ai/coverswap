@@ -15,7 +15,7 @@ import { cartesInspirations } from "./_components/ordre";
  * les 2 ambiances ; jamais un « avant » seul —, filtrables par pièce et par teinte, sans JavaScript (boutons radio et
  * règles CSS `:has()`, `FiltresInspirations`). Chaque carte (`CarteAmbiance`, celle des pages de prestation) : son
  * titre, le curseur avant / après si c'est une paire (« Ambiance · avant / après »), sinon la photo (« Ambiance »), sa
- * composition en cartels (chacun mène à sa matière) et « Essayer cette composition chez moi » (`depuis=inspirations`).
+ * composition (chaque matière mène à sa fiche) et « Essayer cette composition chez moi » (`depuis=inspirations`).
  *
  * Praticable (la page faisait 52 cartes en deux colonnes, 18 800 px) : une grille dense (1, 2 puis 3 colonnes), un
  * ordre qui mêle les pièces (`ordreInspirations`), et les 12 premières du choix en cours seulement — le reste attend
@@ -24,7 +24,7 @@ import { cartesInspirations } from "./_components/ordre";
  * chargent pas. La première carte est une photo seule : la seule image prioritaire de la page.
  *
  * L'action principale (relecture des lots B et C : la page n'en avait pas) : « Simuler ma pièce » en fin de grille
- * (`depuis=inspirations`, comme les « Essayer » des cartes), « Voir les matières » à côté, en secondaire.
+ * (`depuis=inspirations`, comme les « Essayer » des cartes), « Voir les matières » à côté, en clair.
  */
 const CHEMIN = "/inspirations";
 const LIEN_SIMULER = lienSimuler({ depuis: "inspirations" });
@@ -38,7 +38,7 @@ export const metadata: Metadata = metadonneesPage({
   chemin: CHEMIN,
 });
 
-const TAILLES = "(min-width: 1024px) 360px, (min-width: 640px) calc(50vw - 36px), calc(100vw - 32px)";
+const TAILLES = "(min-width: 1024px) 360px, (min-width: 640px) calc(50vw - 36px), calc(100vw - 40px)";
 
 /** Les teintes d'une ambiance, en jetons CSS (`data-teintes`). */
 const jetons = (a: AmbianceResolue) => [...new Set(a.surfaces.map((s) => teinteJeton(s.teinte)))];
@@ -64,11 +64,10 @@ export default function PageInspirations() {
   return (
     <div className="filtrable">
       <style>{`${reglesFiltres(".filtrable", filtrables, idsPieces, idsTeintes)}\n${reglesSuite(".filtrable", filtrables, idsPieces, idsTeintes)}`}</style>
-      <section className="px-4 pt-10 md:px-6 md:pt-14">
+      <section className="px-5 pt-10 md:px-6 md:pt-14">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Inspirations", href: CHEMIN }]} />
-          <p className="surtitre">Ambiances</p>
-          <h1 className="titre-1 mt-2 text-encre">Inspirations</h1>
+          <h1 className="titre-1 text-encre">Inspirations</h1>
           <p className="texte mt-4 max-w-2xl text-encre-2">
             Une ambiance, c&apos;est une association de matières. Chaque image donne les siennes, surface par surface, aux teintes réelles du catalogue : essayez-la chez vous en un geste.
           </p>
@@ -91,9 +90,9 @@ export default function PageInspirations() {
               data-piece={a.piece}
               data-teintes={jetons(a).join(" ")}
               data-suite={suites[rang] || undefined}
-              className="filet mb-12 flex scroll-mt-[80px] flex-col pt-4 break-inside-avoid"
+              className="mb-12 flex scroll-mt-[80px] flex-col break-inside-avoid"
             >
-              <CarteAmbiance cas={cas} tailles={TAILLES} balise="h2" priorite={rang === 0} liensMatieres cartelsColonnes="grid-cols-2" />
+              <CarteAmbiance cas={cas} tailles={TAILLES} balise="h2" priorite={rang === 0} cartelsColonnes="" />
             </li>
           ))}
         </ul>
@@ -102,7 +101,7 @@ export default function PageInspirations() {
           <p className="texte-2">Une ambiance vous plaît ? Essayez ses matières sur la photo de votre pièce. Une matière seule ? Elles sont toutes dans le catalogue.</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Lien href={LIEN_SIMULER}>Simuler ma pièce</Lien>
-            <Lien href="/matieres" variante="secondaire">
+            <Lien href="/matieres" variante="clair">
               Voir les matières
             </Lien>
           </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CHAMP } from "@/app/simulateur/_components/Formulaires";
+import { classesPuce } from "@/components/base/Puce";
+import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
 import CaseConsentement from "@/components/CaseConsentement";
 import { ChampPhotos } from "@/components/ChampPhotos";
 import { Bouton } from "@/components/simulation/Bouton";
@@ -13,7 +14,6 @@ import { obtenirParcoursId } from "@/lib/parcours";
 import { acquisitionPourEnvoi } from "@/lib/utm";
 import { SOURCE_FORMULAIRE_PRO, TYPES_DE_LIEU } from "../contenu";
 
-const ETIQUETTE = "mb-1 block text-[14px] font-medium text-encre";
 const FACULTATIF = <span className="font-normal text-encre-2">(facultatif)</span>;
 
 /**
@@ -88,11 +88,11 @@ export function FormulairePro() {
 
   if (envoye) {
     return (
-      <div role="status" className="rounded-[var(--rayon-md)] border border-trait bg-white p-6">
+      <div role="status" className="sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-6">
         <h3 className="titre-2 text-encre">Demande envoyée</h3>
         <p className="texte-2 mt-2">Nous vous rappelons {DELAI_REPONSE} pour fixer la visite ou chiffrer sur vos photos.</p>
         <div className="mt-5">
-          <Bouton variante="secondaire" onClick={() => setEnvoye(false)}>
+          <Bouton variante="clair" onClick={() => setEnvoye(false)}>
             Envoyer une autre demande
           </Bouton>
         </div>
@@ -101,31 +101,31 @@ export function FormulairePro() {
   }
 
   return (
-    <form onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-5 rounded-[var(--rayon-md)] border border-trait bg-white p-5 sm:p-8">
+    <form onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-5 sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-5 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="pro-nom" className={ETIQUETTE}>Prénom et nom *</label>
-          <input id="pro-nom" name="nom" required autoComplete="name" className={CHAMP} />
+          <label htmlFor="pro-nom" className={CLASSES_ETIQUETTE}>Prénom et nom *</label>
+          <input id="pro-nom" name="nom" required autoComplete="name" className={CLASSES_CHAMP} />
         </div>
         <div>
-          <label htmlFor="pro-societe" className={ETIQUETTE}>Société {FACULTATIF}</label>
-          <input id="pro-societe" name="societe" autoComplete="organization" className={CHAMP} />
+          <label htmlFor="pro-societe" className={CLASSES_ETIQUETTE}>Société {FACULTATIF}</label>
+          <input id="pro-societe" name="societe" autoComplete="organization" className={CLASSES_CHAMP} />
         </div>
         <div>
-          <label htmlFor="pro-telephone" className={ETIQUETTE}>Téléphone *</label>
-          <input id="pro-telephone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" className={CHAMP} />
+          <label htmlFor="pro-telephone" className={CLASSES_ETIQUETTE}>Téléphone *</label>
+          <input id="pro-telephone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" className={CLASSES_CHAMP} />
         </div>
         <div>
-          <label htmlFor="pro-email" className={ETIQUETTE}>E-mail *</label>
-          <input id="pro-email" name="email" type="email" required autoComplete="email" className={CHAMP} />
+          <label htmlFor="pro-email" className={CLASSES_ETIQUETTE}>E-mail *</label>
+          <input id="pro-email" name="email" type="email" required autoComplete="email" className={CLASSES_CHAMP} />
         </div>
         <div>
-          <label htmlFor="pro-ville" className={ETIQUETTE}>Ville *</label>
-          <input id="pro-ville" name="ville" required autoComplete="address-level2" className={CHAMP} />
+          <label htmlFor="pro-ville" className={CLASSES_ETIQUETTE}>Ville *</label>
+          <input id="pro-ville" name="ville" required autoComplete="address-level2" className={CLASSES_CHAMP} />
         </div>
         <div>
-          <label htmlFor="pro-lieu" className={ETIQUETTE}>Type de lieu *</label>
-          <select id="pro-lieu" name="type_lieu" required defaultValue="" className={`${CHAMP} appearance-none`}>
+          <label htmlFor="pro-lieu" className={CLASSES_ETIQUETTE}>Type de lieu *</label>
+          <select id="pro-lieu" name="type_lieu" required defaultValue="" className={`${CLASSES_CHAMP} appearance-none`}>
             <option value="" disabled>Choisissez…</option>
             {TYPES_DE_LIEU.map((t) => (
               <option key={t} value={t}>{t}</option>
@@ -135,13 +135,13 @@ export function FormulairePro() {
       </div>
 
       <fieldset>
-        <legend className={ETIQUETTE}>Surface approximative {FACULTATIF}</legend>
+        <legend className={CLASSES_ETIQUETTE}>Surface approximative {FACULTATIF}</legend>
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="pro-surface" className="sr-only">Surface</label>
-          <input id="pro-surface" name="surface" type="number" inputMode="decimal" min={0} step="any" className={`${CHAMP} max-w-32`} />
+          <input id="pro-surface" name="surface" type="number" inputMode="decimal" min={0} step="any" className={`${CLASSES_CHAMP} max-w-32`} />
           <div role="group" aria-label="Unité de la surface" className="flex gap-2">
             {(["m2", "ml"] as const).map((u) => (
-              <button key={u} type="button" aria-pressed={unite === u} onClick={() => setUnite(u)} className={`min-h-[44px] rounded-[var(--rayon-sm)] border px-4 text-[15px] font-medium transition-colors duration-[var(--duree-courte)] ${unite === u ? "border-encre bg-encre text-blanc" : "border-trait bg-white text-encre hover:border-encre"}`}>
+              <button key={u} type="button" aria-pressed={unite === u} onClick={() => setUnite(u)} className={classesPuce(unite === u)}>
                 {u === "m2" ? "m²" : "mètres linéaires"}
               </button>
             ))}
@@ -150,8 +150,8 @@ export function FormulairePro() {
       </fieldset>
 
       <div>
-        <label htmlFor="pro-message" className={ETIQUETTE}>Votre projet {FACULTATIF}</label>
-        <textarea id="pro-message" name="message" rows={3} placeholder="Nombre de chambres, comptoir à reprendre, période possible…" className={`${CHAMP} resize-none`} />
+        <label htmlFor="pro-message" className={CLASSES_ETIQUETTE}>Votre projet {FACULTATIF}</label>
+        <textarea id="pro-message" name="message" rows={3} placeholder="Nombre de chambres, comptoir à reprendre, période possible…" className={`${CLASSES_CHAMP} resize-none`} />
       </div>
 
       <ChampPhotos photos={photos} setPhotos={setPhotos} occupe={photosOccupees} setOccupe={setPhotosOccupees} titre="Photos du lieu" />

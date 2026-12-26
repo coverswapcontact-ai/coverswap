@@ -7,8 +7,8 @@ import Breadcrumb from "@/components/Breadcrumb";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { LiensAmbiance } from "@/components/ambiances/LiensAmbiance";
 import { Prechargements } from "@/components/Prechargements";
-import { Cartel } from "@/components/revue/Cartel";
-import { Echantillon, OMBRE_ECHANTILLON } from "@/components/revue/Echantillon";
+import { Echantillon } from "@/components/base/Echantillon";
+import { classesPuce } from "@/components/base/Puce";
 import { Lien } from "@/components/simulation/Lien";
 import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
@@ -40,7 +40,7 @@ type Props = { params: Promise<{ famille: string; ref: string }> };
  *  1. l'ouverture : fil d'Ariane (visible et `BreadcrumbList`), le nom en `h1`, la GRANDE vignette (l'échantillon
  *     entier du CRM, 595 × 790, la seule image prioritaire, `preconnect` vers le CRM), « Essayer chez moi » (le
  *     simulateur avec la matière posée, `?ref=<REF>&depuis=matiere-fiche`, mécanisme `matiere-demandee`) et « La voir
- *     en vrai chez moi » (`/contact?ref=<REF>&visite=1`, message prérempli), le cartel, la teinte, la finition ;
+ *     en vrai chez moi » (`/contact?ref=<REF>&visite=1`, message prérempli), la teinte, la finition ;
  *  2. la note (les 52 fiches indexées : `data/notes-matieres`, écrite à la main), et sous elle `resumeFiche` (teinte,
  *     finition, ambiance, voisines : ses données à elle) ;
  *  3. les repères : où la poser (ses prestations), l'entretien, à savoir, en voir en vrai ;
@@ -62,7 +62,7 @@ export const DEPUIS_FICHE = "matiere-fiche";
 /** Les dimensions de l'échantillon entier servi par le CRM. */
 export const LARGEUR_ECHANTILLON = 595;
 export const HAUTEUR_ECHANTILLON = 790;
-const TAILLES_AMBIANCE = "(min-width: 1024px) 360px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 32px)";
+const TAILLES_AMBIANCE = "(min-width: 1024px) 360px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)";
 
 export function generateStaticParams() {
   return parametresDesFiches();
@@ -87,7 +87,6 @@ export default async function PageFiche({ params }: Props) {
   const crm = baseCrm();
   if (crm) preconnect(crm);
 
-  const cartel = matiereCartel(m.id)!;
   const nomFamille = TIROIRS[m.famille];
   const note = estFicheIndexee(m.id) ? NOTES_MATIERES[m.id] : undefined;
   const reperes = REPERES_FAMILLES[m.famille];
@@ -107,7 +106,7 @@ export default async function PageFiche({ params }: Props) {
   const boutons = (surEncre: boolean) => (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <Lien href={lienEssai}>Essayer chez moi</Lien>
-      <Lien href={lienVisite} variante={surEncre ? "sur-encre" : "secondaire"}>
+      <Lien href={lienVisite} variante={surEncre ? "sur-encre" : "clair"}>
         La voir en vrai chez moi
       </Lien>
     </div>
@@ -115,20 +114,20 @@ export default async function PageFiche({ params }: Props) {
 
   return (
     <div>
-      {/* ── 1. Ouverture : le nom, la grande vignette, les deux actions, le cartel ── */}
-      <section aria-labelledby="titre-fiche" className="px-4 pt-6 pb-6 md:px-6 md:pt-10 md:pb-10">
+      {/* ── 1. Ouverture : le nom, la grande vignette, les deux actions ── */}
+      <section aria-labelledby="titre-fiche" className="px-5 pt-6 pb-6 md:px-6 md:pt-10 md:pb-10">
         <div className="mx-auto grid max-w-6xl gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
-          <div className="lg:col-start-2">
+          <div className="min-w-0 lg:col-start-2">
             <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Matières", href: "/matieres" }, { label: nomFamille, href: cheminFamille(m.famille) }, { label: nomComplet, href: lienMatiere(m.id) }]} />
-            <p className="surtitre">
-              {familleDuCartel(m.famille)} · {m.id}
-            </p>
-            <h1 id="titre-fiche" className="titre-1 mt-2 text-encre">
+            <h1 id="titre-fiche" className="titre-1 text-encre">
               {m.nom}
             </h1>
+            <p className="texte mt-1 text-encre-2">
+              {familleDuCartel(m.famille)} · {m.id}
+            </p>
           </div>
           <figure className="m-0 mt-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <div className={`relative aspect-[4/3] overflow-hidden rounded-[var(--rayon-sm)] md:aspect-[595/790] ${OMBRE_ECHANTILLON}`} style={{ backgroundColor: m.hex }}>
+            <div className={`relative aspect-[4/3] overflow-hidden rounded-[var(--rayon-md)] md:aspect-[595/790]`} style={{ backgroundColor: m.hex }}>
               {/* Lot F6 : l'échantillon (le LCP) est préchargé par `Prechargements` et posé dans un `<picture>` : un `<img>`
                   non différé d'un composant serveur devient un indice de préchargement de la charge RSC, et chaque page
                   qui montre un lien vers la fiche téléchargeait l'échantillon en priorité haute en la préchargeant. */}
@@ -141,26 +140,25 @@ export default async function PageFiche({ params }: Props) {
           </figure>
           <div className="mt-6 lg:col-start-2 lg:mt-8">
             {boutons(false)}
-            <Cartel matiere={cartel} className="mt-8" />
-            <dl className="mt-6 grid gap-x-6 gap-y-4 text-[15px] sm:grid-cols-[auto_1fr]" data-fiche={m.id}>
-              <dt className="surtitre">Teinte</dt>
+            <dl className="mt-8 grid gap-x-6 gap-y-4 text-[15px] sm:grid-cols-[auto_1fr]" data-fiche={m.id}>
+              <dt className="intertitre">Teinte</dt>
               <dd className="m-0 flex items-center gap-3 text-encre">
                 <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full ring-1 ring-encre/15 ring-inset" style={{ backgroundColor: m.hex }} />
                 <span>
                   {teinte}, couleur moyenne {m.hex.toUpperCase()}
                 </span>
               </dd>
-              <dt className="surtitre">Finition</dt>
+              <dt className="intertitre">Finition</dt>
               <dd className="m-0 text-encre">
                 {libelleFinition(m.finition)}. <span className="text-encre-2">{GLOSES_FINITIONS[m.finition]}</span>
               </dd>
-              <dt className="surtitre">Famille</dt>
+              <dt className="intertitre">Famille</dt>
               <dd className="m-0">
                 <Link href={cheminFamille(m.famille)} className="inline-flex min-h-[44px] items-center text-encre underline underline-offset-4 hover:text-encre-2">
                   {nomFamille}, {familleDuTiroir.nombre} références
                 </Link>
               </dd>
-              <dt className="surtitre">Référence</dt>
+              <dt className="intertitre">Référence</dt>
               <dd className="m-0 text-encre">
                 {m.id}, catalogue Cover Styl&apos;
               </dd>
@@ -183,32 +181,32 @@ export default async function PageFiche({ params }: Props) {
       ) : null}
 
       {/* ── 3. Les repères : où la poser, l'entretien, à savoir, en vrai ── */}
-      <Section id="reperes" large ton="papier-2" titre={`${m.nom} chez vous`}>
+      <Section id="reperes" large titre={`${m.nom} chez vous`}>
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-          <div className="filet pt-4">
-            <h3 className="surtitre">Où la poser</h3>
-            <p className="texte-2 mt-2">{insecables(reperes.pose)}</p>
+          <div>
+            <h3 className="titre-3 text-encre">Où la poser</h3>
+            <p className="texte-2 mt-1">{insecables(reperes.pose)}</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {prestations.map((p) => (
                 <li key={p.slug}>
-                  <Link href={p.href} className="inline-flex min-h-[44px] items-center rounded-[var(--rayon-sm)] border border-trait bg-blanc px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] hover:border-encre">
+                  <Link href={p.href} className={classesPuce()}>
                     {p.libelle}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="filet pt-4">
-            <h3 className="surtitre">L&apos;entretien</h3>
-            <p className="texte-2 mt-2">{insecables(reperes.entretien)}</p>
+          <div>
+            <h3 className="titre-3 text-encre">L&apos;entretien</h3>
+            <p className="texte-2 mt-1">{insecables(reperes.entretien)}</p>
           </div>
-          <div className="filet pt-4">
-            <h3 className="surtitre">À savoir</h3>
-            <p className="texte-2 mt-2">{insecables(reperes.aSavoir)}</p>
+          <div>
+            <h3 className="titre-3 text-encre">À savoir</h3>
+            <p className="texte-2 mt-1">{insecables(reperes.aSavoir)}</p>
           </div>
-          <div className="filet pt-4">
-            <h3 className="surtitre">La voir en vrai</h3>
-            <p className="texte-2 mt-2">
+          <div>
+            <h3 className="titre-3 text-encre">La voir en vrai</h3>
+            <p className="texte-2 mt-1">
               {insecables(`On vient chez vous avec l'échantillon de ${m.nom} et quelques voisines de teinte, on les tient contre vos meubles, à la lumière de la pièce, et vous choisissez sur pièce.`)}
             </p>
           </div>
@@ -236,8 +234,8 @@ export default async function PageFiche({ params }: Props) {
           {vues.length ? (
             <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {vues.map(({ ambiance, ici, avec }) => (
-                <li key={ambiance.id} className="filet flex flex-col pt-4">
-                  <h3 data-ambiance={ambiance.id} className="font-display text-[22px] leading-tight font-semibold text-encre">
+                <li key={ambiance.id} className="flex flex-col">
+                  <h3 data-ambiance={ambiance.id} className="titre-3 text-encre">
                     {ambiance.titre}
                   </h3>
                   <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
@@ -274,11 +272,11 @@ export default async function PageFiche({ params }: Props) {
           ) : null}
           {photosDePose.length ? (
             <div className={vues.length + chantiers.length > 0 ? "mt-12" : undefined}>
-              {vues.length + chantiers.length > 0 ? <h3 className="surtitre">Sur nos photos de pose</h3> : null}
+              {vues.length + chantiers.length > 0 ? <h3 className="intertitre">Sur nos photos de pose</h3> : null}
               <ul className="mt-4 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" aria-label="Nos photos de pose avec cette matière">
                 {photosDePose.map(({ ambiance, ici }) => (
-                  <li key={ambiance.id} className="filet flex flex-col pt-4">
-                    <p data-photo-pose={ambiance.id} className="font-display text-[20px] leading-tight font-semibold text-encre">
+                  <li key={ambiance.id} className="flex flex-col">
+                    <p data-photo-pose={ambiance.id} className="titre-3 text-encre">
                       {ambiance.titre}
                     </p>
                     <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
@@ -298,8 +296,8 @@ export default async function PageFiche({ params }: Props) {
       ) : null}
 
       {/* ── 5. Ses voisines de teinte ── */}
-      <Section id="proches" large differee ton={vues.length + chantiers.length + photosDePose.length > 0 ? "papier-2" : "papier"} titre="Les teintes voisines" intro="Les six références du catalogue dont la couleur est la plus proche, toutes familles confondues. Le nombre dit l'écart de teinte mesuré sur la couleur moyenne de chaque échantillon : plus il est petit, plus elles se ressemblent.">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-8 lg:grid-cols-6">
+      <Section id="proches" large differee titre="Les teintes voisines" intro="Les six références du catalogue dont la couleur est la plus proche, toutes familles confondues. Le nombre dit l'écart de teinte mesuré sur la couleur moyenne de chaque échantillon : plus il est petit, plus elles se ressemblent.">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-6">
           {proches.map((p) => {
             const c = matiereCartel(p.id);
             return c ? (
@@ -316,9 +314,9 @@ export default async function PageFiche({ params }: Props) {
       <Section id="plus-loin" large differee>
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <h2 className="surtitre">Sa famille</h2>
+            <h2 className="titre-3 text-encre">Sa famille</h2>
             <p className="mt-3">
-              <Link href={cheminFamille(m.famille)} className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rayon-sm)] border border-encre bg-blanc px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] hover:bg-fond-2">
+              <Link href={cheminFamille(m.famille)} className={classesPuce()}>
                 <PastillesFamille teintes={familleDuTiroir.teintes} />
                 <span>{nomFamille}</span>
                 <span className="text-[13px] text-encre-2">{familleDuTiroir.nombre}</span>
@@ -326,11 +324,11 @@ export default async function PageFiche({ params }: Props) {
             </p>
           </div>
           <div>
-            <h2 className="surtitre">Les autres familles</h2>
+            <h2 className="titre-3 text-encre">Les autres familles</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {autres.map((t) => (
                 <li key={t.id}>
-                  <Link href={cheminFamille(t.id)} className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rayon-sm)] border border-trait bg-blanc px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] hover:border-encre">
+                  <Link href={cheminFamille(t.id)} className={classesPuce()}>
                     <PastillesFamille teintes={t.teintes} />
                     <span>{t.libelle}</span>
                     <span className="text-[13px] text-encre-2">{t.nombre}</span>
@@ -360,7 +358,7 @@ function PastillesFamille({ teintes }: { teintes: readonly string[] }) {
   return (
     <span aria-hidden="true" className="flex -space-x-1.5">
       {teintes.map((hex, i) => (
-        <span key={i} className="h-4 w-4 rounded-full ring-2 ring-blanc" style={{ backgroundColor: hex }} />
+        <span key={i} className="h-4 w-4 rounded-full ring-2 ring-pose" style={{ backgroundColor: hex }} />
       ))}
     </span>
   );

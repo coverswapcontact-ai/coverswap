@@ -419,7 +419,7 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
                 −
               </button>
               <span className="text-center" aria-live="polite">
-                <span className="block font-display text-[26px] leading-none font-semibold text-encre tabular-nums">{t.valeur ? (unite === "portes" ? `${t.valeur}` : `≈ ${String(t.valeur).replace(".", ",")} m`) : "—"}</span>
+                <span className="block text-[26px] leading-none font-bold text-encre">{t.valeur ? (unite === "portes" ? `${t.valeur}` : `≈ ${String(t.valeur).replace(".", ",")} m`) : "—"}</span>
                 <span className="text-[13px] text-encre-2">{unite === "portes" ? "portes, à peu près" : id === "CUISINE" ? "de meubles, mis bout à bout" : "à peu près"}</span>
               </span>
               <button type="button" aria-label="Plus" onClick={() => poserTaille(id, { repere: t.repere, valeur: Math.min(q.max, Math.round(((t.valeur ?? q.depart - q.pas) + q.pas) * 10) / 10) })} className="flex h-12 w-12 items-center justify-center rounded-xl bg-fond text-[24px] font-semibold text-encre active:bg-fond-2">

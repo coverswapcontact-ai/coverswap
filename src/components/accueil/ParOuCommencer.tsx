@@ -1,10 +1,9 @@
 import Link from "@/components/LienSite";
 import { PICTOS_ELEMENTS, PICTOS_FAMILLES, Picto } from "@/components/espace/Illustrations";
-import { Video } from "@/components/revue/Video";
+import { Video } from "@/components/base/Video";
 import { Section } from "@/components/simulation/Section";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import { ELEMENTS } from "@/lib/simulateur/elements";
-import { styleTeinte, teintePrestation } from "@/lib/teintes-prestations";
 import { ANCRES_ACCUEIL } from "./sections";
 
 /**
@@ -15,9 +14,8 @@ import { ANCRES_ACCUEIL } from "./sections";
  * l'arrivée et ouvre l'écran Photo ; la zone de l'élément s'ouvre d'abord à l'écran des matières. Il remplace le module
  * « Essayez sur votre photo » de la mission 15 (aucun JavaScript ici).
  *
- * Pictos de 64 px au moins (80 px dès 768 px), décoratifs (`alt=""`), libellé visible dessous ; un filet de 3 px à la
- * teinte de la prestation au-dessus de chaque carte. Composant serveur.
- * Mission 22 (partie B) : sous les pictos, le lien de texte « Voir la démo · 20 s » (`revue/Video` en mode `lien`)
+ * Pictos de 64 px au moins (80 px dès 768 px), décoratifs (`alt=""`), libellé visible dessous. Composant serveur.
+ * Mission 22 (partie B) : sous les pictos, le lien de texte « Voir la démo · 20 s » (`base/Video` en mode `lien`)
  * ouvre la démo du simulateur dans la visionneuse — le même lien que l'écran d'accueil de `/simulateur`.
  */
 export type PictoAccueil = { cle: string; libelle: string; picto: string; projet: string; element?: string };
@@ -38,13 +36,11 @@ export const PICTOS_ACCUEIL: readonly PictoAccueil[] = [...PIECES_ACCUEIL, ...EL
 export const lienPicto = (p: PictoAccueil) => lienSimuler({ projet: p.projet, element: p.element, choix: true, depuis: "accueil" });
 
 function Carte({ p }: { p: PictoAccueil }) {
-  const teinte = (p.element ? teintePrestation(p.element) : null) ?? teintePrestation(p.projet);
   return (
     <li>
       <Link
         href={lienPicto(p)}
-        style={styleTeinte(teinte)}
-        className="group flex h-full min-h-[44px] flex-col items-center gap-2 border-t-[3px] border-[color:var(--teinte,var(--color-encre))] px-1 pt-3 pb-2 text-center transition-colors duration-[var(--duree-courte)] hover:bg-fond-2/70"
+        className="group flex h-full min-h-[44px] flex-col items-center gap-2 rounded-[var(--rayon-md)] px-1 pt-3 pb-3 text-center transition-colors duration-[var(--duree-courte)] hover:bg-fond-2"
       >
         <Picto nom={p.picto} className="h-16 w-16 md:h-20 md:w-20" />
         <span className="text-[13.5px] leading-tight font-medium text-encre group-hover:underline sm:text-[14.5px] md:text-[15.5px]">{p.libelle}</span>
@@ -56,13 +52,13 @@ function Carte({ p }: { p: PictoAccueil }) {
 export function ParOuCommencer() {
   return (
     <Section id={ANCRES_ACCUEIL.parOuCommencer} large differee titre="Par où commencer ?" intro="Touchez ce que vous voulez changer : le simulateur s'ouvre avec la pièce choisie, il ne reste que votre photo.">
-      <p className="surtitre">Une pièce</p>
+      <h3 className="intertitre">Une pièce</h3>
       <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 md:gap-x-6">
         {PIECES_ACCUEIL.map((p) => (
           <Carte key={p.cle} p={p} />
         ))}
       </ul>
-      <p className="surtitre mt-10">Ou un élément précis</p>
+      <h3 className="intertitre mt-8">Ou un élément précis</h3>
       <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-7 md:gap-x-6">
         {ELEMENTS_ACCUEIL.map((p) => (
           <Carte key={p.cle} p={p} />

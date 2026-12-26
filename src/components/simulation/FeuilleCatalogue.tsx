@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IconeCoeur, IconeLoupe } from "@/components/espace/Illustrations";
 import { FAMILLES, libelleFamille } from "@/lib/familles-matieres";
 import { MATIERES_PAR_PAGE, catalogueEnMemoireSiCharge, chargerCatalogue, filtrerMatieres, messageAucuneMatiere, type Matiere } from "@/lib/matieres";
+import { Puce, classesPuce } from "@/components/base/Puce";
 import { Bouton } from "./Bouton";
 import { BoutonFavori, CHAMP_RECHERCHE } from "./ElementsCatalogue";
 import { Feuille, cx } from "./Feuille";
@@ -109,7 +110,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
   };
 
   const entete = (
-    <div className="mx-auto w-full max-w-xl space-y-2 px-4 pt-1 pb-2">
+    <div className="space-y-3">
       <label className="relative block">
         <span className="sr-only">Chercher une matière</span>
         <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-encre-2">
@@ -117,11 +118,11 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
         </span>
         <input type="search" enterKeyHint="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Chêne, blanc, marbre, noir mat…" className={cx(CHAMP_RECHERCHE, "pr-4")} />
       </label>
-      <div role="group" aria-label="Familles" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="group" aria-label="Familles" className="-mx-5 flex gap-2 overflow-x-auto px-5 md:-mx-6 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {onglets.map((o) => (
-          <button key={o.id} type="button" aria-pressed={filtre === o.id} onClick={() => setFiltre(o.id)} className={cx("min-h-[44px] shrink-0 border-b-2 px-2.5 text-[14.5px] font-medium transition-colors duration-[var(--duree-courte)]", filtre === o.id ? "border-encre text-encre" : "border-transparent text-encre-2 hover:text-encre")}>
+          <Puce key={o.id} choisie={filtre === o.id} onClick={() => setFiltre(o.id)}>
             {o.libelle}
-          </button>
+          </Puce>
         ))}
       </div>
     </div>
@@ -129,7 +130,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
 
   return (
     <>
-      <Feuille ouverte={ouverte} onFermer={onFermer} titre={consultation ? "Le catalogue Cover Styl'" : `Matière pour : ${zone.libelle}`} sousTitre="Touchez un échantillon pour le voir en grand." libelleFermer="Retour" entete={entete}>
+      <Feuille ouverte={ouverte} onFermer={onFermer} titre={consultation ? "Le catalogue Cover Styl'" : `Matière pour : ${zone.libelle}`} sousTitre="Touchez un échantillon pour le voir en grand." libelleFermer="Retour" entete={entete} pleine>
         {probleme ? (
           <p className="mt-3 rounded-[var(--rayon-sm)] bg-alerte-fond px-4 py-3 text-[15px] text-alerte-texte" role="alert">
             Le catalogue ne s&apos;est pas chargé. Vérifiez votre réseau, puis rouvrez-le.
@@ -150,14 +151,14 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
                 return (
                   <li key={r.id} className="relative">
                     <button type="button" onClick={() => setAgrandie(r)} aria-label={`${r.nom}, ${libelleFamille(r.famille)}${active ? " (choisie)" : ""}`} className="block w-full rounded-[var(--rayon-sm)] text-left">
-                      <span className={cx("relative block aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2", active ? "ring-2 ring-encre ring-offset-2 ring-offset-fond" : "ring-1 ring-black/10")}>
+                      <span className={cx("relative block aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2", active ? "outline-3 -outline-offset-3 outline-encre" : "ring-1 ring-encre/10")}>
                         {indisponibles.has(r.id) ? (
                           <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[11px] leading-tight font-medium text-encre-2">Visuel indisponible</span>
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM
                           <img src={urlVignette(r.id)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" onError={() => setIndisponibles((d) => new Set(d).add(r.id))} />
                         )}
-                        {active ? <span className="absolute bottom-1.5 left-1.5 rounded-[4px] bg-encre px-1.5 py-0.5 text-[11px] font-semibold text-blanc">Choisie</span> : null}
+                        {active ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-encre px-2 py-0.5 text-[11px] font-semibold text-blanc">Choisie</span> : null}
                       </span>
                       <span className="mt-1 block h-[34px] overflow-hidden text-[13px] leading-[17px] font-medium text-encre">{r.nom}</span>
                     </button>
@@ -168,7 +169,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
             </ul>
             {reste > 0 ? (
               <div className="mt-4">
-                <Bouton variante="secondaire" plein onClick={() => setLimite((l) => l + PAR_PAGE)}>
+                <Bouton variante="clair" plein onClick={() => setLimite((l) => l + PAR_PAGE)}>
                   Voir plus ({reste})
                 </Bouton>
               </div>
@@ -182,7 +183,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
         onFermer={() => setAgrandie(null)}
         titre={agrandie?.nom ?? ""}
         sousTitre={agrandie ? `${libelleFamille(agrandie.famille)} · réf. ${agrandie.id}` : null}
-        libelleFermer="Retour au catalogue"
+        libelleFermer="Retour"
         pied={
           agrandie && consultation ? (
             <Bouton plein onClick={() => onFavori(agrandie.id)} aria-pressed={favoris.includes(agrandie.id)}>
@@ -206,13 +207,13 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
             </div>
             <p className="text-[13.5px] text-encre-2">Pincez pour zoomer.</p>
             {!consultation && autresZones.length > 0 ? (
-              <fieldset className="rounded-[var(--rayon-sm)] border border-trait bg-white p-3">
-                <legend className="px-1 text-[14px] font-medium text-encre">Appliquer le même film à…</legend>
-                <div className="mt-1 flex flex-wrap gap-2">
+              <fieldset>
+                <legend className="intertitre text-encre">Appliquer le même film à…</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
                   {autresZones.map((z) => {
                     const coche = aussi.includes(z.id);
                     return (
-                      <label key={z.id} className={cx("flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--rayon-sm)] border px-3 text-[14.5px]", coche ? "border-encre bg-fond" : "border-trait")}>
+                      <label key={z.id} className={classesPuce(coche)}>
                         <input type="checkbox" checked={coche} onChange={(e) => setAussi((a) => (e.target.checked ? [...a, z.id] : a.filter((id) => id !== z.id)))} className="h-4 w-4 accent-[var(--color-encre)]" />
                         {z.libelle}
                       </label>
@@ -222,7 +223,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
               </fieldset>
             ) : null}
             {consultation ? null : (
-              <Bouton variante="secondaire" plein onClick={() => onFavori(agrandie.id)} aria-pressed={favoris.includes(agrandie.id)}>
+              <Bouton variante="clair" plein onClick={() => onFavori(agrandie.id)} aria-pressed={favoris.includes(agrandie.id)}>
                 <span className={favoris.includes(agrandie.id) ? undefined : "text-encre-2"}>
                   <IconeCoeur plein={favoris.includes(agrandie.id)} />
                 </span>

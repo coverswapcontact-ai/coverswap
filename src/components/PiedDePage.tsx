@@ -9,9 +9,9 @@ import { LIENS_PIED } from "@/lib/navigation";
  * liens ; (3) la ligne légale (mission 16, partie 6 : plus de bandeau cookies,
  * donc plus de bouton pour les gérer : le site n'en dépose aucun de mesure).
  * Les adresses viennent de `lib/navigation` (les mêmes que l'en-tête et le
- * menu). Sur l'encre (`ton-encre`, sans grain) : le texte principal au papier
- * (15,42:1), les liens et le secondaire en `sur-encre-2` (6,69:1), jamais le
- * gris chaud (2,92:1), le focus au papier (globals.css), les filets au papier
+ * menu). Sur l'encre (`ton-encre`) : le texte principal en blanc
+ * (18,42:1), les liens et le secondaire en `sur-encre-2` (9,75:1), jamais
+ * `encre-2` (2,46:1), le focus en blanc (globals.css), les séparations en blanc
  * à 20 %. Composant serveur.
  */
 const RESEAUX = [
@@ -21,15 +21,15 @@ const RESEAUX = [
 ];
 
 const LIEN = "inline-flex min-h-[44px] min-w-[44px] items-center text-sur-encre-2 underline-offset-4 transition-colors duration-[var(--duree-courte)] hover:text-fond hover:underline";
-/** Le téléphone et l'e-mail : au papier, soulignés au survol. */
+/** Le téléphone et l'e-mail : en blanc, soulignés au survol. */
 const CONTACT = "inline-flex min-h-[44px] items-center text-[17px] font-medium text-fond underline-offset-4 hover:underline";
 
 export default function PiedDePage() {
   return (
-    <footer id="pied-de-page" className="ton-encre bg-encre px-4 text-fond md:px-6">
+    <footer id="pied-de-page" className="ton-encre bg-encre px-5 text-fond md:px-6">
       <div className="mx-auto w-full max-w-6xl">
         <div className="flex flex-col gap-1 border-b border-fond/20 py-8 sm:flex-row sm:items-center sm:gap-6">
-          <p className="font-display text-[22px] leading-tight font-semibold text-fond">Une question ?</p>
+          <p className="titre-3 text-fond">Une question ?</p>
           <a href={`tel:${ENTREPRISE.telephoneInternational}`} className={CONTACT}>
             {ENTREPRISE.telephone}
           </a>

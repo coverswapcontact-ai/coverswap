@@ -130,7 +130,7 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
                   {d.accepte ? <span className="ml-1.5 font-semibold text-succes">· Signé</span> : null}
                 </span>
                 <span className="mt-1 block text-[16px] leading-snug font-semibold text-encre">{d.libelle || d.objet}</span>
-                <span className="mt-2 block font-sans text-[22px] leading-none font-semibold text-encre tabular-nums">{euros(d.total)}</span>
+                <span className="mt-2 block font-sans text-[22px] leading-none font-semibold text-encre">{euros(d.total)}</span>
               </button>
             </li>
           );
@@ -159,7 +159,7 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
       <Carte className="space-y-4">
         <div>
           <Surtitre>Devis n° {devis.numero}{devis.libelle ? ` · ${devis.libelle}` : ""}</Surtitre>
-          <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold text-encre">{devis.objet}</h2>
+          <h2 className="mt-1 text-[22px] leading-tight font-bold text-encre">{devis.objet}</h2>
           <p className="mt-1 text-[14.5px] text-encre-2">
             Émis le {dateCourte(devis.emisLe)} · valable jusqu&apos;au {dateCourte(devis.valableJusquau)}
           </p>
@@ -168,7 +168,7 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
         <ul className={cx("divide-y divide-trait border-y border-trait", devis.lignes.length === 0 && "hidden")}>
           {devis.lignes.map((ligne, i) =>
             ligne.type === "SECTION" ? (
-              <li key={i} className="pt-3 pb-1.5 text-[13px] font-semibold tracking-[0.06em] text-encre-2 uppercase">
+              <li key={i} className="pt-3 pb-1.5 text-[15px] font-semibold text-encre-2">
                 {ligne.libelle}
               </li>
             ) : (
@@ -176,31 +176,31 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
                 <span className="min-w-0">
                   <span className="block text-[16px] leading-snug font-semibold text-encre">{ligne.designation}</span>
                   {ligne.detail ? <span className="mt-0.5 block text-[14.5px] leading-snug text-encre-2">{ligne.detail}</span> : null}
-                  <span className="mt-1 block text-[14px] text-encre-2 tabular-nums">
+                  <span className="mt-1 block text-[14px] text-encre-2">
                     {quantite(ligne.quantite, ligne.unite)}
                     {ligne.unite !== "forfait" ? ` × ${euros(ligne.prixUnitaire)}` : ""}
                   </span>
                 </span>
-                <span className="shrink-0 font-sans text-[17px] font-semibold text-encre tabular-nums">{euros(ligne.total)}</span>
+                <span className="shrink-0 font-sans text-[17px] font-semibold text-encre">{euros(ligne.total)}</span>
               </li>
             )
           )}
         </ul>
         <div className="flex items-end justify-between gap-3">
           <span className="text-[16px] font-semibold text-encre">Total, fourni et posé</span>
-          <span className="font-sans text-[34px] leading-none font-semibold text-encre tabular-nums">{euros(devis.total)}</span>
+          <span className="font-sans text-[34px] leading-none font-semibold text-encre">{euros(devis.total)}</span>
         </div>
         <p className="text-right text-[13px] text-encre-2">{devis.mentionTva}</p>
         {devis.acompte > 0 ? (
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl bg-fond p-3">
               <span className="block text-[13.5px] text-encre-2">À la commande</span>
-              <span className="block font-sans text-[20px] font-semibold text-encre tabular-nums">{euros(devis.acompte)}</span>
+              <span className="block font-sans text-[20px] font-semibold text-encre">{euros(devis.acompte)}</span>
               <span className="block text-[13px] text-encre-2">acompte {devis.acomptePct ? `de ${devis.acomptePct}\u00a0%` : ""}</span>
             </div>
             <div className="rounded-2xl bg-fond p-3">
               <span className="block text-[13.5px] text-encre-2">À la fin du chantier</span>
-              <span className="block font-sans text-[20px] font-semibold text-encre tabular-nums">{euros(devis.solde)}</span>
+              <span className="block font-sans text-[20px] font-semibold text-encre">{euros(devis.solde)}</span>
               <span className="block text-[13px] text-encre-2">le solde</span>
             </div>
           </div>
@@ -289,7 +289,7 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
               {accepte ? "✓" : ""}
             </span>
             <span className="text-[16px] leading-snug text-encre">
-              J&apos;accepte le devis n° {devis.numero}{devis.libelle ? ` «\u00a0${devis.libelle}\u00a0»` : ""} d&apos;un montant de <strong className="font-semibold tabular-nums">{euros(devis.total)}</strong>. Mon accord vaut signature.
+              J&apos;accepte le devis n° {devis.numero}{devis.libelle ? ` «\u00a0${devis.libelle}\u00a0»` : ""} d&apos;un montant de <strong className="font-semibold">{euros(devis.total)}</strong>. Mon accord vaut signature.
               {precisionAccord(selection)}
             </span>
           </button>

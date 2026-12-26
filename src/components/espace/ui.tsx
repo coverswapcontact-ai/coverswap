@@ -55,7 +55,7 @@ export function Carte({ children, className }: { children: ReactNode; className?
 }
 
 export function Surtitre({ children, ton = "gris" }: { children: ReactNode; ton?: "gris" | "fort" | "vert" }) {
-  return <p className={cx("text-[13px] font-semibold tracking-[0.08em] uppercase", ton === "fort" ? "text-encre" : ton === "vert" ? "text-succes" : "text-encre-2")}>{children}</p>;
+  return <p className={cx("text-[15px] font-semibold", ton === "fort" ? "text-encre" : ton === "vert" ? "text-succes" : "text-encre-2")}>{children}</p>;
 }
 
 /**
@@ -67,7 +67,7 @@ export function EnteteEtape({ titre, phrase, avant, apres }: { titre: string; ph
     <div className="pt-2">
       {avant ? <div className="mb-3">{avant}</div> : null}
       <div className="flex items-start justify-between gap-3">
-        <h1 className="font-display text-[29px] leading-[1.12] font-semibold tracking-tight text-balance text-encre">{titre}</h1>
+        <h1 className="text-[29px] leading-[1.12] font-bold tracking-tight text-balance text-encre">{titre}</h1>
         {apres}
       </div>
       {phrase ? <p className="mt-2.5 text-[17px] leading-relaxed text-encre-2">{phrase}</p> : null}

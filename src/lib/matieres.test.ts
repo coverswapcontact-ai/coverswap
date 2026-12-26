@@ -9,6 +9,7 @@ import revetements from "@/data/revetements.json";
 import { classesBouton } from "@/components/simulation/Bouton";
 import { garderLeFocus } from "@/components/simulation/PleinEcran";
 import { GRILLE_ECHANTILLONS, SqueletteTuiles } from "@/components/simulation/Squelette";
+import { texteCartel } from "./cartel";
 import { FAMILLES, libelleFamille } from "./familles-matieres";
 import { vueDans } from "./indexation-matieres";
 import { MATIERES_PAR_PAGE, catalogueEnMemoireSiCharge, chargerCatalogue, choixFamilles, choixFinitions, estAffine, etatListeMatieres, filtrerMatieres, lienEssayer, lireAdresseMatieres, messageAucuneMatiere, premieresDuPresentoir, tiroirs, type Matiere } from "./matieres";
@@ -201,12 +202,12 @@ describe("la page rendue", () => {
   test("le serveur rend le titre, l'intro et le premier lot de 30 échantillons du nuancier (vignettes du CRM), sans bouton principal", async () => {
     const { default: PageMatieres, metadata } = await import("@/app/matieres/page");
     const html = renderToStaticMarkup(avecRouteur(createElement(PageMatieres))).replace(/&#x27;/g, "'");
-    assert.match(html, /<p class="surtitre">Catalogue Cover Styl'<\/p><h1 class="titre-1 mt-2 text-encre">Choisissez votre matière<\/h1>/);
+    assert.match(html, /<h1 class="titre-1 text-encre">Choisissez votre matière<\/h1>/);
     assert.ok(html.includes(`${NB_REFERENCES} références Cover Styl'`));
     // L'intro tient en deux lignes à 390 px (environ 42 caractères par ligne en 17 px sur 358 px).
     const intro = html.match(/<p class="texte mt-4 max-w-2xl text-encre-2">([^<]*)<\/p>/);
     assert.ok(intro && intro[1].length <= 84, intro?.[1]);
-    // La grille seule (la bande de matière qui ferme la page lit aussi le CRM).
+    // La grille seule.
     const debut = html.indexOf(`<ul class="mt-4 ${GRILLE_ECHANTILLONS}">`);
     assert.ok(debut > 0, "la grille des échantillons");
     const grille = html.slice(debut, html.indexOf("</ul>", debut));
@@ -221,18 +222,18 @@ describe("la page rendue", () => {
     }
     assert.ok(!grille.includes(`/api/site/echantillons/${nuancier[MATIERES_PAR_PAGE].id}?`), "le 31e attend « Voir plus »");
     assert.ok(html.includes(`Voir plus (${NB_REFERENCES - MATIERES_PAR_PAGE})`));
-    // Chaque échantillon : coin arrondi, ombre légère, la couleur de la matière dessous, son cartel ; la première rangée part tout de suite, le reste à la demande.
+    // Chaque échantillon : coin arrondi, contour pâle, la couleur de la matière dessous, son nom ; la première rangée part tout de suite, le reste à la demande.
     assert.equal(compter(grille, 'loading="eager"'), 5);
     assert.equal(compter(grille, 'loading="lazy"'), MATIERES_PAR_PAGE - 5);
-    assert.equal(compter(grille, "rounded-[var(--rayon-sm)] bg-fond-2 shadow-[0_10px_22px_rgba(40,25,15,0.18)]"), MATIERES_PAR_PAGE);
+    assert.equal(compter(grille, "rounded-[var(--rayon-sm)] bg-fond-2 after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-encre/10"), MATIERES_PAR_PAGE);
     const premiere = nuancier[0];
     assert.ok(grille.includes(`background-color:${premiere.hex}`), "la couleur de la matière tant que la vignette charge");
     // Lot F6 : le bouton est nommé par son propre texte (le cartel, puis « voir en grand » pour les lecteurs d'écran), plus par un aria-label qui le doublait.
     const premierBouton = grille.slice(grille.indexOf("<button"), grille.indexOf("</button>"));
     assert.ok(!premierBouton.includes("aria-label"), "pas d'aria-label qui double le texte");
-    assert.ok(premierBouton.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().startsWith(`${premiere.nom} · ${premiere.id} · `), "l'échantillon est nommé par son cartel");
+    assert.ok(premierBouton.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().startsWith(texteCartel(premiere)), "l'échantillon est nommé par son propre texte");
     assert.ok(premierBouton.includes('<span class="sr-only"> : voir en grand</span>'));
-    assert.equal(compter(grille, '<span class="relative block pl-[15px] mt-3"'), MATIERES_PAR_PAGE, "un cartel par échantillon, dans le bouton");
+    assert.equal(compter(grille, '<span class="block leading-snug mt-3"'), MATIERES_PAR_PAGE, "un nom par échantillon, dans le bouton");
     assert.ok(!grille.includes("<p "), "pas de paragraphe dans un bouton");
     assert.equal(compter(html, `class="${classesBouton("principal")}`), 0, "le bouton principal est dans la matière en grand");
     assert.match(html, /grid-cols-2[^"]*sm:grid-cols-3[^"]*lg:grid-cols-5/);
@@ -250,8 +251,6 @@ describe("la page rendue", () => {
     assert.match(html, /<select id="filtre-finition"[^>]*>.*Structurée \(6\).*Rustique \(1\).*Pailletée \(16\)<\/option><\/select>/);
     assert.ok(!/<option value="Soft"/.test(html), "« Standard » ne filtrerait presque rien");
     assert.ok(html.includes('<span>Vue dans une ambiance</span><span class="text-[13px] text-encre-2">49</span>'));
-    // La bande de matière ferme le présentoir, après la grille.
-    assert.ok(html.indexOf('aria-label="Matière Original Oak · AA14') > debut);
     assert.equal(String(metadata.title && typeof metadata.title === "object" && "absolute" in metadata.title ? metadata.title.absolute : ""), `Films adhésifs Cover Styl' : ${NB_REFERENCES} matières | CoverSwap`, "site 3.0 (lot F2) : 60 caractères au plus (docs/SEO.md)");
   });
 
@@ -318,7 +317,7 @@ describe("la page rendue", () => {
     assert.match(page, /const SOUS_LES_BARRES = "scroll-mt-\[140px\] lg:scroll-mt-\[200px\]";/, "dès 1 024 px, les tiroirs tiennent sur deux rangées");
     assert.equal(compter(page, "SOUS_LES_BARRES)"), 2, "la tuile et la recherche");
     assert.ok(page.includes("<BoutonFavori nom={m.nom} favori={favori} onBasculer={() => basculerFavori(m.id)} className={SOUS_LES_BARRES} />"), "le cœur aussi");
-    assert.match(page, /role="group" aria-label="Familles de matières" className="[^"]*overflow-x-auto px-4 [^"]*md:px-6/);
+    assert.match(page, /role="group" aria-label="Familles de matières" className="[^"]*overflow-x-auto px-5 [^"]*md:px-6/);
   });
 
   test("le squelette de la page a la grille et la hauteur des vrais échantillons (rien ne saute à l'arrivée du catalogue)", () => {
@@ -328,9 +327,8 @@ describe("la page rendue", () => {
     const squelette = renderToStaticMarkup(createElement(SqueletteTuiles, { nombre: 10, grand: true }));
     assert.ok(squelette.startsWith(`<ul class="${GRILLE_ECHANTILLONS}"`), squelette.slice(0, 120));
     assert.equal(compter(squelette, "<li>"), 10);
-    // Le cartel : le nom de 19 px (interligne 1,25 : 24 px), puis « RÉF · famille · finition » en 12 px, souvent sur deux lignes (34 px).
-    assert.equal(compter(squelette, "mt-3 flex h-[24px]") + compter(squelette, "mt-1 flex h-[34px]"), 20, "le nom puis la ligne du cartel");
-    assert.equal(compter(squelette, "pl-[15px]"), 20, "décalés comme le texte du cartel, à droite de son filet");
+    // Le nom de 15 px (interligne 1,375 : 21 px), puis « Couleur · RM20 » en 13,5 px (19 px).
+    assert.equal(compter(squelette, "mt-3 flex h-[21px]") + compter(squelette, "mt-0.5 flex h-[19px]"), 20, "le nom puis sa ligne");
     // Le squelette du simulateur ne change pas.
     assert.ok(renderToStaticMarkup(createElement(SqueletteTuiles)).startsWith('<ul class="grid grid-cols-3 gap-x-2.5 gap-y-3"'));
   });

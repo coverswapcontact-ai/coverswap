@@ -196,7 +196,7 @@ export function BreadcrumbSchema({ items }: { items: { name: string; url: string
 /**
  * Mission 22 (partie B) : le `VideoObject` d'une vidéo du site (`lib/videos`) — nom, description, affiche (le plus
  * grand JPEG préparé), date de mise en ligne, durée ISO 8601, `contentUrl` (l'adresse du fichier, avec son empreinte).
- * Posé par `revue/Video` à chaque vidéo rendue, et par l'ouverture de l'accueil et la page du simulateur (leur vidéo
+ * Posé par `base/Video` à chaque vidéo rendue, et par l'ouverture de l'accueil et la page du simulateur (leur vidéo
  * est dans un composant client). `creditText` dit ce que montrent les images : des ambiances générées, ou la démo de
  * l'outil.
  */

@@ -39,7 +39,7 @@ const etapesDe = (zonesMax: number) => [
   { titre: "Choisir la pièce", texte: "Cuisine, salle de bain, meubles, murs ou local professionnel." },
   { titre: "Photographier", texte: "Une photo de face, bien éclairée, toute la zone visible. Téléphone ou ordinateur, HEIC compris." },
   { titre: "Choisir les matières", texte: `Jusqu'à ${zonesMaxEnLettres(zonesMax)} zones, et pour chacune une matière parmi ${NB_REFERENCES} références Cover Styl'.` },
-  { titre: "Voir le résultat", texte: `Le rendu s'affiche en avant / après en ${DELAI_RENDU} ; vous pouvez quitter la page, la simulation continue. Le rendu est gratuit : nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis.` },
+  { titre: "Voir le résultat", texte: `Le rendu s'affiche en avant / après en ${DELAI_RENDU} ; vous pouvez quitter la page, la simulation continue. Le rendu est gratuit : nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis.` },
 ];
 
 export default async function PageSimulateur() {
@@ -56,17 +56,17 @@ export default async function PageSimulateur() {
       <FAQSchema faqs={FAQ_SIMULATEUR} />
       <VideoSchema video={VIDEOS.demoSimulateur} />
       <EnteteSimulateur />
-      <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-16">
+      <div className="mx-auto w-full max-w-3xl px-5 pt-5 pb-16">
         <h1 className="sr-only">Simulateur de covering sur votre photo</h1>
         <Simulateur zones={zones} tarifs={tarifs} exemples={exemples} demo={demo} photosPieces={photosDesCartes(PHOTOS_PIECES)} />
         {/* Site 3.0 (lot F4) : le fil d'Ariane, visible et balisé, sous l'outil — le premier écran reste au simulateur. */}
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Simulateur", href: "/simulateur" }]} className="mt-16 mb-0" />
         <section className="mt-4 max-w-2xl border-t border-trait pt-10">
-          <h2 className="font-display text-[22px] font-semibold">Comment ça marche</h2>
+          <h2 className="titre-3">Comment ça marche</h2>
           <ol className="mt-5 space-y-4">
             {ETAPES.map((e, i) => (
               <li key={e.titre} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-encre font-display text-[14px] font-semibold text-encre">{i + 1}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fond-2 text-[15px] font-semibold text-encre">{i + 1}</span>
                 <div>
                   <p className="text-[16px] font-semibold text-encre">{e.titre}</p>
                   <p className="text-[14.5px] leading-relaxed text-encre-2">{e.texte}</p>
@@ -76,10 +76,10 @@ export default async function PageSimulateur() {
           </ol>
         </section>
         <section className="mt-12 max-w-2xl">
-          <h2 className="font-display text-[22px] font-semibold">Questions sur le simulateur</h2>
+          <h2 className="titre-3">Questions sur le simulateur</h2>
           <div className="mt-5 space-y-2.5">
             {FAQ_SIMULATEUR.map((f) => (
-              <details key={f.q} className="group rounded-[var(--rayon-md)] border border-trait bg-white p-4">
+              <details key={f.q} className="group sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-4">
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-encre">
                   {f.q}
                   <span aria-hidden className="text-2xl leading-none text-encre-2 transition-transform duration-[var(--duree-courte)] group-open:rotate-45">

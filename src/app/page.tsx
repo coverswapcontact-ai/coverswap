@@ -10,14 +10,12 @@ import { Presentoir } from "@/components/accueil/Presentoir";
 import { ProAccueil } from "@/components/accueil/ProAccueil";
 import { QuestionsAccueil } from "@/components/accueil/QuestionsAccueil";
 import { RealisationsAccueil, realisationsAccueil } from "@/components/accueil/RealisationsAccueil";
-import { ANCRES_ACCUEIL, BANDES_ACCUEIL, CIBLES_BOUTON_COLLE, DESCRIPTION_META_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type IdSectionAccueil } from "@/components/accueil/sections";
+import { ANCRES_ACCUEIL, CIBLES_BOUTON_COLLE, DESCRIPTION_META_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type IdSectionAccueil } from "@/components/accueil/sections";
 import { DonneesStructurees, ServiceSchema, refImage } from "@/components/JsonLd";
 import { Prechargements } from "@/components/Prechargements";
-import { BandeMatiere } from "@/components/revue/BandeMatiere";
 import { BoutonColle } from "@/components/simulation/BoutonColle";
 import { Lien } from "@/components/simulation/Lien";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { matiereCartel } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerPublications } from "@/lib/publications";
 
@@ -34,13 +32,6 @@ export const revalidate = 300;
 
 /** Mission 16 (partie 5) : les métadonnées de toutes les pages passent par `metadonneesPage` ; l'image de partage est celle dessinée pour l'accueil (`IMAGES_DEDIEES`, 07/10/2026). */
 export const metadata: Metadata = metadonneesPage({ titre: TITRE_META_ACCUEIL, description: DESCRIPTION_META_ACCUEIL, chemin: "/" });
-
-/** La bande de matière posée après une section (la référence du catalogue, `BANDES_ACCUEIL`). */
-function bandeApres(id: IdSectionAccueil): ReactNode {
-  const bande = BANDES_ACCUEIL.find((b) => b.apres === id);
-  const matiere = bande ? matiereCartel(bande.ref) : null;
-  return matiere ? <BandeMatiere matiere={matiere} /> : null;
-}
 
 export default async function PageAccueil() {
   const { realisations } = await chargerPublications();
@@ -75,10 +66,7 @@ export default async function PageAccueil() {
       />
       <DonneesStructurees data={imageOuverture} />
       {sectionsAccueil().map((s) => (
-        <Fragment key={s.id}>
-          {sections[s.id]}
-          {bandeApres(s.id)}
-        </Fragment>
+        <Fragment key={s.id}>{sections[s.id]}</Fragment>
       ))}
       <BoutonColle mobileSeulement masquerSurSaisie cibles={CIBLES_BOUTON_COLLE}>
         <Lien href={lienSimulerAccueil("accueil-colle")} plein>

@@ -66,6 +66,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/SuiviParcours.tsx": "les pages vues, sans cookie",
   "src/components/OppositionMesure.tsx": "« Ne pas compter mes visites » : lit et écrit le refus dans le stockage local (mission 17)",
   "src/components/simulation/AvantApres.tsx": "le curseur avant / après",
+  "src/components/base/Bandeau.tsx": "le bandeau qui défile : « Précédent » et « Suivant » (site 4.0, lot 1)",
   "src/components/simulation/PleinEcran.tsx": "le plein écran",
   "src/components/simulation/ZoomImage.tsx": "le zoom du plein écran",
   "src/components/simulation/Feuille.tsx": "les feuilles",
@@ -116,7 +117,7 @@ describe("JavaScript client : « use client » sur la liste blanche seulement", 
     assert.ok(!estClient(cartes));
     assert.match(cartes, /onClick=\{onChoisir \? \(\) => onChoisir\(p\.id\) : undefined\}/, "un bouton sans onChoisir n'a pas de gestionnaire");
     // Les composants de page qui n'ont pas d'état restent serveur.
-    for (const f of ["src/components/EnteteSite.tsx", "src/components/PiedDePage.tsx", "src/components/simulation/Section.tsx", "src/components/simulation/Lien.tsx", "src/components/simulation/Photo.tsx", "src/components/simulation/Bouton.tsx", "src/components/accueil/Ouverture.tsx", "src/components/accueil/AvisPrix.tsx", "src/components/accueil/ParOuCommencer.tsx", "src/components/accueil/CuisinesCommeLaVotre.tsx", "src/components/accueil/CommentOnTravaille.tsx", "src/components/accueil/Presentoir.tsx", "src/components/accueil/RealisationsAccueil.tsx", "src/components/accueil/ProAccueil.tsx", "src/components/accueil/QuestionsAccueil.tsx", "src/components/accueil/DernierAppel.tsx", "src/components/BlocPrix.tsx", "src/components/Logo.tsx", "src/components/revue/Cartel.tsx", "src/components/revue/BandeMatiere.tsx", "src/components/revue/GrandNumero.tsx", "src/components/revue/Pastille497.tsx", "src/components/revue/Echantillon.tsx"]) assert.ok(!estClient(lire(f)), f);
+    for (const f of ["src/components/EnteteSite.tsx", "src/components/PiedDePage.tsx", "src/components/simulation/Section.tsx", "src/components/simulation/Lien.tsx", "src/components/simulation/Photo.tsx", "src/components/simulation/Bouton.tsx", "src/components/accueil/Ouverture.tsx", "src/components/accueil/AvisPrix.tsx", "src/components/accueil/ParOuCommencer.tsx", "src/components/accueil/CuisinesCommeLaVotre.tsx", "src/components/accueil/CommentOnTravaille.tsx", "src/components/accueil/Presentoir.tsx", "src/components/accueil/RealisationsAccueil.tsx", "src/components/accueil/ProAccueil.tsx", "src/components/accueil/QuestionsAccueil.tsx", "src/components/accueil/DernierAppel.tsx", "src/components/BlocPrix.tsx", "src/components/Logo.tsx", "src/components/base/Carte.tsx", "src/components/base/Cartel.tsx", "src/components/base/Champ.tsx", "src/components/base/Echantillon.tsx", "src/components/base/Puce.tsx"]) assert.ok(!estClient(lire(f)), f);
   });
 });
 
@@ -293,24 +294,13 @@ describe("l'ouverture : l'« avant » préchargé sur / et les prestations seule
     assert.match(fiche, /<picture>\s*<img src=\{urlEchantillon\(m\.id\)\}[^>]*loading="eager" fetchPriority="high"[^>]*\/>\s*<\/picture>/);
   });
 
-  test("les polices du site 3.0 : Playfair Display et Libre Franklin par next/font, préchargées, en swap ; l'italique des cartels à la demande ; aucun appel à Google Fonts", () => {
+  test("une seule police (site 4.0) : Radio Canada Big par next/font, un fichier variable, préchargée, en swap, avec sa police de repli ajustée", () => {
     const gabarit = lire("src/app/layout.tsx");
-    assert.match(gabarit, /import \{ Libre_Franklin, Playfair_Display \} from "next\/font\/google";/);
-    assert.match(gabarit, /const playfair = Playfair_Display\(\{\s*subsets: \["latin"\],\s*variable: "--font-playfair",\s*display: "swap",\s*\}\);/);
-    assert.match(gabarit, /Libre_Franklin\(\{[^}]*variable: "--font-franklin",\s*display: "swap"/);
-    // Lot F6 : l'italique (38 Ko, le nom des matières des cartels seulement) n'est plus préchargée ; elle seule.
-    // Lot F7 : en graisse 400 seulement (un fichier fixe de 22 Ko), la seule que portent les cartels (`font-normal`).
-    assert.match(gabarit, /const playfairItalique = Playfair_Display\(\{\s*subsets: \["latin"\],\s*(?:\/\/[^\n]*\n\s*)*weight: "400",\s*style: \["italic"\],\s*variable: "--font-playfair-italique",\s*display: "swap",\s*preload: false,\s*\}\);/);
-    assert.equal((gabarit.match(/preload:\s*false/g) ?? []).length, 1);
-    assert.doesNotMatch(gabarit, /adjustFontFallback:\s*false/);
-    assert.match(gabarit, /className=\{`\$\{playfair\.variable\} \$\{playfairItalique\.variable\} \$\{franklin\.variable\}`\}/);
-    assert.match(lire("src/app/globals.css"), /--font-display-italique: var\(--font-playfair-italique\), Georgia, serif;/);
-    // L'italique n'est demandée qu'avec sa famille : aucun `italic` sur la famille droite (l'italique serait imitée).
-    for (const f of SOURCES) for (const l of lire(f).split("\n").filter((l) => /className=.*\bitalic\b/.test(l))) assert.match(l, /font-display-italique/, `${f} : ${l.trim().slice(0, 100)}`);
-    assert.doesNotMatch(gabarit, /Space_Grotesk|\bInter\(/, "les anciennes polices sont parties");
-    const css = lire("src/app/globals.css");
-    assert.match(css, /--font-display: var\(--font-playfair\)/);
-    assert.match(css, /--font-sans: var\(--font-franklin\)/);
+    assert.match(gabarit, /import \{ Radio_Canada_Big \} from "next\/font\/google";/);
+    assert.match(gabarit, /const police = Radio_Canada_Big\(\{ subsets: \["latin"\], variable: "--font-site", display: "swap" \}\);/, "sans `weight` : le fichier variable, une seule requête");
+    assert.doesNotMatch(gabarit, /preload:\s*false|adjustFontFallback:\s*false/);
+    assert.match(gabarit, /className=\{police\.variable\}/);
+    assert.match(lire("src/app/globals.css"), /--font-sans: var\(--font-site\), system-ui, sans-serif;/);
     for (const f of [...SOURCES, "src/app/globals.css"]) assert.doesNotMatch(lire(f), /fonts\.googleapis|fonts\.gstatic/, `${f} appelle Google Fonts`);
   });
 });
@@ -417,7 +407,7 @@ describe("INP : la recherche des matières est différée, les vignettes en lazy
     assert.match(page, /useMemo\(\(\) => \(catalogue \? trierParTeinte\(filtrerMatieres\(catalogue, \{ filtre, recherche, favoris, teinte, finition, ambiance \}\)\) : null\)/);
     assert.match(page, /const PREMIERE_RANGEE = 5;/);
     assert.match(page, /<VignetteEchantillon matiere=\{m\} priorite=\{rang < PREMIERE_RANGEE\}/);
-    assert.match(lire("src/components/revue/Echantillon.tsx"), /width=\{320\} height=\{320\} loading=\{priorite \? "eager" : "lazy"\}/);
+    assert.match(lire("src/components/base/Echantillon.tsx"), /width=\{320\} height=\{320\} loading=\{priorite \? "eager" : "lazy"\}/);
     assert.match(lire("src/components/simulation/TuileFilm.tsx"), /width=\{320\} height=\{320\} loading="lazy"/);
   });
 });
@@ -835,9 +825,5 @@ describe("lot F7 : le JavaScript du démarrage", () => {
     for (const present of ["src/app/simulateur/_components/EcranPiece.tsx", "src/app/simulateur/_components/EcranPhoto.tsx", "src/app/simulateur/_components/EcranMatieres.tsx", "src/app/simulateur/_components/ecrans-differes.ts"]) assert.ok(g.has(present), present);
     // L'espace client rend les mêmes cartes : sans le manifeste non plus.
     assert.ok(!grapheStatique("src/components/espace/CreationEcrans.tsx").has("src/lib/images-manifeste.ts"));
-  });
-
-  test("l'italique en graisse 400 seulement : le nom du cartel est en font-normal", () => {
-    assert.match(lire("src/components/revue/Cartel.tsx"), /className=\{`block font-display-italique text-\[19px\] leading-tight font-normal italic \$\{v\.nom\}`\}/);
   });
 });

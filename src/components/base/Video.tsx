@@ -14,7 +14,7 @@ import { LIBELLES_VIDEO, VIDEOS, type IdVideo } from "@/lib/videos";
  *  - `mode="boucle"` : le film en boucle, muet, à l'écran seulement — le présentoir sur `/matieres` ;
  *  - `mode="lien"` : un lien de texte seul, sans affiche (« Voir le présentoir en 20 s » dans « Le présentoir »,
  *    « Voir la démo · 20 s » dans « Par où commencer ? ») ; il ouvre le film dans la visionneuse.
- * Les règles de docs/DESIGN.md, « Vidéos » : jetons et typographie du site 3.0, le rouge seulement sur le bouton
+ * Les règles de docs/DESIGN.md, « Vidéos » : le rouge seulement sur le bouton
  * principal de la page (jamais ici), l'étiquette d'honnêteté sur chaque affiche (« Ambiance », « Démonstration »),
  * aucun octet de vidéo au premier affichage (`BoutonVideo`, `VideoBoucle`).
  */

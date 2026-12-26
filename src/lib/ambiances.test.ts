@@ -210,9 +210,9 @@ describe("intégration (mission 19)", () => {
       globalThis.fetch = fetchOrigine;
     }
     assert.ok(html.includes("/images/prep/pro-restaurant-avant-") && html.includes("/images/prep/pro-restaurant-"));
-    // Les matières de chaque lieu, en cartels (« Nom » puis « RÉF · famille · finition », lus « Nom · RÉF · … »).
+    // Les matières de chaque lieu : le nom, où elle est posée, sa famille, sa référence.
     const texte = html.replace(/<[^>]+>/g, "");
-    for (const t of ["Black Mat · K1", "Canyon Walnut · D1", "Caffe Latte · NE55", "Freijo Laurel · NE68", "Beige Ash · AL26"]) assert.ok(texte.includes(t), t);
+    for (const [nom, ref] of [["Black Mat", "K1"], ["Canyon Walnut", "D1"], ["Caffe Latte", "NE55"], ["Freijo Laurel", "NE68"], ["Beige Ash", "AL26"]]) assert.match(texte, new RegExp(`${nom} · (?:[^·]+ · ){1,2}${ref}`), nom);
     assert.ok(html.includes(">Ambiance · avant / après<"));
     assert.ok(!html.includes("Essayer cette composition"), "la page Pro n'envoie pas au simulateur");
   });

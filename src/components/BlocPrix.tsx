@@ -8,7 +8,7 @@ import { chargerTarifs, type IdFamilleTarifs, type SousPartieTarif, type TarifsS
  * répond pas : la plage au mètre linéaire d'`offre.ts` seule (relecture des lots B et C : les fourchettes par pièce
  * d'`offre.ts` contredisaient les tarifs du CRM — une fourchette chiffrée pour une salle de bain que le CRM met « Sur
  * devis » —, plus aucune page ne les affiche).
- * Aucun chiffre écrit ici. Montants en chiffres alignés (`tabular-nums`). Partagé : l'accueil (lot B6), puis les pages
+ * Aucun chiffre écrit ici. Partagé : l'accueil (lot B6), puis les pages
  * de prestation et le blog (lots C). `ContenuPrix` est pur (testé) ; `BlocPrix` lit le CRM. Composants serveur.
  *
  * Lot C1 : `familles` restreint aux familles d'une page (la cuisine sur `/prestations/cuisine`) ; `sansIntro` quand la
@@ -55,7 +55,7 @@ export function tarifDeLaFamille(tarifs: TarifsSite | null, famille: IdFamilleTa
 export const REPLI_PAR_PIECE = "Le détail par pièce se fait au devis, sur vos photos ou après une visite.";
 
 const LIGNE = "flex items-baseline justify-between gap-4 border-t border-trait py-2.5 text-[15.5px]";
-const MONTANT = "font-sans font-semibold whitespace-nowrap tabular-nums text-encre";
+const MONTANT = "font-semibold whitespace-nowrap text-encre";
 
 export function ContenuPrix({ tarifs, familles, sansIntro = false, className }: { tarifs: TarifsSite | null; familles?: readonly IdFamilleTarifs[]; sansIntro?: boolean; className?: string }) {
   return (
@@ -69,7 +69,7 @@ export function ContenuPrix({ tarifs, familles, sansIntro = false, className }: 
         <div className={`${sansIntro ? "" : "mt-6 "}grid gap-x-10 gap-y-8${familles?.length === 1 ? "" : " sm:grid-cols-2"}`}>
           {lignesPrix(tarifs, familles).map((f) => (
             <div key={f.id}>
-              <h3 className="font-display text-[22px] leading-tight font-semibold text-encre">{f.nom}</h3>
+              <h3 className="titre-3 text-encre">{f.nom}</h3>
               {f.lignes.length > 0 ? (
                 <dl className="mt-2">
                   {f.lignes.map((l) => (

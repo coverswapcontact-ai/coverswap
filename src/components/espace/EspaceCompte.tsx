@@ -52,7 +52,7 @@ export function EcranConfirmation({ compte, client, onReponse }: { compte: Compt
     <section aria-labelledby="titre-confirmation" className="space-y-6 py-6">
       <div>
         <p className="text-[17px] text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
-        <h1 id="titre-confirmation" className="mt-1.5 font-display text-[29px] leading-[1.13] font-semibold tracking-tight text-balance text-encre">
+        <h1 id="titre-confirmation" className="mt-1.5 text-[29px] leading-[1.13] font-bold tracking-tight text-balance text-encre">
           Pour votre sécurité, confirmez que c&apos;est bien vous.
         </h1>
         <p className="mt-3 text-[17px] leading-relaxed text-encre-2">Vous n&apos;êtes pas venu depuis un moment. Tapez les <strong>4 derniers chiffres</strong> du numéro de téléphone que vous nous avez donné.</p>
@@ -70,7 +70,7 @@ export function EcranConfirmation({ compte, client, onReponse }: { compte: Compt
           onChange={(e) => setChiffres(e.target.value.replace(/\D/g, "").slice(0, 4))}
           onKeyDown={(e) => e.key === "Enter" && void confirmer()}
           placeholder="• • • •"
-          className="min-h-[64px] w-full rounded-2xl border-2 border-trait bg-blanc text-center font-display text-[32px] tracking-[0.5em] text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none disabled:opacity-50"
+          className="min-h-[64px] w-full rounded-2xl border-2 border-trait bg-blanc text-center text-[32px] font-bold tracking-[0.5em] text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none disabled:opacity-50"
         />
       </label>
       {message ? <Annonce ton={message.ton}>{message.texte}</Annonce> : null}
@@ -119,7 +119,7 @@ export function MesProjets({ compte, onOuvrir, onNouveau, onCatalogue, onDocumen
     <div className="space-y-6 pt-2">
       <div>
         <p className="text-[17px] text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
-        <h1 className="mt-1 font-display text-[29px] leading-[1.12] font-semibold tracking-tight text-encre">Mes projets</h1>
+        <h1 className="mt-1 text-[29px] leading-[1.12] font-bold tracking-tight text-encre">Mes projets</h1>
       </div>
 
       {enCours.length ? (
@@ -299,7 +299,7 @@ export function MesDocuments({ compte, client }: { compte: Compte; client: Clien
                     {d.projet} · {dateCourte(d.le)}
                   </span>
                   <span className="mt-1 block text-[15px] text-encre">
-                    <strong className="font-semibold tabular-nums">{euros(d.montant)}</strong> · {d.statut}
+                    <strong className="font-semibold">{euros(d.montant)}</strong> · {d.statut}
                   </span>
                 </span>
               </>
@@ -511,14 +511,14 @@ export function ProjetConsultation({ etat, client }: { etat: Etat; client: Clien
               {etat.devisProposes!.map((d) => (
                 <li key={d.id} className="text-[16px] font-semibold text-encre">
                   Devis {d.numero}
-                  {d.libelle ? <span className="font-normal text-encre-2"> · {d.libelle}</span> : null} · <span className="tabular-nums">{euros(d.total)}</span>
+                  {d.libelle ? <span className="font-normal text-encre-2"> · {d.libelle}</span> : null} · {euros(d.total)}
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-[17px] font-semibold text-encre">
               Devis {etat.devis.numero}
-              {etat.devis.libelle ? <span className="font-normal text-encre-2"> · {etat.devis.libelle}</span> : null} · <span className="tabular-nums">{euros(etat.devis.total)}</span>
+              {etat.devis.libelle ? <span className="font-normal text-encre-2"> · {etat.devis.libelle}</span> : null} · {euros(etat.devis.total)}
             </p>
           )}
           {etat.devis.accepte ? <p className="text-[15px] text-succes">Signé le {dateCourte(etat.devis.accepte.le)}</p> : null}

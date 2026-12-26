@@ -415,7 +415,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], photos
 
       {/* Un parcours récent existe : on propose de le reprendre, sans rien écraser. */}
       {bandeau && etat.photo ? (
-        <div className="mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[var(--rayon-md)] border border-trait bg-white p-3">
+        <div className="mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-3">
           <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={etat.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />

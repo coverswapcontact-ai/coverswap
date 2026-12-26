@@ -16,7 +16,7 @@ export function CartelComposition({ references, selections, onEchantillons }: { 
   if (references.length === 0) return null;
   return (
     <section aria-labelledby="titre-composition" className="space-y-3">
-      <h3 id="titre-composition" className="font-display text-[20px] leading-tight font-semibold text-encre">
+      <h3 id="titre-composition" className="titre-3 text-encre">
         La composition
       </h3>
       <ul className="grid gap-2 sm:grid-cols-2" aria-label="Films utilisés">
@@ -27,10 +27,10 @@ export function CartelComposition({ references, selections, onEchantillons }: { 
           const precisions = connue ? [connue.famille ? familleDuCartel(connue.famille) : null, connue.finition ? libelleFinition(connue.finition) : null].filter(Boolean).join(" · ") : "";
           return (
             <li key={r.zone}>
-              <Link href={cheminMatiere(r.ref, connue?.famille)} prefetch={false} className="group block rounded-[var(--rayon-sm)] border border-trait bg-white p-2.5 transition-colors duration-[var(--duree-courte)] hover:border-encre">
+              <Link href={cheminMatiere(r.ref, connue?.famille)} prefetch={false} className="group block sur-surface rounded-[var(--rayon-sm)] bg-fond-2 p-2.5 transition-colors duration-[var(--duree-courte)] hover:bg-trait">
                 <TuileFilm ref={r.ref} nom={r.nom} libelle={r.libelle} vignette={urlVignette(r.ref)} taille="md" />
                 <span className="mt-2 flex items-center justify-between gap-3">
-                  <span className="cartel text-encre-2">{precisions}</span>
+                  <span className="text-[14px] text-encre-2">{precisions}</span>
                   <span className="text-[13.5px] whitespace-nowrap text-encre underline underline-offset-4 group-hover:text-encre-2">Voir la fiche</span>
                 </span>
               </Link>

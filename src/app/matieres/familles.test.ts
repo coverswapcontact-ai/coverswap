@@ -165,7 +165,7 @@ describe("/matieres/<famille> : la page rendue", () => {
       if (SANS_AMBIANCE.includes(s)) assert.equal(ambiances, "", `${s} : section omise`);
       else {
         const attendues = ambiancesDeFamille(s);
-        assert.equal(compter(ambiances, '<li class="filet flex flex-col pt-4">'), Math.min(3, attendues.length));
+        assert.equal(compter(ambiances, '<li class="flex flex-col">'), Math.min(3, attendues.length));
         assert.ok(ambiances.includes(">Ambiance</span>"), "l'étiquette d'honnêteté");
         assert.ok(!/>(Simulation|Réalisation)</.test(ambiances));
         assert.ok(ambiances.includes(`depuis=${DEPUIS_FAMILLE}`), "« Essayer cette composition chez moi » dit d'où il vient");

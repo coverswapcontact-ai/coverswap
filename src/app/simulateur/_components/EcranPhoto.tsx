@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Bouton, FOCUS_FICHIER, TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
+import { Bouton, FOCUS_FICHIER, TEINTE_CLAIRE, TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
 import { Picto } from "@/components/espace/Illustrations";
 import type { ExempleSimulateur } from "@/lib/exemples-simulateur";
 import type { ProjectType } from "@/lib/simulateur/projets";
@@ -57,9 +57,9 @@ const CONSEILS = [
 ];
 
 const ENTREE = "sr-only";
-/** Contour à l'encre : « Choisir dans mes photos », et « Reprendre une photo » quand « Garder cette photo » est l'action principale (un seul rouge par écran). */
-const CONTOUR_FICHIER = "border border-encre bg-white text-encre hover:bg-fond-2";
-const BOUTON_FICHIER = `flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[var(--rayon-sm)] text-[16px] font-medium transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] ${FOCUS_FICHIER}`;
+/** « Choisir dans mes photos », et « Reprendre une photo » quand « Garder cette photo » est l'action principale (un seul rouge par écran). */
+const CONTOUR_FICHIER = TEINTE_CLAIRE;
+const BOUTON_FICHIER = `flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[var(--rayon-md)] text-[17px] font-semibold transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] ${FOCUS_FICHIER}`;
 
 export function EcranPhoto({ projet, photo, rapport, occupe, onFichier, onGarder, exemples = [] }: { projet: ProjectType; photo: string | null; /** `aspect-ratio` de la photo en mémoire, null si inconnu. */ rapport: string | null; occupe: boolean; onFichier: (file: File, exemple?: ExempleCharge) => void; onGarder: () => void; exemples?: readonly ExempleSimulateur[] }) {
   const [survol, setSurvol] = useState(false);
@@ -88,14 +88,14 @@ export function EcranPhoto({ projet, photo, rapport, occupe, onFichier, onGarder
       }}
     >
       <div>
-        <h2 id="etape-photo" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance">
+        <h2 id="etape-photo" className="titre-2 text-balance">
           {projet.uploadHint}
         </h2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">{projet.uploadTip}. Le rendu est gratuit : vos coordonnées vous seront demandées pour vous l&apos;envoyer et préparer votre devis.</p>
       </div>
 
       {photo ? (
-        <div className="overflow-hidden rounded-[var(--rayon-md)] border border-trait bg-white">
+        <div className="sur-surface overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- photo du visiteur (mémoire locale) */}
           <img src={photo} alt="Votre photo actuelle" className="mx-auto block max-h-[46vh] w-full object-contain bg-fond-2" style={rapport ? { aspectRatio: rapport } : undefined} />
           <div className="p-3">
@@ -106,7 +106,7 @@ export function EcranPhoto({ projet, photo, rapport, occupe, onFichier, onGarder
         </div>
       ) : null}
 
-      <div className={`rounded-[var(--rayon-md)] border-2 border-dashed p-3 transition-colors duration-[var(--duree-courte)] sm:p-4 ${survol ? "border-encre bg-white" : "border-trait"}`} aria-busy={occupe}>
+      <div className={`rounded-[var(--rayon-md)] border-2 border-dashed p-3 transition-colors duration-[var(--duree-courte)] sm:p-4 ${survol ? "border-encre bg-fond-2" : "border-trait"}`} aria-busy={occupe}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={`${BOUTON_FICHIER} ${photo ? CONTOUR_FICHIER : TEINTE_PRINCIPALE} ${occupe ? "pointer-events-none opacity-60" : ""}`}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -140,8 +140,8 @@ export function EcranPhoto({ projet, photo, rapport, occupe, onFichier, onGarder
 
       <ul className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Trois conseils pour la photo">
         {CONSEILS.map((c) => (
-          <li key={c.titre} className="rounded-[var(--rayon-sm)] border border-trait bg-white p-2 sm:p-3">
-            <span className="flex aspect-[120/92] w-full items-center justify-center overflow-hidden rounded-[4px] bg-fond text-encre">{c.schema ?? <Picto nom={projet.picto} className="h-16 w-16 sm:h-32 sm:w-32" />}</span>
+          <li key={c.titre} className="sur-surface rounded-[var(--rayon-sm)] bg-fond-2 p-2 sm:p-3">
+            <span className="flex aspect-[120/92] w-full items-center justify-center overflow-hidden rounded-[var(--rayon-sm)] bg-fond text-encre">{c.schema ?? <Picto nom={projet.picto} className="h-16 w-16 sm:h-32 sm:w-32" />}</span>
             <span className="mt-2 block text-[14px] leading-snug font-semibold text-encre">{c.titre}</span>
             <span className="mt-0.5 block text-[12.5px] leading-snug text-encre-2">{c.texte}</span>
           </li>

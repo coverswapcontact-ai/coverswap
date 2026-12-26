@@ -7,7 +7,7 @@ import { urlVignette } from "@/lib/simulateur/adresses-crm";
  * HTML par-dessus l'image, jamais gravée dedans (nette, lisible par Google, modifiable dans `data/ambiances`).
  *  - à partir de 768 px : un point blanc de 8 px finement cerclé SUR la surface, un trait de 1 px blanc à 80 % (ombre
  *    légère pour rester lisible sur un fond clair), et l'étiquette posée dans un vide — vignette ronde de la vraie
- *    matière, puis « Sage Green · RM20 » en petites capitales sur un fond blanc translucide ;
+ *    matière, puis « Sage Green · RM20 » sur un fond blanc ;
  *  - sur téléphone : des points numérotés (muets), la légende vient sous la photo ;
  *  - un clic sur une étiquette ouvre la fiche de la matière (site 3.0, lot D4 : `cheminMatiere`, la règle de
  *    `lienMatiere`, sans le catalogue, que ce composant client ne charge pas) ;
@@ -46,7 +46,7 @@ export function CalqueMatieres({ matieres, seuilX }: { matieres: readonly Matier
           {/* L'étiquette (ordinateur). */}
           <a
             href={cheminMatiere(m.ref, m.famille)}
-            className="pointer-events-auto absolute hidden items-center gap-1.5 rounded-full bg-white/85 py-[3px] pr-2.5 pl-[3px] text-[12.5px] leading-none font-medium tracking-[0.04em] whitespace-nowrap text-encre shadow-[0_1px_4px_rgba(0,0,0,0.18)] [font-variant-caps:all-small-caps] backdrop-blur-[2px] transition-colors duration-[var(--duree-courte)] hover:bg-white focus-visible:bg-white md:inline-flex"
+            className="pointer-events-auto absolute hidden items-center gap-1.5 rounded-full bg-white py-1 pr-3 pl-1 text-[12.5px] leading-none font-semibold whitespace-nowrap text-encre transition-colors duration-[var(--duree-courte)] hover:bg-fond-2 focus-visible:bg-fond-2 md:inline-flex"
             style={{
               left: `${m.etiquette.x}%`,
               top: `${m.etiquette.y}%`,

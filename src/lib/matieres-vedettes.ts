@@ -60,7 +60,7 @@ export function referenceDeLAdresse<T extends { id: string }>(ref: string | null
 
 /**
  * Site 3.0 (lot B6) : le cartel d'une référence lu dans le catalogue (nom, famille, finition, couleur), pour un
- * échantillon, une bande de matière ou la légende d'une ambiance ; `null` si elle n'y est plus. Côté serveur : le
+ * échantillon ou la légende d'une ambiance ; `null` si elle n'y est plus. Côté serveur : le
  * catalogue entier ne part pas dans le navigateur.
  */
 export function matiereCartel(ref: string, catalogue: readonly (Reference & { finition?: string; hex?: string })[] = revetements as (Reference & { finition?: string; hex?: string })[]): MatiereCartel | null {

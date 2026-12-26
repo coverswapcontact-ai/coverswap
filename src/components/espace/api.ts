@@ -338,7 +338,7 @@ export function envoyerPhoto(client: Client, fichier: Blob, nom: string, progres
   });
 }
 
-export const euros = (montant: number) => montant.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: montant % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+export const euros = (montant: number) => montant.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: montant % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }).replace(/\s/g, "\u00a0");
 
 export const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 export const dateCourte = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });

@@ -6,15 +6,13 @@ import { CommentOnTravaille, TAILLES_VIDEO_LARGE } from "@/components/accueil/Co
 import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
 import { ContenuPrix } from "@/components/BlocPrix";
 import { FAQSchema } from "@/components/JsonLd";
-import { BandeMatiere } from "@/components/revue/BandeMatiere";
-import { Video } from "@/components/revue/Video";
+import { Video } from "@/components/base/Video";
 import { Lien } from "@/components/simulation/Lien";
 import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
 import { articles } from "@/data/blog-articles";
 import { PHOTOS_UTILES } from "@/data/ambiances";
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { matiereCartel } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerTarifs } from "@/lib/tarifs-site";
 import {
@@ -57,7 +55,7 @@ import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE, INTRO_DEVIS_EN_LIGNE, 
  *     `echantillons-table`, `pose-mains`), la preuve de finition (`detail-chant`), les garanties, le bouton principal ;
  *  3. `#deroule` : le déroulé complet et ses délais (`mesure-visite`, `outils-pose`) ;
  *  4. `#en-place` : ce qui reste en place, ce que vous préparez ;
- *  5. `#entretien` : quatre gestes et le guide ; puis la bande de chêne AG13 ;
+ *  5. `#entretien` : quatre gestes et le guide ;
  *  6. `#prix` : au mètre linéaire, ce qui est compris, les tarifs du CRM (`ContenuPrix`, ceux de l'accueil ; la table
  *     des fourchettes d'`offre.ts` les contredisait), le lien vers l'estimation ;
  *  7. `#objections` : une ligne et deux phrases au plus par objection, puis la FAQ générale (`#faq`, repliée) sans les
@@ -66,8 +64,7 @@ import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE, INTRO_DEVIS_EN_LIGNE, 
  *  9. `#devis` : le devis en ligne (textes de l'ancienne /devis, partie 4) ;
  * 10. `#guides` : les guides `/blog/<slug>` (hors menu ; l'index /blog est redirigé ici) et les films pour vitrages ;
  * 11. le dernier appel, en encre : le même principal, « Être rappelé » en `sur-encre`.
- * Chacune des six photos utiles une fois, étiquetée « Ambiance » ; la capture du simulateur, « Simulation ». Les blocs
- * prennent les filets (plus de cartes blanches). Composant serveur (le rappel seul est client) ; les tarifs, relus au
+ * Chacune des six photos utiles une fois, étiquetée « Ambiance » ; la capture du simulateur, « Simulation ». Composant serveur (le rappel seul est client) ; les tarifs, relus au
  * plus une fois par heure.
  */
 export const revalidate = 3600;
@@ -84,8 +81,7 @@ export const metadata: Metadata = {
 /** Le texte alternatif d'une photo utile (`data/ambiances`), écrit avec la bibliothèque. */
 const altPhoto = (nom: string) => PHOTOS_UTILES.find((p) => p.image === nom)?.alt ?? "";
 
-const TAILLES_DEROULE = "(min-width: 1024px) 420px, (min-width: 768px) 50vw, calc(100vw - 32px)";
-const BANDE = matiereCartel("AG13");
+const TAILLES_DEROULE = "(min-width: 1024px) 420px, (min-width: 768px) 45vw, calc(100vw - 40px)";
 const GUIDE = articles.find((a) => a.slug === GUIDE_ENTRETIEN);
 
 export default async function PageCommentCaMarche() {
@@ -95,7 +91,7 @@ export default async function PageCommentCaMarche() {
       <FAQSchema faqs={QUESTIONS_BALISEES} />
 
       {/* ── 1. Ouverture ── */}
-      <section className="px-4 pt-10 md:px-6 md:pt-14">
+      <section className="px-5 pt-10 md:px-6 md:pt-14">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: CHEMIN }]} />
           <h1 className="titre-1 max-w-3xl text-encre">Comment ça marche</h1>
@@ -113,16 +109,16 @@ export default async function PageCommentCaMarche() {
       <CommentOnTravaille id="comment-ca-marche" titre="De la photo à la pose" intro={null} note={NOTE_ETAPES} depuis={DEPUIS} idBouton="etapes-simuler" preuve enTete video={false} />
 
       {/* ── 3. Le déroulé complet et ses délais ── */}
-      <Section id="deroule" large differee ton="papier-2" titre={TITRE_DEROULE} intro={INTRO_DEROULE}>
-        <ol className="border-b border-encre">
+      <Section id="deroule" large differee titre={TITRE_DEROULE} intro={INTRO_DEROULE}>
+        <ol className="border-b border-trait">
           {DEROULE.map((e) => (
-            <li key={e.titre} className="grid gap-x-8 gap-y-2 border-t border-encre py-6 md:grid-cols-[180px_minmax(0,1fr)] lg:grid-cols-[180px_minmax(0,1fr)_420px]">
-              <p className="surtitre pt-1">{e.quand}</p>
+            <li key={e.titre} className="grid gap-x-12 gap-y-4 border-t border-trait py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
               <div>
-                <h3 className="font-display text-[22px] leading-tight font-semibold text-encre">{e.titre}</h3>
+                <h3 className="titre-3 text-encre">{e.titre}</h3>
+                <p className="intertitre mt-0.5 text-encre-2">{e.quand}</p>
                 <p className="texte-2 mt-2 max-w-xl">{e.texte}</p>
               </div>
-              {e.photo ? <Photo nom={e.photo} alt={altPhoto(e.photo)} ratio="3 / 2" tailles={TAILLES_DEROULE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)] md:col-start-2 lg:col-start-3 lg:row-start-1 lg:mt-0" /> : null}
+              {e.photo ? <Photo nom={e.photo} alt={altPhoto(e.photo)} ratio="3 / 2" tailles={TAILLES_DEROULE} etiquette="Ambiance" className="rounded-[var(--rayon-md)]" /> : null}
             </li>
           ))}
         </ol>
@@ -133,13 +129,13 @@ export default async function PageCommentCaMarche() {
         <div className="grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
           <dl className="grid gap-x-8 sm:grid-cols-2">
             {RESTE_EN_PLACE.map((r) => (
-              <div key={r.titre} className="border-t border-encre py-4">
+              <div key={r.titre} className="border-t border-trait py-4">
                 <dt className="text-[17px] font-semibold text-encre">{r.titre}</dt>
                 <dd className="texte-2 mt-1">{r.texte}</dd>
               </div>
             ))}
           </dl>
-          <div className="border-t border-encre pt-4">
+          <div className="border-t border-trait pt-4">
             <h3 className="text-[17px] font-semibold text-encre">Ce que vous préparez</h3>
             <ul className="texte-2 mt-2 list-disc space-y-1 pl-5">
               {A_PREPARER.map((t) => (
@@ -152,10 +148,10 @@ export default async function PageCommentCaMarche() {
       </Section>
 
       {/* ── 5. L'entretien ── */}
-      <Section id="entretien" large differee ton="papier-2" titre={TITRE_ENTRETIEN}>
+      <Section id="entretien" large differee titre={TITRE_ENTRETIEN}>
         <dl className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
           {ENTRETIEN.map((g) => (
-            <div key={g.titre} className="border-t border-encre py-4">
+            <div key={g.titre} className="border-t border-trait py-4">
               <dt className="text-[17px] font-semibold text-encre">{g.titre}</dt>
               <dd className="texte-2 mt-1">{g.texte}</dd>
             </div>
@@ -169,7 +165,6 @@ export default async function PageCommentCaMarche() {
           </p>
         ) : null}
       </Section>
-      {BANDE ? <BandeMatiere matiere={BANDE} /> : null}
 
       {/* ── 6. Le prix ── */}
       <Section id="prix" large differee titre="Le prix" intro={PRIX_MESURE}>
@@ -182,7 +177,7 @@ export default async function PageCommentCaMarche() {
           <div>
             <ContenuPrix tarifs={tarifs} sansIntro />
             <div className="mt-6">
-              <Lien href={LIEN_SIMULER} variante="secondaire">
+              <Lien href={LIEN_SIMULER} variante="clair">
                 Estimer sur ma photo
               </Lien>
             </div>
@@ -191,25 +186,25 @@ export default async function PageCommentCaMarche() {
       </Section>
 
       {/* ── 7. Vos questions : les objections, puis la FAQ générale (repliée) ── */}
-      <Section id="objections" large differee ton="papier-2" titre="Vos questions">
-        <dl className="max-w-3xl border-t border-encre">
+      <Section id="objections" large differee titre="Vos questions">
+        <dl className="max-w-3xl border-t border-trait">
           {OBJECTIONS.map((o) => (
-            <div key={o.sujet} className="border-b border-encre py-5">
+            <div key={o.sujet} className="border-b border-trait py-5">
               <dt className="text-[17px] font-semibold text-encre">{o.q}</dt>
               <dd className="texte-2 mt-1">{o.a}</dd>
             </div>
           ))}
         </dl>
         <div id="faq" className="mt-12 max-w-3xl scroll-mt-20">
-          <h3 className="mb-4 font-display text-[22px] leading-tight font-semibold text-encre">Questions fréquentes</h3>
+          <h3 className="titre-3 mb-4 text-encre">Questions fréquentes</h3>
           <QuestionsPrestation faq={FAQ_RESTANTE} />
         </div>
       </Section>
 
       {/* ── 8. Quand rénover ? ── */}
       <Section id="quand-renover" large differee>
-        <div className="grid gap-8 border-y border-encre py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center md:gap-12">
-          <Photo nom="usure-detail" alt={altPhoto("usure-detail")} ratio="3 / 2" tailles="(min-width: 768px) 500px, calc(100vw - 32px)" etiquette="Ambiance" className="rounded-[var(--rayon-md)]" />
+        <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center md:gap-12">
+          <Photo nom="usure-detail" alt={altPhoto("usure-detail")} ratio="3 / 2" tailles="(min-width: 768px) 500px, calc(100vw - 40px)" etiquette="Ambiance" className="rounded-[var(--rayon-md)]" />
           <div>
             <h2 className="titre-2 text-encre">{TITRE_QUAND_RENOVER}</h2>
             <p className="texte-2 mt-3">{QUAND_RENOVER_OUI}</p>
@@ -224,11 +219,11 @@ export default async function PageCommentCaMarche() {
       </Section>
 
       {/* ── 9. Le devis en ligne (textes de l'ancienne /devis) ── */}
-      <Section large differee id="devis" ton="papier-2" titre={TITRE_DEVIS_EN_LIGNE} intro={INTRO_DEVIS_EN_LIGNE}>
+      <Section large differee id="devis" titre={TITRE_DEVIS_EN_LIGNE} intro={INTRO_DEVIS_EN_LIGNE}>
         <EtapesPrestation etapes={ETAPES_DEVIS_EN_LIGNE} />
         <CartesAtouts atouts={AVANTAGES_DEVIS_EN_LIGNE} className="mt-10" />
         <div className="mt-8">
-          <Lien href="/contact" variante="secondaire">
+          <Lien href="/contact" variante="clair">
             {LIEN_DEVIS_EN_LIGNE}
           </Lien>
         </div>
@@ -236,9 +231,9 @@ export default async function PageCommentCaMarche() {
 
       {/* ── 10. Pour aller plus loin : les guides, les vitrages ── */}
       <Section id="guides" large differee titre="Pour aller plus loin" intro={INTRO_GUIDES}>
-        <ul className="max-w-3xl border-t border-encre">
+        <ul className="max-w-3xl border-t border-trait">
           {articles.map((article) => (
-            <li key={article.slug} className="border-b border-encre">
+            <li key={article.slug} className="border-b border-trait">
               <Link href={`/blog/${article.slug}`} className="flex min-h-[56px] flex-col justify-center py-3 transition-colors duration-[var(--duree-courte)] hover:text-encre-2">
                 <span className="text-[17px] font-medium text-encre">{article.title}</span>
                 <span className="text-[14px] text-encre-2">
@@ -247,7 +242,7 @@ export default async function PageCommentCaMarche() {
               </Link>
             </li>
           ))}
-          <li className="border-b border-encre">
+          <li className="border-b border-trait">
             <Link href="/prestations/vitrages" className="flex min-h-[56px] flex-col justify-center py-3 transition-colors duration-[var(--duree-courte)] hover:text-encre-2">
               <span className="text-[17px] font-medium text-encre">Films pour vitrages</span>
               <span className="text-[14px] text-encre-2">Intimité, décoration, protection solaire</span>

@@ -29,8 +29,8 @@ function Article({ numero, titre, children }: { numero: number; titre: string; c
 
 export default function CGV() {
   return (
-    <div className="bg-fond px-4 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
-      <div className="mx-auto max-w-3xl">
+    <div className="bg-fond px-5 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+      <div className="mx-auto max-w-6xl *:max-w-3xl">
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Conditions générales de vente", href: "/cgv" }]} />
         <h1 className="titre-1 mb-2 text-encre">Conditions générales de vente</h1>
         <p className="mb-10 text-[14px] text-encre-2">Dernière mise à jour : {MISE_A_JOUR}</p>
@@ -110,7 +110,7 @@ export default function CGV() {
               reste dû. Le droit de rétractation ne s&apos;applique pas aux films découpés sur mesure ni aux travaux entièrement exécutés avec votre
               accord exprès avant la fin du délai (art. L. 221-28 du Code de la consommation).
             </p>
-            <div className="bg-white border border-trait rounded-[var(--rayon-md)] p-5 text-sm">
+            <div className="rounded-[var(--rayon-md)] bg-fond-2 p-5 text-[15px]">
               <p className="font-semibold text-encre mb-2">Formulaire de rétractation</p>
               <p>
                 À l&apos;attention de CoverSwap — {SITE.owner}, {SITE.address}, {SITE.email} : je vous notifie par la présente ma rétractation

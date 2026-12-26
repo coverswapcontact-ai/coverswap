@@ -10,7 +10,7 @@ import { TAILLES_OUVERTURE, type ChoixOuverture } from "./etudes";
 /**
  * 1. L'ouverture (site 3.0, lot B6 ; énoncé, § C.1) : l'avant / après en pleine largeur, avec son curseur, son
  * étiquette (« Ambiance · avant / après », ou « Réalisation, <ville> ») et sa légende ; la promesse en très grand
- * (`titre-0`, Playfair 900) ; UNE action principale, « Voir ma pièce transformée » (`depuis=accueil-ouverture`), et
+ * (`titre-1`) ; UNE action principale, « Voir ma pièce transformée » (`depuis=accueil-ouverture`), et
  * une secondaire, « Être rappelé » (une feuille, `FormulaireRappel`).
  *
  * Mise en page : dans le document, le titre et les boutons viennent AVANT l'image (lecteurs d'écran, clavier : le
@@ -38,11 +38,11 @@ export const LARGEUR_OUVERTURE = "min(72rem, calc((100svh - 84px) * 1.5))";
 export function Ouverture({ choix }: { choix: ChoixOuverture | null }) {
   const reel = { video: VIDEOS.reel, affiche: sourcesPhoto(VIDEOS.reel.affiche)?.src ?? "", libelle: LIBELLES_VIDEO.reel };
   return (
-    <section aria-labelledby="titre-accueil" className="px-4 pt-4 pb-2 md:px-6 md:pt-10 md:pb-6">
+    <section aria-labelledby="titre-accueil" className="px-5 pt-4 pb-2 md:px-6 md:pt-10 md:pb-6">
       <VideoSchema video={VIDEOS.reel} />
       <div className="mx-auto flex w-full flex-col" style={{ maxWidth: LARGEUR_OUVERTURE }}>
         <div className="mt-4 md:mt-0">
-          <h1 id="titre-accueil" className="titre-0 max-w-[15ch] text-balance text-encre md:max-w-none">
+          <h1 id="titre-accueil" className="titre-1 text-balance text-encre">
             {TITRE_ACCUEIL}
           </h1>
           <div className="mt-3 flex flex-col gap-4 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-10">

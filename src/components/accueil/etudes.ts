@@ -46,7 +46,7 @@ export const ALT_AVANT_OUVERTURE = `${SCENE_AVANT_OUVERTURE ?? "La même cuisine
  * L'attribut `sizes` de l'image de l'ouverture : le même pour le `<picture>` et pour son préchargement. Site 3.0 : la
  * photo prend toute la largeur (gouttières de 16 px, 24 px dès 768 px), jusqu'à 1 152 px.
  */
-export const TAILLES_OUVERTURE = "(min-width: 1200px) 1152px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)";
+export const TAILLES_OUVERTURE = "(min-width: 1200px) 1152px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
 
 export type ChoixOuverture = {
   /** « ambiance » (mission 19, ex-« simulation ») : la paire générée de l'ouverture, avant la première réalisation publiée. */

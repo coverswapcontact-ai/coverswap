@@ -13,9 +13,9 @@ import { Logo } from "@/components/Logo";
  * les composants (l'espace client, `src/components/espace/`, est hors champ :
  * il appartient à la mission 15).
  *
- * Site 3.0, lot B1 — les jetons de la direction « La Revue » dans le bloc
- * `@theme` de globals.css, seule source (lue par `scripts/jetons.mjs` pour les
- * images) ; leurs contrastes ; le grain du papier ; le logo hors des dessins.
+ * Site 4.0, lot 1 — les jetons de la nouvelle direction (fond blanc, une surface grise, noir, rouge) dans le bloc
+ * `@theme` de globals.css, seule source (lue par `scripts/jetons.mjs` pour les images) ; leurs contrastes ; une seule
+ * police ; ce qui est parti (grain, papier, empattements, capitales espacées) ne revient pas.
  */
 
 const RACINE = process.cwd();
@@ -43,13 +43,14 @@ describe("globals.css : le thème clair seul", () => {
     }
   });
 
-  test("le corps de page prend le fond et l'encre ; deux tailles de titre figées", () => {
+  test("le corps de page prend le fond et l'encre ; les tailles de texte, mobile puis ordinateur", () => {
     assert.match(CSS, /body\s*\{[^}]*background:\s*var\(--color-fond\)/);
     assert.match(CSS, /body\s*\{[^}]*color:\s*var\(--color-encre\)/);
     assert.match(CSS, /color-scheme:\s*light/);
-    assert.match(CSS, /--titre-1:\s*34px/);
-    assert.match(CSS, /--titre-2:\s*26px/);
-    assert.match(CSS, /\.surtitre\s*\{[^}]*text-transform:\s*uppercase/);
+    const [mobile, ordinateur] = [CSS.match(/:root \{([^}]*)\}/)?.[1] ?? "", CSS.match(/@media \(min-width: 48rem\) \{\s*:root \{([^}]*)\}/)?.[1] ?? ""];
+    const tailles = (bloc: string) => Object.fromEntries([...bloc.matchAll(/--(titre-\d|texte(?:-2)?):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]));
+    assert.deepEqual(tailles(mobile), { "titre-1": 34, "titre-2": 25, "titre-3": 19, texte: 17, "texte-2": 16 });
+    assert.deepEqual(tailles(ordinateur), { "titre-1": 56, "titre-2": 36, "titre-3": 21 });
   });
 
   test("la couleur de la barre du navigateur : une seule source, la valeur du jeton de fond (site et espace client)", () => {
@@ -63,24 +64,27 @@ describe("globals.css : le thème clair seul", () => {
     assert.deepEqual(autres.map(nom), []);
   });
 
-  test("site 3.0 : le grand titre, le grand numéro, le filet, le cartel ; le focus visible sur l'encre", () => {
-    assert.match(CSS, /--titre-0:\s*44px/);
-    assert.match(CSS, /@media \(min-width: 48rem\) \{\s*:root \{\s*--titre-0:\s*96px/);
-    for (const classe of ["titre-0", "grand-numero", "filet", "cartel"]) assert.match(CSS, new RegExp(`\\.${classe}\\s*\\{`), classe);
-    assert.doesNotMatch(CSS.match(/\.grand-numero\s*\{[^}]*\}/)?.[0] ?? "", /accent/, "le grand numéro n'est jamais rouge");
+  test("le focus visible, au blanc sur l'encre ; le trait par défaut ; ce qui est posé sur une surface passe au blanc", () => {
     assert.match(CSS, /\.ton-encre :focus-visible\s*\{\s*outline-color:\s*var\(--color-fond\)/);
     assert.match(CSS, /\*, ::after, ::before, ::backdrop, ::file-selector-button \{ border-color: var\(--color-trait\); \}/);
+    assert.match(CSS, /--color-pose: var\(--color-fond-2\);/);
+    assert.match(CSS, /\.sur-surface \{ --color-pose: var\(--color-fond\); \}/);
+  });
+
+  test("moins de mouvement demandé : ni transition ni animation, et la feuille comme les étiquettes en font partie", () => {
+    const bloc = CSS.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    assert.match(bloc, /\*, \*::before, \*::after \{ transition-duration: 0\.01ms !important; animation-duration: 0\.01ms !important; animation-iteration-count: 1 !important; \}/);
   });
 });
 
-describe("site 3.0 : les jetons, une seule source", () => {
+describe("site 4.0 : les jetons, une seule source", () => {
   const JETONS = lireJetons();
   const c = (texte: string, fond: string) => contraste(JETONS[texte], JETONS[fond]);
 
-  test("les valeurs de la direction « La Revue » (énoncé, phase B)", () => {
+  test("les valeurs de l'énoncé (§ 3)", () => {
     assert.deepEqual(
       { fond: JETONS.fond, "fond-2": JETONS["fond-2"], encre: JETONS.encre, "encre-2": JETONS["encre-2"], trait: JETONS.trait, accent: JETONS.accent, "accent-survol": JETONS["accent-survol"], "sur-encre-2": JETONS["sur-encre-2"] },
-      { fond: "#F4EDE2", "fond-2": "#EBE2D4", encre: "#1B1613", "encre-2": "#6E5F52", trait: "#D9CDBD", accent: "#B3261E", "accent-survol": "#8F1E18", "sur-encre-2": "#A99C8E" },
+      { fond: "#FFFFFF", "fond-2": "#F1F1EE", encre: "#141414", "encre-2": "#55554F", trait: "#E6E6E1", accent: "#B3261E", "accent-survol": "#8F1E18", "sur-encre-2": "#BDBDB6" },
     );
     for (const nouveau of ["alerte-fond", "alerte-texte", "succes", "succes-fond", "blanc", "sombre", "encre-survol"]) assert.ok(JETONS[nouveau], nouveau);
     // Les anciens noms du vert passent à `succes` ; la mention Google garde son gris imposé.
@@ -109,68 +113,67 @@ describe("site 3.0 : les jetons, une seule source", () => {
 
   test("contrastes mesurés (WCAG, texte courant 4,5:1), ceux de docs/DESIGN.md", () => {
     const attendus: [string, string, number][] = [
-      ["encre", "fond", 15.42],
-      ["encre", "fond-2", 13.98],
-      ["encre-2", "fond", 5.28],
-      ["encre-2", "fond-2", 4.78],
-      ["accent", "fond", 5.62],
-      ["accent", "fond-2", 5.09],
+      ["encre", "fond", 18.42],
+      ["encre", "fond-2", 16.28],
+      ["encre-2", "fond", 7.5],
+      ["encre-2", "fond-2", 6.63],
+      ["encre-2", "succes-fond", 6.41],
+      ["encre-2", "alerte-fond", 6.67],
+      ["accent", "fond", 6.54],
+      ["accent", "fond-2", 5.78],
       ["blanc", "accent", 6.54],
       ["blanc", "accent-survol", 8.87],
-      ["fond", "encre", 15.42],
-      ["sur-encre-2", "encre", 6.69],
-      ["alerte-texte", "alerte-fond", 6.74],
-      ["alerte-texte", "fond", 7.39],
-      ["succes", "succes-fond", 5.41],
-      ["succes", "fond", 5.76],
-      ["google", "fond", 5.58],
+      ["fond", "encre", 18.42],
+      ["fond", "encre-survol", 12.67],
+      ["sur-encre-2", "encre", 9.75],
+      ["alerte-texte", "alerte-fond", 7.64],
+      ["alerte-texte", "fond", 8.6],
+      ["alerte-texte", "fond-2", 7.6],
+      ["succes", "succes-fond", 5.73],
+      ["succes", "fond", 6.7],
+      ["succes", "fond-2", 5.92],
+      ["google", "fond", 6.48],
+      ["google", "fond-2", 5.73],
     ];
     for (const [texte, fond, valeur] of attendus) {
       assert.equal(c(texte, fond), valeur, `${texte} sur ${fond}`);
       assert.ok(valeur >= 4.5, `${texte} sur ${fond}`);
     }
-    // Le gris chaud sur l'encre est INTERDIT (2,92) : sur l'encre, le secondaire est `sur-encre-2`.
-    assert.equal(c("encre-2", "encre"), 2.92);
+    // Le gris du secondaire sur l'encre est INTERDIT (2,46) : sur l'encre, le secondaire est `sur-encre-2`.
+    assert.equal(c("encre-2", "encre"), 2.46);
     assert.equal(contraste("#FFFFFF", "#000000"), 21);
     assert.equal(contraste("#777777", "#FFFFFF"), 4.48);
   });
 });
 
-describe("site 3.0 : le grain du papier", () => {
+describe("site 4.0 : ce qui est parti (§ 3) ne revient pas", () => {
   const SANS_COMMENTAIRES = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
-  const donnees = CSS.match(/--grain:\s*url\("data:image\/svg\+xml,([^"]+)"\)/)?.[1];
+  const SOURCES = [...fichiers(SRC, ".tsx"), ...fichiers(SRC, ".ts")].filter((f) => !/\.test\.tsx?$/.test(f));
 
-  test("un SVG feTurbulence, d'opacité 0,18 au plus, en tuile dimensionnée de 160 px", () => {
-    assert.ok(donnees, "--grain introuvable");
-    const svg = decodeURIComponent(donnees);
-    assert.match(svg, /<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' width='160' height='160'>/);
-    assert.match(svg, /<feTurbulence type='fractalNoise' baseFrequency='0\.7' numOctaves='3' stitchTiles='stitch'\/>/);
-    assert.match(svg, /<feColorMatrix type='saturate' values='0'\/>/);
-    const opacites = [...svg.matchAll(/opacity='([\d.]+)'/g)].map((m) => Number(m[1]));
-    assert.equal(opacites.length, 1);
-    assert.ok(opacites[0] > 0 && opacites[0] <= 0.18, `opacité ${opacites[0]}`);
-    const poses = [...SANS_COMMENTAIRES.matchAll(/var\(--grain\)[^;]*;/g)].map((m) => m[0]);
-    assert.ok(poses.length > 0);
-    for (const pose of poses) assert.match(pose, /\/ 160px 160px;$/, pose);
+  test("globals.css : ni grain, ni papier, ni dégradé, ni capitales, ni empattements, ni classes de l'ancienne direction", () => {
+    for (const parti of [/grain/, /papier/, /gradient/, /feTurbulence/, /text-transform/, /font-style/, /--font-display/, /(?<!sans-)serif/, /\.(?:surtitre|filet|cartel|grand-numero|titre-0)\b/]) assert.doesNotMatch(SANS_COMMENTAIRES, parti, String(parti));
   });
 
-  test("posé sur body et .papier seulement, multiplié au papier", () => {
-    const regles = [...SANS_COMMENTAIRES.matchAll(/([^{}]+)\{([^{}]*var\(--grain\)[^{}]*)\}/g)];
-    assert.deepEqual(regles.map((m) => m[1].trim()), ["body", ".papier"]);
-    for (const [, , corps] of regles) {
-      assert.match(corps, /background: var\(--color-fond\) var\(--grain\)/);
-      assert.match(corps, /background-blend-mode: multiply;/);
-    }
-  });
-
-  test("jamais de .papier sur fond-2, l'encre, le sombre ou le rouge (cadres de photos, blocs encre)", () => {
+  test(`${SOURCES.length} sources : aucune classe du grain, des filets, des surtitres, des capitales espacées, de l'italique ou des titres à empattements`, () => {
+    const PARTI = /(?<![\w-])(?:papier|surtitre|filet(?:-[a-z]+)?|cartel|grand-numero|titre-0|font-display|uppercase|italic|bg-gradient-[a-z-]+|bg-linear-[a-z0-9-]+)(?![\w-])/;
     const constats: string[] = [];
-    for (const f of fichiers(SRC, ".tsx")) {
-      for (const [chaine] of readFileSync(f, "utf8").matchAll(/"[^"\n]*"|`[^`]*`/g)) {
-        if (/(?<![\w-])papier(?![\w-])/.test(chaine) && /(?<![\w-])bg-(fond-2|encre|sombre|accent|blanc)(?![\w-])/.test(chaine)) constats.push(`${nom(f)} : ${chaine}`);
-      }
+    for (const f of SOURCES) {
+      for (const [, classes] of lire(f).matchAll(/className=(?:\{?["`])([^"`]*)["`]/g)) if (PARTI.test(classes)) constats.push(`${nom(f)} : ${classes.slice(0, 120)}`);
+      for (const [, classes] of lire(f).matchAll(/^(?:export )?const [A-Z_]+ = ["`]([^"`]*)["`]/gm)) if (PARTI.test(classes)) constats.push(`${nom(f)} : ${classes.slice(0, 120)}`);
     }
     assert.deepEqual(constats, []);
+    for (const avant of ["titre-2 font-display", "surtitre text-encre-2", "text-[12px] uppercase tracking-[0.12em]", "papier border-b"]) assert.match(avant, PARTI, avant);
+  });
+
+  test("une seule famille de caractères, par next/font, sans un seul appel à Google Fonts dans la page", () => {
+    const gabarit = lire(join(SRC, "app", "layout.tsx"));
+    assert.match(gabarit, /import \{ Radio_Canada_Big \} from "next\/font\/google";/);
+    assert.equal((gabarit.match(/variable: "--font-/g) ?? []).length, 1);
+    assert.match(gabarit, /display: "swap"/);
+    for (const f of SOURCES) {
+      if (nom(f) !== "app/layout.tsx") assert.doesNotMatch(lire(f), /from "next\/font/, nom(f));
+      assert.doesNotMatch(lire(f), /fonts\.googleapis|fonts\.gstatic/, nom(f));
+    }
   });
 });
 
@@ -218,12 +221,12 @@ describe("composants et pages (hors espace client) : plus rien du thème sombre"
   });
 });
 
-describe("site 3.0, lot B2 : le rouge réservé aux actions", () => {
+describe("le rouge réservé aux actions", () => {
   /**
-   * Le rouge s'écrit dans ces fichiers seulement : les boutons, le lien « Simuler » de l'en-tête, la pastille « 497 matières » (lot B3) et la marque.
+   * Le rouge s'écrit dans ces fichiers seulement : les boutons, le lien « Simuler » de l'en-tête et la marque.
    * Lot C6 : l'espace client y entre ; ses boutons principaux prennent `TEINTE_PRINCIPALE` de `Bouton.tsx` (aucun fichier de plus).
    */
-  const PERMIS = ["components/simulation/Bouton.tsx", "components/EnteteSite.tsx", "components/revue/Pastille497.tsx", "components/Logo.tsx"];
+  const PERMIS = ["components/simulation/Bouton.tsx", "components/EnteteSite.tsx", "components/Logo.tsx"];
   /** Une classe Tailwind au rouge (`bg-accent`, `hover:text-accent-survol`, `ring-accent/40`…), sa variable CSS ou sa valeur. */
   const ROUGE = /(?<![\w-])(?:bg|text|border(?:-[trblxy])?|ring|outline|fill|stroke|decoration|from|via|to|shadow|divide|caret|placeholder)-accent(?![\w])|--color-accent|#B3261E|#8F1E18/i;
   const SOURCES = [...fichiers(SRC, ".tsx"), ...fichiers(SRC, ".ts")].filter((f) => !/\.test\.tsx?$/.test(f));
@@ -273,14 +276,14 @@ describe("site 3.0, lot B2 : le rouge réservé aux actions", () => {
     const espace = lire(join(SRC, "components", "espace", "EspaceClient.tsx"));
     assert.doesNotMatch(espace, /text-encre-2\/\d+/, "un gris chaud éclairci (encre-2/70 : 2,91:1)");
     assert.match(espace, /actif \? "text-encre" : "text-encre-2",/);
-    // La barre est blanche à 95 % sur le papier ; l'appui passe au fond-2.
+    // La barre est blanche ; l'appui passe au fond-2.
     for (const fond of ["blanc", "fond", "fond-2"]) assert.ok(contraste(JETONS["encre-2"], JETONS[fond]) >= 4.5, `encre-2 sur ${fond}`);
     assert.match(espace, /\) : verrou \? \(\s*<span [^>]*bg-encre-2 text-blanc[^>]*>\s*<IconeCadenas taille=\{10\} \/>/);
     assert.match(espace, /verrou \? " : pas encore ouvert"/);
   });
 
   test("sélections et favoris à l'encre", () => {
-    assert.match(lire(join(SRC, "components", "simulation", "CartesPieces.tsx")), /choisie \? "border-encre ring-1 ring-encre"/);
+    assert.match(lire(join(SRC, "components", "simulation", "CartesPieces.tsx")), /choisie \? "border-encre" : "border-transparent/);
     assert.match(lire(join(SRC, "components", "simulation", "ElementsCatalogue.tsx")), /favori \? "text-encre" : "text-encre-2"/);
   });
 });
@@ -342,17 +345,8 @@ describe("site 3.0, lot C6 : l'espace client aux jetons", () => {
     assert.ok(!illustrations.includes("CuisineDeFace"), "CuisineDeFace dans Illustrations.tsx");
   });
 
-  test("les montants : chiffres alignés, dans la police du texte", () => {
-    for (const f of ["EtapeDevis.tsx", "EtapePaiement.tsx", "EspaceCompte.tsx"]) {
-      const lignes = lire(join(DOSSIER_ESPACE, f))
-        .split("\n")
-        .filter((l) => /\{euros\(/.test(l) && /className=/.test(l) && !/aria-label=\{`/.test(l));
-      assert.ok(lignes.length > 0, f);
-      for (const l of lignes) {
-        assert.match(l, /tabular-nums/, `${f} : ${l.trim().slice(0, 120)}`);
-        assert.doesNotMatch(l, /font-display/, `${f} : ${l.trim().slice(0, 120)}`);
-      }
-    }
+  test("les montants : jamais en chiffres à chasse fixe (Radio Canada Big élargit alors aussi l'espace et la virgule : « 1  000 € »)", () => {
+    for (const f of fichiers(SRC, ".tsx")) assert.doesNotMatch(lire(f), /tabular-nums/, nom(f));
   });
 });
 
@@ -365,9 +359,9 @@ describe("site 3.0, lot F6 : cibles de 44 px", () => {
     // Aucun décalage au chargement des polices : le titre de l'écran Pièce réserve ses deux lignes au téléphone (CLS 0,027 mesuré à 412 px).
     assert.match(lire(join(SRC, "app", "simulateur", "_components", "EcranPiece.tsx")), /<h2 id="etape-piece" className="[^"]*max-sm:min-h-\[2\.5em\]"/);
     // … et chaque carte de pièce, les deux lignes de sa description (la grille gardait 18 px de plus en police de repli).
-    assert.match(lire(join(SRC, "components", "simulation", "CartesPieces.tsx")), /line-clamp-2 block min-h-\[2\.75em\] text-\[13px\] leading-snug/);
+    assert.match(lire(join(SRC, "components", "simulation", "CartesPieces.tsx")), /line-clamp-2 min-h-\[2\.75em\] text-\[13px\] leading-snug/);
     // Aucune question repliable sans sa hauteur de cible, où qu'elle soit.
     const pages = (dossier: string): string[] => readdirSync(dossier).flatMap((n) => (statSync(join(dossier, n)).isDirectory() ? pages(join(dossier, n)) : n.endsWith(".tsx") ? [join(dossier, n)] : []));
-    for (const f of pages(SRC)) for (const l of lire(f).split("\n").filter((l) => /<summary className=/.test(l))) assert.match(l, /min-h-\[(4[4-9]|[5-9]\d)px\]/, `${relative(SRC, f)} : ${l.trim().slice(0, 90)}`);
+    for (const f of pages(SRC)) for (const l of lire(f).split("\n").filter((l) => /<summary className=/.test(l))) assert.match(l, /min-h-\[(4[4-9]|[5-9]\d)px\]|\$\{classesPuce\(\)\}/ /* la puce : 44 px, base.test.ts */, `${relative(SRC, f)} : ${l.trim().slice(0, 90)}`);
   });
 });

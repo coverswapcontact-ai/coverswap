@@ -36,7 +36,7 @@ export function Estimation({ famille, formats, format, onFormat, estimation }: {
                 type="button"
                 aria-pressed={choisi}
                 onClick={() => onFormat(f.id)}
-                className={`flex min-h-[44px] flex-col items-center gap-1 rounded-[var(--rayon-sm)] border bg-white px-2 py-3 text-center transition-colors duration-[var(--duree-courte)] ${choisi ? "border-encre ring-1 ring-encre" : "border-trait hover:border-encre"}`}
+                className={`flex min-h-[44px] flex-col items-center gap-1 rounded-[var(--rayon-sm)] border-2 bg-fond-2 px-2 py-3 text-center transition-colors duration-[var(--duree-courte)] ${choisi ? "border-encre" : "border-transparent hover:border-trait"}`}
               >
                 {famille === "CUISINE" && estForme(f.id) ? <PlanCuisine forme={f.id} className="h-16 w-16" enSvg /> : <DessinFamille famille={famille ?? "CUISINE"} className="h-16 w-16" enSvg />}
                 <span className="text-[15px] font-medium text-encre">{f.libelle}</span>
@@ -46,7 +46,7 @@ export function Estimation({ famille, formats, format, onFormat, estimation }: {
           })}
         </div>
       ) : null}
-      <p aria-live="polite" className={estimation ? "font-display text-[20px] font-semibold text-encre" : "text-[14.5px] text-encre-2"}>
+      <p aria-live="polite" className={estimation ? "titre-3 text-encre" : "text-[14.5px] text-encre-2"}>
         {estimation ? texteEstimation(estimation) : "Choisissez une taille : l'estimation s'affiche."}
       </p>
       <p className="text-[14px] text-encre-2">{PRECISION_ESTIMATION}</p>

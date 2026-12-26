@@ -4,8 +4,9 @@ import Link from "@/components/LienSite";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useFavoris } from "@/app/simulateur/_components/useFavoris";
 import { IconeCoeur, IconeLoupe } from "@/components/espace/Illustrations";
-import { Cartel } from "@/components/revue/Cartel";
-import { VignetteEchantillon } from "@/components/revue/Echantillon";
+import { Cartel } from "@/components/base/Cartel";
+import { VignetteEchantillon } from "@/components/base/Echantillon";
+import { Puce, classesPuce } from "@/components/base/Puce";
 import { Bouton } from "@/components/simulation/Bouton";
 import { BoutonFavori, CHAMP_RECHERCHE } from "@/components/simulation/ElementsCatalogue";
 import { cx, useLiensDeFeuille } from "@/components/simulation/Feuille";
@@ -25,9 +26,9 @@ import { TEINTES, trierParTeinte, type Teinte } from "@/lib/teintes";
  *  - les filtres teinte, finition (les trois qui ne sont pas « Standard ») et « Vue dans une ambiance », la recherche
  *    par nom ou référence (`recherche-finitions`, différée de 150 ms) ;
  *  - chaque matière en ÉCHANTILLON physique (`VignetteEchantillon` : la vraie vignette du CRM en `?l=320`, chargée à
- *    la demande, coin arrondi, ombre légère, la couleur de la matière dessous) avec son cartel « Nom · RÉF · famille ·
- *    finition », RANGÉE PAR TEINTE (`trierParTeinte`, hors du filtre), 30 par 30 (« Voir plus ») ;
- *  - un échantillon ouvre la matière EN GRAND (`PleinEcran` + `ZoomImage`, l'échantillon entier) : son cartel, « Vue
+ *    la demande, la couleur de la matière dessous) avec son nom, sa famille et sa référence, RANGÉE PAR TEINTE
+ *    (`trierParTeinte`, hors du filtre), 30 par 30 (« Voir plus ») ;
+ *  - un échantillon ouvre la matière EN GRAND (`PleinEcran` + `ZoomImage`, l'échantillon entier) : son nom, « Vue
  *    dans » (liens de PAGE vers `/inspirations#<id>`, pour qu'une ambiance de la suite masquée s'ouvre : `:target`),
  *    « Essayer sur ma photo » (`depuis=matieres`), les favoris et, depuis le lot D4, « Voir la fiche de … »
  *    (`/matieres/<famille>/<REF>`).
@@ -43,8 +44,7 @@ const ecouterAdresse = (rappel: () => void) => {
 const rechercheDeLAdresse = () => window.location.search;
 const rechercheServeur = () => "";
 
-const PASTILLE = "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[var(--rayon-sm)] border px-4 text-[15px] font-medium transition-colors duration-[var(--duree-courte)]";
-const CHOIX = "min-h-[44px] w-full appearance-none rounded-[var(--rayon-sm)] border bg-blanc py-2 pr-10 pl-3.5 text-[15px] text-encre transition-colors duration-[var(--duree-courte)] hover:border-encre";
+const CHOIX = (pose: boolean) => cx(classesPuce(pose), "w-full appearance-none pr-10 text-left");
 /** Les échantillons dont la vignette part tout de suite : la première rangée à 1 440 px (5), les premières au téléphone. */
 const PREMIERE_RANGEE = 5;
 /**
@@ -53,9 +53,9 @@ const PREMIERE_RANGEE = 5;
  */
 const SOUS_LES_BARRES = "scroll-mt-[140px] lg:scroll-mt-[200px]";
 
-function Chevron() {
+function Chevron({ clair }: { clair: boolean }) {
   return (
-    <svg className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-encre-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg className={cx("pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2", clair ? "text-blanc" : "text-encre-2")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="M6 9l6 6 6-6" />
     </svg>
   );
@@ -162,16 +162,16 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
     <div>
       {/* ── Les tiroirs (collés sous l'en-tête) ── */}
       {/* La barre va d'un bord à l'autre ; le groupe défilant garde une marge intérieure : l'anneau de focus des pastilles du bout n'est pas rogné. */}
-      <div className="sticky top-[60px] z-30 -mx-4 border-b border-trait bg-fond md:-mx-6">
-        <div role="group" aria-label="Familles de matières" className="flex items-center gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:px-6 lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-[60px] z-30 -mx-5 bg-fond md:-mx-6">
+        <div role="group" aria-label="Familles de matières" className="flex items-center gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] md:px-6 lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
           {choix.map((f) => {
             const actif = filtre === f.id;
             return (
-              <button key={f.id} type="button" aria-pressed={actif} onClick={() => setFiltreChoisi(f.id)} className={cx(PASTILLE, actif ? "border-encre bg-encre text-blanc" : "border-trait bg-blanc text-encre hover:border-encre")}>
+              <Puce key={f.id} choisie={actif} onClick={() => setFiltreChoisi(f.id)}>
                 {f.teintes.length ? (
                   <span aria-hidden="true" className="flex -space-x-1.5">
                     {f.teintes.map((hex, i) => (
-                      <span key={i} className={cx("h-4 w-4 rounded-full ring-2", actif ? "ring-encre" : "ring-blanc")} style={{ backgroundColor: hex }} />
+                      <span key={i} className={cx("h-4 w-4 rounded-full ring-2", actif ? "ring-encre" : "ring-pose")} style={{ backgroundColor: hex }} />
                     ))}
                   </span>
                 ) : f.id === "favoris" ? (
@@ -181,7 +181,7 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
                 ) : null}
                 <span>{f.libelle}</span>
                 <span className={cx("text-[13px]", actif ? "text-blanc/70" : "text-encre-2")}>{f.nombre}</span>
-              </button>
+              </Puce>
             );
           })}
         </div>
@@ -193,7 +193,7 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
           <label htmlFor="filtre-teinte" className="sr-only">
             Teinte
           </label>
-          <select id="filtre-teinte" value={teinte ?? ""} onChange={(e) => setTeinte((e.target.value || null) as Teinte | null)} className={cx(CHOIX, teinte ? "border-encre font-medium" : "border-trait")}>
+          <select id="filtre-teinte" value={teinte ?? ""} onChange={(e) => setTeinte((e.target.value || null) as Teinte | null)} className={CHOIX(teinte !== null)}>
             <option value="">Teinte : toutes</option>
             {TEINTES.map((t) => (
               <option key={t} value={t}>
@@ -201,13 +201,13 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
               </option>
             ))}
           </select>
-          <Chevron />
+          <Chevron clair={teinte !== null} />
         </div>
         <div className="relative sm:w-56">
           <label htmlFor="filtre-finition" className="sr-only">
             Finition
           </label>
-          <select id="filtre-finition" value={finition ?? ""} onChange={(e) => setFinition(e.target.value || null)} className={cx(CHOIX, finition ? "border-encre font-medium" : "border-trait")}>
+          <select id="filtre-finition" value={finition ?? ""} onChange={(e) => setFinition(e.target.value || null)} className={CHOIX(finition !== null)}>
             <option value="">Finition : toutes</option>
             {finitions.map((f) => (
               <option key={f.id} value={f.id}>
@@ -215,12 +215,12 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
               </option>
             ))}
           </select>
-          <Chevron />
+          <Chevron clair={finition !== null} />
         </div>
-        <button type="button" aria-pressed={enAmbiance} onClick={() => setEnAmbiance((v) => !v)} className={cx(PASTILLE, "col-span-2 justify-center sm:justify-start", enAmbiance ? "border-encre bg-encre text-blanc" : "border-trait bg-blanc text-encre hover:border-encre")}>
+        <Puce choisie={enAmbiance} onClick={() => setEnAmbiance((v) => !v)} className="col-span-2 sm:justify-start">
           <span>Vue dans une ambiance</span>
           <span className={cx("text-[13px]", enAmbiance ? "text-blanc/70" : "text-encre-2")}>{vues.length}</span>
-        </button>
+        </Puce>
         {affine ? (
           <button type="button" onClick={toutRemettre} className="col-span-2 min-h-[44px] px-1 text-left text-[14.5px] text-encre-2 underline underline-offset-4 hover:text-encre">
             Effacer les filtres
@@ -274,7 +274,7 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
                   className={cx("group block w-full rounded-[var(--rayon-sm)] text-left", SOUS_LES_BARRES)}
                 >
                   {/* Lot F6 : le nom du bouton est son texte (le cartel, puis « voir en grand » pour les lecteurs d'écran), plus un aria-label qui le doublait (WCAG 2.5.3). */}
-                  <VignetteEchantillon matiere={m} priorite={rang < PREMIERE_RANGEE} className="transition-transform duration-[var(--duree-courte)] motion-safe:group-hover:-translate-y-0.5" />
+                  <VignetteEchantillon matiere={m} priorite={rang < PREMIERE_RANGEE} />
                   <Cartel matiere={m} balise="span" className="mt-3" />
                   <span className="sr-only"> : voir en grand</span>
                 </button>
@@ -292,7 +292,7 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
 
       {reste > 0 ? (
         <div className="mt-12 flex justify-center">
-          <Bouton variante="secondaire" onClick={() => setLimite((l) => l + MATIERES_PAR_PAGE)}>
+          <Bouton variante="clair" onClick={() => setLimite((l) => l + MATIERES_PAR_PAGE)}>
             Voir plus ({reste})
           </Bouton>
         </div>
@@ -335,7 +335,7 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
                 <Lien href={lienEssayer(agrandie.id, "matieres")} onClick={aller(lienEssayer(agrandie.id, "matieres"))} plein>
                   Essayer sur ma photo
                 </Lien>
-                <Bouton variante="secondaire" plein aria-pressed={favoris.includes(agrandie.id)} onClick={() => basculerFavori(agrandie.id)}>
+                <Bouton variante="clair" plein aria-pressed={favoris.includes(agrandie.id)} onClick={() => basculerFavori(agrandie.id)}>
                   <span>
                     <IconeCoeur plein={favoris.includes(agrandie.id)} />
                   </span>

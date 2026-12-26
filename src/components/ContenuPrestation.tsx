@@ -3,13 +3,13 @@ import Breadcrumb, { type BreadcrumbItem } from "@/components/Breadcrumb";
 import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhraseTarif, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { ContenuPrix } from "@/components/BlocPrix";
 import { CarteRealisation } from "@/components/CarteRealisation";
+import { MatieresPosees } from "@/components/ambiances/MatieresPosees";
+import { classesPuce } from "@/components/base/Puce";
 import { CarteAmbiance, regrouperMatieres, resoudreCas, type CasAmbiance } from "@/components/ambiances/CarteAmbiance";
 import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
 import { choisirOuverture, imageObjetOuverture, type ChoixOuverture } from "@/components/accueil/etudes";
 import { DonneesStructurees, FAQSchema, HowToSchema, ServiceSchema, refImage } from "@/components/JsonLd";
-import { BandeMatiere } from "@/components/revue/BandeMatiere";
-import { Cartel } from "@/components/revue/Cartel";
-import { Echantillon } from "@/components/revue/Echantillon";
+import { Echantillon } from "@/components/base/Echantillon";
 import { AvantApres } from "@/components/simulation/AvantApres";
 import { Etiquette } from "@/components/simulation/Etiquette";
 import { Lien } from "@/components/simulation/Lien";
@@ -27,25 +27,23 @@ import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
 import { DELAI_REPONSE, GARANTIE_ANS, NB_REFERENCES } from "@/lib/offre";
 import type { Publication } from "@/lib/publications";
 import type { IdFamilleTarifs, TarifsSite } from "@/lib/tarifs-site";
-import { styleTeinte, teintePrestation } from "@/lib/teintes-prestations";
 
 /**
- * Une page par pièce (`/prestations/[slug]`) : mission 16 (partie 5), refaite au site 3.0 (lot C1 ; énoncé, § C.2),
- * à la teinte de la prestation (`teintes-prestations` : filets, cartels, bande de matière) :
+ * Une page par pièce (`/prestations/[slug]`) : mission 16 (partie 5), refaite au site 3.0 (lot C1 ; énoncé, § C.2) :
  *  1. Ouverture : l'avant / après de la pièce — sa première réalisation publiée qui a ses deux photos (« Réalisation,
  *     <ville> »), sinon sa paire d'ambiance (`data/cas-prestations`, « Ambiance · avant / après ») —, le curseur, la
- *     légende et les cartels des matières posées ; le titre court, l'accroche, UNE action principale (le simulateur de
- *     la pièce, `depuis=prestation-<slug>`) et « Demander un devis » en secondaire. L'« avant » est le LCP (préchargé
+ *     légende et les matières posées ; le titre court, l'accroche, UNE action principale (le simulateur de
+ *     la pièce, `depuis=prestation-<slug>`) et « Demander un devis » en clair. L'« avant » est le LCP (préchargé
  *     par la page) : c'est le seul couple prioritaire.
  *  2. Ce que ça donne : les autres réalisations publiées de la pièce d'abord, puis les cas d'ambiance (`CarteAmbiance`,
- *     étiquetés), chacun avec « Essayer cette composition chez moi » ; puis la bande de matière de la teinte.
+ *     étiquetés), chacun avec « Essayer cette composition chez moi ».
  *  3. Les matières vedettes, en vrais échantillons, vers leur fiche.
  *  4. La présentation (l'ancien titre de la page quand il est plus long que le titre court, et ses paragraphes), les
  *     surfaces et les atouts ; 5. le déroulement ; 6. les prix (le texte de la page, puis les tarifs du CRM de la
  *     famille tels quels, `ContenuPrix`) ; 7. les villes ; 8. la FAQ ; 9. les autres prestations ; 10. le dernier
  *     appel, en encre (le même principal, « Être rappelé » et le devis en `sur-encre`).
  * Textes et balisage (`Service`, `FAQPage`, `HowTo`, fil d'Ariane) : ceux de `data/prestations.ts`, rien de réécrit.
- * Sans simulateur (vitrages, page inchangée) : ni image, ni cas, ni vedettes, ni teinte ; « Demander un devis » est le
+ * Sans simulateur (vitrages, page inchangée) : ni image, ni cas, ni vedettes ; « Demander un devis » est le
  * bouton principal, et l'offre du `Service` le suit.
  *  - `lienDevis` : où mène « Demander un devis » (`/contact`) ;
  *  - `devisPrincipal` : le devis est le bouton principal même avec un simulateur.
@@ -65,8 +63,8 @@ export type ProprietesContenuPrestation = {
 };
 
 /** L'attribut `sizes` de l'image de l'ouverture : 7/12 de 1 152 px dès 1 024 px, toute la largeur avant. */
-export const TAILLES_OUVERTURE_PRESTATION = "(min-width: 1152px) 644px, (min-width: 1024px) 56vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)";
-const TAILLES_CAS = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, calc(100vw - 32px)";
+export const TAILLES_OUVERTURE_PRESTATION = "(min-width: 1152px) 644px, (min-width: 1024px) 56vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
+const TAILLES_CAS = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, calc(100vw - 40px)";
 const TAILLES_REALISATION = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
 
 /** Les réalisations publiées montrées sous l'ouverture, au plus (hors celle de l'ouverture). */
@@ -117,9 +115,6 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
   const lienSimulation = p.simulateur ? lienSimuler({ projet: p.simulateur, depuis }) : null;
   const devisEnPremier = devisPrincipal || !lienSimulation;
   const libelleSimuler = p.libelleSimuler ?? "Simuler sur ma photo";
-  const teinte = p.simulateur ? teintePrestation(p.slug) : null;
-  const hexTeinte = teinte?.teinte.hex;
-  const matiereTeinte = teinte ? matiereCartel(teinte.teinte.ref) : null;
   const famille = FAMILLE_TARIFS[p.crmTypeProjet];
   const { ouverture, reelles, cas, vedettes } = vueDeLaPrestation(p, realisations);
   const donnees = p.simulateur ? casDeLaPrestation(p.slug) : null;
@@ -132,7 +127,7 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
         <>
           <Lien href={lienDevis}>Demander un devis</Lien>
           {lienSimulation ? (
-            <Lien href={lienSimulation} variante={surEncre ? "sur-encre" : "secondaire"}>
+            <Lien href={lienSimulation} variante={surEncre ? "sur-encre" : "clair"}>
               {libelleSimuler}
             </Lien>
           ) : null}
@@ -141,7 +136,7 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
         <>
           <Lien href={lienSimulation!}>{libelleSimuler}</Lien>
           {surEncre ? <FormulaireRappel depuis={depuis} variante="sur-encre" /> : null}
-          <Lien href={lienDevis} variante={surEncre ? "sur-encre" : "secondaire"}>
+          <Lien href={lienDevis} variante={surEncre ? "sur-encre" : "clair"}>
             Demander un devis
           </Lien>
         </>
@@ -150,24 +145,20 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
   );
 
   return (
-    <div style={styleTeinte(teinte)}>
+    <div>
       <ServiceSchema name={p.nom} description={p.descriptionSeo} url={url} typeProjet={p.court} urlOffre={`${ENTREPRISE.site}${devisEnPremier || !p.simulateur ? lienDevis : `/simulateur?projet=${p.simulateur}`}`} image={refImage(imageOuverture)} />
       <FAQSchema faqs={p.faq} />
       <HowToSchema name={`${p.nom} : comment ça se passe`} description={p.accroche} etapes={p.deroulement} />
       <DonneesStructurees data={imageOuverture} />
 
       {/* ── 1. Ouverture : l'avant / après de la pièce (téléphone : l'image d'abord), le titre, l'action ── */}
-      <section aria-labelledby="titre-prestation" className="px-4 pt-4 pb-[var(--espace-5)] md:px-6 md:pt-8">
+      <section aria-labelledby="titre-prestation" className="px-5 pt-4 pb-[var(--espace-5)] md:px-6 md:pt-8">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={fil} />
           <div className="flex flex-col gap-5 md:gap-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-12 lg:gap-y-6">
             {/* Téléphone : l'accroche passe sous les boutons, pour que le principal tienne au premier écran (390 × 660). */}
             <div className="flex flex-col lg:col-start-1 lg:row-span-2 lg:row-start-1">
-              <p className="surtitre flex items-center gap-3">
-                {teinte ? <span aria-hidden="true" className="inline-block h-[3px] w-10 bg-[color:var(--teinte)]" /> : null}
-                {p.nom}
-              </p>
-              <h1 id="titre-prestation" className="titre-1 mt-2 max-w-3xl text-balance text-encre">
+              <h1 id="titre-prestation" className="titre-1 max-w-3xl text-balance text-encre">
                 {p.titreCourt}
               </h1>
               <p className="texte mt-5 max-w-2xl text-encre-2 max-sm:order-1 sm:mt-4">{p.accroche}</p>
@@ -192,28 +183,17 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
                 <figcaption className="mt-2 text-[14px] leading-snug text-encre-2 md:mt-3 md:text-[15px]">{ouverture.legende}</figcaption>
               </figure>
             ) : null}
-            {ouverture?.matieres?.length ? (
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-3 lg:col-start-2 lg:row-start-2" aria-label="Matières posées">
-                {regrouperMatieres(ouverture.matieres).map((m) => (
-                  <li key={m.matiere.id}>
-                    <p className="text-[13px] text-encre-2">{m.surfaces}</p>
-                    <Link href={lienMatiere(m.matiere.id)} className="mt-1 block underline-offset-4 hover:underline">
-                      <Cartel matiere={m.matiere} teinte={hexTeinte} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {ouverture?.matieres?.length ? <MatieresPosees matieres={regrouperMatieres(ouverture.matieres)} nom="Matières posées" className="lg:col-start-2 lg:row-start-2" /> : null}
           </div>
         </div>
       </section>
 
       {/* ── 2. Ce que ça donne : les réalisations de la pièce d'abord, puis les cas d'ambiance ── */}
       {reelles.length > 0 || cas.length > 0 ? (
-        <Section id="cas" large differee ton="papier-2" titre={donnees?.titreCas} intro={cas.some((c) => c.preparees.avant) ? "Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue." : undefined}>
+        <Section id="cas" large differee titre={donnees?.titreCas} intro={cas.some((c) => c.preparees.avant) ? "Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue." : undefined}>
           {reelles.length > 0 ? (
             <>
-              <h3 className="surtitre">Nos chantiers</h3>
+              <h3 className="titre-3 text-encre">Nos chantiers</h3>
               <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {reelles.map((e) => (
                   <CarteRealisation key={e.id} etude={e} avecTexte tailles={TAILLES_REALISATION} />
@@ -225,12 +205,12 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
             <div className={reelles.length > 0 ? "mt-14" : undefined}>
               <p className="flex flex-wrap items-center gap-3">
                 <Etiquette>Ambiance</Etiquette>
-                <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers : les teintes sont celles du catalogue.</span>
+                <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
               </p>
               <ul className="mt-8 flex flex-col gap-12 md:block md:columns-2 md:gap-x-6 lg:columns-3">
                 {cas.map((c) => (
-                  <li key={c.ambiance.id} className="filet flex flex-col pt-4 md:mb-12 md:break-inside-avoid">
-                    <CarteAmbiance cas={c} tailles={TAILLES_CAS} teinte={hexTeinte} cartelsColonnes="grid-cols-2 md:grid-cols-1" ici={lienPrestation(p.slug)} />
+                  <li key={c.ambiance.id} className="flex flex-col md:mb-12 md:break-inside-avoid">
+                    <CarteAmbiance cas={c} tailles={TAILLES_CAS} cartelsColonnes="" ici={lienPrestation(p.slug)} />
                   </li>
                 ))}
               </ul>
@@ -238,20 +218,19 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
           ) : null}
         </Section>
       ) : null}
-      {matiereTeinte && cas.length > 0 ? <BandeMatiere matiere={matiereTeinte} /> : null}
 
       {/* ── 3. Les matières vedettes, en vrais échantillons ── */}
       {vedettes.length > 0 ? (
         <Section id="matieres" large differee titre={`Des matières pour ${donnees?.pourVotre ?? "votre pièce"}`} intro={`Huit références parmi les ${NB_REFERENCES} du catalogue, à voir en vrai : on apporte les échantillons chez vous.`}>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-8">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-6">
             {vedettes.map((m) => (
               <li key={m.id}>
-                <Echantillon matiere={m} href={lienMatiere(m.id)} teinte={hexTeinte} />
+                <Echantillon matiere={m} href={lienMatiere(m.id)} />
               </li>
             ))}
           </ul>
           <div className="mt-10">
-            <Lien href="/matieres" variante="secondaire">
+            <Lien href="/matieres" variante="clair">
               Voir les {NB_REFERENCES} matières
             </Lien>
           </div>
@@ -259,7 +238,7 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
       ) : null}
 
       {/* ── 4. Présentation (l'ancien titre de la page, s'il diffère du titre court), surfaces et atouts ── */}
-      <Section large ton="papier-2" titre={p.h1 !== p.titreCourt ? p.h1 : undefined}>
+      <Section large titre={p.h1 !== p.titreCourt ? p.h1 : undefined}>
         <div className="texte max-w-3xl space-y-5 text-encre-2">
           {p.intro.map((para) => (
             <p key={para}>{para}</p>
@@ -276,25 +255,22 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
       </Section>
 
       {/* ── 6. Prix : le texte de la page, puis les tarifs du CRM de la famille, tels quels ── */}
-      <Section id="prix" large differee ton="papier-2" titre="Combien ça coûte">
+      <Section id="prix" large differee titre="Combien ça coûte">
         <p className="texte max-w-2xl text-encre-2">{p.prix.texte}</p>
         {famille ? (
           <ContenuPrix tarifs={tarifs} familles={[famille]} sansIntro className="mt-8 max-w-xl" />
         ) : (
-          <p className="mt-6">
-            <span className="surtitre block">Prix</span>
-            <span className="mt-1 block font-display text-[26px] font-semibold text-encre">{p.prix.fourchette}</span>
-          </p>
+          <p className="titre-3 mt-6 text-encre">{p.prix.fourchette}</p>
         )}
         <PhraseTarif className="mt-6 max-w-2xl" />
         <div className="mt-8 flex flex-wrap gap-3">
           {lienSimulation ? (
-            <Lien href={lienSimulation} variante="secondaire">
+            <Lien href={lienSimulation} variante="clair">
               Estimer sur ma photo
             </Lien>
           ) : null}
           {lienSimulation && !p.guide ? null : (
-            <Lien href={lienDevis} variante="secondaire">
+            <Lien href={lienDevis} variante="clair">
               {lienSimulation ? "Demander mon devis" : `Devis gratuit ${DELAI_REPONSE}`}
             </Lien>
           )}
@@ -312,23 +288,19 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
       <VillesIntervention />
 
       {/* ── 8. FAQ ── */}
-      <Section differee ton="papier-2" titre="Questions fréquentes">
+      <Section differee titre="Questions fréquentes">
         <QuestionsPrestation faq={p.faq} />
       </Section>
 
-      {/* ── 9. Les autres prestations, chacune à sa teinte ── */}
+      {/* ── 9. Les autres prestations ── */}
       <Section large differee>
-        <h2 className="mb-4 text-[17px] font-semibold text-encre">Nos autres prestations</h2>
-        <div className="flex flex-wrap gap-3">
-          {autres.map((a) => {
-            const t = teintePrestation(a.slug);
-            return (
-              <Link key={a.slug} href={lienPrestation(a.slug)} style={styleTeinte(t)} className="inline-flex min-h-[44px] items-center gap-3 rounded-full border border-trait bg-blanc px-5 text-[15px] text-encre transition-colors duration-[var(--duree-courte)] hover:border-encre">
-                {t ? <span aria-hidden="true" className="inline-block h-[3px] w-5 bg-[color:var(--teinte)]" /> : null}
-                {a.nom}
-              </Link>
-            );
-          })}
+        <h2 className="titre-3 mb-4 text-encre">Nos autres prestations</h2>
+        <div className="flex flex-wrap gap-2">
+          {autres.map((a) => (
+            <Link key={a.slug} href={lienPrestation(a.slug)} className={classesPuce()}>
+              {a.nom}
+            </Link>
+          ))}
         </div>
       </Section>
 

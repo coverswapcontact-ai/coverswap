@@ -82,13 +82,13 @@ export function EcranGeneration({ piece, photo, selections, analyse, sondage, tr
       ) : photo ? (
         <>
           {echec ? (
-            <Bouton variante="secondaire" onClick={onRevenir}>
+            <Bouton variante="clair" onClick={onRevenir}>
               Revenir à mes matières
             </Bouton>
           ) : null}
           <form onSubmit={onEnvoyer} className="space-y-4 border-t border-trait pt-5">
             <div>
-              <h3 className="font-display text-[18px] font-semibold text-encre">{exemple ? "Recevoir une simulation faite à la main" : "Recevoir ma simulation et un devis par e-mail"}</h3>
+              <h3 className="titre-3 text-encre">{exemple ? "Recevoir une simulation faite à la main" : "Recevoir ma simulation et un devis par e-mail"}</h3>
               <p className="text-[14.5px] leading-relaxed text-encre-2">
                 {exemple
                   ? `Nous la faisons pour vous sur une photo de votre pièce, avec ces matières : laissez vos coordonnées, nous vous la demandons. Devis gratuit ${DELAI_REPONSE}, sans engagement.`
@@ -103,7 +103,7 @@ export function EcranGeneration({ piece, photo, selections, analyse, sondage, tr
           <Turnstile action="simulateur-secours" theme="light" onToken={onJeton} />
         </>
       ) : (
-        <Bouton variante="secondaire" onClick={onNouvelle}>
+        <Bouton variante="clair" onClick={onNouvelle}>
           Nouvelle simulation
         </Bouton>
       )}
@@ -115,7 +115,7 @@ export function EcranGeneration({ piece, photo, selections, analyse, sondage, tr
 export function EcranSansPhoto({ onPhoto }: { onPhoto: () => void }) {
   return (
     <section aria-labelledby="etape-sans-photo" className="space-y-4">
-      <h2 id="etape-sans-photo" className="font-display text-[26px] leading-tight font-semibold">
+      <h2 id="etape-sans-photo" className="titre-2">
         Commencez par une photo
       </h2>
       <p className="text-[15px] text-encre-2">Aucune photo n&apos;est en mémoire sur cet appareil : choisissez-en une pour lancer une simulation.</p>

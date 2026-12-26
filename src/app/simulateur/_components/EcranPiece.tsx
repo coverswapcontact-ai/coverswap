@@ -39,9 +39,9 @@ export function EcranPiece({ zones, projet, onChoisir, photos, demo }: { zones: 
     <section aria-labelledby="etape-piece" className={demo ? "lg:grid lg:grid-cols-[minmax(0,1fr)_200px] lg:items-start lg:gap-8" : undefined}>
       <div className="space-y-5">
         <div>
-          {/* Lot F6 : deux lignes réservées sous 640 px (2 × 1,25 em) : en Playfair le titre passe sur deux lignes à 412 px, en
+          {/* Lot F6 : deux lignes réservées sous 640 px (2 × 1,25 em) : le titre passe sur deux lignes à 412 px, en
               police de repli sur une ; la grille des pièces sautait de 32 px à l'arrivée de la police (CLS 0,027 mesuré). */}
-          <h2 id="etape-piece" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance max-sm:min-h-[2.5em]">
+          <h2 id="etape-piece" className="titre-2 text-balance max-sm:min-h-[2.5em]">
             Quelle pièce transformons-nous ?
           </h2>
           <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">Choisissez, puis prenez une photo : le rendu se fait sur votre propre photo, gratuitement.</p>
@@ -57,16 +57,16 @@ export function EcranPiece({ zones, projet, onChoisir, photos, demo }: { zones: 
             <h3 id="etape-element" className="text-[17px] font-semibold text-encre">
               Un élément précis ?
             </h3>
-            <ul aria-labelledby="etape-element" className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-7 sm:gap-2">
+            <ul aria-labelledby="etape-element" className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-7 lg:grid-cols-4">
               {elements.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
                     onClick={() => onChoisir(e.piece, e.id)}
-                    className="flex h-full min-h-[44px] w-full flex-col items-center gap-1.5 rounded-[var(--rayon-md)] border border-trait bg-white pt-2 pb-2.5 text-center transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] hover:border-encre-2"
+                    className="flex h-full min-h-[44px] w-full flex-col items-center gap-1.5 sur-surface rounded-[var(--rayon-md)] bg-fond-2 pt-2 pb-2.5 text-center transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] hover:bg-trait"
                   >
                     <Picto nom={PICTOS_ELEMENTS[e.id]} className="h-16 w-16" />
-                    <span className="text-[12px] leading-tight font-medium hyphens-auto [overflow-wrap:anywhere] text-encre sm:text-[13.5px]">{e.libelle}</span>
+                    <span className="px-1 text-[13.5px] leading-tight font-medium text-encre">{e.libelle}</span>
                   </button>
                 </li>
               ))}

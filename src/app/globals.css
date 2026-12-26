@@ -1,34 +1,34 @@
 @import 'tailwindcss';
 
 @theme {
-  /* ── Les jetons du site 3.0, direction « La Revue » : la SEULE source (docs/DESIGN.md).
+  /* ── Les jetons du site 4.0 : la SEULE source (docs/DESIGN.md, « Site 4.0, composants »).
      Les composants passent par les classes ou var(--color-*) ; les scripts d'images lisent ce bloc
      (scripts/jetons.mjs › lireJetons). Jamais une valeur hexadécimale dans un composant. ── */
-  --font-sans: var(--font-franklin), system-ui, sans-serif;
-  --font-display: var(--font-playfair), Georgia, serif;
-  /* L'italique de Playfair (le nom des matières dans les cartels, seul usage) : une famille à part, chargée à la demande. */
-  --font-display-italique: var(--font-playfair-italique), Georgia, serif;
+  --font-sans: var(--font-site), system-ui, sans-serif;
   /* La mention « Google Maps » des avis (mission 16, partie 3) : Roboto, sinon la sans-serif du système (règle de Google). */
   --font-google: Roboto, sans-serif;
 
-  --color-fond: #F4EDE2; /* le papier */
-  --color-fond-2: #EBE2D4; /* le papier foncé : cadres des photos, bandeaux ; jamais de grain */
-  --color-encre: #1B1613; /* 15,4:1 sur le papier */
-  --color-encre-2: #6E5F52; /* le gris chaud : 5,28:1 sur le papier, 4,78:1 sur fond-2 ; jamais sur l'encre (2,92) */
-  --color-trait: #D9CDBD; /* filets et bordures, jamais du texte */
-  --color-accent: #B3261E; /* le rouge CoverSwap : les actions seulement (5,62:1 sur le papier, 6,54:1 sous du blanc) */
+  --color-fond: #FFFFFF; /* la page */
+  --color-fond-2: #F1F1EE; /* la surface : cartes, champs, puces, cadres des photos */
+  --color-encre: #141414; /* 18,42:1 sur le blanc, 16,28:1 sur la surface ; les actions fortes, les états choisis */
+  --color-encre-2: #55554F; /* le texte secondaire : 7,5:1 sur le blanc, 6,63:1 sur la surface ; jamais sur l'encre (2,46) */
+  --color-trait: #E6E6E1; /* séparations et survols, jamais du texte */
+  --color-accent: #B3261E; /* le rouge CoverSwap : l'action principale de l'écran, seulement (6,54:1 sous du blanc) */
   --color-accent-survol: #8F1E18; /* le rouge au survol / à l'appui (8,87:1 sous du blanc) */
-  --color-alerte-fond: #F3E1CC; /* erreurs et avertissements : brun, pas rouge */
-  --color-alerte-texte: #7A3A14; /* 6,74:1 sur alerte-fond, 7,39:1 sur le papier */
-  --color-succes: #2E6741; /* 5,41:1 sur succes-fond, 5,76:1 sur le papier */
-  --color-succes-fond: #E1EAD8;
-  --color-encre-survol: #3B322B; /* l'encre au survol / à l'appui des boutons encre */
-  --color-sur-encre-2: #A99C8E; /* le texte secondaire posé sur l'encre (6,69:1) */
-  --color-sombre: #120E0C; /* fond des feuilles sombres et du plein écran */
-  --color-blanc: #FFFFFF; /* le texte posé sur le rouge, l'encre ou le sombre ; les cartes */
-  --color-google: #5e5e5e; /* la mention « Google Maps » des avis : un des gris imposés par Google (5,6:1 sur le papier) */
-  --rayon-sm: 6px;
-  --rayon-md: 10px;
+  --color-alerte-fond: #FBF0E2; /* erreurs et avertissements : brun, pas rouge */
+  --color-alerte-texte: #7A3A14; /* 7,64:1 sur alerte-fond, 8,6:1 sur le blanc */
+  --color-succes: #2E6741; /* 5,73:1 sur succes-fond, 6,7:1 sur le blanc */
+  --color-succes-fond: #E6F0E4;
+  --color-encre-survol: #333330; /* l'encre au survol / à l'appui des boutons noirs */
+  --color-sur-encre-2: #BDBDB6; /* le texte secondaire posé sur l'encre (9,75:1) */
+  --color-sombre: #0C0C0C; /* le fond du plein écran */
+  --color-blanc: #FFFFFF; /* le texte posé sur le rouge, l'encre ou le sombre */
+  --color-google: #5e5e5e; /* la mention « Google Maps » des avis : un des gris imposés par Google (6,48:1 sur le blanc) */
+  /* Le fond de ce qui se touche (bouton clair, puce, champ) : la surface sur le blanc, le blanc sur une surface (`.sur-surface`). */
+  --color-pose: var(--color-fond-2);
+  --rayon-sm: 14px;
+  --rayon-md: 16px;
+  --rayon-lg: 26px; /* les feuilles */
   --duree-courte: 150ms;
   --duree-moyenne: 250ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -36,7 +36,7 @@
   --espace-2: 0.75rem;
   --espace-3: 1rem;
   --espace-4: 1.5rem;
-  --espace-5: 4rem; /* l'espace vertical d'une section : 64 px sur mobile, 96 px à partir de 768 px (plus bas) */
+  --espace-5: 2rem; /* l'espace vertical d'une section, en haut et en bas : 32 px sur mobile, 64 px à partir de 768 px (plus bas) */
 }
 
 /* Tailwind 4 borde en `currentcolor` par défaut : ici, le trait du thème. */
@@ -45,28 +45,24 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TYPOGRAPHIE — Playfair Display (titres) et Libre Franklin (texte), next/font dans layout.tsx.
-   --titre-0 : le grand titre posé sur une photo d'ouverture ; --titre-1 : l'ouverture (h1) ;
-   --titre-2 : les h2 de section ; --texte : le corps ; --texte-2 : le secondaire ; --surtitre : les capitales.
+   TYPOGRAPHIE — une seule famille (next/font, layout.tsx).
+   --titre-1 : le titre de la page ; --titre-2 : une section ou une feuille ; --titre-3 : un bloc ;
+   --texte : le corps ; --texte-2 : le secondaire.
 ═══════════════════════════════════════════════════════════ */
 @layer base {
   :root {
-    --titre-0: 44px;
     --titre-1: 34px;
-    --titre-2: 26px;
+    --titre-2: 25px;
+    --titre-3: 19px;
     --texte: 17px;
-    --texte-2: 15px;
-    --surtitre: 13px;
-    /* Le grain du papier : bruit fractal (0,7 ; 3 octaves) en gris, opacité 0,16, en tuile de 160 px, multiplié
-       au papier. Posé sur `body` et `.papier` SEULEMENT : jamais sur fond-2 (cadres des photos), l'encre, une photo. */
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.16'/%3E%3C/svg%3E");
+    --texte-2: 16px;
   }
   @media (min-width: 48rem) {
     :root {
-      --titre-0: 96px;
-      --titre-1: 48px;
-      --titre-2: 32px;
-      --espace-5: 6rem;
+      --titre-1: 56px;
+      --titre-2: 36px;
+      --titre-3: 21px;
+      --espace-5: 4rem;
     }
   }
 
@@ -80,11 +76,14 @@
   }
 
   body {
-    background: var(--color-fond) var(--grain) 0 0 / 160px 160px;
-    background-blend-mode: multiply;
+    background: var(--color-fond);
     color: var(--color-encre);
     font-family: var(--font-sans);
+    word-spacing: 0.04em; /* Radio Canada Big serre ses espaces : sans cela « une journée » se lit d'un bloc */
+    text-wrap: pretty; /* pas de « ? » ni de mot seul sur la dernière ligne */
   }
+
+  button, input, select, textarea { word-spacing: inherit; }
 
   ::selection {
     background: var(--color-encre);
@@ -93,66 +92,41 @@
 }
 
 @layer components {
-  /* Un bloc papier posé sur autre chose que le corps de page : le même papier, le même grain. */
-  .papier {
-    background: var(--color-fond) var(--grain) 0 0 / 160px 160px;
-    background-blend-mode: multiply;
-  }
-  .titre-0 {
-    font-family: var(--font-display);
-    font-size: var(--titre-0);
-    line-height: 0.95;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
   .titre-1 {
-    font-family: var(--font-display);
     font-size: var(--titre-1);
-    line-height: 1.08;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    word-spacing: 0.06em;
     text-wrap: balance;
   }
   .titre-2 {
-    font-family: var(--font-display);
     font-size: var(--titre-2);
-    line-height: 1.15;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    word-spacing: 0.06em;
     text-wrap: balance;
   }
-  .texte { font-size: var(--texte); line-height: 1.6; }
+  .titre-3 {
+    font-size: var(--titre-3);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+  .texte { font-size: var(--texte); line-height: 1.5; }
   .texte-2 {
     font-size: var(--texte-2);
-    line-height: 1.6;
+    line-height: 1.5;
     color: var(--color-encre-2);
   }
-  .surtitre {
-    font-size: var(--surtitre);
-    font-weight: 500;
+  /* Le libellé d'un petit groupe (« Finition », « Un élément précis ») : du texte normal, en gras. Jamais au-dessus d'un titre. */
+  .intertitre {
+    font-size: 15px;
     line-height: 1.4;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-encre-2);
-  }
-  /* Le grand numéro des étapes : encre ou teinte de la prestation, jamais le rouge. */
-  .grand-numero {
-    font-family: var(--font-display);
-    font-size: 64px;
-    line-height: 0.85;
-    font-weight: 900;
-    font-variant-numeric: lining-nums;
-  }
-  /* Le filet fin : la teinte de la prestation (--teinte) si la page en a une, l'encre sinon. */
-  .filet { border: 0; border-top: 1px solid var(--teinte, var(--color-encre)); }
-  /* Le cartel d'une matière (« Couleur · RM20 ») : petites capitales espacées, comme en boutique. */
-  .cartel {
-    font-size: 12px;
     font-weight: 600;
-    line-height: 1.4;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
   }
 }
 
@@ -164,7 +138,7 @@
   contain-intrinsic-size: auto 640px;
 }
 
-/* FOCUS — l'encre partout ; le papier sur un bloc encre (`.ton-encre`), où l'encre serait invisible.
+/* FOCUS — l'encre partout ; le blanc sur un bloc encre (`.ton-encre`), où l'encre serait invisible.
    L'attribut data-theme="simulation" (simulateur, feuilles, espace) reste accepté : il ne change plus rien. */
 @layer utilities {
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
@@ -173,19 +147,31 @@
     outline-offset: 2px;
   }
   .ton-encre :focus-visible { outline-color: var(--color-fond); }
-  /* Sur l'encre, le gris chaud tomberait à 2,92:1 : le secondaire passe en sur-encre-2 (6,69), les liens nus au papier. */
-  .ton-encre .surtitre, .ton-encre .texte-2 { color: var(--color-sur-encre-2); }
+  /* Sur l'encre, le texte secondaire tomberait à 2,46:1 : il passe en sur-encre-2 (9,75), les liens nus au blanc. */
+  .ton-encre .texte-2 { color: var(--color-sur-encre-2); }
   :where(.ton-encre) a:not([class]) { color: var(--color-fond); }
+  /* Sur une surface (`Carte`), un bouton clair, une puce ou un champ passent au blanc : gris sur gris, ils disparaîtraient. */
+  .sur-surface { --color-pose: var(--color-fond); }
 }
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-fond-2); }
-::-webkit-scrollbar-thumb { background: var(--color-trait); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--color-sur-encre-2); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-encre-2); }
 
 /* Aucune animation quand la personne préfère moins de mouvement. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* La feuille qui monte du bas (`simulation/Feuille`) ; une boîte au centre dès 768 px. Sans `forwards` : l'animation finie, la feuille suit le doigt. */
+@keyframes monter-feuille { from { transform: translateY(100%); } }
+@keyframes poser-feuille { from { transform: translateY(16px); opacity: 0; } }
+@keyframes voiler-page { from { opacity: 0; } }
+.feuille { animation: monter-feuille 280ms var(--ease); }
+.voile-feuille { animation: voiler-page 200ms var(--ease); }
+@media (min-width: 48rem) {
+  .feuille { animation: poser-feuille 200ms var(--ease); }
 }
 
 /* Simulateur, écran d'attente (mission 15) : la lueur lente qui parcourt la photo ; coupée par prefers-reduced-motion. */

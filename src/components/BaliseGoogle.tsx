@@ -71,13 +71,13 @@ export default function BaliseGoogle() {
     if (valeur === "oui") charger(ID);
   };
   return (
-    <div role="dialog" aria-label="Mesure d'audience" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-[var(--rayon-md)] border border-trait bg-white p-4 text-[14px] text-encre shadow-lg">
+    <div role="dialog" aria-label="Mesure d'audience" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-4 text-[14px] text-encre shadow-lg">
       <p>Nous aimerions mesurer la fréquentation du site et l&apos;efficacité de nos annonces avec Google. Rien n&apos;est mesuré sans votre accord.</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={() => decider("non")} className="min-h-[44px] flex-1 rounded-[var(--rayon-sm)] border border-trait px-4 font-medium">
+        <button type="button" onClick={() => decider("non")} className="min-h-[44px] flex-1 rounded-full bg-pose px-4 font-semibold">
           Refuser
         </button>
-        <button type="button" onClick={() => decider("oui")} className="min-h-[44px] flex-1 rounded-[var(--rayon-sm)] border border-trait px-4 font-medium">
+        <button type="button" onClick={() => decider("oui")} className="min-h-[44px] flex-1 rounded-full bg-pose px-4 font-semibold">
           Accepter
         </button>
       </div>

@@ -6,7 +6,7 @@ import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { Video } from "@/components/revue/Video";
+import { Video } from "@/components/base/Video";
 import { BoutonVideo } from "@/components/simulation/BoutonVideo";
 import { CadreVideo } from "@/components/simulation/CadreVideo";
 import { VideoBoucle } from "@/components/simulation/VideoBoucle";
@@ -141,7 +141,7 @@ describe("le composant Video (serveur) et ses parts clientes", () => {
   test("mode lien : un lien de texte seul, sans affiche, avec le VideoObject", () => {
     const html = rendre(createElement(Video, { id: "presentoir", mode: "lien" }));
     assert.ok(!html.includes("<picture>"));
-    assert.match(html, /<button type="button" aria-label="Voir le présentoir en 20 s : Le présentoir des matières, en 20 secondes"[^>]*class="inline-flex min-h-\[44px\] items-center gap-2 text-\[16px\] font-medium text-encre underline underline-offset-4[^"]*">/);
+    assert.match(html, /<button type="button" aria-label="Voir le présentoir en 20 s : Le présentoir des matières, en 20 secondes"[^>]*class="inline-flex min-h-\[44px\] items-center gap-2 text-\[16px\] font-semibold text-encre underline underline-offset-4[^"]*">/);
     assert.match(html, /<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"VideoObject"/);
   });
 
@@ -161,11 +161,11 @@ describe("le composant Video (serveur) et ses parts clientes", () => {
     assert.match(html, />Démonstration<\/span>/);
   });
 
-  test("BoutonVideo et CadreVideo : des dessins à l'encre sur le papier, 44 px, le plein écran chargé au geste", () => {
+  test("BoutonVideo et CadreVideo : 44 px au moins, jamais rouges, le plein écran chargé au geste", () => {
     const film = { video: VIDEOS.reel, affiche: affiche!.src, libelle: "Voir en 15 s" };
     for (const variante of ["bouton", "pastille", "lien", "sur-affiche"] as const) {
       const html = rendre(createElement(BoutonVideo, { ...film, variante }));
-      assert.match(html, /min-h-\[4[48]px\]/, variante);
+      assert.match(html, /min-h-\[(4[4-9]|5\d)px\]/, variante);
       assert.ok(!html.includes("<video") && !html.includes("accent"), variante);
     }
     const source = lire("src/components/simulation/BoutonVideo.tsx");
@@ -226,7 +226,7 @@ describe("aucun octet de vidéo au premier affichage des quatre pages", () => {
     assert.doesNotMatch(lire("src/app/simulateur/_components/EcranPiece.tsx"), /from "@\/lib\/images-preparees";\n(?!import type)/);
     assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /import type \{ SourcesPhoto \} from "@\/lib\/images-preparees";/);
     // Le plein écran reste chargé à la demande : jamais importé en statique par le curseur ni par le bouton.
-    for (const f of ["src/components/simulation/AvantApres.tsx", "src/components/simulation/BoutonVideo.tsx", "src/components/simulation/CadreVideo.tsx", "src/components/revue/Video.tsx"]) assert.doesNotMatch(lire(f), /^import [^\n]*from "\.\/PleinEcran"|^import [^\n]*PleinEcran"/m, f);
+    for (const f of ["src/components/simulation/AvantApres.tsx", "src/components/simulation/BoutonVideo.tsx", "src/components/simulation/CadreVideo.tsx", "src/components/base/Video.tsx"]) assert.doesNotMatch(lire(f), /^import [^\n]*from "\.\/PleinEcran"|^import [^\n]*PleinEcran"/m, f);
   });
 
   test("les fichiers vidéo ne sont jamais écrits en dur ailleurs que dans lib/videos", () => {

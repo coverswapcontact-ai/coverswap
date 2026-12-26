@@ -11,7 +11,7 @@ import { PAIRE_COMPTOIR_PRO } from "@/app/pro/contenu";
  * La section « Avant / après en ambiance » de `/realisations` (site 3.0, lot C5 ; énoncé, § C.2), SÉPARÉE des vrais
  * chantiers et toujours après eux : quatre paires de la série 2, une par famille — la cuisine, la salle de bain et les
  * meubles de l'ouverture de leur page de prestation (`data/cas-prestations`, même après : une paire, une histoire),
- * le comptoir d'accueil de `/pro`. Chacune étiquetée « Ambiance · avant / après », avec ses cartels, « Essayer cette
+ * le comptoir d'accueil de `/pro`. Chacune étiquetée « Ambiance · avant / après », avec ses matières, « Essayer cette
  * composition chez moi » (`depuis=realisations`) et le tarif de sa famille LU AU CRM (`tarifDeLaFamille` : « Notre
  * tarif : … €/ml », « Sur devis » quand le CRM n'en publie pas ; relecture des lots B et C : plus de fourchette
  * d'`offre.ts` qui contredisait l'accueil), jamais le prix d'un chantier. Pur, testé.

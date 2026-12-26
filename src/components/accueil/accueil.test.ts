@@ -36,7 +36,7 @@ import { Presentoir } from "./Presentoir";
 import { ProAccueil } from "./ProAccueil";
 import { QuestionsAccueil } from "./QuestionsAccueil";
 import { AMBIANCES_ACCUEIL, RealisationsAccueil, realisationsAccueil } from "./RealisationsAccueil";
-import { ANCRES_ACCUEIL, BANDES_ACCUEIL, CIBLES_BOUTON_COLLE, DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, TITRE_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type DepuisAccueil } from "./sections";
+import { ANCRES_ACCUEIL, CIBLES_BOUTON_COLLE, DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, TITRE_ACCUEIL, TITRE_META_ACCUEIL, lienSimulerAccueil, sectionsAccueil, type DepuisAccueil } from "./sections";
 
 /**
  * L'accueil du site 3.0 (lot B6 ; énoncé, § C.1), réécrit section par section avec les intentions de la mission 16 :
@@ -51,7 +51,7 @@ const lire = (f: string) => readFileSync(path.join(RACINE, f), "utf8");
 const rendre = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(element);
 const compter = (texte: string, motif: string) => texte.split(motif).length - 1;
 /** Les éléments (lien ou bouton) qui portent les classes exactes d'une variante de bouton. */
-const boutons = (html: string, variante: "principal" | "secondaire" | "sur-encre") => compter(html, `class="${classesBouton(variante)}`);
+const boutons = (html: string, variante: "principal" | "clair" | "sur-encre") => compter(html, `class="${classesBouton(variante)}`);
 /** Les sources de l'accueil : ses composants, la page, le bloc des prix. */
 const SOURCES_ACCUEIL = [...readdirSync(path.join(RACINE, "src/components/accueil")).filter((f) => f.endsWith(".tsx") || (f.endsWith(".ts") && !f.endsWith(".test.ts"))).map((f) => `src/components/accueil/${f}`), "src/app/page.tsx", "src/components/BlocPrix.tsx"];
 const CATALOGUE = revetements as { id: string; nom: string; famille: string }[];
@@ -68,37 +68,16 @@ describe("les neuf sections, dans l'ordre de l'énoncé (§ C.1)", () => {
     );
   });
 
-  test("la page rend cette liste et rien d'autre, avec les bandes de matière entre les sections", () => {
+  test("la page rend cette liste et rien d'autre", () => {
     const page = lire("src/app/page.tsx");
     assert.match(page, /sectionsAccueil\(\)\.map/);
     assert.match(page, /const sections: Record<IdSectionAccueil, ReactNode>/);
-    assert.match(page, /\{sections\[s\.id\]\}\s+\{bandeApres\(s\.id\)\}/);
+    assert.match(page, /<Fragment key=\{s\.id\}>\{sections\[s\.id\]\}<\/Fragment>/);
     for (const retire of ["QuestionsFrequentes", "CommentCaSePasse", "PRESTATIONS", "ZONES", "TEMOINS", "<table", "/devis", "SimulationSection", "HomeClient", "TroisFaits", "MatieresAccueil", "InspirationsAccueil"]) assert.ok(!page.includes(retire), retire);
     for (const parti of ["src/components/HomeClient.tsx", "src/components/accueil/TroisFaits.tsx", "src/components/accueil/MatieresAccueil.tsx", "src/components/accueil/InspirationsAccueil.tsx"]) assert.ok(!existsSync(path.join(RACINE, parti)), parti);
     assert.match(page, /revalidate = 300/);
     // Le Service de l'accueil pointe vers le simulateur.
     assert.match(page, /urlOffre=\{`\$\{ENTREPRISE\.site\}\/simulateur`\}/);
-  });
-
-  test("cinq bandes de matière : chêne, marbre, vert profond (dans le présentoir), terracotta, bleu nuit — de vraies références", () => {
-    assert.deepEqual(
-      BANDES_ACCUEIL.map((b) => [b.ref, b.apres]),
-      [
-        ["AG13", "par-ou-commencer"],
-        ["NE31", "comment"],
-        ["NF13", "dans-presentoir"],
-        ["NH12", "realisations"],
-        ["M9", "avis-prix"],
-      ]
-    );
-    const ordre = sectionsAccueil().map((s) => s.id);
-    const rangs = BANDES_ACCUEIL.map((b) => (b.apres === "dans-presentoir" ? ordre.indexOf("presentoir") - 0.5 : ordre.indexOf(b.apres)));
-    assert.deepEqual([...rangs].sort((a, b) => a - b), rangs, "dans l'ordre de la page");
-    assert.ok(rangs.every((r) => r >= 0));
-    for (const b of BANDES_ACCUEIL) assert.ok(matiereCartel(b.ref), `${b.ref} absente du catalogue`);
-    assert.deepEqual(BANDES_ACCUEIL.map((b) => CATALOGUE.find((r) => r.id === b.ref)?.nom), ["Pale Oak", "Statuary White", "Deep Green", "Terracotta Stucco", "Midnight Blue"]);
-    // Le vert profond ferme le présentoir.
-    assert.match(rendre(createElement(Presentoir)), /<div role="img" aria-label="Matière Deep Green · NF13[^"]*"[^>]*>.*<\/div><\/section>$/);
   });
 
   test("métadonnées : titre ≤ 60, description ≤ 155 caractères avec le prix et Montpellier ; l'image de partage suit l'ouverture", () => {
@@ -163,7 +142,7 @@ describe("1. Ouverture", () => {
     assert.deepEqual(choix.matieres?.map((m) => m.ref), ["NF13", "AG13"]);
     assert.equal(choix.ratio, "1536 / 1024");
     const html = rendre(createElement(Ouverture, { choix }));
-    assert.match(html, /<h1 id="titre-accueil" class="titre-0[^"]*">Votre cuisine, transformée en une journée\.<\/h1>/);
+    assert.match(html, /<h1 id="titre-accueil" class="titre-1[^"]*">Votre cuisine, transformée en une journée\.<\/h1>/);
     assert.ok(html.includes(LIGNE_ACCUEIL));
     assert.match(html, new RegExp(`<figcaption class="[^"]*">${LEGENDE_OUVERTURE}</figcaption>`));
     assert.match(html, />Ambiance · avant \/ après<\/span>/);
@@ -175,16 +154,16 @@ describe("1. Ouverture", () => {
     // Un seul couple en priorité haute (l'« après », qui recouvre l'« avant », est le LCP), rien de différé.
     assert.equal(compter(html, 'fetchPriority="high"'), 2, "les deux images de l'ouverture, et elles seules");
     assert.ok(!/loading="lazy"/.test(html), "rien de différé au premier écran");
-    // Une action principale, une secondaire (« Être rappelé », un <button>), comptées par leurs classes.
+    // Une action principale, un bouton clair (« Être rappelé », un <button>), comptées par leurs classes.
     assert.equal(boutons(html, "principal"), 1);
-    assert.equal(boutons(html, "secondaire"), 1);
+    assert.equal(boutons(html, "clair"), 1);
     assert.match(html, new RegExp(`id="${ANCRES_ACCUEIL.boutonOuverture}"[^>]*><a [^>]*href="/simulateur\\?depuis=accueil-ouverture"[^>]*>Voir ma pièce transformée</a><button type="button" class="`));
-    assert.ok(html.includes(`<button type="button" class="${classesBouton("secondaire")} w-full sm:w-auto">Être rappelé</button>`));
+    assert.ok(html.includes(`<button type="button" class="${classesBouton("clair")} w-full sm:w-auto">Être rappelé</button>`));
     // Dans le document : le titre et le bouton d'abord (clavier, lecteur d'écran) ; sur téléphone, la photo en haut.
     assert.ok(html.indexOf("<h1") < html.indexOf("<picture>") && html.indexOf("Voir ma pièce transformée") < html.indexOf('role="slider"'));
     assert.match(html, /<figure class="[^"]*max-md:order-first/);
     // Sur téléphone, plus d'outils sous l'image (la poignée suffit).
-    assert.match(html, /mt-2 flex flex-wrap items-center gap-2 max-md:hidden/);
+    assert.match(html, /mt-3 flex flex-wrap items-center gap-2 max-md:hidden/);
     // La photo ne dépasse jamais l'écran utile : 100svh, jamais 100vh.
     assert.ok(!html.includes("100vh"));
     assert.ok(LARGEUR_OUVERTURE.includes("100svh") && html.includes("100svh"));
@@ -333,7 +312,7 @@ describe("3. Des cuisines comme la vôtre", () => {
     assert.deepEqual(cuisines[0].matieres.map((m) => [m.surfaces, m.matiere.id]), [["Meubles bas et meubles hauts", "NE83"], ["Plan de travail", "NH38"]]);
   });
 
-  test("le curseur, l'étiquette, les cartels sous l'image, « Essayer cette composition chez moi » (depuis=accueil-cuisines)", () => {
+  test("le curseur, l'étiquette, les matières sous l'image, « Essayer cette composition chez moi » (depuis=accueil-cuisines)", () => {
     const cuisines = cuisinesAccueil();
     const html = rendre(createElement(CuisinesCommeLaVotre, { cuisines }));
     assert.equal(compter(html, 'role="slider"'), 6);
@@ -347,14 +326,14 @@ describe("3. Des cuisines comme la vôtre", () => {
       assert.equal(lireDepuis(parametres.get("depuis")), "accueil-cuisines");
       assert.equal(parametres.get("projet"), "cuisine");
       assert.ok(lireComposition(lireRefDemandee(parametres.get("ref")))?.length, c.nom);
-      for (const m of c.matieres) assert.ok(html.includes(`${m.matiere.id} · `), `${c.nom} : ${m.matiere.id}`);
+      for (const m of c.matieres) assert.ok(html.includes(` · ${m.matiere.id}`), `${c.nom} : ${m.matiere.id}`);
     }
     assert.equal(boutons(html, "principal"), 0);
   });
 });
 
 describe("4. Comment on travaille", () => {
-  test("quatre étapes numérotées en grand, chacune avec sa photo étiquetée ; la preuve de finition ; les garanties", () => {
+  test("quatre étapes numérotées dans leur titre, chacune avec sa photo étiquetée ; la preuve de finition ; les garanties", () => {
     assert.deepEqual(ETAPES_TRAVAIL.map((e) => [e.image, e.etiquette]), [["etape-photo", "Ambiance"], ["etape-simulation", "Simulation"], ["echantillons-table", "Ambiance"], ["pose-mains", "Ambiance"]]);
     // Relecture des lots B et C : la capture du simulateur montrait une fourchette de prix écrite dans l'image, qui
     // contredisait les tarifs du CRM ; elle est recadrée en local (sharp, sans génération) sur le curseur avant / après
@@ -368,8 +347,7 @@ describe("4. Comment on travaille", () => {
     assert.ok(GARANTIES[2].texte.includes(DELAI_REPONSE) && DELAI_REPONSE === "sous 48 h");
     const html = rendre(createElement(CommentOnTravaille, { depuis: "accueil-etapes", idBouton: ANCRES_ACCUEIL.boutonEtapes, preuve: true }));
     assert.equal(compter(html, "<li"), 4);
-    for (const n of ["01", "02", "03", "04"]) assert.ok(html.includes(`aria-hidden="true">${n}</span>`), n);
-    assert.equal(compter(html, 'class="grand-numero '), 4);
+    ETAPES_TRAVAIL.forEach((e, i) => assert.match(html, new RegExp(`<h3 class="titre-3[^"]*">${i + 1}<!-- -->\\. <!-- -->${e.titre}</h3>|<h3 class="titre-3[^"]*">${i + 1}\\. ${e.titre}</h3>`), e.titre));
     assert.equal(compter(html, "<picture>"), 6, "l'affiche du film (mission 22), quatre étapes et la preuve de finition");
     assert.ok(html.includes("/images/prep/detail-chant-"));
     // Images décoratives (le texte de l'étape dit tout) : leur étiquette n'est pas lue seule.
@@ -410,7 +388,7 @@ describe("5. Le présentoir", () => {
     assert.equal(matiereCartel("ZZZ999"), null);
   });
 
-  test("la bande vert profond, la pastille « 497 matières », 8 vrais échantillons vers leur fiche, l'entrée du catalogue en secondaire", () => {
+  test("8 vrais échantillons vers leur fiche, et une seule entrée vers le catalogue entier", () => {
     const html = rendre(createElement(Presentoir));
     for (const v of MATIERES_VEDETTES) {
       assert.ok(html.includes(`href="${lienMatiere(v.ref)}"`), v.ref);
@@ -418,11 +396,10 @@ describe("5. Le présentoir", () => {
     }
     assert.equal(compter(html, 'width="320" height="320"'), 8);
     assert.equal(compter(html, "aspect-square"), 8);
-    assert.equal(compter(html, `aria-label="Voir les ${NB_REFERENCES} matières"`), 1, "une pastille");
     assert.ok(html.includes(`>Voir les ${NB_REFERENCES} matières</a>`));
     assert.equal(boutons(html, "principal"), 0);
-    assert.equal(boutons(html, "secondaire"), 1);
-    assert.ok(html.includes('role="img" aria-label="Matière Deep Green · NF13'));
+    assert.equal(boutons(html, "clair"), 1);
+    assert.equal(compter(html, 'href="/matieres"'), 1);
   });
 
   test("la destination : la fiche de la matière (lot D4) ; la page Matières relit toujours ?ref=, ouvre la matière et filtre sa famille", () => {
@@ -455,7 +432,7 @@ describe("6. Réalisations : les vraies d'abord, puis la rangée « Ambiances »
     assert.equal(compter(html, ">Ambiance</span>"), 5, "le titre de la rangée et ses quatre images");
     for (const id of AMBIANCES_ACCUEIL) assert.ok(html.includes(`href="/inspirations#${id}"`), id);
     assert.equal(boutons(html, "principal"), 0);
-    assert.equal(boutons(html, "secondaire"), 1);
+    assert.equal(boutons(html, "clair"), 1);
     assert.match(html, /href="\/inspirations"/);
     assert.ok(!html.includes('href="/realisations"'), "pas de lien vers /realisations tant qu'elle n'a rien à montrer");
   });
@@ -488,7 +465,7 @@ describe("6. Réalisations : les vraies d'abord, puis la rangée « Ambiances »
     assert.ok(!html.includes("Prix habituel"), "jamais une fourchette fixe à la place du prix d'un chantier (relecture des lots B et C)");
     assert.ok(html.includes(`href="${lienMatiere("K1")}"`));
     assert.match(html, /srcSet="\/a1\?l=480 480w, \/a1\?l=960 960w, \/a1\?l=1600 1600w"/, "WebP réduits par le CRM");
-    assert.equal(boutons(html, "secondaire"), 1);
+    assert.equal(boutons(html, "clair"), 1);
     assert.match(html, /href="\/realisations"/);
     assert.ok(!html.includes('fetchPriority="high"'), "une seule image prioritaire par page : l'ouverture");
   });
@@ -513,13 +490,13 @@ describe("6. Réalisations : les vraies d'abord, puis la rangée « Ambiances »
 });
 
 describe("7. Professionnels", () => {
-  test("le comptoir d'accueil avant → après bois, étiqueté, ses matières, l'offre pro en secondaire sur l'encre", () => {
+  test("le comptoir d'accueil avant → après bois, étiqueté, ses matières, un seul bouton vers l'offre pro", () => {
     const html = rendre(createElement(ProAccueil));
     assert.match(html, /^<section id="pro"[^>]*class="ton-encre bg-encre text-fond/);
     assert.equal(compter(html, 'role="slider"'), 1);
     assert.ok(html.includes("/images/prep/pro-comptoir-accueil-avant-") && html.includes("/images/prep/pro-comptoir-accueil-apres-bois-"));
     assert.ok(html.includes(">Ambiance · avant / après</span>"));
-    assert.ok(html.includes("D1 · Bois"), "le noyer Canyon Walnut, la seconde teinte du pro");
+    assert.ok(html.includes("Bois · D1"), "le noyer Canyon Walnut, la seconde teinte du pro");
     assert.equal(boutons(html, "principal"), 0);
     assert.equal(boutons(html, "sur-encre"), 1);
     assert.match(html, /href="\/pro"/);
@@ -580,10 +557,9 @@ describe("8. Avis Google et prix", () => {
       date: "2026-08-12T09:00:00.000Z",
     };
     const html = rendre(createElement(ContenuAvisPrix, { avis: { note: 4.9, nombre: 1234, avis: [extrait] }, tarifs: null }));
-    assert.ok(html.includes("Note Google"));
-    assert.ok(html.includes("4,9 sur 5"));
+    assert.ok(html.includes(">4,9 sur 5 sur Google</h2>"));
     assert.ok(html.includes(`D&#x27;après ${(1234).toLocaleString("fr-FR")} avis Google.`));
-    assert.ok(html.indexOf("Note Google") < html.indexOf("Nos prix"), "les avis, puis les prix");
+    assert.ok(html.indexOf("4,9 sur 5 sur Google") < html.indexOf("Nos prix"), "les avis, puis les prix");
     assert.match(html, /<a href="https:\/\/www\.google\.com\/maps\/contrib\/essai-1\/reviews" target="_blank" rel="noopener noreferrer"[^>]*>Camille Rousselet<\/a> · 5 sur 5 · août 2026/);
     assert.match(html, /<img src="https:\/\/lh3\.googleusercontent\.com\/a\/essai-1=s128" alt="" width="32" height="32" loading="lazy"/);
     assert.match(html, /<a href="https:\/\/www\.google\.com\/maps\/reviews\/data=essai-1" target="_blank" rel="noopener noreferrer" aria-label="Voir l&#x27;avis de Camille Rousselet sur Google Maps"[^>]*>Voir l&#x27;avis<\/a>/);
@@ -611,7 +587,6 @@ describe("8. Avis Google et prix", () => {
     assert.ok(html.includes(">117 €/ml</dd>") && html.includes(">333 € par jour</dd>") && html.includes(">41 € le forfait</dd>"));
     assert.ok(!html.includes("Crédence"), "un prix absent n'est pas montré");
     assert.ok(html.includes(">Salle de bain</h3>") && html.includes("Sur devis, après une visite ou sur vos photos."));
-    assert.match(html, /tabular-nums/);
     assert.equal(prixAffiche({ prixUnitaire: null, unite: "ml" }), null);
   });
 
@@ -685,7 +660,7 @@ describe("9. Questions avant de se lancer, puis le dernier appel", () => {
     assert.ok(html.includes(`>${TITRE_ACCUEIL}</h2>`));
     assert.equal(boutons(html, "principal"), 1);
     assert.equal(boutons(html, "sur-encre"), 2);
-    assert.equal(boutons(html, "secondaire"), 0);
+    assert.equal(boutons(html, "clair"), 0);
     assert.match(html, /href="\/simulateur\?depuis=accueil-final"[^>]*>Simuler ma pièce<\/a>/);
     assert.ok(html.indexOf(">Être rappelé</button>") > 0 && html.indexOf("Écrire sur WhatsApp") > 0);
   });
@@ -701,8 +676,8 @@ describe("9. Questions avant de se lancer, puis le dernier appel", () => {
     assert.match(lire("src/components/accueil/BoutonWhatsApp.tsx"), /envoyerEvenement\("WHATSAPP_CLIQUE", \{ depuis \}\)/);
   });
 
-  test("site 3.0 (lot B2) : WhatsApp en secondaire sur le papier, en sur-encre posé sur l'encre ; jamais rouge", () => {
-    assert.ok(rendre(createElement(BoutonWhatsApp, { depuis: "accueil-final" })).includes(`class="${classesBouton("secondaire")}"`));
+  test("WhatsApp en clair, en sur-encre posé sur l'encre ; jamais rouge", () => {
+    assert.ok(rendre(createElement(BoutonWhatsApp, { depuis: "accueil-final" })).includes(`class="${classesBouton("clair")}"`));
     const surEncre = rendre(createElement(BoutonWhatsApp, { depuis: "accueil-final", variante: "sur-encre" }));
     assert.ok(surEncre.includes(`class="${classesBouton("sur-encre")}"`));
     assert.doesNotMatch(surEncre, /accent/);
@@ -710,9 +685,9 @@ describe("9. Questions avant de se lancer, puis le dernier appel", () => {
 });
 
 describe("« Être rappelé » : une feuille, un vrai formulaire, rien d'envoyé sans geste", () => {
-  test("fermé, ce n'est qu'un bouton secondaire (sur-encre sur l'encre) : aucun champ rendu", () => {
+  test("fermé, ce n'est qu'un bouton clair (sur-encre sur l'encre) : aucun champ rendu", () => {
     const html = rendre(createElement(FormulaireRappel, { depuis: "accueil-ouverture" }));
-    assert.equal(html, `<button type="button" class="${classesBouton("secondaire")}">Être rappelé</button>`);
+    assert.equal(html, `<button type="button" class="${classesBouton("clair")}">Être rappelé</button>`);
     assert.ok(rendre(createElement(FormulaireRappel, { depuis: "accueil-final", variante: "sur-encre" })).startsWith(`<button type="button" class="${classesBouton("sur-encre")}">`));
   });
 

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ETAPES_ATTENTE, TEXTE_CONSENTEMENT_PREVENIR, etapesCochees, texteAttente } from "@/lib/simulateur/reprise";
+import { CLASSES_CHAMP } from "@/components/base/Champ";
 import { Bouton } from "./Bouton";
 
 /**
@@ -45,8 +46,6 @@ type Props = {
   titre?: string;
 };
 
-const CHAMP = "w-full rounded-[var(--rayon-sm)] border border-trait bg-white px-3.5 py-3 text-[16px] text-encre placeholder:text-encre-2/70 focus:border-encre focus:outline-none";
-
 function FormulairePrevenir({ onPrevenir }: { onPrevenir: NonNullable<Props["onPrevenir"]> }) {
   const [ouvert, setOuvert] = useState(false);
   const [email, setEmail] = useState("");
@@ -63,7 +62,7 @@ function FormulairePrevenir({ onPrevenir }: { onPrevenir: NonNullable<Props["onP
   }
   if (!ouvert) {
     return (
-      <Bouton variante="secondaire" onClick={() => setOuvert(true)}>
+      <Bouton variante="clair" onClick={() => setOuvert(true)}>
         Me prévenir quand c&apos;est prêt
       </Bouton>
     );
@@ -76,16 +75,16 @@ function FormulairePrevenir({ onPrevenir }: { onPrevenir: NonNullable<Props["onP
     setEtat(resultat.ok ? { type: "ok" } : { type: "erreur", message: resultat.message });
   };
   return (
-    <form onSubmit={(e) => void envoyer(e)} className="space-y-3 rounded-[var(--rayon-md)] border border-trait bg-white p-4">
+    <form onSubmit={(e) => void envoyer(e)} className="space-y-4 border-t border-trait pt-5">
       <p className="text-[15px] font-medium text-encre">Être prévenu quand c&apos;est prêt</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-[13px] text-encre-2">
+        <label className="block text-[14.5px] text-encre-2">
           E-mail
-          <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${CHAMP} mt-1`} placeholder="vous@exemple.fr" />
+          <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${CLASSES_CHAMP} mt-1`} placeholder="vous@exemple.fr" />
         </label>
-        <label className="block text-[13px] text-encre-2">
+        <label className="block text-[14.5px] text-encre-2">
           Téléphone
-          <input type="tel" inputMode="tel" autoComplete="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} className={`${CHAMP} mt-1`} placeholder="06 00 00 00 00" />
+          <input type="tel" inputMode="tel" autoComplete="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} className={`${CLASSES_CHAMP} mt-1`} placeholder="06 00 00 00 00" />
         </label>
       </div>
       <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-encre-2">
@@ -101,7 +100,7 @@ function FormulairePrevenir({ onPrevenir }: { onPrevenir: NonNullable<Props["onP
         <Bouton type="submit" occupe={etat.type === "envoi"} libelleOccupe="Enregistrement…" raisonDesactive={!consentement ? "Cochez la case pour que nous puissions vous prévenir." : !email.trim() && !telephone.trim() ? "Indiquez un e-mail ou un téléphone." : null}>
           Me prévenir
         </Bouton>
-        <Bouton variante="discret" onClick={() => setOuvert(false)}>
+        <Bouton variante="discret" className="px-2" onClick={() => setOuvert(false)}>
           Annuler
         </Bouton>
       </div>
@@ -115,7 +114,7 @@ export default function EcranAttente({ photo, films, statut, etape, attenteEstim
   const cochees = etapesCochees(etape, statut);
   const enEchec = statut === "ECHEC" && echec;
   return (
-    <section aria-labelledby="attente-titre" className="overflow-hidden rounded-[var(--rayon-md)] border border-trait bg-fond text-encre">
+    <section aria-labelledby="attente-titre" className="sur-surface overflow-hidden rounded-[var(--rayon-md)] bg-fond-2 text-encre">
       {/* La photo en grand, assombrie, parcourue par une lueur lente (coupée si l'utilisateur préfère moins de mouvement). */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-encre sm:aspect-[3/2]">
         {photo ? (
@@ -127,12 +126,12 @@ export default function EcranAttente({ photo, films, statut, etape, attenteEstim
         ) : null}
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-2 p-3">
           {films.map((f) => (
-            <span key={`${f.zone}-${f.nom}`} className="flex items-center gap-2 rounded-[var(--rayon-sm)] bg-fond/95 py-1 pr-2.5 pl-1 text-[12.5px] text-encre">
+            <span key={`${f.zone}-${f.nom}`} className="flex items-center gap-2 rounded-full bg-fond/95 py-1 pr-3 pl-1 text-[12.5px] text-encre">
               {f.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM
-                <img src={f.image} alt="" className="h-7 w-7 rounded-[4px] object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                <img src={f.image} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
               ) : (
-                <span className="h-7 w-7 rounded-[4px] bg-trait" />
+                <span className="h-7 w-7 rounded-full bg-trait" />
               )}
               <span className="max-w-[9rem] truncate">
                 <span className="text-encre-2">{f.libelle} · </span>
@@ -148,7 +147,7 @@ export default function EcranAttente({ photo, films, statut, etape, attenteEstim
           <div className="space-y-4">
             {/* Le titre est ici ; le message ne dit que la cause et l'action suivante (jamais la même phrase deux fois). */}
             <div role="alert">
-              <h2 id="attente-titre" className="font-display text-[22px] leading-tight font-semibold">
+              <h2 id="attente-titre" className="titre-3">
                 Nous n&apos;avons pas réussi cette fois-ci.
               </h2>
               <p className="mt-1 text-[15px] leading-relaxed text-encre">{echec.message}</p>
@@ -163,7 +162,7 @@ export default function EcranAttente({ photo, films, statut, etape, attenteEstim
         ) : (
           <>
             <div>
-              <h2 id="attente-titre" className="font-display text-[22px] leading-tight font-semibold">
+              <h2 id="attente-titre" className="titre-3">
                 {titre}
               </h2>
               <p className="mt-1 text-[15px] font-medium text-encre">{texteAttente(attenteEstimeeS)}</p>
@@ -191,7 +190,7 @@ export default function EcranAttente({ photo, films, statut, etape, attenteEstim
                 );
               })}
             </ol>
-            <p className="rounded-[var(--rayon-sm)] border border-trait bg-white px-3.5 py-3 text-[15px] leading-relaxed text-encre">{phraseQuitter}</p>
+            <p className="rounded-[var(--rayon-sm)] bg-fond px-3.5 py-3 text-[15px] leading-relaxed text-encre">{phraseQuitter}</p>
             {onPrevenir ? <FormulairePrevenir onPrevenir={onPrevenir} /> : null}
           </>
         )}

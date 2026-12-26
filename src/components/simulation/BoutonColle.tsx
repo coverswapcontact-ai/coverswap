@@ -65,8 +65,8 @@ export function BoutonColle({ children, mobileSeulement = false, cibles, masquer
   if (cibleVisible || enSaisie) return null;
 
   return (
-    <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-trait bg-fond${mobileSeulement ? " md:hidden" : ""}`}>
-      <div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{children}</div>
+    <div className={`fixed inset-x-0 bottom-0 z-40 bg-fond${mobileSeulement ? " md:hidden" : ""}`}>
+      <div className="mx-auto w-full max-w-3xl px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{children}</div>
     </div>
   );
 }

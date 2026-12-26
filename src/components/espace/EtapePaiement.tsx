@@ -62,7 +62,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
           <div key={cle} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
               <dt className="text-[13px] text-encre-2">{libelle}</dt>
-              <dd className="text-[16px] font-medium text-encre tabular-nums select-all">
+              <dd className="text-[16px] font-medium text-encre select-all">
                 {/* Un groupe de l'IBAN ne se coupe jamais en deux : la ligne passe entre les groupes. */}
                 {valeur.split(" ").map((groupe, i) => (
                   <span key={i} className="inline-block whitespace-nowrap">
@@ -100,7 +100,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
             <Surtitre>Devis n° {p.devisNumero}</Surtitre>
             <p className="mt-1 flex items-end justify-between gap-3">
               <span className="text-[15.5px] text-encre">{p.signeLe ? `Signé le ${dateLongue(p.signeLe)}` : "Signé"}</span>
-              <span className="font-sans text-[26px] leading-none font-semibold text-encre tabular-nums">{euros(p.total)}</span>
+              <span className="font-sans text-[26px] leading-none font-semibold text-encre">{euros(p.total)}</span>
             </p>
           </div>
           <ul className="divide-y divide-trait border-t border-trait">
@@ -115,14 +115,14 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-succes text-blanc" aria-hidden>
             <IconeCoche taille={20} />
           </span>
-          <p className="mt-3 font-display text-[24px] leading-tight font-semibold text-succes">Réglé, merci&nbsp;!</p>
-          <p className="mt-1 text-[15.5px] text-succes">Nous avons bien reçu <span className="tabular-nums">{euros(p.recu)}</span>. Il ne reste rien à payer.</p>
+          <p className="mt-3 text-[24px] leading-tight font-bold text-succes">Réglé, merci&nbsp;!</p>
+          <p className="mt-1 text-[15.5px] text-succes">Nous avons bien reçu {euros(p.recu)}. Il ne reste rien à payer.</p>
         </Carte>
       ) : aRegler ? (
         <Carte className="space-y-4">
           <div>
             <Surtitre ton="fort">{aRegler.quoi} à régler</Surtitre>
-            <p className="mt-1 font-sans text-[36px] leading-none font-semibold text-encre tabular-nums">{euros(aRegler.montant)}</p>
+            <p className="mt-1 font-sans text-[36px] leading-none font-semibold text-encre">{euros(aRegler.montant)}</p>
             <p className="mt-1.5 text-[15px] text-encre-2">{aRegler.phrase}</p>
           </div>
           {etat.virement ? <BoutonPrincipal onClick={() => void copier("iban", etat.virement!.iban.replace(/\s/g, ""))}>{copie === "iban" ? "IBAN copié ✓" : "Copier l'IBAN"}</BoutonPrincipal> : null}
@@ -148,14 +148,14 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
         <>
           {p.acompte?.statut === "PAYE" ? (
             <Annonce ton="succes">
-              <strong className="font-semibold">Acompte bien reçu</strong> (<span className="tabular-nums">{euros(p.acompte.montant)}</span>), merci. Votre date est réservée.
+              <strong className="font-semibold">Acompte bien reçu</strong> ({euros(p.acompte.montant)}), merci. Votre date est réservée.
             </Annonce>
           ) : null}
           {p.solde.statut !== "PAYE" ? (
             <Carte className="space-y-3">
               <div>
                 <Surtitre>Le solde, à la fin des travaux</Surtitre>
-                <p className="mt-1 font-sans text-[28px] leading-none font-semibold text-encre tabular-nums">{euros(p.solde.montant - p.solde.recu)}</p>
+                <p className="mt-1 font-sans text-[28px] leading-none font-semibold text-encre">{euros(p.solde.montant - p.solde.recu)}</p>
                 <p className="mt-1.5 text-[15px] text-encre-2">Rien à payer pour l&apos;instant. Le moment venu, par virement avec ces coordonnées&nbsp;:</p>
               </div>
               {rib}
@@ -174,7 +174,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
             { titre: "Après", texte: "Un nettoyage courant suffit à l'entretien. Le solde se règle à la fin du chantier.", fait: false },
           ].map((etape, i) => (
             <li key={etape.titre} className="flex gap-3">
-              <span className={cx("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-[15px] font-semibold", etape.fait ? "bg-succes text-blanc" : "bg-fond-2 text-encre")}>{etape.fait ? <IconeCoche /> : i + 1}</span>
+              <span className={cx("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold", etape.fait ? "bg-succes text-blanc" : "bg-fond-2 text-encre")}>{etape.fait ? <IconeCoche /> : i + 1}</span>
               <span>
                 <span className="block text-[16.5px] font-semibold text-encre">{etape.titre}</span>
                 <span className="mt-0.5 block text-[15.5px] leading-relaxed text-encre-2">{etape.texte}</span>
@@ -199,10 +199,10 @@ function LigneDePaiement({ titre, aide, ligne, etat }: { titre: string; aide: st
           </span>
           <span className="text-[16.5px] font-semibold text-encre">{titre}</span>
         </span>
-        <span className="shrink-0 font-sans text-[20px] font-semibold text-encre tabular-nums">{euros(ligne.montant)}</span>
+        <span className="shrink-0 font-sans text-[20px] font-semibold text-encre">{euros(ligne.montant)}</span>
       </div>
       <p className="mt-1 pl-10 text-[14.5px] leading-snug">
-        <span className={cx("font-semibold tabular-nums", etat.ton === "vert" ? "text-succes" : etat.ton === "rouge" ? "text-alerte-texte" : "text-encre")}>{etat.texte}</span>
+        <span className={cx("font-semibold", etat.ton === "vert" ? "text-succes" : etat.ton === "rouge" ? "text-alerte-texte" : "text-encre")}>{etat.texte}</span>
         <span className="text-encre-2"> · {aide}</span>
       </p>
     </li>

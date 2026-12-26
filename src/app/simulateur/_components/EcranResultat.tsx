@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { classesPuce } from "@/components/base/Puce";
 import { AvantApres } from "@/components/simulation/AvantApres";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Etiquette } from "@/components/simulation/Etiquette";
@@ -143,7 +144,7 @@ export default function EcranResultat({ rendu, rendus, photo, titre, fondu, onFo
 
   return (
     <section aria-labelledby="etape-resultat" className="space-y-6">
-      <h2 id="etape-resultat" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance">
+      <h2 id="etape-resultat" className="titre-2 text-balance">
         {titre}
       </h2>
 
@@ -173,13 +174,13 @@ export default function EcranResultat({ rendu, rendus, photo, titre, fondu, onFo
       </p>
 
       <div className="flex flex-wrap gap-2">
-        <Bouton variante="secondaire" onClick={onAutresMatieres}>
+        <Bouton variante="clair" onClick={onAutresMatieres}>
           Essayer d&apos;autres matières
         </Bouton>
-        <Bouton variante="secondaire" occupe={partage === "envoi"} libelleOccupe="Préparation…" onClick={() => void telecharger()}>
+        <Bouton variante="clair" occupe={partage === "envoi"} libelleOccupe="Préparation…" onClick={() => void telecharger()}>
           Télécharger
         </Bouton>
-        <Bouton variante="secondaire" occupe={partage === "envoi"} libelleOccupe="Préparation…" onClick={() => void partager()}>
+        <Bouton variante="clair" occupe={partage === "envoi"} libelleOccupe="Préparation…" onClick={() => void partager()}>
           Partager
         </Bouton>
       </div>
@@ -193,13 +194,13 @@ export default function EcranResultat({ rendu, rendus, photo, titre, fondu, onFo
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Vos rendus">
             {avecImage.map((r, i) => (
-              <button key={r.travailId} type="button" aria-pressed={r.travailId === rendu.travailId} onClick={() => onChoisirRendu(r.travailId)} className={`min-h-[44px] rounded-[var(--rayon-sm)] border px-4 text-[14.5px] font-medium transition-colors duration-[var(--duree-courte)] ${r.travailId === rendu.travailId ? "border-encre bg-encre text-blanc" : "border-trait bg-white text-encre hover:border-encre"}`}>
+              <button key={r.travailId} type="button" aria-pressed={r.travailId === rendu.travailId} onClick={() => onChoisirRendu(r.travailId)} className={classesPuce(r.travailId === rendu.travailId)}>
                 Rendu {i + 1}
               </button>
             ))}
             <label className="ml-auto flex min-h-[44px] items-center gap-2 text-[14px] text-encre-2">
               Comparer avec
-              <select value={comparaison ?? ""} onChange={(e) => setComparaison(e.target.value || null)} className="min-h-[44px] rounded-[var(--rayon-sm)] border border-trait bg-white px-2 text-[15px] text-encre">
+              <select value={comparaison ?? ""} onChange={(e) => setComparaison(e.target.value || null)} className="min-h-[44px] sur-surface rounded-[var(--rayon-sm)] bg-fond-2 px-2 text-[15px] text-encre">
                 <option value="">—</option>
                 {avecImage.filter((r) => r.travailId !== rendu.travailId).map((r, i) => (
                   <option key={r.travailId} value={r.travailId}>
@@ -212,7 +213,7 @@ export default function EcranResultat({ rendu, rendus, photo, titre, fondu, onFo
           {autre ? (
             <div className="grid grid-cols-2 gap-2" aria-label="Deux rendus côte à côte">
               {[rendu, autre].map((r) => (
-                <figure key={r.travailId} className="overflow-hidden rounded-[var(--rayon-sm)] border border-trait bg-white">
+                <figure key={r.travailId} className="sur-surface overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- rendu servi par le CRM */}
                   <img src={r.urlApres} alt={`Rendu ${avecImage.indexOf(r) + 1}`} className="block w-full bg-fond-2" style={{ aspectRatio: reserve, objectFit: "cover" }} referrerPolicy="no-referrer" />
                   <figcaption className="truncate px-2 py-1.5 text-[12.5px] text-encre-2">Rendu {avecImage.indexOf(r) + 1} · {r.references.map((x) => x.nom).join(", ") || "matières non renseignées"}</figcaption>

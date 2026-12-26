@@ -1,3 +1,4 @@
+import { CLASSES_CHAMP } from "@/components/base/Champ";
 import { IconeCoeur } from "@/components/espace/Illustrations";
 import { cx } from "./Feuille";
 
@@ -7,8 +8,8 @@ import { cx } from "./Feuille";
  * écrans ; la page n'embarque pas la feuille pour autant (ce module est léger).
  */
 
-/** Le champ de recherche (16 px : pas de zoom automatique sur iPhone), la loupe à gauche ; la marge de droite est ajoutée par l'écran. */
-export const CHAMP_RECHERCHE = "min-h-[48px] w-full rounded-[var(--rayon-sm)] border border-trait bg-white pl-11 text-[16px] text-encre placeholder:text-encre-2/70 focus:border-encre focus:outline-none";
+/** Le champ de recherche (17 px : pas de zoom automatique sur iPhone), la loupe à gauche ; la marge de droite est ajoutée par l'écran. */
+export const CHAMP_RECHERCHE = `${CLASSES_CHAMP} pl-11`;
 
 /** Le cœur d'une tuile (cible de 44 px, pastille blanche de 32 px), posé en haut à droite de la vignette. */
 export function BoutonFavori({ nom, favori, onBasculer, className }: { nom: string; favori: boolean; onBasculer: () => void; className?: string }) {

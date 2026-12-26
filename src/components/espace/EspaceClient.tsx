@@ -393,7 +393,7 @@ function ChoixFamille({ etat, client, prestations, onEtat, onSuite }: { etat: Et
     <section aria-labelledby="titre-choix-famille" className="space-y-5 py-4">
       <div>
         <p className="text-[17px] text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
-        <h1 id="titre-choix-famille" className="mt-1.5 font-display text-[30px] leading-[1.13] font-semibold tracking-tight text-balance text-encre">
+        <h1 id="titre-choix-famille" className="mt-1.5 text-[30px] leading-[1.13] font-bold tracking-tight text-balance text-encre">
           Qu&apos;est-ce que vous voulez rénover&nbsp;?
         </h1>
         <p className="mt-2 text-[16.5px] text-encre-2">Touchez votre pièce. Vous pourrez en ajouter une autre ensuite.</p>
@@ -432,7 +432,7 @@ function AccueilProjet({ etat, aller, plusieurs, onNouveau }: { etat: Etat; alle
         <Icone taille={26} />
       </span>
       <p className="mt-6 text-[17px] text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
-      <h1 className="mt-1.5 font-display text-[30px] leading-[1.13] font-semibold tracking-tight text-balance text-encre [@media(max-height:620px)]:text-[26px]">{pas.phrase}</h1>
+      <h1 className="mt-1.5 text-[30px] leading-[1.13] font-bold tracking-tight text-balance text-encre [@media(max-height:620px)]:text-[26px]">{pas.phrase}</h1>
       <BoutonPrincipal className="mt-7" onClick={() => aller(pas.vue)}>
         {pas.bouton}
       </BoutonPrincipal>
@@ -526,7 +526,7 @@ function LienInvalide({ erreur, onReessayer }: { erreur: ErreurEspace; onReessay
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-fond px-6 text-center text-encre">
       <Logo />
-      <h1 className="mt-8 font-display text-[26px] leading-tight font-semibold text-balance">{reseau ? "Impossible d'ouvrir votre espace" : desactive ? "Ce lien n'est plus actif" : "Ce lien n'est pas valide"}</h1>
+      <h1 className="mt-8 text-[26px] leading-tight font-bold text-balance">{reseau ? "Impossible d'ouvrir votre espace" : desactive ? "Ce lien n'est plus actif" : "Ce lien n'est pas valide"}</h1>
       <p className="mt-3 max-w-sm text-[16.5px] leading-relaxed text-encre-2">
         {reseau
           ? erreur.message

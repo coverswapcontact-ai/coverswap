@@ -185,7 +185,7 @@ export function MesCoordonnees({ etat, client, onEtat, onRetour }: { etat: Etat;
       />
 
       <Carte className="space-y-4">
-        <p className="text-[14.5px] font-semibold tracking-[0.02em] text-encre-2 uppercase">Vous</p>
+        <p className="text-[15px] font-semibold text-encre-2">Vous</p>
         <div className="grid grid-cols-2 gap-2.5">
           <label className="block min-w-0">
             <span className={etiquette}>Prénom</span>
@@ -209,7 +209,7 @@ export function MesCoordonnees({ etat, client, onEtat, onRetour }: { etat: Etat;
       </Carte>
 
       <Carte className="space-y-4">
-        <p className="text-[14.5px] font-semibold tracking-[0.02em] text-encre-2 uppercase">L&apos;adresse de ce projet</p>
+        <p className="text-[15px] font-semibold text-encre-2">L&apos;adresse de ce projet</p>
         <div className="relative">
           <label className="block">
             <span className={etiquette}>Numéro et rue</span>

@@ -20,14 +20,13 @@ import type { Publication } from "@/lib/publications";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
 import { lireComposition, lireRefDemandee } from "@/lib/simulateur/matiere-demandee";
 import type { TarifsSite } from "@/lib/tarifs-site";
-import { teintePrestation } from "@/lib/teintes-prestations";
 import { A_PREPARER, DEROULE, ENTRETIEN, FAQ_RESTANTE, GUIDE_ENTRETIEN, INTRO_GUIDES, OBJECTIONS, QUAND_RENOVER_NON, QUAND_RENOVER_OUI, RESTE_EN_PLACE, SIGNES_RENOVER } from "./comment-ca-marche/contenu";
 import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE } from "./comment-ca-marche/devis-en-ligne";
 
 /**
  * Mission 16 (partie 5) — les autres pages rendues : /realisations (réalisations publiées, sinon études simulées
  * étiquetées ; les cinq pièces → pages par pièce), les pages par pièce (site 3.0, lot C1 : titre court, ouverture
- * avant / après — la réalisation de la pièce d'abord —, cas d'ambiance, vedettes, prix du CRM, villes, teinte, bouton
+ * avant / après — la réalisation de la pièce d'abord —, cas d'ambiance, vedettes, prix du CRM, villes, bouton
  * de la pièce, balisage), /comment-ca-marche (procédé, déroulé et délais, ce qui reste en place, entretien, prix,
  * objections, « Quand rénover ? », guides ; lot C3), les pages locales (plus de
  * `LocalBusiness` par ville). Le CRM est simulé (`fetch` remplacé) : aucune requête réseau.
@@ -40,7 +39,7 @@ const echapper = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"
 const texteHtml = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const sansScripts = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, "");
 
-/** Les liens rendus en bouton principal (ou secondaire) : [adresse, libellé]. */
+/** Les liens rendus en bouton principal (ou clair) : [adresse, libellé]. */
 function boutons(html: string, variante: VarianteBouton): [string, string][] {
   const motif = new RegExp(`<a class="${echapper(classesBouton(variante))}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g");
   return [...html.matchAll(motif)].map((m) => [texteHtml(m[1]), texteHtml(m[2])]);
@@ -111,7 +110,7 @@ describe("/realisations", () => {
     assert.equal((m.openGraph as { description?: string }).description, m.description);
   });
 
-  test("« Avant / après en ambiance » : une section séparée, après les vrais chantiers ; quatre paires (cuisine, salle de bain, meubles, pro), leurs cartels, le tarif du CRM, « Essayer » depuis=realisations", async () => {
+  test("« Avant / après en ambiance » : une section séparée, après les vrais chantiers ; quatre paires (cuisine, salle de bain, meubles, pro), leurs matières, le tarif du CRM, « Essayer » depuis=realisations", async () => {
     const { PAIRES_REALISATIONS, pairesRealisations, prixPaire } = await import("@/app/realisations/paires");
     tarifsCrm = TARIFS_CRM;
     const paires = pairesRealisations(TARIFS_CRM);
@@ -143,10 +142,8 @@ describe("/realisations", () => {
       for (const p of paires) {
         assert.ok(section.includes(`>${p.cas.nom}</h3>`), p.cas.nom);
         assert.ok(section.includes(`/images/prep/${p.cas.ambiance.avant}-`) && section.includes(`/images/prep/${p.cas.ambiance.image}-`), p.id);
-        for (const m of p.cas.matieres) assert.ok(section.includes(`${m.matiere.id} · `), `${p.id} : ${m.matiere.id}`);
+        for (const m of p.cas.matieres) assert.ok(section.includes(` · ${m.matiere.id}`), `${p.id} : ${m.matiere.id}`);
         assert.ok(texteHtml(section).includes(p.prix), p.prix);
-        // Chaque carte à la teinte de sa prestation.
-        assert.ok(section.includes(`--teinte:${teintePrestation(p.id)!.teinte.hex}`), `${p.id} : teinte`);
       }
       const liens = essais(section);
       assert.equal(liens.length, 4);
@@ -205,19 +202,19 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
   /** Les liens « Essayer cette composition chez moi » : leurs adresses. */
   const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => texteHtml(m[1]));
 
-  test("titre de 7 mots au plus ; l'ancien titre et les paragraphes restent ; UNE action principale (le simulateur de la pièce, depuis=prestation-<slug>), en haut et au dernier appel ; « Demander un devis » en secondaire", async () => {
+  test("titre de 7 mots au plus ; l'ancien titre et les paragraphes restent ; UNE action principale (le simulateur de la pièce, depuis=prestation-<slug>), en haut et au dernier appel ; « Demander un devis » en clair", async () => {
     publications = [];
     for (const slug of PIECES) {
       const p = getPrestation(slug)!;
       assert.ok(p.titreCourt.replace(/[,.:;]/g, "").split(/\s+/).filter(Boolean).length <= 7, p.titreCourt);
       const html = await page(slug);
-      assert.ok(html.includes(`<h1 id="titre-prestation" class="titre-1 mt-2 max-w-3xl text-balance text-encre">${p.titreCourt}</h1>`), slug);
+      assert.ok(html.includes(`<h1 id="titre-prestation" class="titre-1 max-w-3xl text-balance text-encre">${p.titreCourt}</h1>`), slug);
       assert.equal(compter(html, "<h1"), 1);
       if (p.h1 !== p.titreCourt) assert.ok(html.includes(`>${p.h1}</h2>`), `${slug} : ancien titre gardé`);
       for (const para of p.intro) assert.ok(html.includes(para), `${slug} : paragraphe gardé`);
       const principaux = boutons(html, "principal");
       assert.ok(principaux.length === 2 && principaux.every(([href, libelle]) => href === `/simulateur?projet=${p.simulateur}&depuis=prestation-${slug}` && libelle === p.libelleSimuler), `${slug} : ${JSON.stringify(principaux)}`);
-      assert.ok(boutons(html, "secondaire").some(([href, libelle]) => href === "/contact" && libelle === "Demander un devis"));
+      assert.ok(boutons(html, "clair").some(([href, libelle]) => href === "/contact" && libelle === "Demander un devis"));
       // Le dernier appel, en encre : le même principal, « Être rappelé » et le devis posés sur l'encre.
       const dernier = html.slice(html.indexOf('id="dernier-appel"'));
       assert.match(dernier, /^id="dernier-appel"[^>]*class="ton-encre bg-encre/);
@@ -243,7 +240,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     }
   });
 
-  test("l'ouverture : la paire d'ambiance de la pièce, étiquetée, sa légende et ses cartels ; le seul couple prioritaire (l'« avant » est le LCP) ; jamais « Simulation » ni « Réalisation »", async () => {
+  test("l'ouverture : la paire d'ambiance de la pièce, étiquetée, sa légende et ses matières ; le seul couple prioritaire (l'« avant » est le LCP) ; jamais « Simulation » ni « Réalisation »", async () => {
     publications = [];
     for (const slug of PIECES) {
       const { ouverture } = CAS_PRESTATIONS[slug];
@@ -258,16 +255,14 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       assert.ok(html.includes(">Ambiance · avant / après</span>"));
       assert.ok(!html.includes(">Simulation</span>") && !/>Réalisation(, [^<]*)?</.test(html), slug);
       assert.ok(!html.includes("/images/prep/piece-"), `${slug} : plus l'ambiance piece-* de la mission 16`);
-      // Les cartels des matières de l'ouverture, au filet de la teinte de la prestation.
-      const teinte = teintePrestation(slug)!.teinte.hex;
-      assert.ok(html.includes(`style="--teinte:${teinte}"`), slug);
-      assert.match(html, new RegExp(`<ul class="grid grid-cols-2[^"]*" aria-label="Matières posées">`), slug);
+      // Les matières de l'ouverture, sous l'image : l'échantillon et son nom.
+      assert.match(html, /<ul aria-label="Matières posées" class="grid /, slug);
     }
     const cuisine = await page("cuisine");
-    assert.ok(cuisine.includes(">Deep Green</span>") && cuisine.includes("NF13 · Couleur"), "cuisine : la bordeaux passée en Deep Green NF13");
+    assert.ok(cuisine.includes(">Deep Green</span>") && cuisine.includes("Couleur · NF13"), "cuisine : la bordeaux passée en Deep Green NF13");
   });
 
-  test("les cas : chacun étiqueté, avec son curseur (paire) ou sa photo seule, ses cartels à la teinte et « Essayer cette composition chez moi » (depuis=prestation-<slug>) ; aucun doublon avec l'ouverture", async () => {
+  test("les cas : chacun étiqueté, avec son curseur (paire) ou sa photo seule, ses matières et « Essayer cette composition chez moi » (depuis=prestation-<slug>) ; aucun doublon avec l'ouverture", async () => {
     publications = [];
     for (const slug of PIECES) {
       const html = await page(slug);
@@ -287,24 +282,21 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       }
       for (const c of vue.cas) {
         assert.ok(html.includes(`>${c.nom}</h3>`), `${slug} : ${c.nom}`);
-        for (const m of c.matieres) assert.ok(html.includes(`${m.matiere.id} · `), `${slug} : ${m.matiere.id}`);
+        for (const m of c.matieres) assert.ok(html.includes(` · ${m.matiere.id}`), `${slug} : ${m.matiere.id}`);
       }
       // Aucune image n'est à la fois l'ouverture et un cas.
       const { ouverture, cas } = CAS_PRESTATIONS[slug];
       assert.ok(!cas.includes(ouverture.apres));
       assert.ok(vue.cas.every((c) => c.ambiance.avant !== ouverture.avant), `${slug} : pas l'autre après de l'avant de l'ouverture`);
-      // La bande de matière de la teinte ferme les cas.
-      const ref = teintePrestation(slug)!.teinte.ref;
-      assert.ok(html.indexOf(`aria-label="Matière ${matiereCartel(ref)!.nom} · ${ref}`) > html.indexOf('id="cas"'), `${slug} : bande ${ref}`);
       assert.equal(boutons(html.slice(html.indexOf('id="cas"'), html.indexOf('id="matieres"')), "principal").length, 0, "une seule action principale : pas dans les cas");
     }
     const salle = await page("salle-de-bain");
-    assert.ok(salle.includes("AA14 · ") && salle.includes("RM26 · ") && !salle.includes("Khaki"), "la salle de bain : les références de la série 2");
+    assert.ok(salle.includes(" · AA14") && salle.includes(" · RM26") && !salle.includes("Khaki"), "la salle de bain : les références de la série 2");
     // Les nouvelles valeurs `depuis` sont documentées au suivi (aucun type d'événement nouveau).
     const suivi = readFileSync(join(process.cwd(), "docs", "SUIVI.md"), "utf8");
     for (const slug of PIECES) assert.ok(suivi.includes(`\`prestation-${slug}\``), slug);
     const meubles = await page("meubles");
-    assert.ok(meubles.includes("meubles-dressing-avant") && meubles.includes("etude-meubles-avant") && meubles.includes("RM30 · ") && meubles.includes("NH12 · "), "meubles : le dressing et le meuble TV de la série 1");
+    assert.ok(meubles.includes("meubles-dressing-avant") && meubles.includes("etude-meubles-avant") && meubles.includes(" · RM30") && meubles.includes(" · NH12"), "meubles : le dressing et le meuble TV de la série 1");
   });
 
   test("les matières vedettes (8 vrais échantillons vers leur fiche), les prix du CRM de la famille tels quels, les villes", async () => {
@@ -346,22 +338,6 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     assert.ok(sdbCrm.includes("Sur devis, après une visite ou sur vos photos."), "une famille sans aucun prix : « Sur devis »");
   });
 
-  test("la teinte de la prestation sur la page (filets, cartels, bande) ; les autres prestations à la leur", async () => {
-    publications = [];
-    for (const slug of PIECES) {
-      const html = await page(slug);
-      const t = teintePrestation(slug)!;
-      // Lot F6 : les liens de préchargement (hissés dans le <head> sur le site) précèdent la page dans ce rendu isolé.
-      assert.ok(html.replace(/^(?:<link [^>]*\/>)+/, "").startsWith(`<div style="--teinte:${t.teinte.hex}">`), slug);
-      assert.ok(compter(html, 'class="filet') >= 8 + 1, `${slug} : filets des villes et des cas`);
-      // Les autres prestations portent leur propre teinte (vitrages : aucune).
-      const pro = html.match(/<a [^>]*href="\/pro"[^>]*>/)?.[0] ?? "";
-      assert.ok(pro.includes(`--teinte:${teintePrestation("professionnel")!.teinte.hex};--teinte-2:${teintePrestation("professionnel")!.seconde!.hex}`), `${slug} : ${pro}`);
-      const vitrages = html.match(/<a [^>]*href="\/prestations\/vitrages"[^>]*>/)?.[0] ?? "";
-      assert.ok(vitrages && !vitrages.includes("--teinte"), `${slug} : vitrages sans teinte`);
-    }
-  });
-
   test("une réalisation publiée de la pièce passe d'abord : l'ouverture (avec ses deux photos), puis les autres de la pièce, puis les ambiances", async () => {
     const c1 = publication({ id: "c1", titre: "Cuisine en chêne" });
     const c2 = publication({ id: "c2", titre: "Cuisine noire", photoAvant: null });
@@ -391,7 +367,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     assert.deepEqual(vueDeLaPrestation(p, [], {}).cas, [], "un cas non préparé est sauté");
   });
 
-  test("vitrages : inchangée — pas de simulateur, « Demander un devis » en principal, ni image, ni cas, ni vedettes, ni teinte", async () => {
+  test("vitrages : inchangée — pas de simulateur, « Demander un devis » en principal, ni image, ni cas, ni vedettes", async () => {
     publications = [publication({ id: "x", typeProjet: "AUTRE" })];
     const p = getPrestation("vitrages")!;
     const html = await page("vitrages");
@@ -399,7 +375,6 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     assert.ok(boutons(html, "principal").length > 0 && boutons(html, "principal").every(([href, libelle]) => href === "/contact" && libelle === "Demander un devis"));
     assert.equal(compter(html, "<picture"), 0);
     assert.ok(!/>Réalisation(, [^<]*)?</.test(html) && !html.includes("Ambiance") && !html.includes('id="cas"') && !html.includes('id="matieres"'));
-    assert.ok(html.startsWith("<div>"), "pas de teinte");
     assert.ok(html.includes(p.prix.fourchette));
   });
 
@@ -519,13 +494,14 @@ describe("/comment-ca-marche", () => {
     assert.match(dernier, />Être rappelé</);
   });
 
-  test("les filets plutôt que les cartes blanches (lot C3) : ni fond blanc ni cadre sur la page et dans les blocs partagés", async () => {
+  test("des listes séparées d'un trait, pas des rangées de cartes : ni fond ni cadre sur la page et dans les blocs partagés", async () => {
     const html = await rendre();
-    assert.doesNotMatch(lire("app/comment-ca-marche/page.tsx"), /bg-white|border-trait/);
+    assert.doesNotMatch(lire("app/comment-ca-marche/page.tsx"), /bg-white|bg-fond-2|border border-trait|CLASSES_CARTE/);
     assert.doesNotMatch(lire("components/BlocsPrestation.tsx"), /bg-white|border border-trait|CARTE_PRESTATION/);
-    assert.ok(compter(html, 'class="filet') >= ETAPES_DEVIS_EN_LIGNE.length + AVANTAGES_DEVIS_EN_LIGNE.length, "étapes et atouts du devis en ligne sous un filet");
-    assert.ok(compter(html, 'class="group filet"') === FAQ_RESTANTE.length, "les questions repliées entre des filets");
-    assert.match(html, /class="grand-numero text-encre" aria-hidden="true">03<\/span>/, "les étapes du devis en ligne portent leur grand numéro");
+    const devis = html.slice(html.indexOf('id="devis"'), html.indexOf('id="guides"'));
+    for (const e of [...ETAPES_DEVIS_EN_LIGNE, ...AVANTAGES_DEVIS_EN_LIGNE]) assert.ok(texteHtml(devis).includes(e.titre), e.titre);
+    assert.match(texteHtml(devis).replace(/<!-- -->/g, ""), new RegExp(`>3\\. ${echapper(ETAPES_DEVIS_EN_LIGNE[2].titre)}<`), "l'ordre des étapes se lit dans leur titre");
+    assert.equal(compter(html, "<details"), FAQ_RESTANTE.length, "les questions repliées");
     assert.ok(!existsSync(join(SRC, "components", "accueil", "CommentCaMarche.tsx")), "les trois étapes d'avant sont retirées");
   });
 
@@ -540,7 +516,7 @@ describe("/comment-ca-marche", () => {
     assert.ok(prix.includes(`>${euros(110)}/ml</dd>`) && prix.includes(`>${euros(55)}/ml</dd>`) && prix.includes("Sur devis, après une visite ou sur vos photos."));
     for (const cle of ["cuisine", "sdb", "meuble"] as const) assert.ok(!html.includes(fourchette(cle)), cle);
     assert.equal(compter(html, "<table"), 0, "plus de table des ordres de grandeur");
-    assert.ok(boutons(html, "secondaire").some(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Estimer sur ma photo"));
+    assert.ok(boutons(html, "clair").some(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Estimer sur ma photo"));
     // Sans le CRM : la plage au mètre linéaire seule.
     const repli = await rendre();
     assert.ok(repli.includes(PRIX_PLAGE) && !repli.includes(fourchette("cuisine")));
@@ -610,11 +586,11 @@ describe("pages locales et guides", () => {
     assert.doesNotMatch(lire("app/zones/[slug]/page.tsx"), /"@type": "LocalBusiness"|ZoneLocalBusinessSchema/);
   });
 
-  test("l'index des zones : « Simuler ma cuisine » en principal, la demande pour une autre ville en secondaire", async () => {
+  test("l'index des zones : « Simuler ma cuisine » en principal, la demande pour une autre ville en clair", async () => {
     const { default: Page } = await import("@/app/zones/page");
     const html = texteHtml(renderToStaticMarkup(createElement(Page)));
     assert.deepEqual(boutons(html, "principal"), [["/simulateur?projet=cuisine", "Simuler ma cuisine"]]);
-    assert.ok(boutons(html, "secondaire").some(([href]) => href === "/contact"));
+    assert.ok(boutons(html, "clair").some(([href]) => href === "/contact"));
     for (const z of ZONES) assert.ok(html.includes(`href="/zones/${getZoneSlug(z)}"`), z.ville);
   });
 
@@ -624,7 +600,7 @@ describe("pages locales et guides", () => {
     // Site 3.0 (lot F4) : le fil visible pose lui-même son BreadcrumbList (l'ancre #guides reste au lien, pas au balisage) ; le dernier élément est le titre du guide, le même des deux côtés.
     assert.match(guide, /<Breadcrumb items=\{\[\{ label: "Accueil", href: "\/" \}, \{ label: "Comment ça marche", href: GUIDES \}, \{ label: article\.titreSeo \?\? article\.title, href: `\/blog\/\$\{article\.slug\}` \}\]\} \/>/);
     assert.doesNotMatch(guide, /BreadcrumbSchema/);
-    assert.match(guide, /<Lien href=\{GUIDES\} variante="secondaire">/);
+    assert.match(guide, /<Lien href=\{GUIDES\} variante="clair">/);
     assert.match(guide, /<ArticleSchema/);
   });
 
@@ -640,7 +616,7 @@ describe("pages locales et guides", () => {
       assert.equal(img[1], `${article.image}-800.jpg 800w, ${article.image}-1600.jpg 1600w`);
       assert.match(img[0], /src="[^"]*-800\.jpg"/);
       // Lot C7 : la colonne de l'article sans carte (768 px au plus, la colonne de 300 px et son écart dès 1 024 px).
-      assert.match(img[0], /sizes="\(min-width: 1152px\) 768px, [^"]*calc\(100vw - 32px\)"/);
+      assert.match(img[0], /sizes="\(min-width: 1152px\) 768px, [^"]*calc\(100vw - 40px\)"/);
       assert.match(img[0], /alt=""/);
     }
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { classesPuce } from "@/components/base/Puce";
 import { Picto } from "@/components/espace/Illustrations";
 import { Bouton } from "@/components/simulation/Bouton";
 import { BoutonColle } from "@/components/simulation/BoutonColle";
@@ -63,7 +64,7 @@ export function EcranMatieres({ piece, photo, rapport, selections, analyse, cons
 
   return (
     <section aria-labelledby="etape-matieres" className={`space-y-5 ${RESERVE_BOUTON_COLLE}`}>
-      <div className="overflow-hidden rounded-[var(--rayon-md)] border border-trait bg-white">
+      <div className="sur-surface overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- photo du visiteur (mémoire locale), au rapport réel */}
         <img src={photo} alt="Votre photo" className="block w-full bg-fond-2" style={rapport ? { aspectRatio: rapport } : undefined} />
         <div className="flex items-center justify-between gap-3 px-3 py-2">
@@ -77,14 +78,14 @@ export function EcranMatieres({ piece, photo, rapport, selections, analyse, cons
       </div>
 
       {conseil ? (
-        <div role="status" className="rounded-[var(--rayon-md)] border border-trait bg-white p-4">
+        <div role="status" className="sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-4">
           <p className="text-[16px] font-semibold text-encre">{conseil.titre}</p>
           {conseil.texte ? <p className="mt-1 text-[14.5px] leading-relaxed text-encre-2">{conseil.texte}</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Bouton variante="secondaire" onClick={onReprendrePhoto}>
+            <Bouton variante="clair" onClick={onReprendrePhoto}>
               Reprendre la photo
             </Bouton>
-            <Bouton variante="discret" onClick={onIgnorerConseil}>
+            <Bouton variante="discret" className="px-2" onClick={onIgnorerConseil}>
               Continuer quand même
             </Bouton>
           </div>
@@ -92,7 +93,7 @@ export function EcranMatieres({ piece, photo, rapport, selections, analyse, cons
       ) : null}
 
       <div>
-        <h2 id="etape-matieres" className="font-display text-[26px] leading-tight font-semibold tracking-tight text-balance">
+        <h2 id="etape-matieres" className="titre-2 text-balance">
           Quelles matières ?
         </h2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">Choisissez une matière pour chaque zone à transformer, jusqu&apos;à {zonesMax}. Les autres restent telles quelles.</p>
@@ -112,7 +113,7 @@ export function EcranMatieres({ piece, photo, rapport, selections, analyse, cons
           const bloque = !sel && plafond;
           const raison = nonVisible ? "Non visible sur la photo" : bloque ? `${zonesMax} zones au plus par rendu` : null;
           return (
-            <li key={zone.id} className={`rounded-[var(--rayon-md)] border bg-white p-3 transition-colors duration-[var(--duree-courte)] ${refusee ? "border-alerte-texte" : sel ? "border-encre" : "border-trait"} ${nonVisible ? "opacity-60" : ""}`}>
+            <li key={zone.id} className={`sur-surface rounded-[var(--rayon-md)] border-2 bg-fond-2 p-3 transition-colors duration-[var(--duree-courte)] ${refusee ? "border-alerte-texte" : sel ? "border-encre" : "border-transparent"} ${nonVisible ? "opacity-60" : ""}`}>
               <div className="flex min-h-[64px] items-center justify-between gap-3">
                 {sel ? null : (
                   <span className="shrink-0">
@@ -145,7 +146,7 @@ export function EcranMatieres({ piece, photo, rapport, selections, analyse, cons
                     disabled={!sel && (nonVisible || bloque)}
                     aria-label={`${sel ? "Modifier" : "Choisir"} la matière : ${zone.libelle}`}
                     onClick={() => onOuvrir(zone.id)}
-                    className={`min-h-[44px] rounded-[var(--rayon-sm)] px-4 text-[14.5px] font-medium transition-colors duration-[var(--duree-courte)] disabled:cursor-not-allowed disabled:opacity-50 ${sel ? "border border-encre bg-white text-encre hover:bg-fond-2" : "bg-encre text-blanc hover:bg-encre-survol"}`}
+                    className={`${classesPuce(!sel)} disabled:cursor-not-allowed disabled:opacity-50`}
                   >
                     {sel ? "Modifier" : "Choisir"}
                   </button>

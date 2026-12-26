@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/components/LienSite";
 import { Bouton } from "@/components/simulation/Bouton";
-import { CHAMP } from "@/app/simulateur/_components/Formulaires";
+import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
 import { consentementPourEnvoi } from "@/lib/consentement";
 import CaseConsentement from "./CaseConsentement";
 import { ChampPhotos } from "./ChampPhotos";
@@ -15,9 +15,7 @@ import { envoyerEvenement } from "@/lib/evenements-site";
 import { DELAI_REPONSE } from "@/lib/offre-legere";
 import { FAMILLES_REPLI, type FamillePrestation } from "@/lib/prestations";
 
-/** Mission 16 : les champs clairs du simulateur (`CHAMP`), une étiquette au-dessus. */
-const ETIQUETTE = "mb-1 block text-[14px] font-medium text-encre";
-const CARTE = "rounded-[var(--rayon-md)] border border-trait bg-white p-5 sm:p-8";
+const CARTE = "sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-5 sm:p-8";
 
 /**
  * Formulaire de contact de /contact (mission 16, partie 4 : /devis est redirigé vers le simulateur ; la source
@@ -113,7 +111,7 @@ export default function DevisForm({
         <div className="py-8 text-center">
           <h2 className="titre-2 mb-2 text-encre">Message envoyé</h2>
           <p className="texte-2 mb-6">Nous vous répondons {DELAI_REPONSE}.</p>
-          <Bouton variante="secondaire" onClick={() => setSent(false)}>
+          <Bouton variante="clair" onClick={() => setSent(false)}>
             Envoyer un autre message
           </Bouton>
         </div>
@@ -126,47 +124,47 @@ export default function DevisForm({
       <form onSubmit={handleSubmit} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="devis-nom" className={ETIQUETTE}>Nom complet *</label>
+            <label htmlFor="devis-nom" className={CLASSES_ETIQUETTE}>Nom complet *</label>
             <input
               id="devis-nom"
               name="nom"
               required
               placeholder="Jean Dupont"
-              className={CHAMP}
+              className={CLASSES_CHAMP}
             />
           </div>
           <div>
-            <label htmlFor="devis-email" className={ETIQUETTE}>Email *</label>
+            <label htmlFor="devis-email" className={CLASSES_ETIQUETTE}>Email *</label>
             <input
               id="devis-email"
               name="email"
               type="email"
               required
               placeholder="jean@exemple.fr"
-              className={CHAMP}
+              className={CLASSES_CHAMP}
             />
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="devis-telephone" className={ETIQUETTE}>Téléphone *</label>
+            <label htmlFor="devis-telephone" className={CLASSES_ETIQUETTE}>Téléphone *</label>
             <input
               id="devis-telephone"
               name="telephone"
               type="tel"
               required
               placeholder="06 12 34 56 78"
-              className={CHAMP}
+              className={CLASSES_CHAMP}
             />
           </div>
           <div>
-            <label htmlFor="devis-type" className={ETIQUETTE}>Type de projet *</label>
+            <label htmlFor="devis-type" className={CLASSES_ETIQUETTE}>Type de projet *</label>
             <select
               id="devis-type"
               name="type_projet"
               required
-              className={`${CHAMP} appearance-none`}
+              className={`${CLASSES_CHAMP} appearance-none`}
             >
               <option value="">Sélectionnez...</option>
               {familles.map((f) => (
@@ -179,18 +177,18 @@ export default function DevisForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="devis-ville" className={ETIQUETTE}>Ville du projet *</label>
+            <label htmlFor="devis-ville" className={CLASSES_ETIQUETTE}>Ville du projet *</label>
             <input
               id="devis-ville"
               name="ville"
               required
               autoComplete="address-level2"
               placeholder="Montpellier"
-              className={CHAMP}
+              className={CLASSES_CHAMP}
             />
           </div>
           <div>
-            <label htmlFor="devis-cp" className={ETIQUETTE}>Code postal *</label>
+            <label htmlFor="devis-cp" className={CLASSES_ETIQUETTE}>Code postal *</label>
             <input
               id="devis-cp"
               name="code_postal"
@@ -200,24 +198,24 @@ export default function DevisForm({
               title="5 chiffres"
               autoComplete="postal-code"
               placeholder="34000"
-              className={CHAMP}
+              className={CLASSES_CHAMP}
             />
           </div>
         </div>
 
         {/* Style souhaité */}
         <div>
-          <label htmlFor="devis-style" className={ETIQUETTE}>Style souhaité</label>
+          <label htmlFor="devis-style" className={CLASSES_ETIQUETTE}>Style souhaité</label>
           <input
             id="devis-style"
             name="style"
             placeholder="ex : Marbre blanc, Bois chêne, Noir mat..."
-            className={CHAMP}
+            className={CLASSES_CHAMP}
           />
         </div>
 
         {reference && (
-          <div className="rounded-[var(--rayon-sm)] border border-trait bg-fond px-4 py-3">
+          <div className="rounded-[var(--rayon-sm)] bg-fond px-4 py-3">
             <p className="text-[14.5px] text-encre-2">
               Référence sélectionnée : <span className="font-semibold text-encre">{reference}</span>
             </p>
@@ -227,7 +225,7 @@ export default function DevisForm({
 
         {/* Message */}
         <div>
-          <label htmlFor="devis-message" className={ETIQUETTE}>Votre message *</label>
+          <label htmlFor="devis-message" className={CLASSES_ETIQUETTE}>Votre message *</label>
           <textarea
             id="devis-message"
             name="message"
@@ -235,7 +233,7 @@ export default function DevisForm({
             required
             rows={4}
             placeholder="Décrivez votre projet, vos contraintes, vos envies..."
-            className={`${CHAMP} resize-none`}
+            className={`${CLASSES_CHAMP} resize-none`}
           />
         </div>
 

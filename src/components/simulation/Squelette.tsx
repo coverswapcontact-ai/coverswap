@@ -17,8 +17,7 @@ export const GRILLE_ECHANTILLONS = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-col
 
 /**
  * Une grille de tuiles carrées (catalogue en chargement). `grand` : celle du présentoir de /matieres, à la taille de
- * ses échantillons (vignette carrée, puis le cartel : le nom de 19 px, la ligne « RÉF · famille · finition » de 12 px,
- * souvent sur deux lignes).
+ * ses échantillons (vignette carrée, puis le nom en 15 px et « Couleur · RM20 » en 13,5 px).
  */
 export function SqueletteTuiles({ nombre = 9, grand = false }: { nombre?: number; grand?: boolean }) {
   if (grand) {
@@ -29,12 +28,11 @@ export function SqueletteTuiles({ nombre = 9, grand = false }: { nombre?: number
             <div className="overflow-hidden rounded-[var(--rayon-sm)]">
               <Squelette ratio="1 / 1" />
             </div>
-            <div className="mt-3 flex h-[24px] items-center pl-[15px]">
-              <Squelette className="h-4 w-2/3" />
+            <div className="mt-3 flex h-[21px] items-center">
+              <Squelette className="h-3.5 w-2/3" />
             </div>
-            <div className="mt-1 flex h-[34px] flex-col justify-center gap-2 pl-[15px]">
-              <Squelette className="h-2.5 w-5/6" />
-              <Squelette className="h-2.5 w-1/2" />
+            <div className="mt-0.5 flex h-[19px] items-center">
+              <Squelette className="h-3 w-1/2" />
             </div>
           </li>
         ))}

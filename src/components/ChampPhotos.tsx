@@ -1,10 +1,9 @@
 "use client";
 
 import type { Dispatch, SetStateAction } from "react";
+import { CLASSES_ETIQUETTE } from "@/components/base/Champ";
 import { FOCUS_FICHIER } from "@/components/simulation/Bouton";
 import { MAX_PHOTOS, reduirePhotos } from "@/lib/photos-formulaire";
-
-const ETIQUETTE = "mb-1 block text-[14px] font-medium text-encre";
 
 /**
  * Les photos d'un formulaire (contact, /pro) : jusqu'à 4, choisies ou déposées sur la zone, réduites avant l'envoi
@@ -39,14 +38,14 @@ export function ChampPhotos({
 
   return (
     <div>
-      <p className={ETIQUETTE}>
+      <p className={CLASSES_ETIQUETTE}>
         {titre} <span className="font-normal text-encre-2">{precision}</span>
       </p>
 
       {photos.length > 0 && (
         <div className="mb-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
           {photos.map((src, i) => (
-            <div key={i} className="relative aspect-square overflow-hidden rounded-[var(--rayon-sm)] border border-trait">
+            <div key={i} className="relative aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
               <button

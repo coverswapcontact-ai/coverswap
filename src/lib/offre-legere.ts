@@ -64,8 +64,11 @@ export const DUREE_SIMULATION = DELAI_RENDU;
 export const ACOMPTE_POURCENT = 30;
 export const VALIDITE_DEVIS_JOURS = 30;
 
+/** « 1 200 » : l'espace fine de `toLocaleString` se voit à peine dans la police du site, une espace insécable la remplace. */
+const milliers = (valeur: number) => valeur.toLocaleString("fr-FR").replace(/\s/g, "\u00a0");
+
 export function euros(valeur: number): string {
-  return `${valeur.toLocaleString("fr-FR")} €`;
+  return `${milliers(valeur)} €`;
 }
 
 /**
@@ -75,7 +78,7 @@ export function euros(valeur: number): string {
  */
 export const PRIX_SURFACE_M2 = 80;
 export const PRIX_SOCLE = {
-  cuisine: `de ${FOURCHETTES.cuisine.min.toLocaleString("fr-FR")} à ${euros(FOURCHETTES.cuisine.max)}`,
+  cuisine: `de ${milliers(FOURCHETTES.cuisine.min)} à ${euros(FOURCHETTES.cuisine.max)}`,
   meuble: `à partir de ${euros(FOURCHETTES.meuble.min)} par meuble`,
   surface: `à partir de ${euros(PRIX_SURFACE_M2)}/m² fourni-posé`,
 } as const;

@@ -38,8 +38,8 @@ const SOUS_TRAITANTS: { nom: string; role: string; lieu: string }[] = [
 
 export default function PolitiqueConfidentialite() {
   return (
-    <div className="bg-fond px-4 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
-      <div className="mx-auto max-w-3xl">
+    <div className="bg-fond px-5 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+      <div className="mx-auto max-w-6xl *:max-w-3xl">
         <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Politique de confidentialité", href: "/politique-confidentialite" }]} />
         <h1 className="titre-1 mb-2 text-encre">Politique de confidentialité</h1>
         <p className="mb-10 text-[14px] text-encre-2">Dernière mise à jour : {MISE_A_JOUR}</p>

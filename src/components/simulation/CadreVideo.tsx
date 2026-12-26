@@ -6,7 +6,7 @@ import { VideoBoucle } from "./VideoBoucle";
 
 /**
  * Le cadre d'une vidéo du site, ses sources déjà résolues (mission 22, partie B) — le pendant de `CadrePhoto` pour
- * `revue/Video` : l'affiche (AVIF préparé, étiquette d'honnêteté, place réservée au rapport du film, 16/9 ou 9/16),
+ * `base/Video` : l'affiche (AVIF préparé, étiquette d'honnêteté, place réservée au rapport du film, 16/9 ou 9/16),
  * puis selon le mode :
  *  - `clic` : tout le cadre est un bouton (« Voir en 30 s »…) qui ouvre le film dans la visionneuse plein écran
  *    (`BoutonVideo`) ; aucun `<video>` dans la page avant le clic ;
@@ -37,9 +37,9 @@ export function CadreVideo({ video, affiche, mode, libelle, priorite = false, im
   }
   const telephone = cadre === "telephone";
   return (
-    <div className={`relative${telephone ? " rounded-[28px] border-[6px] border-encre bg-encre shadow-[0_8px_24px_rgba(0,0,0,0.18)]" : ""}${className ? ` ${className}` : ""}`}>
+    <div className={`relative${telephone ? " rounded-[28px] border-[6px] border-encre bg-encre" : ""}${className ? ` ${className}` : ""}`}>
       <CadrePhoto sources={affiche} ratio={ratioVideo(video)} alt="" etiquette={video.etiquette} tailles={tailles} priorite={priorite} immediat={immediat} className={telephone ? "rounded-[22px]" : "rounded-[var(--rayon-md)]"} />
-      <BoutonVideo video={video} affiche={affiche?.src ?? ""} libelle={libelle} variante="sur-affiche" />
+      <BoutonVideo video={video} affiche={affiche?.src ?? ""} libelle={libelle} variante="sur-affiche" className={telephone ? "[&>span]:min-h-[44px] [&>span]:px-3.5 [&>span]:text-[14px]" : undefined} />
     </div>
   );
 }

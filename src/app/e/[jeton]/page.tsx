@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Votre espace CoverSwap", description: "Vos projets de rénovation, étape par étape.", images: [IMAGE_PARTAGE_ESPACE.url] },
 };
 
-export const viewport: Viewport = { themeColor: "#F4EDE2", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const dynamic = "force-dynamic";
 

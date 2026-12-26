@@ -50,7 +50,7 @@ export const RESTE_EN_PLACE: readonly { titre: string; texte: string }[] = [
 export const A_PREPARER: readonly string[] = [
   "Vider les tiroirs et dégager les plans de travail.",
   "Laisser l'accès libre aux surfaces à couvrir.",
-  "Nous signaler un défaut connu du support : un panneau qui gonfle, une peinture qui s'écaille.",
+  "Nous signaler un défaut connu du support : un panneau qui gonfle, une peinture qui s'écaille.",
 ];
 
 /** L'entretien, en quatre gestes (le guide « Entretenir un revêtement adhésif » donne le détail). */

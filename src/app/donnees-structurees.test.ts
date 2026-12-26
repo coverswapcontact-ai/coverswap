@@ -212,7 +212,7 @@ describe("le fil d'Ariane, visible ET balisé (site 3.0, lot F4)", () => {
       const nav = html.match(/<nav aria-label="Fil d&#x27;Ariane"[^>]*>([\s\S]*?)<\/nav>/);
       assert.ok(nav, `${p.chemin} : fil visible`);
       assert.equal(compter(html, 'aria-label="Fil d&#x27;Ariane"'), 1, p.chemin);
-      const lus = [...nav[1].matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>|<span class="text-encre" aria-current="page">([^<]*)<\/span>/g)].map((m) => ({ href: m[1] ? decoder(m[1]) : null, label: decoder(m[2] ?? m[3]) }));
+      const lus = [...nav[1].matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>|<span class="truncate text-encre" aria-current="page">([^<]*)<\/span>/g)].map((m) => ({ href: m[1] ? decoder(m[1]) : null, label: decoder(m[2] ?? m[3]) }));
       const liste = blocs(html).find((b) => b.objet["@type"] === "BreadcrumbList")!.objet as { itemListElement: { "@type": string; position: number; name: string; item: string }[] };
       assert.deepEqual(liste.itemListElement.map((e) => e.name), lus.map((l) => l.label), p.chemin);
       assert.deepEqual(liste.itemListElement.map((e) => e.position), lus.map((_, i) => i + 1));
@@ -224,7 +224,7 @@ describe("le fil d'Ariane, visible ET balisé (site 3.0, lot F4)", () => {
 
   test("un guide : le titre du guide des deux côtés (plus « Guide ») ; l'ancre #guides reste au lien visible, pas au balisage", async () => {
     const html = await page("/blog/cuisine-bordeaux-brillante-renover-sans-changer");
-    assert.match(html, /<span class="text-encre" aria-current="page">Rénover une cuisine bordeaux brillante<\/span>/);
+    assert.match(html, /<span class="truncate text-encre" aria-current="page">Rénover une cuisine bordeaux brillante<\/span>/);
     assert.match(html, /href="\/comment-ca-marche#guides"/);
     assert.deepEqual(elementsBalisage([{ label: "Accueil", href: "/" }, { label: "Comment ça marche", href: "/comment-ca-marche#guides" }]), [
       { name: "Accueil", url: SITE },

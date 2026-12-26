@@ -108,7 +108,7 @@ export function VideoBoucle({ video, affiche, libelle = "Lire", tailles, classNa
           setChoix(!joue);
           setGeste(true);
         }}
-        className="absolute right-3 bottom-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rayon-sm)] bg-white/85 px-3 text-[13.5px] font-medium text-encre transition-colors duration-[var(--duree-courte)] active:bg-white"
+        className="absolute right-3 bottom-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-blanc px-4 text-[14px] font-semibold text-encre transition-colors duration-[var(--duree-courte)] active:bg-fond-2"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           {joue ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}

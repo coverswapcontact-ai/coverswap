@@ -272,7 +272,7 @@ describe("/pro et /contact", () => {
     assert.match(html, /<a[^>]*href="#devis-pro"[^>]*>Demander un devis pro<\/a>/);
     assert.match(html, /id="devis-pro"/);
     // Une seule action principale, le formulaire : le lien de l'ouverture, « Envoyer ma demande » dans le formulaire, le
-    // lien du dernier appel (encre) ; « Être rappelé » en secondaire.
+    // lien du dernier appel (encre) ; « Être rappelé » en clair.
     assert.equal(principaux(html), 3);
     assert.equal(principaux(html.slice(0, html.indexOf('id="devis-pro"'))), 1, "un seul principal avant le formulaire");
     assert.equal((html.match(/<a[^>]*href="#devis-pro"[^>]*>Demander un devis pro<\/a>/g) ?? []).length, 2);
@@ -286,7 +286,7 @@ describe("/pro et /contact", () => {
     assert.doesNotMatch(html, /href="\/devis|href="\/prestations\/professionnel/);
   });
 
-  test("/pro, lot C2 : l'avant / après du comptoir en ouverture (seul couple prioritaire, sa légende, ses cartels), puis le bar, l'hôtel, la boutique, les bureaux ; teinte K1 + D1 ; formulaire inchangé", async () => {
+  test("/pro, lot C2 : l'avant / après du comptoir en ouverture (seul couple prioritaire, sa légende, ses matières), puis le bar, l'hôtel, la boutique, les bureaux ; formulaire inchangé", async () => {
     const html = await rendrePro();
     const ouverture = html.slice(0, html.indexOf('id="lieux"'));
     assert.ok(ouverture.includes("/images/prep/pro-comptoir-accueil-avant-") && ouverture.includes("/images/prep/pro-comptoir-accueil-apres-bois-"));
@@ -294,7 +294,7 @@ describe("/pro et /contact", () => {
     assert.ok(ouverture.includes(PAIRE_COMPTOIR_PRO.legende.replace(/'/g, "&#x27;")));
     // Lot F6 : les liens de préchargement (`Prechargements`, dans le <head> sur le site) portent aussi fetchPriority ; on compte les images.
     assert.equal((html.match(/<img [^>]*fetchPriority="high"/g) ?? []).length, 2, "le couple de l'ouverture, rien d'autre");
-    assert.ok(ouverture.includes("Canyon Walnut") && ouverture.includes("D1 · ") && ouverture.includes("K1 · "), "les cartels du comptoir");
+    assert.ok(ouverture.includes("Canyon Walnut") && ouverture.includes(" · D1") && ouverture.includes(" · K1"), "les matières du comptoir");
     // Les lieux, dans l'ordre : le bar (paire), puis l'hôtel, la boutique, les bureaux ; aucun lien vers le simulateur.
     const lieux = html.slice(html.indexOf('id="lieux"'), html.indexOf('id="devis-pro"'));
     const positions = ["pro-restaurant-avant-", ...REFERENCES_PRO.map((r) => `/images/prep/${r.nom}-`)].map((m) => lieux.indexOf(m));
@@ -303,10 +303,6 @@ describe("/pro et /contact", () => {
     assert.ok(!lieux.includes("pro-comptoir-accueil-apres-bois"), "le comptoir de l'ouverture n'est pas répété");
     assert.ok(lieux.indexOf("pro-comptoir-accueil-apres-couleur-") > lieux.indexOf("pro-restaurant-avant-") && lieux.indexOf("pro-comptoir-accueil-apres-couleur-") < lieux.indexOf("/images/prep/pro-hotel-"), "l'autre direction du comptoir suit le bar");
     assert.ok(!lieux.includes("Essayer cette composition"));
-    // La teinte du professionnel : Black Mat K1 (filets), Canyon Walnut D1 (cartels, bande de matière).
-    // Lot F6 : les liens de préchargement (hissés dans le <head> sur le site) précèdent la page dans ce rendu isolé.
-    assert.match(html.replace(/^(?:<link [^>]*\/>)+/, ""), /^<div style="--teinte:#232220;--teinte-2:#654835">/);
-    assert.ok(lieux.includes('aria-label="Matière Canyon Walnut · D1'), "la bande Canyon Walnut ferme les lieux");
     // Le formulaire, inchangé : le même composant, posé tel quel dans sa section.
     assert.match(lire("app/pro/page.tsx"), /<FormulairePro \/>/);
   });
@@ -354,7 +350,7 @@ describe("/pro et /contact", () => {
     assert.match(turnstile, /if \(!TURNSTILE_SITE_KEY \|\| !actif\) return;/);
     assert.match(turnstile, /if \(!actif\) return <div className="min-h-\[65px\]" aria-hidden \/>;/, "place réservée, pas de décalage");
     const pro = lire("app/pro/_components/FormulairePro.tsx");
-    assert.match(pro, /className=\{`\$\{CHAMP\} max-w-32`\}/);
+    assert.match(pro, /className=\{`\$\{CLASSES_CHAMP\} max-w-32`\}/);
     assert.match(pro, /<h3 className="titre-2 text-encre">Demande envoyée<\/h3>/);
   });
 
@@ -396,6 +392,6 @@ describe("/pro et /contact", () => {
     assert.match(String(simulateur.description), /devis covering en ligne, gratuit et sans engagement/);
     // Partie 5 : description de 160 caractères au plus (`metadonneesPage`) ; la promesse sur les coordonnées reste dans la page (HowTo).
     assert.ok(String(simulateur.description).length <= 160);
-    assert.match(lire("app/simulateur/page.tsx"), /Le rendu est gratuit : nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis/);
+    assert.match(lire("app/simulateur/page.tsx"), /Le rendu est gratuit\s: nous demandons vos coordonnées juste avant, pour vous l'envoyer et préparer votre devis/);
   });
 });

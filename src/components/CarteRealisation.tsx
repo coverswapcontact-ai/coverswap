@@ -17,7 +17,7 @@ import { sourcesPhotoCrm } from "@/lib/publications";
  * (`honnetete.test.ts`) — un vrai chantier se reconnaît sur l'image, pas seulement au titre de la section.
  * Composant serveur.
  */
-export const CLASSE_CARTE_REALISATION = "overflow-hidden rounded-[var(--rayon-md)] border border-trait bg-white";
+export const CLASSE_CARTE_REALISATION = "flex flex-col";
 export const RATIO_CARTE_REALISATION = "4 / 3";
 const TAILLES_PAR_DEFAUT = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
 
@@ -44,8 +44,8 @@ export function CarteRealisation({ etude, avecTexte = false, tailles = TAILLES_P
           etiquette="Réalisation"
         />
       ) : null}
-      <div className="p-5">
-        <h3 className="text-[17px] font-semibold text-encre">{etude.titre}</h3>
+      <div className="pt-4">
+        <h3 className="titre-3 text-encre">{etude.titre}</h3>
         {etude.legende ? <p className="mt-0.5 text-[13.5px] text-encre-2">{etude.legende}</p> : null}
         {avecTexte && etude.texte ? <p className="texte-2 mt-2">{etude.texte}</p> : null}
         {etude.matieres.length > 0 ? (
@@ -60,7 +60,7 @@ export function CarteRealisation({ etude, avecTexte = false, tailles = TAILLES_P
             ))}
           </p>
         ) : null}
-        {ligne ? <p className="mt-2 text-[15px] font-medium text-encre">{ligne}</p> : null}
+        {ligne ? <p className="mt-2 text-[15px] font-semibold text-encre">{ligne}</p> : null}
       </div>
     </article>
   );

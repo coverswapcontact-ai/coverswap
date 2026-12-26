@@ -222,8 +222,8 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.equal(compter(html, `href="${lienVisiteMatiere("NF13").replace(/&/g, "&amp;")}"`) + compter(html, `href="${lienVisiteMatiere("NF13")}"`), 2);
     assert.ok(html.includes(">La voir en vrai chez moi</a>"));
 
-    // Cartel, teinte, finition, famille.
-    assert.ok(html.includes("Deep Green") && html.includes("NF13 · Couleur · Standard"));
+    // Nom, référence, teinte, finition, famille.
+    assert.ok(html.includes("Deep Green") && html.includes("Couleur · NF13"));
     const fiche = bloc(html, '<dl class="', "dl");
     assert.ok(fiche.includes("Vert, couleur moyenne #23342E") && fiche.includes(`Standard. <span class="text-encre-2">${GLOSES_FINITIONS.Soft}`));
     assert.ok(fiche.includes('href="/matieres/couleur"'));
@@ -259,7 +259,7 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
       const vue = bloc(html, '<section id="vue-dans"');
       assert.equal(compter(vue, "data-ambiance="), vueDans()[ref]?.length ?? 0, `${ref} : toutes ses ambiances`);
       // Relecture D, E, F : puis ses photos de pose (RM20 : pose-sauge et detail-chant), une carte chacune.
-      assert.equal(compter(vue, "<li class=\"filet"), (vueDans()[ref]?.length ?? 0) + photosUtilesDeLaFiche(ref).length, `${ref} : ses ambiances et ses photos de pose`);
+      assert.equal(compter(vue, '<li class="flex flex-col">'), (vueDans()[ref]?.length ?? 0) + photosUtilesDeLaFiche(ref).length, `${ref} : ses ambiances et ses photos de pose`);
     }
   });
 

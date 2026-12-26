@@ -65,7 +65,7 @@ async function rendre(chemin: string): Promise<string> {
 type ImageRendue = { nom: string; debut: number; fin: number; alt: string };
 type Cadre = { noms: string[]; alts: string[]; etiquette: string | null };
 
-const PASTILLE = /<span[^>]*class="[^"]*rounded-\[4px\] px-2 py-1 text-\[12\.5px\][^"]*"[^>]*>([\s\S]*?)<\/span>/g;
+const PASTILLE = /<span[^>]*class="[^"]*rounded-full bg-encre\/72 px-3 py-1\.5 text-\[12\.5px\][^"]*"[^>]*>([\s\S]*?)<\/span>/g;
 const sansBalises = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
 /** Les images d'une page, dans l'ordre : tout `<picture>`, et tout `<img>` hors `<picture>` (nom `null` hors manifeste). */
@@ -115,7 +115,7 @@ const ADRESSES = sitemap().map((e) => e.url.slice(ENTREPRISE.site.length) || "/"
 describe("honnêteté des images (site 3.0, lot F6)", () => {
   test("la lecture : un curseur est un cadre, son étiquette est sous lui ; une image sans étiquette se voit", () => {
     const pic = (nom: string) => `<picture><source type="image/avif" srcSet="/images/prep/${nom}-480.avif?v=1 480w"/><img src="/images/prep/${nom}-480.jpg?v=1" alt="${nom}"/></picture>`;
-    const etiquette = (t: string) => `<span class="inline-flex items-center rounded-[4px] px-2 py-1 text-[12.5px] font-medium bg-white/85 text-encre">${t}</span>`;
+    const etiquette = (t: string) => `<span class="inline-flex items-center rounded-full bg-encre/72 px-3 py-1.5 text-[12.5px] leading-none font-semibold text-blanc">${t}</span>`;
     const html = `<div>${pic("cuisine-merisier-apres-couleur")}${pic("cuisine-merisier-avant")}${etiquette("Avant")}${etiquette("Après")}${etiquette("Ambiance · avant / après")}</div><p>Texte</p><div>${pic("pose-mains")}</div><p>Rien</p>${pic("detail-chant")}${etiquette("Ambiance")}`;
     assert.deepEqual(cadres(html), [
       { noms: ["cuisine-merisier-apres-couleur", "cuisine-merisier-avant"], alts: ["cuisine-merisier-apres-couleur", "cuisine-merisier-avant"], etiquette: "Ambiance · avant / après" },

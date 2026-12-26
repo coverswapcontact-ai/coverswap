@@ -25,8 +25,8 @@ export function EspacePret({ lienEspace, phraseRappel, messageWhatsApp, onRecomm
   };
 
   return (
-    <div role="status" className="space-y-4 rounded-[var(--rayon-md)] border border-trait bg-white p-5">
-      <h3 className="font-display text-[20px] font-semibold text-encre">{lienEspace ? "Votre espace est prêt" : "Demande bien reçue"}</h3>
+    <div role="status" className="space-y-4 sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-5">
+      <h3 className="titre-3 text-encre">{lienEspace ? "Votre espace est prêt" : "Demande bien reçue"}</h3>
       {lienEspace ? (
         <>
           <p className="text-[15px] leading-relaxed text-encre-2">Votre rendu et votre simulation y sont. Gardez ce lien : c&apos;est votre accès.</p>
@@ -35,7 +35,7 @@ export function EspacePret({ lienEspace, phraseRappel, messageWhatsApp, onRecomm
             <a href={lienEspace} className={classesBouton("principal")}>
               Ouvrir mon espace
             </a>
-            <Bouton variante="secondaire" onClick={() => void copier()}>
+            <Bouton variante="clair" onClick={() => void copier()}>
               {copie === "ok" ? "Lien copié" : "Copier le lien"}
             </Bouton>
           </div>

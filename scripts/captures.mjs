@@ -228,6 +228,8 @@ async function faireDefiler(page) {
     await pause(200);
   });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+  // Une image reçue n'est pas encore décodée : sans cela, la capture d'une longue page en montre des grises.
+  await page.evaluate(() => Promise.all([...document.images].filter((i) => i.complete).map((i) => i.decode().catch(() => undefined))));
 }
 
 /**

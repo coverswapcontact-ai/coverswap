@@ -10,9 +10,9 @@ import PiedDePage from "./PiedDePage";
 import { ATTRIBUT_FEUILLE_OUVERTE, estChampDeSaisie, masquerPendantSaisie, retenirLeFocus } from "./simulation/saisie";
 
 /**
- * Site 3.0, lot B5 — le gabarit (docs/DESIGN.md, « Le gabarit ») : l'en-tête (60 px, filet d'encre, menu en petites
- * capitales, lien rouge « Simuler ma pièce »), le menu du téléphone au même style, le pied de page en ton encre (liens
- * inchangés, contrastes tenus sur l'encre), le bouton collé qui s'efface pendant une saisie, à l'accueil seulement.
+ * Site 3.0, lot B5, puis site 4.0, lot 1 — le gabarit : l'en-tête (60 px, blanc, un trait fin, le menu en casse
+ * normale, le lien rouge « Simuler ma pièce »), le menu du téléphone, le pied de page en ton encre (liens inchangés,
+ * contrastes tenus sur l'encre), le bouton collé qui s'efface pendant une saisie, à l'accueil seulement.
  */
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), "src", chemin), "utf8");
@@ -21,16 +21,16 @@ const JETONS = lireJetons();
 describe("gabarit : l'en-tête", () => {
   const entete = lire("components/EnteteSite.tsx");
 
-  test("60 px gardés, collé en haut, le papier et son grain, un filet d'encre dessous", () => {
-    assert.match(entete, /<header className="papier sticky top-0 z-50 border-b border-encre">/);
+  test("60 px gardés, collé en haut, blanc, un trait fin dessous", () => {
+    assert.match(entete, /<header className="sticky top-0 z-50 border-b border-trait bg-fond /);
     assert.match(entete, /flex h-\[60px\]/);
     assert.doesNotMatch(entete, /bg-fond-2|shadow|backdrop-blur/, "ni cadre fond-2, ni ombre, ni verre");
   });
 
-  test("le menu : petites capitales espacées, à l'encre, cibles de 44 px", () => {
+  test("le menu : 16 px en casse normale, à l'encre, cibles de 44 px", () => {
     const entree = entete.match(/const ENTREE_MENU = "([^"]+)"/)?.[1] ?? "";
-    for (const classe of ["uppercase", "tracking-[0.08em]", "text-[13px]", "text-encre", "min-h-[44px]"]) assert.ok(entree.split(" ").includes(classe), classe);
-    assert.ok(!entree.split(" ").includes("text-encre-2"), "plus en gris chaud");
+    for (const classe of ["text-[16px]", "text-encre", "min-h-[44px]"]) assert.ok(entree.split(" ").includes(classe), classe);
+    assert.ok(!entree.split(" ").includes("text-encre-2"), "pas en gris");
     assert.match(entete, /\{ENTREES_MENU\.map\(\(entree\) => \(\s*<li key=\{entree\.href\}>\s*<Link href=\{entree\.href\} className=\{ENTREE_MENU\}>/);
   });
 
@@ -53,12 +53,12 @@ describe("gabarit : l'en-tête", () => {
 describe("gabarit : le menu du téléphone", () => {
   const menu = lire("components/MenuMobile.tsx");
 
-  test("au style de l'en-tête : petites capitales, filets d'encre", () => {
+  test("des lignes de 56 px en 19 px, séparées d'un trait fin ; un bouton « Menu » de 44 px", () => {
     const lien = menu.match(/const LIEN = "([^"]+)"/)?.[1] ?? "";
-    for (const classe of ["uppercase", "tracking-[0.08em]", "border-encre", "text-encre", "min-h-[56px]"]) assert.ok(lien.split(" ").includes(classe), classe);
-    assert.match(menu, /<ul className="border-t border-encre">/);
+    for (const classe of ["text-[19px]", "border-trait", "text-encre", "min-h-[56px]"]) assert.ok(lien.split(" ").includes(classe), classe);
+    assert.match(menu, /<ul className="border-t border-trait">/);
     const bouton = menu.match(/<button type="button" aria-haspopup="dialog".*?className="([^"]+)"/s)?.[1] ?? "";
-    for (const classe of ["uppercase", "tracking-[0.08em]", "min-h-[44px]", "min-w-[44px]"]) assert.ok(bouton.split(" ").includes(classe), classe);
+    for (const classe of ["text-[16px]", "min-h-[44px]", "min-w-[44px]"]) assert.ok(bouton.split(" ").includes(classe), classe);
   });
 
   test("le bouton principal « Simuler ma pièce » au pied de la feuille, qui ferme la feuille avant de naviguer", () => {
@@ -70,7 +70,7 @@ describe("gabarit : le pied de page en ton encre", () => {
   const source = lire("components/PiedDePage.tsx");
   const html = renderToStaticMarkup(createElement(PiedDePage));
 
-  test("un bloc encre (ton-encre : focus au papier), sans grain ni fond-2, toujours id=pied-de-page (cible du bouton collé)", () => {
+  test("un bloc encre (ton-encre : focus au blanc), sans autre fond, toujours id=pied-de-page (cible du bouton collé)", () => {
     assert.match(html, /^<footer id="pied-de-page" class="ton-encre bg-encre [^"]*text-fond/);
     assert.doesNotMatch(html, /class="[^"]*(?:\bpapier\b|\bbg-fond-2\b|\bbg-fond\b)/);
   });
@@ -81,9 +81,9 @@ describe("gabarit : le pied de page en ton encre", () => {
     assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) ?? []).length, 3, "Instagram, Facebook, TikTok");
   });
 
-  test("sur l'encre : jamais le gris chaud ni l'encre en texte ; papier et sur-encre-2 tiennent 4,5:1", () => {
-    assert.doesNotMatch(html, /\btext-encre(?:-2)?(?![\w-])/, "texte invisible ou à 2,92:1 sur l'encre");
-    assert.doesNotMatch(html, /border-trait/, "filet au trait (beige) sur l'encre");
+  test("sur l'encre : jamais le gris du secondaire ni l'encre en texte ; le blanc et sur-encre-2 tiennent 4,5:1", () => {
+    assert.doesNotMatch(html, /\btext-encre(?:-2)?(?![\w-])/, "texte invisible ou à 2,46:1 sur l'encre");
+    assert.doesNotMatch(html, /border-trait/, "un trait clair sur l'encre");
     assert.match(source, /const LIEN = "[^"]*\btext-sur-encre-2\b[^"]*\bhover:text-fond\b/);
     assert.ok(contraste(JETONS.fond, JETONS.encre) >= 4.5);
     assert.ok(contraste(JETONS["sur-encre-2"], JETONS.encre) >= 4.5);
@@ -97,7 +97,7 @@ describe("gabarit : le pied de page en ton encre", () => {
     for (const libelle of ["Pro", "CGV"]) assert.match(html, new RegExp(`<a [^>]*class="[^"]*min-w-\\[44px\\][^"]*"[^>]*>${libelle}</a>`), libelle);
   });
 
-  test("le focus clavier se voit sur l'encre : la règle .ton-encre passe le contour au papier", () => {
+  test("le focus clavier se voit sur l'encre : la règle .ton-encre passe le contour au blanc", () => {
     assert.match(lire("app/globals.css"), /\.ton-encre :focus-visible \{ outline-color: var\(--color-fond\); \}/);
   });
 });

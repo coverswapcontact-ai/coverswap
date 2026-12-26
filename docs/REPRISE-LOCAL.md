@@ -2110,3 +2110,44 @@ aucun formulaire touché)
   côtés de la comparaison, mais pas celle de G3.
 - Le navigateur intégré ne sait pas simuler `prefers-reduced-motion` : vérifié par les captures (mouvement réduit →
   affiche + « Lire ») et par le code (`VideoBoucle`).
+
+## Site 4.0, lot 1 : jetons, police, composants de base (26/12/2026)
+
+**Fait**
+- Jetons blanc, gris de surface, noir, rouge dans `globals.css` ; grain, papier crème, filets, grands numéros, cartels en
+  capitales, surtitres, italiques et teintes par prestation retirés du CSS et des composants, sur toutes les pages.
+- Une seule police, Radio Canada Big, au lieu de Playfair Display et Libre Franklin. Comparaison : `docs/captures/site-4-0/police-a.jpg`
+  (retenue) et `police-b.jpg` (Host Grotesk) ; les raisons sont dans `docs/DESIGN.md`, « La police ».
+- `components/revue/` devient `components/base/`. Nouveaux : `Puce`, `Champ`, `Carte`, `Bandeau`, `ambiances/MatieresPosees`.
+  Redessinés : `Bouton` (`principal`, `fort`, `clair`, `sur-encre`, `discret`), `Lien`, `Section`, `Feuille`, `AvantApres`,
+  `Etiquette`, `Cartel`, `Echantillon`. Mode d'emploi en tête de `docs/DESIGN.md`.
+
+**Décisions**
+1. `Bouton`, `Lien`, `Section`, `Feuille`, `AvantApres`, `Etiquette` restent dans `simulation/` : le simulateur et l'espace
+   les importent déjà, les déplacer n'apporterait rien au visiteur.
+2. `secondaire` s'appelle `clair` : c'est ce qu'on voit, et il devient blanc tout seul sur une surface grise.
+3. `BandeMatiere`, `GrandNumero`, `Pastille497` et `lib/teintes-prestations.ts` supprimés : la matière se montre en
+   échantillon, l'ordre d'une étape se lit dans son titre (« 1. … »).
+4. Les rangées de cartes identiques (villes, autres prestations, questions) sont des listes séparées d'un trait.
+5. Pas de chiffres tabulaires : dans cette police, ils élargissent aussi l'espace et la virgule d'un montant.
+6. La finition d'une matière ne s'écrit que si elle sort de l'ordinaire (474 matières sur 497 sont « Standard »).
+7. L'en-tête et le menu ne changent que d'habillage : leur refonte est au lot 2.
+8. Fil d'Ariane sur une seule ligne : à la page courante de se couper, son titre est juste dessous.
+9. Montants : l'espace des milliers est insécable et de largeur normale (`offre-legere.ts › euros`, `espace/api.ts › euros`) ;
+   l'espace fine de `toLocaleString` se voyait à peine (« 1200 »).
+10. `scripts/captures.mjs` attend le décodage des images : une longue page en montrait des grises.
+
+**Tests** : 626 avant, 613 après. Réécrits pour la nouvelle direction : `theme`, `base` (ex-`revue`), `composants`, `lien`,
+`gabarit`, `accueil`, et les assertions d'habillage d'une dizaine d'autres. Retirés avec ce qu'ils décrivaient : le grain (remplacé par
+« ce qui est parti ne revient pas »), les titres à empattements et l'italique, le filet, le grand numéro, la bande de matière, la
+pastille « 497 matières », les teintes par prestation. Honnêteté, prix, référencement, formulaires, accessibilité : aucune règle affaiblie.
+
+**À reprendre par les lots suivants**
+- L'en-tête garde un lien rouge « Simuler ma pièce » à côté du bouton rouge de la page (lot 2).
+- Le prix de 110 € le mètre est encore partout (lot 3).
+- Espace client : lisible, pas redessiné (tuiles du bas serrées à 390 px).
+- Films, affiches, images de partage (`scripts/og.mjs`), logo PNG (`scripts/generate-assets.mjs`) : encore à l'ancien style.
+- Tirets cadratins dans des titres de villes et dans les CGV.
+- Le guide du prix (`data/blog-articles.ts`) annonce « le démontage des façades » dans le devis ; tout le reste du site dit « sans démontage ».
+- Espaces insécables devant « : ; ? » : corrigées là où une capture montrait un signe seul en début de ligne, pas partout.
+- Non vérifiable ici : le clavier réel d'un iPhone au-dessus d'une feuille.

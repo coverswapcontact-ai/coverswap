@@ -1,317 +1,107 @@
-# Direction artistique du site — site 3.0, « La Revue »
+# Direction artistique du site
 
-Mission 21, lots B1 (jetons, polices, grain, contrastes), B2 (le rouge réservé aux actions), B3 (les teintes des
-prestations, les règles, les composants de base, ce qu'on a jeté de la maquette), B5 (le gabarit), B6 (l'accueil), C1 (les pages de prestation), C2 (`/pro`), C3 (`/comment-ca-marche`, les blocs aux filets), C4 (`/inspirations`), C5
-(`/realisations`), C6 (l'espace client), C7 (les guides du blog), D2 (le présentoir de `/matieres`), D3 (les pages de famille) et D4 (les fiches de matière) ; mission 22, partie B (les vidéos motion design : « Vidéos », dans les composants de base).
+Le site 4.0 remplace « La Revue » (site 3.0). La règle : on voit la cuisine, une question simple, un bouton. Une
+personne de 60 ans pressée, sur son téléphone, comprend en trois secondes et sait où appuyer.
 
-Le site est un artisan qui montre ce qu'il fait et donne envie d'essayer, pas un magazine : la maquette
-(`maquette-11-la-revue.html`) donne la grammaire (titres serif très grands, filets fins, grands numéros, cartels de
-matière, blocs papier et encre), pas un gabarit à recopier.
+Plan : [Site 4.0, composants](#site-40-composants) (le mode d'emploi) · [Jetons](#jetons) · [La police](#la-police) ·
+[Règles](#règles) · [Détail de quelques composants](#détail-de-quelques-composants) · puis les pages, encore décrites
+comme au site 3.0 jusqu'à ce que leur lot les refasse.
 
-Plan : [Jetons et contrastes](#jetons-et-contrastes) · [Les règles](#les-règles) · [Le rouge
-réservé aux actions](#le-rouge-réservé-aux-actions) · [Les composants de base](#les-composants-de-base) (dont [Vidéos](#vidéos--revuevideotsx)) · [L'espace client](#lespace-client) · [Ce qu'on a
-jeté de la maquette](#ce-quon-a-jeté-de-la-maquette).
+## Site 4.0, composants
 
-## Jetons et contrastes
+Avant d'écrire une page, prendre ces briques ; ne pas en dessiner d'autres. Les nouvelles sont dans
+`src/components/base/`, celles que le simulateur et l'espace partageaient déjà dans `src/components/simulation/`.
 
-### Une seule source
+| Besoin | Composant | À savoir |
+|---|---|---|
+| Une section | `simulation/Section` (`titre`, `intro`, `large`, `differee`) | Toujours blanche, même bord gauche que le logo. 32 px d'air, 64 dès 768 px. Rien au-dessus du titre. `ton="encre"` : le dernier appel seulement |
+| Une action | `simulation/Bouton` (`<button>`), `simulation/Lien` (`<a>`) | 56 px, un verbe. `principal` rouge (un par écran), `fort` noir, `clair` gris, `sur-encre` sur un bloc noir, `discret` souligné |
+| Un choix en un geste | `base/Puce` (`choisie`), `classesPuce()` pour un lien | Pilule de 44 px ; choisie, elle passe au noir |
+| Un champ | `base/Champ` (`etiquette`, `erreur`, `aide`) | 56 px, 17 px (pas de zoom sur iPhone) ; l'étiquette reste visible. `CLASSES_CHAMP` + `CLASSES_ETIQUETTE` pour `<select>` et `<textarea>` |
+| Grouper ce qui va ensemble | `base/Carte` (`href` : toute la carte est le lien) | Surface grise, 16 px, sans bordure ni ombre. Un formulaire, un avis, une porte d'entrée. **Pas de rangée de cartes identiques** : pour une suite de textes, une liste séparée d'un trait |
+| Une feuille qui monte du bas | `simulation/Feuille` (`titre`, `sousTitre`, `pied`) | Vrai dialogue : focus tenu et rendu, Échap, retour arrière, glisser vers le bas ; centrée sur ordinateur |
+| Plusieurs photos | `base/Bandeau` (`nom`, un enfant par vue) | On glisse au doigt, la vue suivante dépasse ; « Précédent » / « Suivant » dès 768 px. Dans une `Section large` |
+| Un avant / après | `simulation/AvantApres` (`ratio` obligatoire) | Voir plus bas |
+| Une matière | `base/Echantillon`, `base/Cartel`, `ambiances/MatieresPosees` | La vraie vignette du CRM, son nom, « Couleur · RM20 » |
+| L'honnêteté d'une image | `simulation/Etiquette` | Voir plus bas. Jamais retirée |
 
-Les jetons vivent dans le bloc `@theme` de `src/app/globals.css`, et nulle part ailleurs :
+- **Sur une surface** (`Carte`, ou la classe `sur-surface`), boutons clairs, puces et champs deviennent blancs tout seuls
+  (jeton `--color-pose`). Rien à passer.
+- **Titres** : `titre-1` (34 px, 56 dès 768), `titre-2` (25, 36), `titre-3` (19, 21). Corps : `texte` (17 px),
+  `texte-2` (16 px, gris). Le nom d'un petit groupe (« Finition ») : `intertitre`, en casse normale, jamais au-dessus
+  d'un titre.
+- Voir le rendu de tout cela : `docs/captures/site-4-0/composants-390.jpg`, `composants-1440.jpg`, `composants-feuille-390.jpg`.
+- Vérifiés par `components/base/base.test.ts`, `components/simulation/composants.test.ts` et `app/theme.test.ts`.
 
-- les composants passent par les classes Tailwind (`bg-fond`, `text-encre-2`, `border-trait`…) ou, dans un SVG du
-  DOM, par `currentColor` ou `var(--color-*)` ; jamais une valeur hexadécimale ;
-- les scripts qui écrivent des images (`scripts/generate-assets.mjs`, `scripts/preparer-images.mjs`, et ceux des
-  lots suivants) lisent ce même bloc par `lireJetons()` de `scripts/jetons.mjs`, qui exporte aussi `contraste()` ;
-- pas de `jetons.ts`, pas de `tailwind.config` : `theme.test.ts` y veille.
+**Ce qui est parti, et que `theme.test.ts` empêche de revenir** : grain et papier crème, titres à empattements et
+italiques, filets, grands numéros, bandes de matière, pastille « 497 matières », teintes par prestation, cartels en
+capitales espacées, surtitres au-dessus des titres. L'ordre d'une étape se dit dans son titre (« 1. La photo »).
 
-Exceptions connues, à résorber : le dessin au trait d'`EcranPhoto.tsx` (lot E2). L'espace client
-(`src/components/espace/`) est passé aux jetons au lot C6 (voir « L'espace client »). `--color-google` garde le gris
-imposé par Google pour la mention « Google Maps ».
+## Jetons
 
-### Les couleurs
+Une seule source : le bloc `@theme` de `src/app/globals.css`. Les composants passent par les classes (`bg-fond-2`,
+`text-encre-2`…) ou `var(--color-*)`, jamais par un hexadécimal ; les scripts d'images lisent le même bloc
+(`lireJetons()` de `scripts/jetons.mjs`).
 
 | Jeton | Valeur | Rôle |
 |---|---|---|
-| `fond` | `#F4EDE2` | le papier : fond de page, avec le grain ; aussi la couleur de la barre du navigateur (`themeColor`) |
-| `fond-2` | `#EBE2D4` | le papier foncé : cadres des photos, bandeaux ; **jamais de grain** |
-| `encre` | `#1B1613` | le texte ; les blocs encre (dernier appel, pied de page, à partir de B5) |
-| `encre-2` | `#6E5F52` | le gris chaud : texte secondaire sur papier ou fond-2, **jamais sur l'encre** |
-| `trait` | `#D9CDBD` | filets et bordures par défaut ; jamais du texte (1,35:1) |
-| `accent` | `#B3261E` | le rouge CoverSwap, celui du logo : **les actions seulement** (boutons principaux, lien « Simuler », pastille « 497 matières ») et la marque |
-| `accent-survol` | `#8F1E18` | le rouge au survol et à l'appui |
-| `sur-encre-2` | `#A99C8E` | le texte secondaire posé sur l'encre |
-| `alerte-fond`, `alerte-texte` | `#F3E1CC`, `#7A3A14` | erreurs et avertissements : brun, pas rouge (ils ont remplacé `accent-fond` et `accent-texte` au lot B2) |
-| `succes`, `succes-fond` | `#2E6741`, `#E1EAD8` | une confirmation (ex-`ok-texte`, `ok-fond`) |
-| `encre-survol` | `#3B322B` | l'encre au survol des boutons encre |
-| `sombre` | `#120E0C` | les feuilles sombres et le plein écran |
-| `blanc` | `#FFFFFF` | le texte posé sur le rouge ; les cartes |
+| `fond` | `#FFFFFF` | la page, et la barre du navigateur (`themeColor`) |
+| `fond-2` | `#F1F1EE` | la surface : cartes, champs, puces, cadre d'une photo qui charge |
+| `encre` | `#141414` | le texte ; bouton fort, puce choisie, dernier appel, pied de page |
+| `encre-2` | `#55554F` | le texte secondaire ; jamais sur l'encre |
+| `trait` | `#E6E6E1` | séparations de liste et survols ; jamais du texte |
+| `accent`, `accent-survol` | `#B3261E`, `#8F1E18` | l'action principale, et le logo |
+| `alerte-fond`, `alerte-texte` | `#FBF0E2`, `#7A3A14` | erreurs et avertissements : brun, pas rouge |
+| `succes-fond`, `succes` | `#E6F0E4`, `#2E6741` | une confirmation |
+| `encre-survol`, `sur-encre-2` | `#333330`, `#BDBDB6` | le bouton noir survolé ; le texte secondaire sur l'encre |
+| `sombre`, `blanc` | `#0C0C0C`, `#FFFFFF` | le plein écran ; le texte sur le rouge, l'encre ou le sombre |
+| `google` | `#5E5E5E` | la mention « Google Maps » des avis (gris imposé par Google) |
 
-Les deux anciens jetons `accent-fond` (`#FBE9E7`) et `accent-texte` (`#8F1D12`) ont disparu au lot B2 (voir « Le rouge
-réservé aux actions »).
+Rayons : 14 px (vignettes, champs), 16 px (boutons, cartes, images), 26 px (feuilles).
 
-### Contrastes mesurés
+**Contrastes** (WCAG, calculés par `contraste()`, vérifiés par `theme.test.ts` ; seuil 4,5:1) :
 
-Rapport WCAG 2.x, calculé par `contraste()` de `scripts/jetons.mjs` et vérifié par `src/app/theme.test.ts` (un
-changement de jeton qui fait passer un couple sous 4,5:1 fait échouer les tests). Seuil : 4,5:1 pour le texte courant.
-
-| Texte | Fond | Rapport | Verdict |
+| Texte | sur `fond` | sur `fond-2` | ailleurs |
 |---|---|---|---|
-| encre | papier | 15,42 | partout |
-| encre | fond-2 | 13,98 | partout |
-| **gris chaud (encre-2)** | **papier** | **5,28** | permis |
-| **gris chaud (encre-2)** | **fond-2** | **4,78** | permis |
-| gris chaud (encre-2) | encre | 2,92 | **interdit** : sur l'encre, `sur-encre-2` |
-| sur-encre-2 | encre | 6,69 | permis |
-| papier | encre | 15,42 | permis |
-| rouge (accent) | papier | 5,62 | permis (lien « Simuler ») |
-| rouge (accent) | fond-2 | 5,09 | permis |
-| blanc | rouge | 6,54 | le bouton principal |
-| blanc | rouge au survol | 8,87 | le bouton principal survolé |
-| alerte-texte | alerte-fond | 6,74 | permis |
-| alerte-texte | papier | 7,39 | permis |
-| succes | succes-fond | 5,41 | permis |
-| succes | papier | 5,76 | permis |
-| gris Google | papier | 5,58 | permis |
-| trait | papier | 1,35 | jamais du texte |
+| `encre` | 18,42 | 16,28 | |
+| `encre-2` | 7,50 | 6,63 | sur l'encre 2,46 : **interdit** |
+| `accent` | 6,54 | 5,78 | blanc sur l'accent 6,54 ; survolé 8,87 |
+| `alerte-texte` | 8,60 | 7,60 | sur `alerte-fond` 7,64 |
+| `succes` | 6,70 | 5,92 | sur `succes-fond` 5,73 |
+| `sur-encre-2` | | | sur l'encre 9,75 |
+| `google` | 6,48 | 5,73 | |
+| blanc de l'étiquette | | | 7,34 au pire (posée sur une photo blanche) |
 
-**Sous le grain.** Le grain assombrit le papier de 3 % en moyenne. Mesure faite deux fois et concordante : la tuile
-rendue par sharp et composée au papier, puis une capture d'Edge à 390 px (échelle 2) d'une zone de papier granulé
-sans texte (25 200 pixels) :
+## La police
 
-| Papier granulé | Couleur | encre-2 | rouge | encre |
-|---|---|---|---|---|
-| moyenne | `#EFE8DD` | 5,04 | 5,37 | 14,74 |
-| 5ᵉ centile (les grains sombres) | `#EBE5DA` | 4,90 | 5,21 | 14,31 |
-| pixel le plus sombre | `#E7E0D6` | 4,69 | 4,99 | 13,69 |
+**Radio Canada Big**, titres et texte, chargée par `next/font` dans `src/app/layout.tsx` : un seul fichier variable
+(400 à 700), servi par le site, préchargé, `swap`, police de repli ajustée.
 
-Le gris chaud reste au-dessus de 4,5:1 même sur le grain le plus sombre. Sur fond-2, le même grain le ferait tomber
-à 4,25 au pire : c'est pourquoi fond-2 n'en porte jamais.
+Comparée sur l'accueil à 390 px à Host Grotesk (`docs/captures/site-4-0/police-a.jpg` et `police-b.jpg`) : ses traits
+sont plus denses à 13 et 15 px, là où une vue fatiguée décroche ; ses titres tiennent en moins de lignes ; ses chiffres
+sont sobres. Host Grotesk est plus légère, écarte trop les mots, et son « 1 » à empattement gêne la lecture d'un
+prix ou d'un numéro de téléphone.
 
-### Les teintes des prestations
+- Ses espaces sont serrés d'origine : `word-spacing` de 0,04 em sur le corps, 0,06 em sur les grands titres.
+- Pas de `tabular-nums` : dans cette police, il élargit aussi l'espace et la virgule (« 1  000 € »).
+- Pas d'italique : la police n'en a pas, le navigateur l'imiterait.
 
-Lot B3, `src/lib/teintes-prestations.ts`. Le site est coloré par les matières, pas par l'interface : chaque
-prestation prend une vraie référence du catalogue, qui colore le cartel, les filets et les bandes de sa page **et de
-ses cartes** (pictos de l'accueil, cartes des zones, « autres prestations »). Le bloc qui la porte pose
-`styleTeinte(…)` (`--teinte`, et `--teinte-2` pour le pro) ; `.filet`, le cartel et le grand numéro la lisent.
+## Règles
 
-| Prestation | Teinte | Hex | papier | papier granulé | fond-2 | encre | Texte en teinte |
-|---|---|---|---|---|---|---|---|
-| cuisine | Sage Green RM20 | `#616A57` | 4,87 | 4,52 | 4,41 | 3,17 | **sur le papier** |
-| salle de bain | Steel Blue M6 | `#666A75` | 4,65 | 4,31 | 4,21 | 3,32 | jamais |
-| meubles | Terracotta Stucco NH12 | `#AF9584` | 2,42 | 2,25 | 2,19 | 6,37 | **sur l'encre** |
-| portes et placards | Deep Green NF13 | `#23342E` | 11,27 | 10,46 | 10,21 | 1,37 | papier et fond-2 |
-| murs | Lombarda Grigio NF99 | `#A59A8E` | 2,37 | 2,20 | 2,15 | 6,50 | **sur l'encre** |
-| professionnel | Black Mat K1 | `#232220` | 13,67 | 12,68 | 12,38 | 1,13 | papier et fond-2 |
-| professionnel (seconde) | Classic Walnut D1 | `#654835` | 7,13 | 6,62 | 6,46 | 2,16 | papier et fond-2 |
-| vitrages | aucune | | | | | | |
+1. **Le rouge** : une seule action par écran, la principale, plus le logo. Une sélection est noire, une erreur brune, un
+   favori noir. `theme.test.ts` relit toutes les sources.
+2. **Toute image générée porte son étiquette** ; une vraie réalisation passe toujours en premier.
+3. **Téléphone d'abord** : 390 px, rien ne déborde à 360, 44 px au moins pour ce qui se touche.
+4. **Les places sont réservées** : une image, un curseur a sa hauteur avant de charger.
+5. **Les mots** : phrases courtes, vouvoiement, un bouton dit ce qui se passe. Pas de jargon de décorateur
+   (`ton.test.ts`).
+6. **Le focus** : contour de 3 px à l'encre, décalé de 2 px ; blanc sur un bloc encre.
 
-- **Texte en teinte seulement à 4,5:1** (`texteAutorise`, testé) ; sur le papier, le rapport retenu est le pire du
-  papier uni et du papier granulé (5ᵉ centile, `#EBE5DA`). Ailleurs, la teinte ne fait que les filets, les cartels et
-  les bandes, et le texte reste à l'encre (au papier sur l'encre) : `classeTexteTeinte(teinte, fond)` choisit.
-- Steel Blue M6 passe 4,5:1 sur le papier uni (4,65) mais pas sous le grain (4,31) : la salle de bain n'écrit jamais
-  en teinte. Sur fond-2, ni la cuisine (4,41) ni la salle de bain (4,21) n'écrivent.
-- Les valeurs du catalogue et les rapports sont recopiés dans le fichier (un composant client ne doit pas tirer les
-  497 matières) et vérifiés par `components/revue/revue.test.ts` contre `data/revetements.json` et les jetons.
-- `teintePrestation(id)` accepte le slug de page, la pièce du simulateur (`mur-plafond`) et les éléments portes et
-  placards (`placard`, `porte-entree`…) ; rend `null` pour les vitrages.
-
-### Les polices
-
-- **Playfair Display** pour les titres (`--font-display`, classes `titre-0`, `titre-1`, `titre-2`, `grand-numero`,
-  `font-display`) : police variable 400 à 900, droite et italique. 400 pour un titre posé, 600 pour les titres de
-  page et de section, 900 pour le grand titre d'ouverture et les grands numéros, l'italique pour un mot qui porte.
-- **Libre Franklin** pour le texte (`--font-sans`, la police du corps de page).
-- Chargées par `next/font/google` dans `src/app/layout.tsx` : téléchargées au build et servies par le site (aucun
-  appel à Google Fonts depuis le navigateur), `display: swap`, préchargées, avec une police de repli ajustée
-  (`adjustFontFallback`, par défaut) contre le décalage au chargement. Sous-ensemble latin préchargé : 2 fichiers
-  (Playfair droit 38 Ko, Libre Franklin 29 Ko).
-- **L'italique** (lot F6) : une famille à part, `--font-display-italique` (classe `font-display-italique`, toujours
-  avec `italic`), chargée **à la demande** (`preload: false`) : elle ne sert qu'au nom des matières des cartels, le
-  plus souvent sous le premier écran, et ses 38 Ko préchargés prenaient la bande passante du LCP sur chaque page. Sa
-  police de repli est ajustée comme les autres. Jamais `italic` sur `font-display` : l'italique serait imitée
-  (testé).
-
-### Les tailles
-
-| Variable | Téléphone | À partir de 768 px | Usage |
-|---|---|---|---|
-| `--titre-0` | 44 px | 96 px | le grand titre posé sur une photo d'ouverture (`.titre-0`, Playfair 900) |
-| `--titre-1` | 34 px | 48 px | le h1 d'une page (`.titre-1`) |
-| `--titre-2` | 26 px | 32 px | les h2 de section (`.titre-2`) |
-| `--texte` | 17 px | 17 px | le corps (`.texte`) |
-| `--texte-2` | 15 px | 15 px | le secondaire (`.texte-2`, en gris chaud) |
-| `--surtitre` | 13 px | 13 px | les capitales (`.surtitre`) |
-
-Et trois classes de la grammaire éditoriale :
-
-- `.grand-numero` : Playfair 900, 64 px, chiffres alignés ; encre ou teinte de la prestation, **jamais rouge** ;
-- `.filet` : un filet de 1 px, à la teinte de la page (`--teinte`) ou à l'encre ;
-- `.cartel` : les petites capitales espacées du cartel d'une matière (« Couleur · RM20 »), 12 px.
-
-### Le grain du papier
-
-- Un SVG `feTurbulence` (bruit fractal, fréquence 0,7, 3 octaves, raccords cousus), désaturé, d'opacité **0,16**
-  (plafond 0,18), en tuile de 160 × 160 px, dans la variable `--grain` ; multiplié au papier
-  (`background-blend-mode: multiply`).
-- Posé sur **`body`** et sur la classe **`.papier`**, nulle part ailleurs. Il est derrière tout : une photo, un
-  cadre `fond-2`, un bloc encre le recouvrent. Jamais `.papier` avec `bg-fond-2`, `bg-encre`, `bg-sombre`,
-  `bg-accent` ou `bg-blanc` sur le même élément (testé).
-- Les pages d'aujourd'hui posent encore `bg-fond` (papier uni) sur leur enveloppe : le grain n'y apparaît qu'avec le
-  gabarit (B5) et les pages refaites (B6, phase C), qui prennent `.papier`.
-
-### Le focus
-
-Contour de 3 px à l'encre, décalé de 2 px, sur tout ce qui se focalise ; au papier dans un bloc `.ton-encre`, où
-l'encre serait invisible.
-
-### Le logo
-
-`src/components/Logo.tsx` (composant serveur) : le losange rouge et son « C », « Cover » à l'encre, « Swap » au
-rouge, en Playfair 900. `espace/Illustrations.tsx` le réexporte pour l'espace client. Les fichiers `public/logo.png`
-et `public/og-image.jpg` n'ont pas été refaits au lot B1 (rouge et polices d'avant) : l'image de partage est
-recomposée au lot F2.
-
-## Les règles
-
-1. **Le rouge pour les actions, et rien d'autre** : boutons principaux, lien « Simuler », pastille « 497 matières »
-   (et la marque). Ni titre, ni numéro, ni surtitre, ni sélection, ni erreur (section suivante).
-2. **Les fonds d'interface restent papier et encre.** Les blocs alternent papier clair, papier foncé et encre ;
-   la couleur vient des photos en pleine largeur, des bandes de matière et des teintes des prestations.
-3. **Le grain sur le papier seulement** : `body` et `.papier`. Jamais sur fond-2 (cadres des photos), l'encre, une
-   photo, une bande de matière.
-4. **Les teintes sur les filets, les cartels et les bandes.** Du texte en teinte seulement là où il tient 4,5:1
-   (tableau plus haut).
-5. **Toute image générée porte son étiquette** (« Ambiance », « Ambiance · avant / après ») ; « Simulation » pour les
-   rendus du simulateur seulement ; « Réalisation » pour les vrais chantiers, qui passent toujours en premier ;
-   « Démonstration » pour l'affiche de la démo du simulateur (mission 22 : elle montre l'outil, pas un chantier). Les
-   affiches des films d'ambiance portent « Ambiance ».
-6. **Téléphone d'abord** : chaque écran est pensé à 390 px avant 1 440 px, rien ne déborde à 360 px ; cibles
-   tactiles de 44 px au moins.
-7. **Le ton est direct et concret**, à la première personne du pluriel (« on pose en une journée », « on vient avec
-   les échantillons »), sans jargon de décorateur (« écrin », « esprit », « signature », « tendance de la saison »),
-   sans rien de « faux magazine » (dernière section ; `src/app/ton.test.ts` y veille).
-8. **Les places sont réservées** : toute image, tout curseur, toute bande a sa hauteur avant de charger (aucun
-   décalage de mise en page).
-
-## Le rouge réservé aux actions
-
-Lot B2. Le rouge CoverSwap (`accent`, `#B3261E`) sert à convertir, et à rien d'autre. Les fonds d'interface restent
-papier et encre.
-
-### Où il apparaît
-
-- **Le bouton principal** : `classesBouton("principal")` de `src/components/simulation/Bouton.tsx`, partagé par
-  `Bouton` (`<button>`) et `Lien` (`<a>`). Fond rouge, texte blanc (6,54:1), `accent-survol` (`#8F1E18`, 8,87:1) au
-  survol et à l'appui ; désactivé, il passe au trait avec sa raison écrite dessous. **Un seul par écran** (testé sur
-  les écrans du tunnel). Ses teintes seules (`TEINTE_PRINCIPALE`) habillent un libellé-bouton qui a sa propre forme :
-  « Prendre une photo » de l'écran Photo du simulateur, qui repasse au contour quand « Garder cette photo » devient
-  l'action principale.
-- **Le lien « Simuler ma pièce »** de l'en-tête (`EnteteSite.tsx`, lot B5) : texte rouge en gras sur le papier
-  (5,62:1) avec sa flèche dès 640 px, plus sombre et souligné au survol. Un lien, pas un bouton : le bouton principal
-  reste celui de la page (voir « Le gabarit »).
-- **La pastille « 497 matières »** (`revue/Pastille497.tsx`, lot B3).
-- **La marque** : le logo (`Logo.tsx`), losange et « Swap ».
-
-Nulle part ailleurs : ni un titre, ni un grand numéro, ni un surtitre, ni une sélection, ni un favori, ni une erreur.
-`src/app/theme.test.ts` (« le rouge réservé aux actions ») relit toutes les sources `.ts`/`.tsx` hors tests, espace
-client compris depuis le lot C6, et échoue si une classe au rouge (`bg-`, `text-`, `border-`, `ring-`, `outline-`,
-`fill-`, `stroke-`… `accent`), `--color-accent`, `#B3261E` ou `#8F1E18` paraît hors de ces quatre fichiers. Les
-boutons principaux de l'espace prennent `TEINTE_PRINCIPALE` de `Bouton.tsx` : aucun fichier de plus.
-
-### Les boutons
-
-| Variante | Classes | Où |
-|---|---|---|
-| `principal` | `bg-accent text-blanc hover:bg-accent-survol` | l'action de l'écran (simuler, envoyer, recevoir le devis) |
-| `secondaire` | contour `border-encre text-encre`, plein à l'encre au survol | une seconde action sur le papier (WhatsApp, plein écran, favoris) |
-| `sur-encre` | contour `border-fond text-fond`, `hover:bg-fond/10`, focus au papier | une action posée sur un bloc encre : dernier appel, pied de page, WhatsApp sur l'encre (à partir de B5 / B6) |
-| `discret` | lien souligné en gris chaud | un retour, une action mineure |
-
-Tous font 48 px de haut au moins (cible tactile ≥ 44 px). `BoutonWhatsApp` prend `variante="sur-encre"` sur
-l'encre, `secondaire` ailleurs.
-
-### Ce qui n'est pas rouge
-
-- **Erreurs et avertissements** : le brun, `bg-alerte-fond text-alerte-texte` (6,74:1), bordure
-  `border-alerte-texte/40` ; une zone refusée par l'analyse du simulateur prend `border-alerte-texte`. Une erreur ne
-  doit pas ressembler à une action.
-- **Sélections** (carte de pièce choisie, zone choisie, filtre actif, unité, créneau) : l'encre, en contour
-  (`border-encre ring-1 ring-encre`) ou en plein (`bg-encre text-blanc`).
-- **Favoris** : le cœur plein à l'encre (`text-encre`), vide en gris chaud ; dans un bouton secondaire il prend la
-  couleur du texte du bouton (encre, blanc au survol).
-- **Liens de texte** (pages légales, désinscription, opposition à la mesure) : `text-encre underline`, gris chaud au
-  survol.
-
-## Les composants de base
-
-Lot B3. Les nouveaux sont dans `src/components/revue/` (composants serveur, aucun JavaScript envoyé) ; les communs
-déjà là (`Bouton`, `Lien`, `Etiquette`, `AvantApres`, `Section`) restent dans `src/components/simulation/`. Tous sont
-rendus et vérifiés par `components/revue/revue.test.ts` et `components/simulation/composants.test.ts`.
-
-### Les boutons
-
-`Bouton` (`<button>`) et `Lien` (`<a>`) partagent `classesBouton(variante)` : **principal rouge** (un seul par
-écran : l'action de l'écran), **secondaire à l'encre en contour**, `sur-encre` (contour papier, sur un bloc encre),
-`discret` (lien souligné). 48 px de haut au moins. Détail dans « Les boutons » plus haut.
-
-### Le cartel de matière — `revue/Cartel.tsx`
-
-L'étiquette d'un échantillon en boutique : **« Nom · RÉF · famille · finition »**. Le nom du fabricant en Playfair
-italique 19 px (« Sage Green »), puis « RM20 · Couleur · Standard » en petites capitales espacées (`.cartel`, 12 px),
-à côté d'un **filet vertical de 3 px à la teinte** (celle de la prestation passée en `teinte`, sinon la couleur de la
-matière ; un liseré d'encre à 15 % le garde visible quand la matière est blanche). Le texte ne prend jamais la teinte.
-
-- Famille au singulier (« Couleur », « Bois », « Pierre », « Béton »…), finition en français (`lib/cartel.ts`) :
-  Soft → « Standard » (474 matières sur 497), Structured → « Structurée », Rustic → « Rustique », Glitter →
-  « Pailletée ».
-- Variantes : `clair` (papier ou fond-2 : encre et gris chaud), `encre` (bloc encre : papier et `sur-encre-2`),
-  `sur-photo` (sur une image : voile d'encre à 80 %, tout en blanc).
-- Usage : sous un échantillon, sur une bande, sous une ambiance pour dire ses matières, sur la fiche d'une matière.
-
-### L'échantillon — `revue/Echantillon.tsx`
-
-Une matière comme un échantillon physique : la **vraie vignette** du catalogue (`/api/site/echantillons/<REF>?l=320`
-du CRM), carrée (place réservée), coin arrondi, ombre portée légère, posée sur la couleur de la matière tant qu'elle
-charge (chargement différé, `priorite` pour le premier écran), et son cartel dessous. Avec `href`, tout l'échantillon
-est un lien nommé par son cartel. Usage : le présentoir de l'accueil (8 vedettes), `/matieres`, les « matières
-proches » d'une fiche.
-
-### La bande de matière — `revue/BandeMatiere.tsx`
-
-Elle **sépare les grandes sections** avec une vraie matière (chêne, marbre, vert profond, terracotta, bleu nuit) :
-l'échantillon du CRM **étiré en fond** sur toute la largeur (`object-cover` ; la vignette de 320 px ou l'échantillon
-entier de 595 px, au choix du navigateur), son cartel `sur-photo` posé en bas à gauche.
-
-- Hauteur réservée : `fine` 96 px (128 px dès 768 px), `haute` 160 px (240 px) ; la couleur de la matière remplit la
-  bande avant l'image.
-- Chargement différé : une bande n'est jamais en haut de page.
-- Une seule image pour les lecteurs d'écran (`role="img"`, nommée « Matière Classic Walnut · D1 · Bois · Standard »).
-- Pas de grain dessus, pas de texte d'interface dessus : seulement le cartel.
-
-### Le filet — `.filet`
-
-Un trait de 1 px (`<hr class="filet">`, ou `border-top` d'un bloc) à la teinte de la page (`--teinte`), à l'encre
-s'il n'y en a pas. Il sépare deux idées dans une section (étapes, questions, cartes), au lieu d'un cadre ou d'une
-ombre. Les bordures neutres (champs, cartes) restent au `trait`.
-
-### Le grand numéro — `revue/GrandNumero.tsx`
-
-« 01 », « 02 »… en Playfair 900, 64 px (`.grand-numero`) : le numéro d'une étape de « Comment on travaille » ou du
-déroulé d'une page. **À l'encre** (au papier sur l'encre), ou **à la teinte** de la prestation là où elle tient
-4,5:1. **Jamais rouge** (testé : source et rendu). Décoratif (`aria-hidden`) : il se pose dans une liste ordonnée,
-qui dit déjà l'ordre aux lecteurs d'écran. Jamais un numéro de page, jamais un « N° ».
-
-### La pastille « 497 matières » — `revue/Pastille497.tsx`
-
-Un disque rouge un peu penché (112 px, 144 px dès 768 px), le nombre du catalogue en Playfair 900 et « matières » en
-petites capitales, blanc sur rouge : c'est une action, elle mène à `/matieres`. Le nombre vient de `NB_REFERENCES`
-(compté dans `revetements.json`), jamais écrit à la main. Une par page au plus, sur une photo d'ouverture ou à côté du
-présentoir.
+## Détail de quelques composants
 
 ### L'étiquette d'honnêteté — `simulation/Etiquette.tsx`
 
-La pastille posée sur une image, un seul dessin partout (12,5 px, fond blanc à 85 % et encre ; encre à 70 % et blanc
-pour « Avant ») :
+Une pilule d'encre à 72 %, le texte en blanc, un seul dessin partout :
 
 | Texte | Sur quoi |
 |---|---|
@@ -319,16 +109,11 @@ pour « Avant ») :
 | Simulation | un rendu du simulateur, rien d'autre |
 | Ambiance | une image générée (photos d'ambiance, photos utiles) |
 | Ambiance · avant / après | un avant / après généré |
-| Démonstration | l'affiche de la démo du simulateur (mission 22) : l'outil filmé, ni chantier ni ambiance |
+| Démonstration | l'affiche de la démo du simulateur : l'outil filmé, ni chantier ni ambiance |
 | Avant, Après | les deux côtés d'un curseur |
 
-Les pictos (dessins) n'en portent pas. Une étiquette décorative sur une image `alt=""` est muette (`muette`).
-
-Lot F6 : la carte d'un chantier publié (`CarteRealisation`, accueil et `/realisations`) porte « Réalisation » sur sa
-photo, comme l'ouverture. `src/app/honnetete.test.ts` le vérifie sur les pages rendues : chaque image du dépôt
-(manifeste) porte son étiquette (« Ambiance » ou « Ambiance · avant / après », « Simulation » pour la seule capture
-du simulateur `etape-simulation`), jamais « Réalisation » ; un rendu fait sur une pièce d'exemple jamais
-« Simulation ».
+Les pictos n'en portent pas. Sur une image décorative (`alt=""`), l'étiquette est muette (`muette`).
+`src/app/honnetete.test.ts` le vérifie sur les pages rendues, image par image.
 
 ### Le curseur avant / après — `simulation/AvantApres.tsx`
 
@@ -345,7 +130,7 @@ défile ailleurs), un toucher sur l'image place le curseur.
   « Comparer » et « Plein écran » dès 768 px ; au téléphone (outils cachés), un petit bouton blanc en bas à droite de
   l'image, qui ne déplace pas le curseur. Il ouvre le film dans la visionneuse (section suivante).
 
-### Vidéos — `revue/Video.tsx`
+### Vidéos — `base/Video.tsx`
 
 Mission 22, partie B (énoncé, § 6). Quatre films motion design, muets, dans `public/videos/` (`lib/videos.ts` : fichier,
 empreinte, dimensions, durée, affiche, étiquette, titre, description), plus la boucle courte du présentoir. Un seul
@@ -371,27 +156,18 @@ composant serveur, `Video`, par `id` et par `mode` ; il pose le `VideoObject` de
   différence (la souris bouge dès l'arrivée, le pouce défile).
 - **Moins de mouvement** (`prefers-reduced-motion`) : la boucle ne joue pas ; on voit l'affiche et « Lire ».
 - **Le rouge reste au bouton principal de la page** : les boutons vidéo sont blancs à l'encre (le dessin des outils du
-  curseur), 44 px au moins ; `Video.tsx` est dans `revue/` (jamais « use client », jamais une couleur en dur) ; ses parts
+  curseur), 44 px au moins ; `Video.tsx` est dans `base/` (jamais « use client », jamais une couleur en dur) ; ses parts
   clientes, `simulation/BoutonVideo.tsx` et `simulation/VideoBoucle.tsx`, sont sur la liste blanche de `perf.test.ts`.
 - **L'étiquette d'honnêteté sur chaque affiche** : « Ambiance » (reel, présentoir, « Comment ça marche » : des ambiances
   générées), « Démonstration » (la démo du simulateur). `honnetete.test.ts` le tient sur les pages rendues.
 - **Cache** : `/videos/*` immuable un an (`next.config.ts`), chaque adresse avec l'empreinte de son fichier (`?v=`,
   vérifiée par `videos.test.ts` : une vidéo remplacée sans nouvelle empreinte fait échouer le test).
-- Captures de référence : `docs/captures/site-3-0/videos/` (accueil, comment-ca-marche, matieres, simulateur à 390 et
-  1 440 px ; mouvement réduit : la boucle y montre son affiche).
 
-### Les sections et leurs tons — `simulation/Section.tsx`
+---
 
-Une idée par section, de l'air (64 px, 96 px dès 768 px), largeur de lecture ou large. Trois tons (`ton`) :
-
-| Ton | Fond | Titre | Secondaire | Boutons |
-|---|---|---|---|---|
-| `papier` (par défaut) | transparent : le papier de la page et son grain, sans raccord | encre | gris chaud | principal, secondaire |
-| `papier-2` | `bg-fond-2`, sans grain | encre | gris chaud (4,78) | principal, secondaire |
-| `encre` | `ton-encre bg-encre text-fond`, sans grain | papier | `sur-encre-2` (6,69), automatique pour `.surtitre` et `.texte-2` | `sur-encre` |
-
-Sur l'encre, les liens nus passent au papier et le contour de focus aussi (globals.css). Le dernier appel et le pied de
-page sont en encre (lots B5 / B6), jamais en rouge. L'ancien `fond="fond-2"` vaut `ton="papier-2"`.
+**À partir d'ici, le document décrit encore le site 3.0, page par page.** La mécanique (données, ordre des preuves, règles de
+référencement, accessibilité, performance) reste vraie ; l'habillage (papier, filets, teintes, grands numéros, bandes de
+matière, bouton « secondaire » devenu « clair ») ne l'est plus. Le lot qui refait une page réécrit sa section.
 
 ## Le gabarit
 

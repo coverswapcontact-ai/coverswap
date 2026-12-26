@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CHAMP } from "@/app/simulateur/_components/Formulaires";
+import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
+import { classesPuce } from "@/components/base/Puce";
 import CaseConsentement from "@/components/CaseConsentement";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Feuille } from "@/components/simulation/Feuille";
@@ -24,7 +25,6 @@ import { FORMULAIRE_RAPPEL } from "./FormulaireRappel";
  * Chargée par `FormulaireRappel` au premier geste vers le bouton (survol, focus, toucher, au plus tard le clic), puis
  * gardée : ses réponses et sa confirmation restent d'une ouverture à l'autre, comme avant.
  */
-const ETIQUETTE = "mb-1 block text-[14px] font-medium text-encre";
 
 export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[] }) {
   const id = useId();
@@ -109,19 +109,19 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
         ) : (
           <form id={idFormulaire} onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-5 pt-2">
             <div>
-              <label htmlFor={`${idFormulaire}-prenom`} className={ETIQUETTE}>
+              <label htmlFor={`${idFormulaire}-prenom`} className={CLASSES_ETIQUETTE}>
                 Prénom *
               </label>
-              <input id={`${idFormulaire}-prenom`} name="prenom" required autoComplete="given-name" className={CHAMP} />
+              <input id={`${idFormulaire}-prenom`} name="prenom" required autoComplete="given-name" className={CLASSES_CHAMP} />
             </div>
             <div>
-              <label htmlFor={`${idFormulaire}-telephone`} className={ETIQUETTE}>
+              <label htmlFor={`${idFormulaire}-telephone`} className={CLASSES_ETIQUETTE}>
                 Téléphone *
               </label>
-              <input id={`${idFormulaire}-telephone`} name="telephone" type="tel" inputMode="tel" required autoComplete="tel" className={CHAMP} />
+              <input id={`${idFormulaire}-telephone`} name="telephone" type="tel" inputMode="tel" required autoComplete="tel" className={CLASSES_CHAMP} />
             </div>
             <fieldset>
-              <legend className={ETIQUETTE}>Quand vous appeler ?</legend>
+              <legend className={CLASSES_ETIQUETTE}>Quand vous appeler ?</legend>
               <div className="flex flex-wrap gap-2">
                 {options.map((o) => (
                   <button
@@ -129,7 +129,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
                     type="button"
                     aria-pressed={creneau === o.code}
                     onClick={() => setCreneau(o.code)}
-                    className={`min-h-[44px] rounded-[var(--rayon-sm)] border px-4 text-[15px] font-medium transition-colors duration-[var(--duree-courte)] ${creneau === o.code ? "border-encre bg-encre text-blanc" : "border-trait bg-white text-encre hover:border-encre"}`}
+                    className={classesPuce(creneau === o.code)}
                   >
                     {o.libelle}
                   </button>

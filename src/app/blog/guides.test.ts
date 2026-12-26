@@ -244,7 +244,7 @@ describe("les trois guides du lot C7 : la page rendue", () => {
     assert.equal(imageDuBalisage(guide(COMPARATIF), { "pose-mains": { largeur: 800, hauteur: 600, largeurs: [480, 800] } }), "https://coverswap.fr/images/prep/pose-mains-800.jpg", "jamais agrandie");
   });
 
-  test("la page du guide : sur le papier, sans carte blanche ; trois guides de plus listés à « Comment ça marche »", () => {
+  test("la page du guide : sur la page, sans carte ; trois guides de plus listés à « Comment ça marche »", () => {
     const page = lire("app/blog/[slug]/page.tsx");
     assert.doesNotMatch(page, /bg-white|bg-fond"/);
     assert.match(page, /<ContenuPrix tarifs=\{tarifs\} familles=\{section\.prix\}/);

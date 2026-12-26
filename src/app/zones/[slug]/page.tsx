@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/LienSite";
 import Breadcrumb from "@/components/Breadcrumb";
+import { QuestionsPrestation } from "@/components/BlocsPrestation";
+import { Carte } from "@/components/base/Carte";
+import { classesPuce } from "@/components/base/Puce";
 import { FAQSchema, ServiceSchema } from "@/components/JsonLd";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { Lien } from "@/components/simulation/Lien";
@@ -84,7 +87,6 @@ export default async function ZonePage({
   const chantiers = realisationsDeLaVille(zone.ville, realisations);
   const url = `${ENTREPRISE.site}/zones/${getZoneSlug(zone)}`;
 
-  const CARTE = "rounded-[var(--rayon-md)] border border-trait bg-white";
   const prestationsVille = [
     { href: "/prestations/cuisine", title: `Covering Cuisine à ${zone.ville}`, desc: "Plans de travail, crédences, façades de meubles. Effet marbre, bois, béton." },
     { href: "/prestations/salle-de-bain", title: `Covering SDB à ${zone.ville}`, desc: "Carrelage mural, meubles vasque, portes : rénovation sans dépose." },
@@ -105,11 +107,10 @@ export default async function ZonePage({
       <FAQSchema faqs={zone.faqLocale.map((f) => ({ q: f.q, a: texteOffre(f.a) }))} />
 
       {/* ══════════════════ OUVERTURE ══════════════════ */}
-      <section className="bg-fond-2 px-4 pt-10 pb-[var(--espace-5)] md:px-6 md:pt-14">
+      <section className="px-5 pt-6 pb-2 md:px-6 md:pt-12">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Zones d'intervention", href: "/zones" }, { label: `Covering ${zone.ville}`, href: `/zones/${getZoneSlug(zone)}` }]} />
-          <p className="surtitre">Zone d&apos;intervention · {zone.codePostal.split(" / ")[0]}</p>
-          <h1 className="titre-1 mt-2 max-w-4xl text-encre">Covering adhésif à {zone.ville} — Cuisine, salle de bain, meubles : rénovés en {DUREE_POSE}</h1>
+          <h1 className="titre-1 max-w-4xl text-encre">Covering adhésif à {zone.ville} — Cuisine, salle de bain, meubles : rénovés en {DUREE_POSE}</h1>
           <p className="texte mt-4 mb-8 max-w-3xl text-encre-2">
             Vous habitez {zone.ville} et souhaitez moderniser votre cuisine, salle de bain ou vos meubles sans
             engager de gros travaux&nbsp;? Nous intervenons à {zone.ville} et {nancy ? "dans tout le Grand Nancy" : "dans toute la métropole"} avec le covering
@@ -117,7 +118,7 @@ export default async function ZonePage({
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
-            <Lien href="/contact" variante="secondaire">
+            <Lien href="/contact" variante="clair">
               Devis gratuit {DELAI_REPONSE}
             </Lien>
           </div>
@@ -140,11 +141,11 @@ export default async function ZonePage({
             ))}
         </div>
 
-        <div className={`${CARTE} mt-10 p-6 md:p-8`}>
-          <h3 className="mb-4 text-[17px] font-semibold text-encre">Quartiers et secteurs couverts à {zone.ville}</h3>
+        <Carte className="mt-10 p-5 md:p-8">
+          <h3 className="titre-3 mb-4 text-encre">Quartiers et secteurs couverts à {zone.ville}</h3>
           <ul className="flex flex-wrap gap-2">
             {zone.quartiers.map((q) => (
-              <li key={q} className="rounded-full border border-trait bg-fond px-3 py-1.5 text-[14px] text-encre">
+              <li key={q} className="rounded-full bg-pose px-3 py-1.5 text-[14px] text-encre">
                 {q}
               </li>
             ))}
@@ -153,23 +154,22 @@ export default async function ZonePage({
             Votre quartier ne figure pas dans la liste&nbsp;? Nous intervenons sur l&apos;ensemble du territoire
             de {zone.ville} et de ses communes voisines. Contactez-nous pour confirmer.
           </p>
-        </div>
+        </Carte>
       </Section>
 
       {/* ══════════════════ NOS PRESTATIONS DANS LA VILLE ══════════════════ */}
-      <Section large fond="fond-2" titre={`Nos prestations covering à ${zone.ville}`} intro="Toute la palette du covering Cover Styl' disponible chez vous, en un seul jour de pose.">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <Section large titre={`Nos prestations covering à ${zone.ville}`} intro="Toute la palette du covering Cover Styl' disponible chez vous, en un seul jour de pose.">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {prestationsVille.map((p) => (
-            <Link key={p.href} href={p.href} className={`${CARTE} block h-full p-6 transition-colors duration-[var(--duree-courte)] hover:border-encre`}>
-              <h3 className="mb-2 text-[17px] font-semibold text-encre">{p.title}</h3>
+            <Link key={p.href} href={p.href} className="group block">
+              <h3 className="titre-3 mb-1 text-encre underline decoration-trait underline-offset-4 group-hover:decoration-encre">{p.title}</h3>
               <p className="texte-2">{p.desc}</p>
-              <span className="mt-4 inline-flex text-[15px] font-medium text-encre underline underline-offset-4">Découvrir</span>
             </Link>
           ))}
         </div>
         {/* Site 3.0 (lot F5) : les réalisations de la ville, sinon une phrase honnête ; toujours /realisations. */}
-        <div id="realisations" className="filet mt-12 pt-6">
-          <h3 className="text-[17px] font-semibold text-encre">{chantiers.length > 0 ? `Nos réalisations à ${zone.ville}` : "Nos réalisations"}</h3>
+        <div id="realisations" className="mt-12">
+          <h3 className="titre-3 text-encre">{chantiers.length > 0 ? `Nos réalisations à ${zone.ville}` : "Nos réalisations"}</h3>
           <p className="texte-2 mt-2 max-w-2xl">
             {chantiers.length > 0 ? `Photos prises à la fin de nos chantiers à ${zone.ville}, publiées avec l'accord des clients.` : "Les photos de nos chantiers paraissent sur la page Réalisations, avec l'accord des clients. Vous y trouverez aussi des avant / après en ambiance, étiquetés comme tels, et nos tarifs."}
           </p>
@@ -181,7 +181,7 @@ export default async function ZonePage({
             </div>
           ) : null}
           <div className="mt-6">
-            <Lien href="/realisations" variante="secondaire">
+            <Lien href="/realisations" variante="clair">
               Voir nos réalisations
             </Lien>
           </div>
@@ -198,7 +198,7 @@ export default async function ZonePage({
             </p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-4">
+          <dl className="grid grid-cols-2 content-start gap-x-6 gap-y-8">
             {[
               nancy
                 ? { value: zone.distanceKm === 0 ? "Nancy" : `${zone.distanceKm} km`, label: zone.distanceKm === 0 ? "et le Grand Nancy" : "du centre de Nancy" }
@@ -207,9 +207,9 @@ export default async function ZonePage({
               { value: DUREE_POSE, label: "de pose typique" },
               { value: `${GARANTIE}`, label: "garanti Cover Styl'" },
             ].map((stat) => (
-              <div key={stat.label} className={`${CARTE} flex flex-col-reverse p-6 text-center`}>
+              <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-[14px] text-encre-2">{stat.label}</dt>
-                <dd className="mb-1 font-display text-[24px] font-semibold text-encre">{stat.value}</dd>
+                <dd className="titre-2 text-encre">{stat.value}</dd>
               </div>
             ))}
           </dl>
@@ -217,29 +217,16 @@ export default async function ZonePage({
       </Section>
 
       {/* ══════════════════ FAQ LOCALE ══════════════════ */}
-      <Section fond="fond-2" titre={`Questions fréquentes — ${zone.ville}`}>
-        <div className="space-y-2.5">
-          {zone.faqLocale.map((faq) => (
-            <details key={faq.q} className={`group ${CARTE} p-4`}>
-              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-encre">
-                {faq.q}
-                <span aria-hidden className="text-2xl leading-none text-encre-2 transition-transform duration-[var(--duree-courte)] group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="texte-2 mt-3">{texteOffre(faq.a)}</p>
-            </details>
-          ))}
-        </div>
+      <Section titre={`Questions fréquentes — ${zone.ville}`}>
+        <QuestionsPrestation faq={zone.faqLocale.map((f) => ({ q: f.q, a: texteOffre(f.a) }))} />
       </Section>
 
       {/* ══════════════════ AUTRES ZONES (maillage interne) ══════════════════ */}
       <Section large titre="Autres zones d'intervention CoverSwap" intro={nancy ? `Nous intervenons aussi dans ces communes proches de ${zone.ville}, dans tout le Grand Nancy.` : `Nous intervenons aussi dans ces villes proches de ${zone.ville} et partout en Hérault & Occitanie.`}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="flex flex-wrap gap-2">
           {otherZones.map((z) => (
-            <Link key={z.slug} href={`/zones/${getZoneSlug(z)}`} className={`${CARTE} block p-4 text-center transition-colors duration-[var(--duree-courte)] hover:border-encre`}>
-              <span className="block text-[15px] font-medium text-encre">Covering {z.ville}</span>
-              <span className="text-[13px] text-encre-2">{z.codePostal.split(" / ")[0]}</span>
+            <Link key={z.slug} href={`/zones/${getZoneSlug(z)}`} className={classesPuce()}>
+              Covering {z.ville}
             </Link>
           ))}
         </div>
@@ -247,13 +234,12 @@ export default async function ZonePage({
 
       {/* ══════════════════ DERNIER APPEL ══════════════════ */}
       <Section
-        fond="fond-2"
         titre={`Votre projet covering à ${zone.ville} commence ici`}
         intro={`Envoyez-nous une photo, recevez un rendu IA en ${DELAI_RENDU} et un devis détaillé ${DELAI_REPONSE}. Sans engagement, sans visite obligatoire.`}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>
-          <Lien href={ENTREPRISE.reseaux.whatsapp} target="_blank" rel="noopener noreferrer" variante="secondaire">
+          <Lien href={ENTREPRISE.reseaux.whatsapp} target="_blank" rel="noopener noreferrer" variante="clair">
             WhatsApp direct
           </Lien>
         </div>

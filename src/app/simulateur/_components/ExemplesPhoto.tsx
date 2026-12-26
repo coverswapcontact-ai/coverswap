@@ -1,8 +1,9 @@
 "use client";
 
+import { classesPuce } from "@/components/base/Puce";
 import Link from "@/components/LienSite";
 import { useRef, useState } from "react";
-import { Cartel } from "@/components/revue/Cartel";
+import { Cartel } from "@/components/base/Cartel";
 import { AvantApres } from "@/components/simulation/AvantApres";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Etiquette } from "@/components/simulation/Etiquette";
@@ -14,10 +15,10 @@ import type { ExempleSimulateur } from "@/lib/exemples-simulateur";
  * (`lib/exemples-simulateur`, passées par la page), choisies par pièce puis par aspect (« Hêtre », « Blanc jauni »…).
  *
  * Choisir un exemple est un ÉTAT LOCAL : ses deux après de la bibliothèque s'affichent tout de suite (« Version 1 /
- * Version 2 », curseur avant / après « Ambiance · avant / après », cartels des matières vers leurs fiches). Ici, rien
+ * Version 2 », curseur avant / après « Ambiance · avant / après », les matières vers leurs fiches). Ici, rien
  * ne part : ni la photo du parcours, ni l'analyse, ni le CRM, ni un événement. Seul « Essayer d'autres matières sur
  * cette pièce » (`onEssayer`, `useExemple`) fait de l'avant une photo du parcours, par le chemin d'une photo de
- * visiteur. Toutes ces images sont générées : « Ambiance », jamais « Simulation ». Un bouton secondaire : le
+ * visiteur. Toutes ces images sont générées : « Ambiance », jamais « Simulation ». Un bouton clair : le
  * principal de l'écran reste « Prendre une photo ».
  */
 const PIECES: readonly { id: string; libelle: string }[] = [
@@ -30,8 +31,6 @@ const PIECES: readonly { id: string; libelle: string }[] = [
 
 const TAILLES_VIGNETTE = "(min-width: 640px) 240px, 45vw";
 const TAILLES_PAIRE = "(min-width: 800px) 736px, 100vw";
-const PASTILLE = "min-h-[44px] rounded-[var(--rayon-sm)] border px-4 text-[14.5px] font-medium transition-colors duration-[var(--duree-courte)]";
-const pastille = (choisie: boolean) => `${PASTILLE} ${choisie ? "border-encre bg-encre text-blanc" : "border-trait bg-white text-encre hover:border-encre"}`;
 
 export function ExemplesPhoto({ exemples, projet, occupe, charge, erreur, onEssayer, initial = null }: {
   exemples: readonly ExempleSimulateur[];
@@ -65,7 +64,7 @@ export function ExemplesPhoto({ exemples, projet, occupe, charge, erreur, onEssa
   return (
     <section id="exemples" aria-labelledby="titre-exemples" className="scroll-mt-4 space-y-4 border-t border-trait pt-6">
       <div>
-        <h3 id="titre-exemples" className="font-display text-[22px] leading-tight font-semibold text-encre">
+        <h3 id="titre-exemples" className="titre-3 text-encre">
           Pas de photo sous la main ?
         </h3>
         <p className="mt-1.5 text-[15px] leading-relaxed text-encre-2">Prenez une pièce comme la vôtre : on vous montre tout de suite deux idées posées dessus, puis vous pouvez y essayer vos matières.</p>
@@ -78,7 +77,7 @@ export function ExemplesPhoto({ exemples, projet, occupe, charge, erreur, onEssa
           {pieces.length > 1 ? (
             <div role="group" aria-label="La pièce" className="flex flex-wrap gap-2">
               {pieces.map((p) => (
-                <button key={p.id} type="button" aria-pressed={p.id === piece} onClick={() => setPiece(p.id)} className={pastille(p.id === piece)}>
+                <button key={p.id} type="button" aria-pressed={p.id === piece} onClick={() => setPiece(p.id)} className={classesPuce(p.id === piece)}>
                   {p.libelle} <span className={p.id === piece ? "text-blanc/80" : "text-encre-2"}>{exemples.filter((e) => e.piece === p.id).length}</span>
                 </button>
               ))}
@@ -113,7 +112,7 @@ function DetailExemple({ exemple, version, onVersion, titre, occupe, charge, err
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h4 ref={titre} tabIndex={-1} className="font-display text-[20px] leading-tight font-semibold text-encre outline-none">
+        <h4 ref={titre} tabIndex={-1} className="titre-3 text-encre outline-none">
           {exemple.aspect} · {exemple.forme}
         </h4>
         <button type="button" onClick={onRetour} className="min-h-[44px] text-[14.5px] text-encre-2 underline underline-offset-4 hover:text-encre">
@@ -122,7 +121,7 @@ function DetailExemple({ exemple, version, onVersion, titre, occupe, charge, err
       </div>
       <div role="group" aria-label="Deux idées sur cette pièce" className="flex flex-wrap items-center gap-2">
         {exemple.versions.map((x, i) => (
-          <button key={x.id} type="button" aria-pressed={i === version} onClick={() => onVersion(i)} className={pastille(i === version)}>
+          <button key={x.id} type="button" aria-pressed={i === version} onClick={() => onVersion(i)} className={classesPuce(i === version)}>
             Version {i + 1}
           </button>
         ))}
@@ -142,7 +141,7 @@ function DetailExemple({ exemple, version, onVersion, titre, occupe, charge, err
         ))}
       </ul>
       <div>
-        <Bouton variante="secondaire" plein occupe={charge} libelleOccupe="Chargement de la pièce…" raisonDesactive={occupe && !charge ? "Une photo est en préparation…" : undefined} onClick={onEssayer}>
+        <Bouton variante="clair" plein occupe={charge} libelleOccupe="Chargement de la pièce…" raisonDesactive={occupe && !charge ? "Une photo est en préparation…" : undefined} onClick={onEssayer}>
           Essayer d&apos;autres matières sur cette pièce
         </Bouton>
         <p className="mt-2 text-[13.5px] leading-relaxed text-encre-2">Une vraie simulation sur cette photo, avec les matières que vous choisissez. Le résultat reste une image d&apos;ambiance : la pièce n&apos;est pas la vôtre.</p>

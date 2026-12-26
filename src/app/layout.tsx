@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Franklin, Playfair_Display } from "next/font/google";
+import { Radio_Canada_Big } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import EnteteSite from "@/components/EnteteSite";
@@ -16,38 +16,12 @@ import { ENTREPRISE } from "@/lib/entreprise";
 import BaliseGoogle from "@/components/BaliseGoogle";
 import { IMAGE_PARTAGE } from "@/lib/partage";
 /**
- * Site 3.0 (lot B1) : Playfair Display pour les titres (400 à 900) et Libre Franklin pour le texte, en polices
- * variables téléchargées au build et servies par le site (next/font) : aucun appel à Google Fonts depuis le
- * navigateur. `display: swap`, préchargées, et une police de repli ajustée (adjustFontFallback, par défaut) contre le
- * décalage au chargement. Les jetons --font-display et --font-sans de globals.css pointent sur ces variables.
- *
- * Lot F6 : l'italique de Playfair (38 Ko) n'est plus préchargée avec le droit. Elle ne sert qu'au nom des matières
- * des cartels (`font-display-italique`), le plus souvent sous le premier écran : préchargée, elle prenait la bande
- * passante du LCP sur chaque page. Une famille à part, demandée par le navigateur quand un cartel s'affiche, avec
- * sa propre police de repli ajustée. Lot F7 : en graisse 400 seulement (la seule employée), fichier fixe plus léger.
+ * Site 4.0 : une seule famille, Radio Canada Big, pour les titres et le texte (docs/DESIGN.md dit pourquoi elle plutôt
+ * que Host Grotesk). Police variable (400 à 700) téléchargée au build et servie par le site (next/font) : un seul
+ * fichier, aucun appel à Google depuis le navigateur. `display: swap`, préchargée, avec une police de repli ajustée
+ * contre le décalage au chargement. Le jeton --font-sans de globals.css pointe sur cette variable.
  */
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const playfairItalique = Playfair_Display({
-  subsets: ["latin"],
-  // Lot F7 : la seule graisse de l'italique (le nom des cartels est en `font-normal`, Cartel.tsx) — un fichier fixe de
-  // 400 au lieu de la police variable 400 à 900 (38 Ko).
-  weight: "400",
-  style: ["italic"],
-  variable: "--font-playfair-italique",
-  display: "swap",
-  preload: false,
-});
-
-const franklin = Libre_Franklin({
-  subsets: ["latin"],
-  variable: "--font-franklin",
-  display: "swap",
-});
+const police = Radio_Canada_Big({ subsets: ["latin"], variable: "--font-site", display: "swap" });
 
 /**
  * Site 3.0 (lot F3) : une seule adresse du site, `ENTREPRISE.site` (https://coverswap.fr, l'hôte gardé : le www et
@@ -107,9 +81,9 @@ export const metadata: Metadata = {
   },
 };
 
-/** La couleur de la barre du navigateur = le papier (jeton --color-fond, vérifié par theme.test.ts) ; l'espace client (/e/…) a la même. */
+/** La couleur de la barre du navigateur = le fond de la page (jeton --color-fond, vérifié par theme.test.ts) ; l'espace client (/e/…) a la même. */
 export const viewport: Viewport = {
-  themeColor: "#F4EDE2",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
 };
@@ -120,7 +94,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${playfair.variable} ${playfairItalique.variable} ${franklin.variable}`}>
+    <html lang="fr" className={police.variable}>
       <body className="bg-fond font-sans text-encre antialiased">
         {/* Tout ce qui suit disparaît sur l'espace client (/e/…) : page privée, sans suivi de parcours ni habillage commercial. */}
         {/* Mission 16 (partie 6) : aucun script tiers ni cookie de mesure (GTM, GA4, pixel Meta, Clarity et Vercel Analytics retirés,

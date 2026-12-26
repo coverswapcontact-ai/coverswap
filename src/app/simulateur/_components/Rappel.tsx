@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { classesPuce } from "@/components/base/Puce";
 import { creneauxRappel, type CreneauRappel } from "@/lib/rappel";
 
 /**
@@ -24,7 +25,7 @@ export function Rappel({ choisi, onChoisir }: { choisi: CreneauRappel | null; on
               type="button"
               aria-pressed={actif}
               onClick={() => onChoisir(actif ? null : o.code)}
-              className={`min-h-[44px] rounded-[var(--rayon-sm)] border px-4 text-[15px] font-medium transition-colors duration-[var(--duree-courte)] ${actif ? "border-encre bg-encre text-blanc" : "border-trait bg-white text-encre hover:border-encre"}`}
+              className={classesPuce(actif)}
             >
               {o.libelle}
             </button>

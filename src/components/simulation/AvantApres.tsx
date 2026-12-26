@@ -3,6 +3,7 @@
 import { lazy, Suspense, useCallback, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import type { SourcesImage } from "@/lib/sources-image";
 import { CalqueMatieres, type MatiereCalque } from "@/components/ambiances/CalqueMatieres";
+import { classesPuce } from "@/components/base/Puce";
 import { BoutonVideo, type FilmBouton } from "./BoutonVideo";
 import { positionAuClavier } from "./curseur-clavier";
 import { Etiquette } from "./Etiquette";
@@ -21,8 +22,8 @@ const PleinEcran = lazy(() => chargerPleinEcran().then((m) => ({ default: m.Plei
  * depuis l'espace client, qui l'importe d'ici) : la simulation en plein
  * cadre au rapport de l'image, la photo d'origine par-dessus, découpée par
  * un curseur. Le curseur se glisse depuis sa POIGNÉE (`touch-action: none`
- * dessus seulement : ailleurs, la page défile normalement au doigt), à la
- * souris, au clavier (site 3.0, lot B3 : les quatre flèches, Page ↑ / ↓ par
+ * dessus seulement : ailleurs, la page — ou le bandeau (`base/Bandeau`) qui
+ * la porte — défile normalement au doigt), à la souris, au clavier (site 3.0, lot B3 : les quatre flèches, Page ↑ / ↓ par
  * 25 %, Début, Fin, sans faire défiler la page — `curseur-clavier.ts`). « Comparer » alterne entre tout
  * avant et tout après ; « Plein écran » ouvre l'image à pincer.
  * `altAvant` (mission 16) : le texte de la photo « avant » quand ce n'est pas
@@ -35,7 +36,8 @@ const PleinEcran = lazy(() => chargerPleinEcran().then((m) => ({ default: m.Plei
  * donne sa hauteur naturelle : réservé à l'espace client (images du CRM de
  * format inconnu) ; partout ailleurs `ratio` est obligatoire, la place est
  * réservée avant le chargement (composants.test.ts).
- * Les pastilles « Avant » / « Après » sont l'`Etiquette` commune.
+ * « Avant » et « Après » sont l'`Etiquette` commune, en bas, chacun de son
+ * côté ; l'étiquette d'honnêteté est en haut à gauche, comme sur une photo.
  *
  * Mission 16 (partie 3), pour l'ouverture de l'accueil (rien ne change sans
  * ces options) :
@@ -50,15 +52,14 @@ const PleinEcran = lazy(() => chargerPleinEcran().then((m) => ({ default: m.Plei
  *    occupe déjà l'écran) ; `"aucun"` (site 3.0, lot B6 : l'ouverture) : sous
  *    768 px, plus d'outils du tout — la poignée suffit, et le titre et le
  *    bouton remontent dans le premier écran ;
- *  - `etiquette` : la pastille « Simulation » ou « Réalisation, <ville> » en bas
- *    à gauche de l'image (les pastilles « Avant » / « Après » sont en haut).
+ *  - `etiquette` : « Simulation », « Ambiance · avant / après » ou « Réalisation, <ville> ».
  *
  * Mission 19 : `matieres` (les étiquettes matière d'une ambiance, `ambiances/CalqueMatieres`) sont posées sur l'image ;
  * elles décrivent l'« après » : une étiquette ne se montre que si son point est à droite du curseur.
  *
  * Mission 22 (partie B) : `film` — le reel avant / après de l'ouverture (`BoutonVideo`). Dès 768 px, un troisième
  * bouton « Voir en 15 s » à côté de « Comparer » et « Plein écran » ; au téléphone (où ces outils sont cachés), un
- * petit bouton posé en bas à droite de l'image, qui ne déplace pas le curseur. Il ouvre le film dans la visionneuse
+ * petit bouton posé en haut à droite de l'image, qui ne déplace pas le curseur. Il ouvre le film dans la visionneuse
  * plein écran ; le curseur reste tel quel, rien de plus ne part avec la page.
  */
 export type ImagesPreparees = { avant?: SourcesImage | null; apres?: SourcesImage | null; /** L'attribut `sizes`. */ tailles: string };
@@ -85,7 +86,7 @@ export function AvantApres({ apres, avant, alt, altAvant = "Votre pièce aujourd
   // L'« après » recouvre l'« avant » : c'est lui que Lighthouse retient comme LCP — priorité haute aussi.
   const chargementApres = priorite ? ({ loading: "eager", fetchPriority: "high" } as const) : ({ loading: "lazy" } as const);
   const chargementAvant = priorite ? ({ loading: "eager", fetchPriority: "high" } as const) : ({ loading: "lazy" } as const);
-  const pastille = etiquette ? <Etiquette className="pointer-events-none absolute bottom-3 left-3">{etiquette}</Etiquette> : null;
+  const pastille = etiquette ? <Etiquette className="pointer-events-none absolute top-3 left-3">{etiquette}</Etiquette> : null;
   // Le film au téléphone : sur l'image, là où les outils ne s'affichent pas.
   const filmMobile = film ? <BoutonVideo {...film} variante="pastille" className={outilsMobile === "tous" ? "hidden" : "md:hidden"} /> : null;
 
@@ -96,13 +97,13 @@ export function AvantApres({ apres, avant, alt, altAvant = "Votre pièce aujourd
   }, []);
 
   const outils = sansOutils ? null : (
-    <div className={`mt-2 flex flex-wrap items-center gap-2${outilsMobile === "aucun" ? " max-md:hidden" : ""}`}>
+    <div className={`mt-3 flex flex-wrap items-center gap-2${outilsMobile === "aucun" ? " max-md:hidden" : ""}`}>
       {avant ? (
-        <button type="button" onClick={() => setPosition((p) => (p > 50 ? 0 : 100))} className="min-h-[44px] rounded-[var(--rayon-sm)] border border-trait bg-white px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] active:bg-fond-2">
+        <button type="button" onClick={() => setPosition((p) => (p > 50 ? 0 : 100))} className={classesPuce()}>
           Comparer
         </button>
       ) : null}
-      <button type="button" onClick={() => setPleinEcran(true)} onPointerEnter={chargerPleinEcran} onFocus={chargerPleinEcran} className={`min-h-[44px] rounded-[var(--rayon-sm)] border border-trait bg-white px-4 text-[15px] font-medium text-encre transition-colors duration-[var(--duree-courte)] active:bg-fond-2${outilsMobile !== "tous" ? " max-md:hidden" : ""}`}>
+      <button type="button" onClick={() => setPleinEcran(true)} onPointerEnter={chargerPleinEcran} onFocus={chargerPleinEcran} className={`${classesPuce()}${outilsMobile !== "tous" ? " max-md:hidden" : ""}`}>
         Plein écran
       </button>
       {film ? <BoutonVideo {...film} variante="bouton" className={outilsMobile === "tous" ? "" : "max-md:hidden"} /> : null}
@@ -132,7 +133,7 @@ export function AvantApres({ apres, avant, alt, altAvant = "Votre pièce aujourd
     <div className={className}>
       <div
         ref={boite}
-        className="relative touch-pan-y overflow-hidden rounded-[var(--rayon-md)] bg-fond-2 select-none"
+        className="relative overflow-hidden rounded-[var(--rayon-md)] bg-fond-2 select-none"
         style={reserve}
         onClick={(e) => {
           // Un toucher sur l'image place le curseur là ; le glissement se fait depuis la poignée.
@@ -152,11 +153,9 @@ export function AvantApres({ apres, avant, alt, altAvant = "Votre pièce aujourd
           referrerPolicy="no-referrer"
         />
         {matieres ? <CalqueMatieres matieres={matieres} seuilX={position} /> : null}
-        <Etiquette ton="sombre" className="pointer-events-none absolute top-3 left-3">
-          Avant
-        </Etiquette>
-        <Etiquette className="pointer-events-none absolute top-3 right-3">Après</Etiquette>
-        <div className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_4px_rgba(0,0,0,0.35)]" style={{ left: `${position}%`, transition: glisse ? "none" : "left var(--duree-moyenne) var(--ease)" }} />
+        <Etiquette className="pointer-events-none absolute bottom-3 left-3">Avant</Etiquette>
+        <Etiquette className="pointer-events-none absolute right-3 bottom-3">Après</Etiquette>
+        <div className="pointer-events-none absolute inset-y-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_4px_rgba(0,0,0,0.3)]" style={{ left: `${position}%`, transition: glisse ? "none" : "left var(--duree-moyenne) var(--ease)" }} />
         {/* L'étiquette passe au-dessus du trait du curseur (lot E3 : à 390 px, le trait la coupait). */}
         {pastille}
         {filmMobile}
@@ -185,7 +184,7 @@ export function AvantApres({ apres, avant, alt, altAvant = "Votre pièce aujourd
             e.preventDefault();
             setPosition(suivante);
           }}
-          className="absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full bg-white text-encre shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
+          className="absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full bg-white text-encre shadow-[0_2px_10px_rgba(0,0,0,0.25)]"
           style={{ left: `${position}%`, transition: glisse ? "none" : "left var(--duree-moyenne) var(--ease)" }}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

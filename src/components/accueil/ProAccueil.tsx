@@ -1,6 +1,6 @@
 import Link from "@/components/LienSite";
 import { DonneesStructurees } from "@/components/ScriptJsonLd";
-import { Cartel } from "@/components/revue/Cartel";
+import { Cartel } from "@/components/base/Cartel";
 import { AvantApres } from "@/components/simulation/AvantApres";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
@@ -10,16 +10,15 @@ import { sourcesPhoto, type ManifesteImages } from "@/lib/images-preparees";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
 import { imageObjet, legendeAmbiance } from "@/lib/donnees-images";
 import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
-import { styleTeinte, teintePrestation } from "@/lib/teintes-prestations";
 
 /**
  * 7. Professionnels (site 3.0, lot B6 ; énoncé, § C.1) : l'avant / après du comptoir d'accueil d'un cabinet
  * (`pro-comptoir-accueil`, l'après « bois » : Canyon Walnut D1, la seconde teinte du pro), étiqueté « Ambiance · avant
- * / après », les cartels des matières posées, puis l'offre pro en secondaire (`/pro`). Bloc encre, filets à la teinte
- * du professionnel (Black Mat K1, Canyon Walnut D1). Composant serveur (seul le curseur est client).
+ * / après », le nom des matières posées, puis l'offre pro (`/pro`). Bloc encre. Composant serveur (seul le curseur est
+ * client).
  */
 export const APRES_PRO = "pro-comptoir-accueil-apres-bois";
-const TAILLES_PRO = "(min-width: 768px) 55vw, calc(100vw - 32px)";
+const TAILLES_PRO = "(min-width: 768px) 55vw, calc(100vw - 40px)";
 
 export function proAccueil(manifeste: ManifesteImages = MANIFESTE_IMAGES) {
   const ambiance = ambianceDeLImage(APRES_PRO);
@@ -33,10 +32,9 @@ export function proAccueil(manifeste: ManifesteImages = MANIFESTE_IMAGES) {
 
 export function ProAccueil() {
   const pro = proAccueil();
-  const teinte = teintePrestation("professionnel");
   return (
-    <Section id="pro" large differee ton="encre" surtitre="Professionnels" titre="Un comptoir, un bar, une boutique, rénovés sans fermer" intro="Comptoirs, mobilier, portes et murs, recouverts de nuit ou hors service. Sur devis, après une visite ou sur vos photos.">
-      <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end md:gap-12" style={styleTeinte(teinte)}>
+    <Section id="pro" large differee ton="encre" titre="Un comptoir, un bar, une boutique, rénovés sans fermer" intro="Comptoirs, mobilier, portes et murs, recouverts de nuit ou hors service. Sur devis, après une visite ou sur vos photos.">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end md:gap-12">
         {pro ? <DonneesStructurees data={imageObjet({ src: pro.preparees.apres.src, sources: pro.preparees.apres, legende: legendeAmbiance(pro.ambiance.titre, pro.ambiance.surfaces), description: `Ambiance · avant / après. ${pro.ambiance.alt}`, ambiance: true })} /> : null}
         {pro ? (
           <AvantApres

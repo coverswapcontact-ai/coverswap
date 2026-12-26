@@ -10,7 +10,7 @@ import { lienSimuler } from "@/lib/liens-simulateur";
 /**
  * Les images d'un guide (site 3.0, lot C7), module pur (testé) : une image de la bibliothèque nommée par l'article
  * (`paire`, `imagePreparee`, l'`image` d'une section) devient soit le cas d'une paire — curseur « Ambiance · avant /
- * après », cartels, « Essayer cette composition chez moi » `depuis=blog` (`resoudreCas`, comme les autres pages) —, soit
+ * après », matières, « Essayer cette composition chez moi » `depuis=blog` (`resoudreCas`, comme les autres pages) —, soit
  * une photo utile « Ambiance » avec le texte de la bibliothèque. Toutes générées : jamais « Réalisation ».
  */
 export const DEPUIS_BLOG = "blog";

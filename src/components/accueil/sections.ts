@@ -27,19 +27,6 @@ export function sectionsAccueil(): { id: IdSectionAccueil; nom: string }[] {
   return SECTIONS_ACCUEIL.map((s) => ({ ...s }));
 }
 
-/**
- * Les bandes de matière (énoncé, phase B, « La couleur ») qui séparent les grandes sections : la référence du
- * catalogue et la section APRÈS laquelle elle se pose (le vert profond ferme le présentoir, dedans). Chêne, marbre,
- * vert profond, terracotta, bleu nuit.
- */
-export const BANDES_ACCUEIL: readonly { ref: string; apres: IdSectionAccueil | "dans-presentoir"; nom: string }[] = [
-  { ref: "AG13", apres: "par-ou-commencer", nom: "chêne" },
-  { ref: "NE31", apres: "comment", nom: "marbre" },
-  { ref: "NF13", apres: "dans-presentoir", nom: "vert profond" },
-  { ref: "NH12", apres: "realisations", nom: "terracotta" },
-  { ref: "M9", apres: "avis-prix", nom: "bleu nuit" },
-];
-
 /** La promesse de l'ouverture et du dernier appel (7 mots au plus). */
 export const TITRE_ACCUEIL = `Votre cuisine, transformée en ${DUREE_POSE_TEXTE}.`;
 export const LIGNE_ACCUEIL = "Sans travaux, sans remplacer vos meubles. Réversible.";

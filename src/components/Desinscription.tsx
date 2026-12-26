@@ -34,7 +34,7 @@ export default function Desinscription({ base, lien }: { base: string; lien: { e
 
   return (
     <div className="flex min-h-screen items-start justify-center bg-fond px-4 py-12 text-encre sm:items-center">
-      <div className="w-full max-w-[480px] rounded-[var(--rayon-md)] border border-trait bg-white px-6 py-7 sm:px-7">
+      <div className="w-full max-w-[480px] sur-surface rounded-[var(--rayon-md)] bg-fond-2 px-6 py-7 sm:px-7">
         <Logo />
 
         {!lien ? (

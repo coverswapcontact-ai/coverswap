@@ -89,9 +89,9 @@ function PleinEcranOuvert({ ouvert, onFermer, apres, avant, alt, actions, libell
     <div ref={boite} role="dialog" aria-modal="true" aria-label={libelle} className="fixed inset-0 z-[80] flex flex-col bg-sombre text-blanc">
       <div className="flex shrink-0 items-center justify-between gap-2 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2">
         {avant ? (
-          <div className="flex rounded-[var(--rayon-sm)] border border-white/25 p-0.5" role="group" aria-label="Avant ou après">
+          <div className="flex rounded-full bg-white/12 p-0.5" role="group" aria-label="Avant ou après">
             {(["avant", "apres"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={montre === v} onClick={() => setMontre(v)} className={`min-h-[44px] rounded-[4px] px-4 text-[14px] font-medium transition-colors duration-[var(--duree-courte)] ${montre === v ? "bg-white text-sombre" : "text-blanc/80"}`}>
+              <button key={v} type="button" aria-pressed={montre === v} onClick={() => setMontre(v)} className={`min-h-[44px] rounded-full px-4 text-[14.5px] font-semibold transition-colors duration-[var(--duree-courte)] ${montre === v ? "bg-white text-sombre" : "text-blanc/80"}`}>
                 {v === "avant" ? "Avant" : "Après"}
               </button>
             ))}
@@ -101,7 +101,7 @@ function PleinEcranOuvert({ ouvert, onFermer, apres, avant, alt, actions, libell
         )}
         <div className="flex items-center gap-2">
           {video ? (
-            <button type="button" aria-pressed={son} onClick={() => setSon((s) => !s)} className="flex min-h-[44px] items-center gap-2 rounded-full bg-white/12 px-4 text-[14px] font-medium text-blanc transition-colors duration-[var(--duree-courte)] active:bg-white/25">
+            <button type="button" aria-pressed={son} onClick={() => setSon((s) => !s)} className="flex min-h-[44px] items-center gap-2 rounded-full bg-white/12 px-4 text-[14.5px] font-semibold text-blanc transition-colors duration-[var(--duree-courte)] active:bg-white/25">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M11 5 6 9H2v6h4l5 4V5z" />
                 {son ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 6 6M22 9l-6 6" />}
@@ -126,7 +126,7 @@ function PleinEcranOuvert({ ouvert, onFermer, apres, avant, alt, actions, libell
           <ZoomImage src={montre === "avant" && avant ? avant : apres} alt={montre === "avant" ? "Votre pièce aujourd'hui" : alt} className="h-full w-full" retenirMolette={modale} />
         )}
       </div>
-      {pied ? <div className="shrink-0 bg-fond px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-encre">{pied}</div> : null}
+      {pied ? <div className="shrink-0 bg-fond px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-encre">{pied}</div> : null}
     </div>,
     document.body
   );

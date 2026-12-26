@@ -15,8 +15,7 @@ import { RESERVE_BOUTON_COLLE, RESERVE_BOUTON_COLLE_MOBILE } from "./reserve-bou
  *  - `Photo` a toujours une hauteur (rapport réservé, ou l'image dans le flux) ;
  *  - `AvantApres` avec un rapport : les deux images remplissent le cadre de la
  *    même façon (une photo d'un autre format n'est pas coupée d'un seul côté) ;
- *  - les pastilles « Avant » / « Après » sont l'`Etiquette` commune, au dessin
- *    de la mission 15 (le simulateur ne change pas) ;
+ *  - les pastilles « Avant » / « Après » sont l'`Etiquette` commune ;
  *  - la réserve du bouton collé est une chaîne importable côté serveur.
  */
 
@@ -70,13 +69,14 @@ describe("AvantApres", () => {
     assert.deepEqual(classes(balises(html, "img")[0]), ["block", "w-full"]);
   });
 
-  test("les pastilles sont l'Etiquette commune, au dessin de la mission 15", () => {
+  test("« Avant » et « Après » sont l'Etiquette commune, du même dessin des deux côtés", () => {
     const html = renderToStaticMarkup(createElement(AvantApres, { apres: "/apres.jpg", avant: "/avant.jpg", alt: "Après", sansOutils: true }));
-    const avant = balises(html, "span").find((b) => classes(b).includes("left-3"));
-    const apres = balises(html, "span").find((b) => classes(b).includes("right-3"));
-    assert.ok(avant && apres);
-    for (const c of ["rounded-[4px]", "px-2", "py-1", "text-[12.5px]", "font-medium", "bg-encre/70", "text-blanc"]) assert.ok(classes(avant).includes(c), `Avant : ${c}`);
-    for (const c of ["rounded-[4px]", "px-2", "py-1", "text-[12.5px]", "font-medium", "bg-white/85", "text-encre"]) assert.ok(classes(apres).includes(c), `Après : ${c}`);
+    for (const [texte, cote] of [["Avant", "left-3"], ["Après", "right-3"]] as const) {
+      const pose = balises(html, "span").find((b) => classes(b).includes(cote));
+      assert.ok(pose, texte);
+      const commune = classes(balises(renderToStaticMarkup(createElement(Etiquette, {} as Parameters<typeof Etiquette>[0], texte)), "span")[0]);
+      for (const c of commune) assert.ok(classes(pose).includes(c), `${texte} : ${c}`);
+    }
   });
 });
 

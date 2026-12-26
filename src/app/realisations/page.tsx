@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/LienSite";
 import Breadcrumb from "@/components/Breadcrumb";
 import { CarteRealisation } from "@/components/CarteRealisation";
+import { CLASSES_CARTE } from "@/components/base/Carte";
 import { CarteAmbiance } from "@/components/ambiances/CarteAmbiance";
 import { CartesPieces } from "@/components/simulation/CartesPieces";
 import { Etiquette } from "@/components/simulation/Etiquette";
@@ -19,7 +20,6 @@ import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre";
 import { chargerPublications, libelleProjet, type Publication } from "@/lib/publications";
 import { chargerZonesSimulateur } from "@/lib/simulateur/zones";
 import { chargerTarifs } from "@/lib/tarifs-site";
-import { styleTeinte, teintePrestation } from "@/lib/teintes-prestations";
 import { pairesRealisations } from "./paires";
 
 /**
@@ -29,8 +29,8 @@ import { pairesRealisations } from "./paires";
  *    habituels libellés comme tels, ville), puis « Simuler ma pièce ». Sans réalisation : « Les premières réalisations
  *    arrivent », le lien Instagram et le même bouton.
  *  - Puis, SÉPARÉE et clairement étiquetée, la section « Avant / après en ambiance » : quatre paires de la série 2
- *    (cuisine, salle de bain, meubles, pro ; `./paires`), chacune « Ambiance · avant / après », à la teinte de sa
- *    prestation, avec ses cartels, le tarif de sa famille lu au CRM et « Essayer cette composition chez moi »
+ *    (cuisine, salle de bain, meubles, pro ; `./paires`), chacune « Ambiance · avant / après », avec ses matières, le
+ *    tarif de sa famille lu au CRM et « Essayer cette composition chez moi »
  *    (`depuis=realisations`).
  *    Jamais présentées comme des chantiers, jamais « Simulation ».
  *  - Les avis publiés (`PublicationSite` ne relie pas un avis à une réalisation : ils ont leur section).
@@ -67,14 +67,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TAILLES_CARTE = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
-const TAILLES_PAIRE = "(min-width: 1152px) 552px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 32px)";
+const TAILLES_PAIRE = "(min-width: 1152px) 552px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)";
 
 function CarteAvis({ p }: { p: Publication }) {
   return (
-    <blockquote className="rounded-[var(--rayon-md)] border border-trait bg-white p-6">
-      {p.note ? <p className="surtitre">Note : {p.note} sur 5</p> : null}
-      <p className="texte mt-2 text-encre">« {p.texte} »</p>
-      <footer className="mt-3 text-[13.5px] text-encre-2">{[p.auteur, p.ville, libelleProjet(p.typeProjet)].filter(Boolean).join(" · ")}</footer>
+    <blockquote className={`${CLASSES_CARTE} p-5 md:p-6`}>
+      <p className="texte text-encre">« {p.texte} »</p>
+      <footer className="mt-3 text-[14px] text-encre-2">{[p.note ? `${p.note} sur 5` : null, p.auteur, p.ville, libelleProjet(p.typeProjet)].filter(Boolean).join(" · ")}</footer>
     </blockquote>
   );
 }
@@ -88,7 +87,7 @@ export default async function PageRealisations() {
 
   return (
     <div className="bg-fond">
-      <section className="px-4 pt-10 md:px-6 md:pt-14">
+      <section className="px-5 pt-10 md:px-6 md:pt-14">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Réalisations", href: CHEMIN }]} />
           <h1 className="titre-1 max-w-3xl text-encre">Ce que ça donne</h1>
@@ -114,7 +113,7 @@ export default async function PageRealisations() {
       ) : (
         <Section large titre="Les premières réalisations arrivent" intro={
           <>
-            Chaque chantier terminé est photographié ; les photos paraissent ici avec l&apos;accord des clients. En attendant, nos poses sont visibles sur{" "}
+            Chaque chantier terminé est photographié&nbsp;; les photos paraissent ici avec l&apos;accord des clients. En attendant, nos poses sont visibles sur{" "}
             <a href={ENTREPRISE.reseaux.instagram} target="_blank" rel="noopener noreferrer" className={lienTexte}>
               Instagram
             </a>
@@ -129,24 +128,21 @@ export default async function PageRealisations() {
 
       {/* ── Les avant / après en ambiance : une section à part, toujours après les vrais chantiers ── */}
       {paires.length > 0 ? (
-        <Section id="en-ambiance" large differee ton="papier-2" titre="Avant / après en ambiance" intro="Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue.">
+        <Section id="en-ambiance" large differee titre="Avant / après en ambiance" intro="Glissez le curseur : à gauche la pièce d'origine, à droite la même avec les vraies matières du catalogue.">
           <p className="flex flex-wrap items-center gap-3">
             <Etiquette>Ambiance · avant / après</Etiquette>
-            <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers : les teintes sont celles du catalogue.</span>
+            <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
           </p>
           <ul className="mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6">
-            {paires.map(({ id, cas, prix }) => {
-              const t = teintePrestation(id);
-              return (
-                <li key={cas.ambiance.id} className="filet flex flex-col pt-4" style={styleTeinte(t)}>
-                  <article className="flex grow flex-col">
-                    <CarteAmbiance cas={cas} tailles={TAILLES_PAIRE} teinte={t?.seconde?.hex ?? t?.teinte.hex} cartelsColonnes="grid-cols-2">
-                      <p className="mt-4 text-[15px] font-medium text-encre">{prix}</p>
-                    </CarteAmbiance>
-                  </article>
-                </li>
-              );
-            })}
+            {paires.map(({ cas, prix }) => (
+              <li key={cas.ambiance.id} className="flex flex-col">
+                <article className="flex grow flex-col">
+                  <CarteAmbiance cas={cas} tailles={TAILLES_PAIRE}>
+                    <p className="mt-4 text-[15px] font-semibold text-encre">{prix}</p>
+                  </CarteAmbiance>
+                </article>
+              </li>
+            ))}
           </ul>
         </Section>
       ) : null}
@@ -162,7 +158,7 @@ export default async function PageRealisations() {
       ) : null}
 
       {/* Les cinq pièces → les pages par pièce ; les textes de l'ancien index /prestations. */}
-      <Section large differee ton={avis.length > 0 ? "papier-2" : "papier"} titre="Ce que nous recouvrons" intro="Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats, et le film se retire sans trace.">
+      <Section large differee titre="Ce que nous recouvrons" intro="Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats, et le film se retire sans trace.">
         <CartesPieces pieces={pieces} liens={liens} photos={photosDesCartes(PHOTOS_PIECES)} nom="Les pièces que nous recouvrons" />
         <div className="texte-2 mt-8 max-w-2xl space-y-3">
           <p>

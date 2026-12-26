@@ -5,7 +5,7 @@ import { classesBouton, type VarianteBouton } from "@/components/simulation/Bout
 import { creneauxRappel, type OptionRappel } from "@/lib/rappel";
 
 /**
- * « Être rappelé » (site 3.0, lot B6) : le bouton SECONDAIRE de l'ouverture (et du dernier appel, en `sur-encre`), qui
+ * « Être rappelé » (site 3.0, lot B6) : le second bouton de l'ouverture (et du dernier appel, en `sur-encre`), qui
  * ouvre une feuille (`FeuilleRappel` : prénom, téléphone, un créneau, le consentement, le captcha au premier geste).
  *
  * Lot F7 : ce composant n'est plus que le bouton. La feuille, son formulaire et le captcha (`Turnstile`) sont chargés au
@@ -18,7 +18,7 @@ export const FORMULAIRE_RAPPEL = "coverswap.fr/rappel";
 const chargerFeuille = () => import("./FeuilleRappel");
 const FeuilleRappel = lazy(() => chargerFeuille().then((m) => ({ default: m.FeuilleRappel })));
 
-export function FormulaireRappel({ depuis, variante = "secondaire", className }: { depuis: string; variante?: Extract<VarianteBouton, "secondaire" | "sur-encre">; className?: string }) {
+export function FormulaireRappel({ depuis, variante = "clair", className }: { depuis: string; variante?: Extract<VarianteBouton, "clair" | "sur-encre">; className?: string }) {
   const [ouverte, setOuverte] = useState(false);
   // Demandée une fois, la feuille reste montée (fermée) : ses réponses et sa confirmation restent.
   const [demandee, setDemandee] = useState(false);

@@ -62,7 +62,7 @@ export function RealisationsAccueil({ reelles, ouvertureReelle = false, ambiance
             </div>
           ) : null}
           <div className={aDesReelles ? "mt-8" : undefined}>
-            <Lien href="/realisations" variante="secondaire">
+            <Lien href="/realisations" variante="clair">
               Voir les réalisations
             </Lien>
           </div>
@@ -71,9 +71,9 @@ export function RealisationsAccueil({ reelles, ouvertureReelle = false, ambiance
       <div className={publiees ? "mt-14" : undefined}>
         <h3 className="flex items-center gap-3">
           <Etiquette>Ambiance</Etiquette>
-          <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers : les teintes sont celles du catalogue.</span>
+          <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
         </h3>
-        <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
           {ambiancesRangee.map((a) => (
             <li key={a.id} className="w-[70vw] max-w-[300px] shrink-0 snap-start md:w-auto md:max-w-none">
               {/* Un lien de page, pas `Link` : l'ancre (`:target`) montre l'ambiance même si elle est dans la suite de /inspirations (lot C4). */}
@@ -90,7 +90,7 @@ export function RealisationsAccueil({ reelles, ouvertureReelle = false, ambiance
         </ul>
         {publiees ? null : (
           <div className="mt-8">
-            <Lien href="/inspirations" variante="secondaire">
+            <Lien href="/inspirations" variante="clair">
               Voir toutes les ambiances
             </Lien>
           </div>
