@@ -60,13 +60,12 @@ describe("relecture D, E, F, mineur 3 : les photos de pose sur la fiche de leurs
     const af02 = await fiche("bois", "AF02");
     assert.match(af02, /id="vue-dans"/);
     assert.match(af02, /data-photo-pose="pose-mains"/);
-    assert.match(af02, /Nos photos de pose où on la voit/);
     const bloc = af02.slice(af02.indexOf('data-photo-pose="pose-mains"'));
     assert.match(bloc, />Ambiance</);
+    assert.match(bloc, /Sur cette photo de pose : /);
     assert.match(bloc, /<a [^>]*href="\/comment-ca-marche"[^>]*>Voir comment on pose<\/a>/);
     assert.doesNotMatch(bloc.slice(0, 3000), /Réalisation|>Simulation</);
     const rm20 = await fiche("couleur", "RM20");
-    assert.match(rm20, /Sur nos photos de pose/);
     assert.equal((rm20.match(/data-photo-pose="/g) ?? []).length, 2);
     // Les ambiances d'inspiration de RM20 restent avant les photos de pose.
     assert.ok(rm20.indexOf("data-ambiance=") < rm20.indexOf("data-photo-pose="));

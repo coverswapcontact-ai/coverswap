@@ -121,7 +121,4 @@ export function prochesDeLaFiche(ref: string, catalogue: readonly Matiere[] = CA
   return matieresProches(ref, catalogue, NB_PROCHES);
 }
 
-/** L'écart de teinte lisible : « 1,1 ». */
-export const ecartLisible = (deltaE: number) => deltaE.toFixed(1).replace(".", ",");
-
 export { estFicheIndexee };

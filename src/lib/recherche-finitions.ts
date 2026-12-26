@@ -30,12 +30,14 @@ const SYNONYMES: Record<string, string[]> = {
   beton: ["concrete", "cement"],
   ciment: ["cement", "concrete"],
   brique: ["brick"],
-  blanc: ["white"],
+  terre: ["terracotta"],
+  cuite: ["terracotta"],
+  blanc: ["white", "eggshell", "marshmallow"],
   noir: ["black"],
   gris: ["grey", "gray"],
   creme: ["cream"],
-  bleu: ["blue", "navy"],
-  vert: ["green", "sage", "olive"],
+  bleu: ["blue", "navy", "ocean", "indigo", "lagoon"],
+  vert: ["green", "sage", "olive", "mint", "moss", "agave"],
   sauge: ["sage"],
   kaki: ["khaki", "olive"],
   anthracite: ["anthracite", "graphite", "charcoal"],
@@ -70,9 +72,10 @@ export function sansAccents(texte: string): string {
   return texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-/** Les formes à chercher pour un mot tapé : lui-même, et les traductions des mots français qu'il commence. */
-function formes(mot: string): string[] {
-  const liste = [mot];
+/** Les formes à chercher pour un mot tapé : lui-même, et les traductions des mots français qu'il commence (« chênes » vaut « chêne »). */
+function formes(saisi: string): string[] {
+  const liste = [saisi];
+  const mot = saisi.length > 4 ? saisi.replace(/s$/, "") : saisi;
   for (const [francais, anglais] of Object.entries(SYNONYMES)) {
     if (francais === mot || (mot.length >= 3 && francais.startsWith(mot))) liste.push(...anglais);
   }

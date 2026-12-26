@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { classesBouton } from "@/components/simulation/Bouton";
 import { PRESTATIONS } from "@/data/prestations";
 import revetements from "@/data/revetements.json";
@@ -12,15 +14,17 @@ import { cheminFamille } from "@/lib/familles-matieres";
 import { vueDans } from "@/lib/indexation-matieres";
 import type { Matiere } from "@/lib/matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
-import { SLUGS_FAMILLES, ambiancesDeFamille, compterMots, degradeDeTeintes, estSlugFamille, nuancierDeFamille, vedettesDeFamille } from "@/lib/pages-familles";
+import { SLUGS_FAMILLES, ambiancesDeFamille, compterMots, estSlugFamille, nuancierDeFamille } from "@/lib/pages-familles";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
+import { FAMILLES_TEINTES, PREMIER_LOT, premieresTeintes } from "@/lib/simulateur/teintes-proposees";
 import { trierParTeinte } from "@/lib/teintes";
-import PageFamille, { DEPUIS_FAMILLE, LISTE_DEPLIEE_JUSQUA, dynamicParams, generateMetadata, generateStaticParams, lienVisiteFamille } from "./[famille]/page";
+import { lienVisiteFamille } from "@/lib/visite";
+import PageFamille, { DEPUIS_FAMILLE, dynamicParams, generateMetadata, generateStaticParams } from "./[famille]/page";
 
 /**
  * Site 3.0, lot D3 — `/matieres/<famille>` : sept pages statiques (slugs stables, 404 pour le reste), un vrai texte
- * de 300 mots au moins (ce que c'est, où ça se pose, l'entretien, les limites), la bande de toutes ses teintes, trois
- * ambiances où on la voit (section omise sans ambiance), ses vedettes, la liste de toutes ses références, le fil
+ * de 300 mots au moins (ce que c'est, où ça se pose, l'entretien, les limites), ses teintes en vrais échantillons
+ * (site 4.0, lot 5), trois ambiances où on la voit (section omise sans ambiance), la liste de toutes ses références, le fil
  * d'Ariane visible et balisé, les métadonnées (titre ≤ 60, description ≤ 155), une action principale (le simulateur,
  * `depuis=matiere-famille`) et « Les voir en vrai chez moi ». Aucune requête réseau : la page est statique.
  */
@@ -38,8 +42,11 @@ const sansBalises = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g,
 const compter = (texte: string, motif: string) => texte.split(motif).length - 1;
 const params = (famille: string) => ({ params: Promise.resolve({ famille }) });
 
+/** Un routeur factice : les liens de la matière en grand lisent celui de Next ; rien ne navigue ici. */
+const ROUTEUR = { back() {}, forward() {}, refresh() {}, hmrRefresh() {}, push() {}, replace() {}, prefetch() {} };
+
 async function rendre(famille: string): Promise<string> {
-  return texteHtml(renderToStaticMarkup(await PageFamille(params(famille))));
+  return texteHtml(renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: ROUTEUR as never }, await PageFamille(params(famille)))));
 }
 
 /** Le contenu d'un élément à partir de son ouverture (`<section id="x"`), jusqu'à sa fermeture du même niveau. */
@@ -121,7 +128,7 @@ describe("/matieres/<famille> : les textes", () => {
 
 describe("/matieres/<famille> : la page rendue", () => {
   for (const s of SLUGS) {
-    test(`${s} : titre, texte, fil d'Ariane, bande, ambiances, vedettes, références, action`, async () => {
+    test(`${s} : titre, texte, fil d'Ariane, teintes, ambiances, références, action`, async () => {
       const html = await rendre(s);
       const t = TEXTES_FAMILLES[s];
       const nuancier = nuancierDeFamille(s);
@@ -147,9 +154,24 @@ describe("/matieres/<famille> : la page rendue", () => {
         ],
       );
 
-      // La bande de toutes ses teintes, rangées comme au présentoir.
-      assert.ok(html.includes(`data-bande-teintes="${COMPTES[s]}"`));
-      assert.ok(html.includes(degradeDeTeintes(nuancier.map((m) => m.hex)).slice(0, 60)), "le dégradé du nuancier");
+      // Ses teintes, comme sur /matieres et tenues à la famille : le premier lot en vrais échantillons, compté.
+      const teintes = bloc(html, '<section id="teintes"');
+      const premieres = premieresTeintes(CATALOGUE, s);
+      assert.equal(compter(teintes, "/api/site/echantillons/"), Math.min(PREMIER_LOT, COMPTES[s]));
+      let avant = -1;
+      for (const m of premieres) {
+        assert.equal(m.famille, s);
+        const ici = teintes.indexOf(`/api/site/echantillons/${m.id}?`);
+        assert.ok(ici > avant, `${m.id} à sa place`);
+        avant = ici;
+      }
+      assert.ok(teintes.includes(`aria-live="polite">${COMPTES[s]} matières</p>`));
+      assert.equal(teintes.includes("Voir plus de teintes"), COMPTES[s] > PREMIER_LOT);
+      // Les puces mènent aux autres familles ; celle-ci est ouverte.
+      const puces = bloc(html, '<nav aria-label="Familles de teintes"', "nav");
+      assert.deepEqual([...puces.matchAll(/href="([^"]*)"/g)].map((m) => m[1]), ["/matieres", ...FAMILLES_TEINTES.map((f) => `/matieres/${f.id}`)]);
+      assert.match(puces, new RegExp(`<a[^>]*aria-current="page"[^>]*href="/matieres/${s}"|<a[^>]*href="/matieres/${s}"[^>]*aria-current="page"`));
+      assert.equal(compter(puces, "aria-current"), 1);
 
       // Une action principale (le simulateur, en haut et au dernier appel), « Les voir en vrai chez moi » à côté.
       const principaux = [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
@@ -165,20 +187,15 @@ describe("/matieres/<famille> : la page rendue", () => {
       if (SANS_AMBIANCE.includes(s)) assert.equal(ambiances, "", `${s} : section omise`);
       else {
         const attendues = ambiancesDeFamille(s);
-        assert.equal(compter(ambiances, '<li class="flex flex-col">'), Math.min(3, attendues.length));
-        assert.ok(ambiances.includes(">Ambiance</span>"), "l'étiquette d'honnêteté");
+        assert.equal(compter(ambiances, "data-ambiance="), Math.min(3, attendues.length));
+        assert.equal(compter(ambiances, ">Ambiance</span>") + compter(ambiances, ">Ambiance · avant / après</span>"), attendues.length, "l'étiquette d'honnêteté sur chaque image");
+        assert.ok(ambiances.includes("Images d'ambiance, pas des chantiers"));
         assert.ok(!/>(Simulation|Réalisation)</.test(ambiances));
         assert.ok(ambiances.includes(`depuis=${DEPUIS_FAMILLE}`), "« Essayer cette composition chez moi » dit d'où il vient");
       }
 
-      // Ses vedettes, en échantillons, vers leur matière.
-      const vedettes = bloc(html, '<section id="vedettes"');
-      const { matieres } = vedettesDeFamille(s);
-      for (const m of matieres) assert.ok(vedettes.includes(`href="${lienMatiere(m.id)}"`), `vedette ${m.id}`);
-      assert.equal(compter(vedettes, "/api/site/echantillons/"), matieres.length);
-
-      // Toutes ses références, dans l'ordre du nuancier, chacune vers sa matière ; repliées au-delà de 41.
-      const references = bloc(html, '<section id="references"');
+      // Toutes ses références, dans l'ordre du nuancier, chacune vers sa fiche ; repliées, dans la page.
+      const references = bloc(html, '<details id="references"', "details");
       assert.ok(references.includes(`data-references="${COMPTES[s]}"`));
       let precedent = -1;
       for (const m of nuancier) {
@@ -186,7 +203,7 @@ describe("/matieres/<famille> : la page rendue", () => {
         assert.ok(ici > precedent, `${m.id} à sa place`);
         precedent = ici;
       }
-      assert.equal(references.includes("<details"), COMPTES[s] > LISTE_DEPLIEE_JUSQUA, "repliée seulement pour les grandes familles");
+      assert.doesNotMatch(references, /background/, "pas de pastille de couleur");
     });
   }
 
@@ -206,7 +223,7 @@ describe("/matieres/<famille> : la page rendue", () => {
           ["/", "/matieres", "/pro"].includes(l) ||
           prestations.has(l) ||
           (ref !== undefined && CATALOGUE.some((m) => m.id === ref && m.famille === familleRef)) ||
-          (famille !== undefined && SLUGS.includes(famille) && famille !== s) ||
+          (famille !== undefined && SLUGS.includes(famille)) ||
           (ancre !== undefined && ambiances.has(ancre)) ||
           l === lienVisiteFamille(s) ||
           /^\/simulateur\?(projet=[a-z-]+&ref=[^"&]+&)?depuis=matiere-famille$/.test(l);
@@ -233,13 +250,6 @@ describe("/matieres/<famille> : les règles", () => {
     }
   });
 
-  test("la bande : une bande égale par teinte, à arrêts francs", () => {
-    assert.equal(degradeDeTeintes([]), "none");
-    assert.equal(degradeDeTeintes(["#abcdef"]), "#ABCDEF");
-    assert.equal(degradeDeTeintes(["#000000", "#ffffff"]), "linear-gradient(90deg, #000000 0% 50%, #FFFFFF 50% 100%)");
-    assert.equal(degradeDeTeintes(["#111111", "#222222", "#333333"]), "linear-gradient(90deg, #111111 0% 33.333%, #222222 33.333% 66.667%, #333333 66.667% 100%)");
-  });
-
   test("trois ambiances : la plus grande part de la famille d'abord, une pièce chacune tant que possible ; aucune sans ambiance", () => {
     for (const s of SANS_AMBIANCE) assert.deepEqual(ambiancesDeFamille(s), []);
     const vues = vueDans();
@@ -260,37 +270,14 @@ describe("/matieres/<famille> : les règles", () => {
     assert.deepEqual(ambiancesDeFamille("bois", 5, liste).map((x) => x.id), ["b", "c", "e", "a"], "d n'a pas de bois");
   });
 
-  test("les vedettes : celles du site, puis les plus vues ; huit au plus ; complétées à quatre par le nuancier", () => {
-    const couleur = vedettesDeFamille("couleur");
-    assert.equal(couleur.matieres.length, 8);
-    assert.equal(couleur.completees, 0);
-    assert.deepEqual(couleur.matieres.slice(0, 3).map((m) => m.id), ["K1", "J3", "RM20"], "les vedettes de l'accueil d'abord");
-    const bois = vedettesDeFamille("bois");
-    assert.deepEqual(bois.matieres.slice(0, 2).map((m) => m.id), ["NF27", "D1"]);
-    assert.equal(bois.completees, 0);
-    for (const s of ["textile", "paillettes"]) {
-      const v = vedettesDeFamille(s);
-      assert.equal(v.matieres.length, 4);
-      assert.equal(v.completees, 4, `${s} : aucune vedette, quatre teintes du nuancier`);
-      assert.equal(new Set(v.matieres.map((m) => m.id)).size, 4);
-    }
-    const metal = vedettesDeFamille("metal");
-    assert.equal(metal.matieres[0].id, "Q1");
-    assert.equal(metal.completees, 3);
-    const beton = vedettesDeFamille("beton");
-    assert.deepEqual(beton.matieres.slice(0, 2).map((m) => m.id).sort(), ["NE24", "NH12"]);
-    assert.equal(beton.completees, 2);
-    for (const s of SLUGS) for (const m of vedettesDeFamille(s).matieres) assert.equal(m.famille, s);
-  });
-
   test("le compte des mots", () => {
     assert.equal(compterMots("On pose l'entretien, c'est tout : 267 références."), 7, "l'apostrophe ne coupe pas le mot");
     assert.equal(compterMots(""), 0);
   });
 
-  test("/matieres mène à ses sept familles ; un tiroir ouvert mène à la sienne", () => {
-    const presentoir = readFileSync(path.join(process.cwd(), "src/app/matieres/_components/Matieres.tsx"), "utf8");
-    assert.match(presentoir, /tiroirs\.find\(\(t\) => t\.id === filtre && t\.id !== "tout"\)/);
-    assert.match(presentoir, /<Link href=\{cheminFamille\(tiroirOuvert\.id\)\}[^>]*>\s*Tout savoir sur les \{tiroirOuvert\.libelle\.toLowerCase\(\)\}/);
+  test("/matieres mène à ses sept familles ; une famille ouverte mène à la sienne", () => {
+    const page = readFileSync(path.join(process.cwd(), "src/app/matieres/_components/Matieres.tsx"), "utf8");
+    assert.match(page, /const ouverte = famille \? null : FAMILLES_TEINTES\.find\(\(f\) => f\.id === filtre\);/);
+    assert.match(page, /<Link href=\{cheminFamille\(ouverte\.id\)\}[^>]*>\s*\{`Tout savoir sur /);
   });
 });

@@ -362,9 +362,6 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
           etape={suivi?.etape ?? null}
           attenteEstimeeS={suivi?.attenteEstimeeS ?? attenteLancee ?? ATTENTE_PAR_DEFAUT_S}
           horsLigne={suivi?.horsLigne ?? false}
-          echec={null}
-          peutReessayer={false}
-          onReessayer={() => undefined}
           phraseQuitter={PHRASE_QUITTER_ESPACE}
         />
       ) : null}

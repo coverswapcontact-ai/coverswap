@@ -209,9 +209,9 @@ describe("aucun octet de vidéo au premier affichage des quatre pages", () => {
       assert.match(accueil, /aria-label="Voir le présentoir en 20 s : Le présentoir des matières, en 20 secondes"/);
       assert.match(accueil, /aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"/);
       assert.equal(compter(accueil, '"@type":"VideoObject"'), 4);
-      // /matieres : la boucle à droite du titre, « Lire » ; /simulateur : la démo en lien, sous les tuiles.
+      // /matieres : la boucle à côté de « Choisir sans se tromper », « Lire » ; /simulateur : la démo en lien, sous les tuiles.
       const matieres = await page("@/app/matieres/page");
-      assert.match(matieres, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-center/);
+      assert.match(matieres, /<h2 [^>]*>Choisir sans se tromper<\/h2>[\s\S]*lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-start/);
       assert.match(matieres, /aria-label="Lire : Le présentoir des matières"/);
       const simulateur = await page("@/app/simulateur/page");
       assert.equal(compter(simulateur, 'aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"'), 1);

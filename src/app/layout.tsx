@@ -111,7 +111,7 @@ export default function RootLayout({
           </Suspense>
           {/* Mission de décembre 2026 (lot 11) : la balise Google, seulement avec son identifiant ET le consentement du visiteur. */}
           <BaliseGoogle />
-          {/* Le simulateur porte la variante compacte de l'en-tête (retour à l'accueil). */}
+          {/* Le simulateur a son propre en-tête (retour, étape). */}
           <HorsSimulateur>
             <EnteteSite />
           </HorsSimulateur>

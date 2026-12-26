@@ -114,12 +114,13 @@ describe("le bandeau : on fait défiler, rien ne défile tout seul", () => {
   });
 });
 
-describe("le nom d'une matière : « Sage Green », puis « Couleur · RM20 »", () => {
+describe("le nom d'une matière : « Sage Green », puis « Uni · RM20 »", () => {
   test("la famille au singulier, puis la référence ; la finition seulement quand elle sort de l'ordinaire", () => {
-    assert.equal(texteCartel(RM20), "Sage Green · Couleur · RM20");
+    assert.equal(texteCartel(RM20), "Sage Green · Uni · RM20");
     assert.equal(ligneCartel(DU_CATALOGUE("D1")), "Bois · D1");
     assert.equal(ligneCartel({ id: "X", nom: "X", famille: "pierre" }), "Pierre · X", "sans finition connue, rien d'inventé");
-    const autre = CATALOGUE.find((m) => FINITIONS[m.finition as keyof typeof FINITIONS] !== FINITIONS.Soft);
+    assert.equal(ligneCartel(DU_CATALOGUE("R7")), "Paillettes · R7", "« Pailletée » ne se répète pas");
+    const autre = CATALOGUE.find((m) => m.finition === "Structured");
     assert.ok(autre);
     assert.ok(ligneCartel(DU_CATALOGUE(autre.id)).endsWith(` · ${FINITIONS[autre.finition as keyof typeof FINITIONS]}`), ligneCartel(DU_CATALOGUE(autre.id)));
     // Les quatre finitions du catalogue sont glosées, et aucune autre n'existe.
@@ -129,7 +130,7 @@ describe("le nom d'une matière : « Sage Green », puis « Couleur · RM20 »",
   test("le texte lu est celui de `texteCartel` ; la surface devant ; sur l'encre, le secondaire en sur-encre-2", () => {
     const texte = (html: string) => html.replace(/<[^>]+>/g, "");
     assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20 }))), texteCartel(RM20));
-    assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20, surface: "Façades" }))), "Sage Green · Façades · Couleur · RM20");
+    assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20, surface: "Façades" }))), "Sage Green · Façades · Uni · RM20");
     const encre = rendre(createElement(Cartel, { matiere: RM20, variante: "encre", balise: "span" }));
     assert.match(encre, /^<span/);
     assert.match(encre, /text-sur-encre-2/);

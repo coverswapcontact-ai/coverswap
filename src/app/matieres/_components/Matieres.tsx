@@ -3,38 +3,29 @@
 import Link from "@/components/LienSite";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useFavoris } from "@/app/simulateur/_components/useFavoris";
-import { IconeCoeur, IconeLoupe } from "@/components/espace/Illustrations";
 import { Cartel } from "@/components/base/Cartel";
-import { VignetteEchantillon } from "@/components/base/Echantillon";
-import { Puce, classesPuce } from "@/components/base/Puce";
-import { Bouton } from "@/components/simulation/Bouton";
-import { BoutonFavori, CHAMP_RECHERCHE } from "@/components/simulation/ElementsCatalogue";
-import { cx, useLiensDeFeuille } from "@/components/simulation/Feuille";
+import { BoutonFavori, ChoixClarte, ListeTeintes, PucesFamilles, RechercheTeinte } from "@/components/simulation/ElementsCatalogue";
+import { useLiensDeFeuille } from "@/components/simulation/Feuille";
 import { Lien } from "@/components/simulation/Lien";
 import { PleinEcran } from "@/components/simulation/PleinEcran";
-import { GRILLE_ECHANTILLONS, SqueletteTuiles } from "@/components/simulation/Squelette";
+import { COLONNES_TEINTES, SqueletteTeintes } from "@/components/simulation/Squelette";
 import { differer } from "@/lib/differer";
 import { cheminFamille, cheminMatiere } from "@/lib/familles-matieres";
-import { DELAI_RECHERCHE_MS, MATIERES_PAR_PAGE, chargerCatalogue, estAffine, etatListeMatieres, filtrerMatieres, lienEssayer, lireAdresseMatieres, type FiltreMatieres, type Matiere, type Tiroir } from "@/lib/matieres";
+import { DELAI_RECHERCHE_MS, chargerCatalogue, etatListeMatieres, filtrerMatieres, lienEssayer, lireAdresseMatieres, type ChoixFamille, type FiltreMatieres, type Matiere } from "@/lib/matieres";
 import { urlEchantillon } from "@/lib/simulateur/generation-client";
-import { TEINTES, trierParTeinte, type Teinte } from "@/lib/teintes";
+import { familleDeLaRecherche, FAMILLES_TEINTES, PREMIER_LOT, rangerTeintes, TEINTES_PAR_LOT, type Clarte } from "@/lib/simulateur/teintes-proposees";
+import { lienVisiteMatiere } from "@/lib/visite";
 
 /**
- * Le présentoir de /matieres (site 3.0, lot D2 ; énoncé, phase D ; mission 16, partie 5), la partie qui bouge :
- *  - les sept familles en TIROIRS (une pastille chacune, quatre teintes de son nuancier en pastilles CSS, son nombre ;
- *    plus « Tout » et « Favoris »), collés sous l'en-tête : le tiroir ouvert est le filtre de famille ;
- *  - les filtres teinte, finition (les trois qui ne sont pas « Standard ») et « Vue dans une ambiance », la recherche
- *    par nom ou référence (`recherche-finitions`, différée de 150 ms) ;
- *  - chaque matière en ÉCHANTILLON physique (`VignetteEchantillon` : la vraie vignette du CRM en `?l=320`, chargée à
- *    la demande, la couleur de la matière dessous) avec son nom, sa famille et sa référence, RANGÉE PAR TEINTE
- *    (`trierParTeinte`, hors du filtre), 30 par 30 (« Voir plus ») ;
- *  - un échantillon ouvre la matière EN GRAND (`PleinEcran` + `ZoomImage`, l'échantillon entier) : son nom, « Vue
- *    dans » (liens de PAGE vers `/inspirations#<id>`, pour qu'une ambiance de la suite masquée s'ouvre : `:target`),
- *    « Essayer sur ma photo » (`depuis=matieres`), les favoris et, depuis le lot D4, « Voir la fiche de … »
- *    (`/matieres/<famille>/<REF>`).
- * Le serveur rend les 30 premières du nuancier (« Tout ») ; le catalogue entier arrive ensuite (`chargerCatalogue`)
- * et prend le relais dans le même ordre (rien ne saute). L'adresse (`?famille=`, `?ref=`) est lue sans
- * `useSearchParams` (qui ferait rendre toute la page côté client) : `?ref=` ouvre la matière en grand UNE fois.
+ * Les teintes de /matieres et des pages de famille (site 4.0, lot 5) : la recherche, les familles, clair / moyen / foncé
+ * et les grands carrés du simulateur (`ElementsCatalogue`), nos choix d'abord.
+ *  - `famille` absente (/matieres) : les puces filtrent la liste ; donnée (une page de famille) : la liste y reste, et
+ *    les puces mènent aux autres pages ;
+ *  - un carré ouvre la matière EN GRAND (`PleinEcran`, l'échantillon entier) : « Essayer sur ma photo », « La voir en
+ *    vrai chez moi », le cœur, les ambiances où on la voit, sa fiche.
+ * Le serveur rend le premier lot ; le catalogue entier arrive ensuite (`chargerCatalogue`) et prend le relais dans le
+ * même ordre (rien ne saute). L'adresse (`?famille=`, `?ref=`) est lue sans `useSearchParams` (qui ferait rendre toute
+ * la page côté client) : `?ref=` ouvre la matière en grand UNE fois.
  */
 
 const ecouterAdresse = (rappel: () => void) => {
@@ -44,24 +35,11 @@ const ecouterAdresse = (rappel: () => void) => {
 const rechercheDeLAdresse = () => window.location.search;
 const rechercheServeur = () => "";
 
-const CHOIX = (pose: boolean) => cx(classesPuce(pose), "w-full appearance-none pr-10 text-left");
-/** Les échantillons dont la vignette part tout de suite : la première rangée à 1 440 px (5), les premières au téléphone. */
-const PREMIERE_RANGEE = 5;
-/**
- * Ce qui reste visible sous l'en-tête (60 px + trait) et la barre des tiroirs collée (≈ 69 px), plus l'anneau de
- * focus : un échantillon atteint au clavier (Maj+Tab) s'arrête dessous, pas derrière.
- */
-const SOUS_LES_BARRES = "scroll-mt-[140px] lg:scroll-mt-[200px]";
+/** L'en-tête (60 px), la barre des familles collée (72 px) et l'anneau de focus : un carré atteint au clavier s'arrête dessous. */
+const SOUS_LES_BARRES = "scroll-mt-[144px]";
+const LIEN_DE_TEXTE = "inline-flex min-h-[44px] items-center text-[15px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2";
 
-function Chevron({ clair }: { clair: boolean }) {
-  return (
-    <svg className={cx("pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2", clair ? "text-blanc" : "text-encre-2")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
-export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { premieres: Matiere[]; tiroirs: Tiroir[]; /** Les finitions du filtre (hors « Standard »), avec leur nombre. */ finitions: { id: string; libelle: string; nombre: number }[]; /** Pour chaque référence, les ambiances de /inspirations où elle apparaît (séries 1 et 2). */ vueDans?: Record<string, { id: string; titre: string }[]> }) {
+export function Matieres({ premieres, familles, famille, vueDans = {} }: { premieres: Matiere[]; familles: ChoixFamille[]; famille?: string; /** Pour chaque référence, les ambiances de /inspirations où elle apparaît. */ vueDans?: Record<string, { id: string; titre: string }[]> }) {
   const rechercheAdresse = useSyncExternalStore(ecouterAdresse, rechercheDeLAdresse, rechercheServeur);
   const [catalogue, setCatalogue] = useState<Matiere[] | null>(null);
   const [probleme, setProbleme] = useState(false);
@@ -88,40 +66,25 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
 
   const adresse = lireAdresseMatieres(rechercheAdresse, catalogue);
   const [filtreChoisi, setFiltreChoisi] = useState<FiltreMatieres | null>(null);
-  const filtre = filtreChoisi ?? adresse.famille;
-  // Mission 16 (partie 6) : `saisie` suit la frappe, `recherche` (le filtre des 497 matières) 150 ms après la dernière touche.
+  const filtre = famille ?? filtreChoisi ?? adresse.famille;
+  const [clarte, setClarte] = useState<Clarte | null>(null);
+  // `saisie` suit la frappe, `recherche` (le filtre des 497 matières) 150 ms après la dernière touche.
   const [saisie, setSaisie] = useState("");
   const [recherche, setRecherche] = useState("");
   const [rechercheDifferee] = useState(() => differer(setRecherche, DELAI_RECHERCHE_MS));
   useEffect(() => () => rechercheDifferee.annuler(), [rechercheDifferee]);
   const saisir = (valeur: string) => {
+    const suivante = familleDeLaRecherche(filtre, saisie, valeur);
+    if (!famille && suivante !== filtre) {
+      // La famille s'ouvre avec sa première lettre : sinon toute la liste passerait à l'écran le temps du délai.
+      setFiltreChoisi(suivante);
+      setRecherche(valeur);
+    }
     setSaisie(valeur);
     rechercheDifferee.appeler(valeur);
   };
-  // « Effacer » disparaît avec la saisie : le focus revient dans le champ, pas sur la page.
-  const champRecherche = useRef<HTMLInputElement>(null);
-  const effacer = () => {
-    rechercheDifferee.annuler();
-    setSaisie("");
-    setRecherche("");
-    champRecherche.current?.focus();
-  };
 
-  // L'affinage : teinte, finition, « vue dans une ambiance ».
-  const [teinte, setTeinte] = useState<Teinte | null>(null);
-  const [finition, setFinition] = useState<string | null>(null);
-  const [enAmbiance, setEnAmbiance] = useState(false);
-  const vues = useMemo(() => Object.keys(vueDans), [vueDans]);
-  const ambiance = enAmbiance ? vues : null;
-  const affine = estAffine({ teinte, finition, ambiance });
-  const precisions = [teinte, finitions.find((f) => f.id === finition)?.libelle, enAmbiance ? "vues dans une ambiance" : null].filter((x): x is string => !!x);
-  const toutRemettre = () => {
-    setTeinte(null);
-    setFinition(null);
-    setEnAmbiance(false);
-  };
-
-  const [limite, setLimite] = useState(MATIERES_PAR_PAGE);
+  const [limite, setLimite] = useState(PREMIER_LOT);
   const [agrandie, setAgrandie] = useState<Matiere | null>(null);
 
   // `?ref=` : la matière s'ouvre en grand une fois (état ajusté pendant le rendu).
@@ -131,174 +94,91 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
     setAgrandie(adresse.ouverte);
   }
 
-  // Nouveau tiroir, nouveau filtre, nouvelle recherche : on repart du premier lot.
-  const cle = `${filtre}|${recherche}|${teinte}|${finition}|${enAmbiance}`;
+  // Une autre famille, une autre clarté, une autre recherche : on repart du premier lot.
+  const cle = `${filtre}|${recherche}|${clarte}`;
   const [cleFiltre, setCleFiltre] = useState(cle);
   if (cleFiltre !== cle) {
     setCleFiltre(cle);
-    setLimite(MATIERES_PAR_PAGE);
+    setLimite(PREMIER_LOT);
   }
 
-  // Le tri par teinte se fait HORS du filtre : `filtrerMatieres` garde l'ordre du catalogue (la feuille du simulateur le lit aussi).
-  const filtrees = useMemo(() => (catalogue ? trierParTeinte(filtrerMatieres(catalogue, { filtre, recherche, favoris, teinte, finition, ambiance })) : null), [catalogue, filtre, recherche, favoris, teinte, finition, ambiance]);
+  const rang = filtre === "tout" || filtre === "favoris" ? null : filtre;
+  const filtrees = useMemo(() => {
+    if (!catalogue) return null;
+    const { choisies, autres } = rangerTeintes(filtrerMatieres(catalogue, { filtre, recherche, favoris, clarte }), rang);
+    return [...choisies, ...autres];
+  }, [catalogue, filtre, rang, recherche, favoris, clarte]);
   // Premier lot du serveur, squelette, échec, compte, « Voir plus » : règles pures (`lib/matieres › etatListeMatieres`).
-  const { visibles, attend: attendCatalogue, reste, message } = etatListeMatieres({ filtrees, probleme, filtre, recherche, premieres, familles: tiroirs, limite, affine, precisions });
+  const { visibles, attend, reste, message } = etatListeMatieres({ filtrees, probleme, depart: famille, filtre, recherche, clarte, premieres, familles, limite });
+  const { choisies, autres } = rangerTeintes(visibles, rang);
 
-  /* ── La matière en grand : le focus revient sur son échantillon à la fermeture ; le lien part une fois le plein écran fermé. ── */
+  // Une famille touchée dans la barre collée, au milieu de la liste : on remonte au début de la nouvelle.
+  const debut = useRef<HTMLDivElement>(null);
+  const ouvrirFamille = (f: string) => {
+    setFiltreChoisi(f);
+    if (debut.current && debut.current.getBoundingClientRect().top < 0) debut.current.scrollIntoView();
+  };
+
+  /* ── La matière en grand : le focus revient sur son carré à la fermeture ; le lien part une fois le plein écran fermé. ── */
   const declencheur = useRef<HTMLElement | null>(null);
   const fermer = useCallback(() => setAgrandie(null), []);
   const aller = useLiensDeFeuille(agrandie !== null, fermer);
   useEffect(() => {
     if (agrandie || !declencheur.current) return;
-    const tuile = declencheur.current;
+    const carre = declencheur.current;
     declencheur.current = null;
-    if (tuile.isConnected) tuile.focus({ preventScroll: true });
+    if (carre.isConnected) carre.focus({ preventScroll: true });
   }, [agrandie]);
 
-  const tiroirOuvert = tiroirs.find((t) => t.id === filtre && t.id !== "tout") ?? null;
-  const choix: Tiroir[] = [...tiroirs, { id: "favoris", libelle: "Favoris", nombre: favoris.length, teintes: [] }];
+  const ouverte = famille ? null : FAMILLES_TEINTES.find((f) => f.id === filtre);
 
   return (
     <div>
-      {/* ── Les tiroirs (collés sous l'en-tête) ── */}
-      {/* La barre va d'un bord à l'autre ; le groupe défilant garde une marge intérieure : l'anneau de focus des pastilles du bout n'est pas rogné. */}
-      <div className="sticky top-[60px] z-30 -mx-5 bg-fond md:-mx-6">
-        <div role="group" aria-label="Familles de matières" className="flex items-center gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] md:px-6 lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
-          {choix.map((f) => {
-            const actif = filtre === f.id;
-            return (
-              <Puce key={f.id} choisie={actif} onClick={() => setFiltreChoisi(f.id)}>
-                {f.teintes.length ? (
-                  <span aria-hidden="true" className="flex -space-x-1.5">
-                    {f.teintes.map((hex, i) => (
-                      <span key={i} className={cx("h-4 w-4 rounded-full ring-2", actif ? "ring-encre" : "ring-pose")} style={{ backgroundColor: hex }} />
-                    ))}
-                  </span>
-                ) : f.id === "favoris" ? (
-                  <span aria-hidden="true" className="flex">
-                    <IconeCoeur taille={16} plein={actif} />
-                  </span>
-                ) : null}
-                <span>{f.libelle}</span>
-                <span className={cx("text-[13px]", actif ? "text-blanc/70" : "text-encre-2")}>{f.nombre}</span>
-              </Puce>
-            );
-          })}
-        </div>
+      <div className="md:max-w-xl">
+        <RechercheTeinte valeur={saisie} onSaisir={saisir} className={SOUS_LES_BARRES} />
       </div>
-
-      {/* ── Teinte, finition, vue dans une ambiance ── */}
-      <div className="grid grid-cols-2 gap-2 pt-5 sm:flex sm:flex-wrap sm:items-center">
-        <div className="relative sm:w-56">
-          <label htmlFor="filtre-teinte" className="sr-only">
-            Teinte
-          </label>
-          <select id="filtre-teinte" value={teinte ?? ""} onChange={(e) => setTeinte((e.target.value || null) as Teinte | null)} className={CHOIX(teinte !== null)}>
-            <option value="">Teinte : toutes</option>
-            {TEINTES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <Chevron clair={teinte !== null} />
-        </div>
-        <div className="relative sm:w-56">
-          <label htmlFor="filtre-finition" className="sr-only">
-            Finition
-          </label>
-          <select id="filtre-finition" value={finition ?? ""} onChange={(e) => setFinition(e.target.value || null)} className={CHOIX(finition !== null)}>
-            <option value="">Finition : toutes</option>
-            {finitions.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.libelle} ({f.nombre})
-              </option>
-            ))}
-          </select>
-          <Chevron clair={finition !== null} />
-        </div>
-        <Puce choisie={enAmbiance} onClick={() => setEnAmbiance((v) => !v)} className="col-span-2 sm:justify-start">
-          <span>Vue dans une ambiance</span>
-          <span className={cx("text-[13px]", enAmbiance ? "text-blanc/70" : "text-encre-2")}>{vues.length}</span>
-        </Puce>
-        {affine ? (
-          <button type="button" onClick={toutRemettre} className="col-span-2 min-h-[44px] px-1 text-left text-[14.5px] text-encre-2 underline underline-offset-4 hover:text-encre">
-            Effacer les filtres
-          </button>
-        ) : null}
+      {/* Collée sous l'en-tête, d'un bord à l'autre. */}
+      <div className="sticky top-[60px] z-30 -mx-5 bg-fond px-5 py-3 md:-mx-6 md:px-6">
+        <PucesFamilles ouverte={filtre} favoris={favoris.length > 0} onOuvrir={famille ? undefined : ouvrirFamille} />
       </div>
-
-      {/* ── Recherche ── */}
-      <div className="pt-3 pb-2">
-        <label htmlFor="recherche-matieres" className="sr-only">
-          Chercher une matière par nom ou référence
-        </label>
-        <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-encre-2">
-            <IconeLoupe />
-          </span>
-          {/* type="text" : un champ « search » ajouterait la croix du navigateur à côté de « Effacer la recherche ». */}
-          <input ref={champRecherche} id="recherche-matieres" type="text" inputMode="search" enterKeyHint="search" autoComplete="off" placeholder="Chêne, blanc, marbre, NF13…" value={saisie} onChange={(e) => saisir(e.target.value)} className={cx(CHAMP_RECHERCHE, "pr-12", SOUS_LES_BARRES)} />
-          {saisie ? (
-            <button type="button" onClick={effacer} aria-label="Effacer la recherche" className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-encre-2 transition-colors duration-[var(--duree-courte)] hover:text-encre">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            </button>
+      <div ref={debut} className="scroll-mt-[132px] md:flex md:flex-row-reverse md:items-center md:justify-between md:gap-6">
+        <ChoixClarte clarte={clarte} onChoisir={setClarte} className="md:w-96" />
+        <div className="mt-1.5 flex min-h-[44px] flex-wrap items-center gap-x-4 md:mt-0">
+          <p className="text-[15px] text-encre-2" aria-live="polite">
+            {message}
+          </p>
+          {ouverte ? (
+            <Link href={cheminFamille(ouverte.id)} className={LIEN_DE_TEXTE}>
+              {`Tout savoir sur ${ouverte.tous.replace(/^Tou(te)?s /, "")}`}
+            </Link>
+          ) : null}
+          {famille && filtrees?.length === 0 ? (
+            <Link href="/matieres" className={LIEN_DE_TEXTE}>
+              Chercher dans toutes les matières
+            </Link>
           ) : null}
         </div>
-        <p className="mt-3 min-h-[24px] text-[14.5px] text-encre-2" aria-live="polite">
-          {message}
-        </p>
-        {/* Lot D3 : un tiroir ouvert mène à la page de sa famille (ce que c'est, où ça se pose, l'entretien, les limites). */}
-        {tiroirOuvert ? (
-          <Link href={cheminFamille(tiroirOuvert.id)} className="inline-flex min-h-[44px] items-center text-[14.5px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-            Tout savoir sur les {tiroirOuvert.libelle.toLowerCase()}
-          </Link>
-        ) : null}
       </div>
 
-      {/* ── Les échantillons, rangés par teinte ── */}
-      {visibles.length > 0 ? (
-        <ul className={cx("mt-4", GRILLE_ECHANTILLONS)}>
-          {visibles.map((m, rang) => {
-            const favori = favoris.includes(m.id);
-            return (
-              <li key={m.id} className="relative">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    declencheur.current = e.currentTarget;
-                    setAgrandie(m);
-                  }}
-                  className={cx("group block w-full rounded-[var(--rayon-sm)] text-left", SOUS_LES_BARRES)}
-                >
-                  {/* Lot F6 : le nom du bouton est son texte (le cartel, puis « voir en grand » pour les lecteurs d'écran), plus un aria-label qui le doublait (WCAG 2.5.3). */}
-                  <VignetteEchantillon matiere={m} priorite={rang < PREMIERE_RANGEE} />
-                  <Cartel matiere={m} balise="span" className="mt-3" />
-                  <span className="sr-only"> : voir en grand</span>
-                </button>
-                <BoutonFavori nom={m.nom} favori={favori} onBasculer={() => basculerFavori(m.id)} className={SOUS_LES_BARRES} />
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      {attendCatalogue ? (
-        <div className="mt-4">
-          <SqueletteTuiles nombre={10} grand />
-        </div>
-      ) : null}
+      <div className="mt-1.5 md:mt-5">
+        <ListeTeintes
+          choisies={choisies}
+          autres={autres}
+          reste={reste}
+          onVoirPlus={() => setLimite((l) => l + TEINTES_PAR_LOT)}
+          onToucher={(m, carre) => {
+            declencheur.current = carre;
+            setAgrandie(m);
+          }}
+          favoris={favoris}
+          onFavori={basculerFavori}
+          titres="h2"
+          colonnes={COLONNES_TEINTES}
+          decalage={SOUS_LES_BARRES}
+        />
+        {attend ? <SqueletteTeintes /> : null}
+      </div>
 
-      {reste > 0 ? (
-        <div className="mt-12 flex justify-center">
-          <Bouton variante="clair" onClick={() => setLimite((l) => l + MATIERES_PAR_PAGE)}>
-            Voir plus ({reste})
-          </Bouton>
-        </div>
-      ) : null}
-
-      {/* ── La matière en grand ── */}
       <PleinEcran
         ouvert={agrandie !== null}
         onFermer={fermer}
@@ -309,39 +189,36 @@ export function Matieres({ premieres, tiroirs, finitions, vueDans = {} }: { prem
         modale
         pied={
           agrandie ? (
-            <div className="mx-auto w-full max-w-xl">
-              <Cartel matiere={agrandie} />
+            <div className="relative mx-auto w-full max-w-xl">
+              <Cartel matiere={agrandie} className="pr-12" />
+              <BoutonFavori nom={agrandie.nom} favori={favoris.includes(agrandie.id)} onBasculer={() => basculerFavori(agrandie.id)} />
               {vueDans[agrandie.id]?.length ? (
-                <p className="mt-3 text-[14.5px] text-encre-2">
+                <p className="mt-3 text-[15px] text-encre-2">
                   Vue dans :{" "}
                   {vueDans[agrandie.id].map((a, i) => (
                     <span key={a.id}>
                       {i > 0 ? ", " : ""}
                       {/* Un lien de page, pas le routeur : l'ancre (`:target`) montre l'ambiance même dans la suite masquée de /inspirations. */}
-                      <a href={`/inspirations#${a.id}`} className="font-medium text-encre underline underline-offset-4">
+                      <a href={`/inspirations#${a.id}`} className="font-semibold text-encre underline underline-offset-4">
                         {a.titre}
                       </a>
                     </span>
                   ))}
                 </p>
               ) : null}
-              {/* Lot D4 : la fiche de la matière (ses ambiances, ses voisines, « La voir en vrai chez moi »). */}
-              <p className="mt-2">
-                <Link href={cheminMatiere(agrandie.id, agrandie.famille)} onClick={aller(cheminMatiere(agrandie.id, agrandie.famille))} className="inline-flex min-h-[44px] items-center text-[14.5px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-                  Voir la fiche de {agrandie.nom}
-                </Link>
-              </p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 <Lien href={lienEssayer(agrandie.id, "matieres")} onClick={aller(lienEssayer(agrandie.id, "matieres"))} plein>
                   Essayer sur ma photo
                 </Lien>
-                <Bouton variante="clair" plein aria-pressed={favoris.includes(agrandie.id)} onClick={() => basculerFavori(agrandie.id)}>
-                  <span>
-                    <IconeCoeur plein={favoris.includes(agrandie.id)} />
-                  </span>
-                  {favoris.includes(agrandie.id) ? "Dans mes favoris" : "Ajouter à mes favoris"}
-                </Bouton>
+                <Lien href={lienVisiteMatiere(agrandie.id)} onClick={aller(lienVisiteMatiere(agrandie.id))} variante="clair" plein>
+                  La voir en vrai chez moi
+                </Lien>
               </div>
+              <p className="mt-1 text-center">
+                <Link href={cheminMatiere(agrandie.id, agrandie.famille)} onClick={aller(cheminMatiere(agrandie.id, agrandie.famille))} className={LIEN_DE_TEXTE}>
+                  Voir la fiche de {agrandie.nom}
+                </Link>
+              </p>
             </div>
           ) : null
         }

@@ -2230,6 +2230,45 @@ Honnêteté, prix, accessibilité, référencement, formulaires : aucune règle 
 - Un créneau de rappel et un devis, puis la fiche dans le CRM : une seule fiche, dans l'ordre.
 
 **Reste**
-- `EcranAttente.tsx` (partagé avec l'espace client) garde des branches d'échec que plus personne n'appelle.
-- L'en-tête compact (`EnteteSite`, `compact`) n'est plus utilisé par le simulateur.
 - Les textes d'échec du CRM et le mail « simulation prête » n'ont pas changé.
+
+## Site 4.0, lot 5 : les pages Matières (26/12/2026)
+
+**Fait**
+- `/matieres`, les sept pages de famille et les 497 fiches ont les teintes du simulateur : puces, recherche, clair / moyen /
+  foncé, grands carrés deux par ligne, vrais échantillons. Le détail est dans `docs/DESIGN.md`, « Les matières ».
+- Un seul jeu de pièces (`simulation/ElementsCatalogue.tsx`, `lib/simulateur/teintes-proposees.ts`) pour « Tout voir » du
+  simulateur, `/matieres` et les familles. `FeuilleTeintes` a été réécrite avec.
+- La recherche comprend les mots français : vert, bleu, blanc, terre cuite, unis, pierres, bois clair, pailleté.
+- Ménage : la variante `compact` d'`EnteteSite`, les branches d'échec d'`EcranAttente` (et leurs propriétés dans
+  `EtapeSimulations`), les tiroirs, l'affinage, la bande des teintes, les vedettes de famille.
+- Adresses, titres, descriptions, données structurées, plan du site, 52 fiches indexées, valeurs `depuis` : inchangés.
+
+**Décisions**
+1. Une recherche qui commence ouvre « Tout » : « chêne » tapé sous « Unis » ne trouvait rien. Vaut aussi dans le simulateur.
+2. 20 teintes d'abord, puis 32 par 32 : la suite de la page reste à portée de pouce.
+3. Les listes « teinte » et « finition » et la case « Vue dans une ambiance » sont parties : la recherche et clair / moyen /
+   foncé font le même travail en un geste.
+4. « Uni » remplace « Couleur » sous le nom d'une matière, partout. Le titre « Couleurs », son adresse et son fil d'Ariane
+   restent, pour Google.
+5. Le code couleur, la pastille et l'écart chiffré entre deux teintes ne s'affichent plus : ils ne disent rien à un client.
+6. Dans la matière en grand, le cœur est à côté du nom ; le second bouton devient « La voir en vrai chez moi ».
+7. Sur une page de famille, au téléphone, le rouge est celui de la barre du bas : les teintes montent d'autant.
+8. « Les plus choisies » est écrit une seule fois (`TITRE_CHOISIES`). **Toujours à confirmer par Lucas** ; à défaut, « Notre
+   sélection ».
+
+**Tests** : 631 avant, 633 après. Réécrits avec la page qu'ils décrivaient : `matieres`, `familles`, `fiches`, une partie de `perf`.
+Quatre retirés avec ce qu'ils décrivaient : les sept tiroirs, l'affinage par teinte et finition, la bande des teintes, les vedettes
+de famille. Six ajoutés : clair / moyen / foncé, les mots français, « Tout » à la recherche, le premier lot, les familles. Honnêteté, référencement,
+accessibilité, maillage : aucune règle affaiblie.
+
+**À essayer par Lucas sur le site en ligne**
+- Au téléphone : une famille, « Foncé », « Voir plus de teintes », puis un carré en grand et le geste de retour.
+- « La voir en vrai chez moi » depuis une matière : la référence arrive bien dans la demande, puis dans le CRM.
+
+**Reste**
+- Le film de « Choisir sans se tromper » a l'ancienne charte (papier crème, empattements) et son étiquette « Ambiance » couvre son
+  titre. Gardé parce qu'il porte une donnée structurée (`VideoObject`) : à refaire, ou à retirer si Lucas préfère.
+- Les notes des 52 fiches indexées disent « on l'a posé sur… » à propos d'images d'ambiance. Textes indexés, non touchés ici :
+  Lucas dira s'il faut écrire « on l'a essayé sur… ».
+- La feuille des matières de l'espace client (`FeuilleCatalogue`) garde ses anciens mots : lot 7.
