@@ -4,8 +4,7 @@ Le site 4.0 remplace « La Revue » (site 3.0). La règle : on voit la cuisine, 
 personne de 60 ans pressée, sur son téléphone, comprend en trois secondes et sait où appuyer.
 
 Plan : [Site 4.0, composants](#site-40-composants) (le mode d'emploi) · [Jetons](#jetons) · [La police](#la-police) ·
-[Règles](#règles) · [Détail de quelques composants](#détail-de-quelques-composants) · puis les pages, encore décrites
-comme au site 3.0 jusqu'à ce que leur lot les refasse.
+[Règles](#règles) · [Détail de quelques composants](#détail-de-quelques-composants) · puis le gabarit et les pages, une par une.
 
 ## Site 4.0, composants
 
@@ -208,15 +207,13 @@ demande plus que le prénom.
 
 ### Le pied de page — `PiedDePage.tsx` (serveur)
 
-`<footer id="pied-de-page">` en ton encre (`ton-encre bg-encre text-fond`, sans grain). « Une question ? »,
-le téléphone et l'e-mail en blanc ; les liens (inchangés : `LIENS_PIED`, réseaux, pages
-légales) et le secondaire en `sur-encre-2` (6,69:1), au papier et soulignés au survol ; jamais le gris chaud
-(2,92:1) ni l'encre en texte ; filets au papier à 20 %. Le focus passe au papier (`.ton-encre :focus-visible`).
-Chaque lien fait au moins 44 × 44 px (`min-h-[44px] min-w-[44px]` : « Pro » et « CGV » étaient plus étroits).
+`<footer id="pied-de-page">` sur l'encre (`ton-encre`). « Une question ? », le téléphone et l'e-mail en blanc ; les liens
+(`LIENS_PIED`, réseaux, pages légales) et le secondaire en `sur-encre-2` (9,75:1), en blanc et soulignés au survol ; jamais
+`encre-2` (2,46:1). Le focus est blanc (`.ton-encre :focus-visible`). Chaque lien fait au moins 44 × 44 px.
 
 ### Le fil d'Ariane — `Breadcrumb.tsx` (serveur, lot F4)
 
-Au-dessus du `h1` de toute page intérieure (14 px, gris chaud, la page courante en encre, `/` en séparateur muet,
+Au-dessus du `h1` de toute page intérieure (14 px, `encre-2`, la page courante en encre, `/` en séparateur muet,
 chaque lien de 44 px de haut et de large au moins — lot F6 : « Bois » mesurait 29 px) ; il pose aussi le `BreadcrumbList` de la page à partir des mêmes éléments. Exceptions :
 l'accueil n'en a pas ; le simulateur l'a **sous l'outil** (au-dessus de « Comment ça marche »), le premier écran
 reste à l'outil. Le dernier élément d'un guide est son titre court (`titreSeo`) ; sur téléphone le fil passe alors
@@ -295,12 +292,6 @@ des bandeaux, des listes, un dernier appel noir. Captures : `docs/captures/site-
 | `/blog/<slug>` | l'image du guide (curseur, photo utile ou photo de fond), une colonne de lecture de 768 px ; dès 1 024 px, l'action suit la lecture dans la colonne de droite, sous l'article avant. Le texte n'a pas changé. Espaces insécables par `insecables` |
 | `/contact` | le numéro et « Être rappelé » en deux boutons clairs, le formulaire tout de suite après ; le rouge est « Envoyer ma demande » |
 | pages légales, 404, désinscription | le même titre, une colonne ; la 404 propose « Simuler ma cuisine », l'accueil et les pages du menu |
-
----
-
-**À partir d'ici, le document décrit encore le site 3.0, page par page.** La mécanique (données, ordre des preuves, règles de
-référencement, accessibilité, performance) reste vraie ; l'habillage (papier, filets, teintes, grands numéros, bandes de
-matière, bouton « secondaire » devenu « clair ») ne l'est plus. Le lot qui refait une page réécrit sa section.
 
 ## Le maillage des cartes d'ambiance (lot F5)
 
@@ -469,24 +460,11 @@ rejoue aussi les huit parcours (toute requête autre que GET est interceptée, r
 - **Images décoratives** : les pastilles de 22 px des cartes en `fetchPriority="low"` (sinon le navigateur les hisse
   devant la photo de la carte). L'icône de l'onglet en 64 px (`icone-64.png`, 2 Ko) ; le logo de 512 px reste celui de
   l'écran d'accueil.
-- **Polices** : l'italique de Playfair en graisse 400 seulement (22 Ko au lieu de 38), le nom du cartel en
-  `font-normal`.
+- **Police** : un seul fichier variable, préchargé (voir « La police »).
 
-## Ce qu'on a jeté de la maquette
+## Les mots interdits
 
-Tout ce qui fait « faux magazine » (énoncé, phase B) :
-
-- « N° 01 », « Automne 2026 », « La revue des intérieurs qui changent » et son titre de 250 px ;
-- le sommaire et ses grands numéros rouges (« 04 », « 12 »… renvoyant à des pages) ;
-- « Dossier », « En couverture », « Grand format · Salon », « Le nuancier du numéro », « Et si votre pièce faisait la
-  couverture ? » ;
-- le surtitre rouge « Entretien » et la lettrine du paragraphe d'ouverture ;
-- le grain posé sur toute la page, photos comprises (ici : le papier seulement) ;
-- le code-barres, et le bloc rouge du dernier appel (ici : encre, avec un bouton principal rouge).
-
-`src/app/ton.test.ts` relit toutes les sources (pages, composants, données, articles, hors tests) et échoue sur un
-numéro de revue, une saison, « la revue », « sommaire », « ce numéro » / « du numéro », « à la une », « en
-couverture », « faisait la couverture », « grand format » ou un code-barres. « Dossier » reste permis : l'espace
-client l'emploie au sens propre (le dossier d'un client). Ce qu'on garde : la grammaire (titres serif très grands
-posés sur une photo pleine largeur, filets fins, grands numéros, cartels, blocs papier et encre), les jetons, le
-lien rouge « Simuler », la pastille.
+`src/app/ton.test.ts` relit toutes les sources (pages, composants, données, articles, hors tests) et échoue sur le vocabulaire de
+magazine du site 3.0 : un numéro de revue, une saison, « la revue », « sommaire », « ce numéro » / « du numéro », « à la une »,
+« en couverture », « faisait la couverture », « grand format », un code-barres. « Dossier » reste permis : l'espace client
+l'emploie au sens propre (le dossier d'un client).
