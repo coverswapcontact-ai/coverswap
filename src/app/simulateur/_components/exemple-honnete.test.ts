@@ -9,16 +9,14 @@ import type { SimulationClient } from "@/components/espace/api";
 import { libelleSimulation, nommer } from "@/components/espace/simulations-outils";
 import { exempleConnu } from "@/lib/exemples-simulateur";
 import { corpsDemandeSimulation } from "@/lib/simulateur/demande";
-import type { Selection } from "@/lib/simulateur/reprise";
-import { ZONES_REPLI } from "@/lib/simulateur/zones";
 import { validerContactSimulation } from "@/app/api/simulation/contact/validation";
 import type { EcranGeneration as TypeEcranGeneration } from "./EcranGeneration";
 
 /**
  * Relecture adverse des phases D, E, F, constat important n° 1 (et mineur n° 6) : une simulation faite sur une PIÈCE
  * D'EXEMPLE le dit de bout en bout. `exemple` part dans `prepare` (relu contre la liste), puis au CRM avec la génération
- * et avec la demande ; après un échec, le secours devient « Recevoir une simulation faite à la main » et l'avant
- * d'exemple ne part jamais comme photo du visiteur ; l'attente et le résultat ne disent pas « Votre simulation » ; dans
+ * et avec la demande ; après un échec, la simulation à la main demande une photo de la vraie pièce et l'avant
+ * d'exemple ne part jamais comme photo du visiteur ; l'attente et le résultat ne disent ni « vos », ni « Simulation » ; dans
  * l'espace, une simulation sur un exemple s'appelle « Ambiance · avant / après ». Un CRM d'avant (sans `exemple`) ne
  * change rien : le champ est facultatif des deux côtés. `fetch` est remplacé : aucune requête ne sort.
  */
@@ -35,7 +33,6 @@ const env = { ...process.env };
 // Chargés après l'environnement : `generation-client` lit l'adresse du CRM à son chargement (l'écran l'importe aussi).
 let client: typeof import("@/lib/simulateur/generation-client");
 let EcranGeneration: typeof TypeEcranGeneration;
-let FORMULAIRE_VIDE: typeof import("./Formulaires").FORMULAIRE_VIDE;
 
 before(async () => {
   // Lu au chargement du module : posé avant l'import.
@@ -52,7 +49,6 @@ before(async () => {
   }) as typeof fetch;
   client = await import("@/lib/simulateur/generation-client");
   EcranGeneration = (await import("./EcranGeneration")).EcranGeneration;
-  FORMULAIRE_VIDE = (await import("./Formulaires")).FORMULAIRE_VIDE;
 });
 
 after(() => {
@@ -107,7 +103,7 @@ describe("relecture D, E, F : la génération sur un exemple le dit au CRM", () 
     assert.equal(inconnu.status, 200);
     assert.ok(!("exemple" in inconnu.corps));
     assert.equal(typeof connu.corps.sig, "string");
-    assert.match(lire("app/simulateur/_components/Simulateur.tsx"), /campagne: origine\.campagne,\s+exemple: etat\.exemple,\s+\}\);/);
+    assert.match(lire("app/simulateur/_components/useGeneration.ts"), /campagne: origine\.campagne,\s+exemple: etat\.exemple,\s+\}\);/);
   });
 });
 
@@ -156,52 +152,59 @@ describe("relecture D, E, F : la demande faite sur un exemple", () => {
   });
 });
 
-describe("relecture D, E, F : l'attente, le secours et le résultat sur un exemple", () => {
-  const film = (ref: string, nom: string): Selection => ({ ref, nom, famille: "couleur", finition: "mat", categorie: "", tags: [], image: "" });
+describe("relecture D, E, F : l'attente, l'échec et le résultat sur un exemple", () => {
   const rien = () => undefined;
+  const echec = { raison: "erreur", message: "" };
   const base = (): ComponentProps<typeof TypeEcranGeneration> => ({
-    piece: ZONES_REPLI.pieces[0],
+    phase: "attente",
     photo: PHOTO,
-    selections: { credence: film("NE31", "Marbre") },
-    analyse: null,
-    sondage: null,
+    projet: "cuisine",
+    exemple: false,
+    choix: [{ zone: "credence", libelle: "Crédence", ref: "NE31", nom: "Marbre", hex: "#cccccc" }],
+    contact: { name: "Aline", phone: "0611000001", email: "" },
+    saisie: { name: "", phone: "" },
+    onSaisie: rien,
+    erreur: null,
+    onValider: rien,
     travail: { travailId: "cmun000000000001", lanceLe: 1, attenteEstimeeS: 75 },
+    sondage: null,
+    onPrevenir: async () => ({ ok: true }),
     echec: null,
     peutReessayer: false,
-    attenteReessai: null,
     onReessayer: rien,
-    envoye: false,
-    formulaire: FORMULAIRE_VIDE,
-    onFormulaire: rien,
-    avecVille: true,
-    envoiEnCours: false,
-    onEnvoyer: rien,
-    onRevenir: rien,
-    onNouvelle: rien,
-    onJeton: rien,
+    onALaMain: rien,
+    aLaMain: "",
+    onNouvellePhoto: rien,
+    onRetour: rien,
+    captcha: null,
   });
   const rendre = (maj: Partial<ComponentProps<typeof TypeEcranGeneration>>) => texte(renderToStaticMarkup(createElement(EcranGeneration, { ...base(), ...maj })));
 
-  test("pendant : « L'ambiance se prépare », jamais « Votre simulation se prépare » ; sur sa photo, inchangé", () => {
-    assert.match(rendre({ exemple: EXEMPLE }), /L'ambiance se prépare/);
-    assert.doesNotMatch(rendre({ exemple: EXEMPLE }), /Votre simulation se prépare/);
-    assert.match(rendre({}), /Votre simulation se prépare/);
+  test("pendant : la photo étiquetée « Ambiance », « La crédence prend sa teinte », jamais « votre » ; sur sa photo, « Votre crédence », sans étiquette", () => {
+    const exemple = rendre({ exemple: true });
+    assert.match(exemple, />Ambiance</);
+    assert.match(exemple, /La crédence prend sa teinte…/);
+    assert.match(exemple, /alt="La pièce d'exemple"/);
+    assert.doesNotMatch(exemple, /Votre crédence|Votre photo|Simulation/);
+    const sienne = rendre({});
+    assert.match(sienne, /Votre crédence prend sa teinte…/);
+    assert.match(sienne, /alt="Votre photo"/);
+    assert.doesNotMatch(sienne, /Ambiance/);
   });
 
-  test("après un échec : « Recevoir une simulation faite à la main » (titre et bouton), rien sur « ma photo » ; envoyée : on lui demande une photo de sa pièce", () => {
-    const echec = { raison: "credit", message: "Le service est saturé." };
-    const html = rendre({ echec, exemple: EXEMPLE });
-    assert.match(html, /<h3[^>]*>Recevoir une simulation faite à la main<\/h3>/);
-    assert.match(html, /<button type="submit"[^>]*>[\s\S]*Recevoir une simulation faite à la main/);
-    assert.doesNotMatch(html, /Envoyer ma photo|à partir de cette photo/);
-    assert.match(rendre({ echec, exemple: EXEMPLE, envoye: true }), /Nous vous recontactons pour une photo de votre pièce/);
-    // Sur sa photo : le secours d'avant.
-    assert.match(rendre({ echec }), /Envoyer ma photo et recevoir ma simulation/);
-    assert.match(lire("app/simulateur/_components/Simulateur.tsx"), /onJeton=\{setJetonCaptcha\}\s+exemple=\{etat\.exemple\}/);
+  test("après un échec sur un exemple : rien sur « votre photo » dans la promesse ; envoyée, on lui demande une photo de sa pièce", () => {
+    const html = rendre({ phase: "echec", travail: null, echec, exemple: true });
+    assert.match(html, />Faites la simulation pour moi</);
+    assert.match(html, /Nous vous rappelons pour avoir une photo de votre pièce\. C'est gratuit\./);
+    assert.doesNotMatch(html, /À partir de votre photo/);
+    assert.match(rendre({ phase: "echec", travail: null, echec, exemple: true, aLaMain: "envoyee" }), /Nous vous rappelons pour avoir une photo de votre pièce, puis nous faisons la simulation\./);
+    // Sur sa photo : elle suffit.
+    assert.match(rendre({ phase: "echec", travail: null, echec }), /À partir de votre photo et de vos teintes\./);
+    assert.match(lire("app/simulateur/_components/Simulateur.tsx"), /exemple=\{!!\(etat\.travailEnCours\?\.exemple \?\? etat\.exemple\)\}/);
   });
 
   test("résultat : l'annonce aux lecteurs d'écran dit « L'ambiance apparaît » sur un exemple", () => {
-    assert.match(lire("app/simulateur/_components/EcranResultat.tsx"), /"Chargement du rendu" : exemple \? "L'ambiance apparaît" : "Votre simulation apparaît"/);
+    assert.match(lire("app/simulateur/_components/EcranResultat.tsx"), /"Chargement du résultat" : exemple \? "L'ambiance apparaît" : "Votre simulation apparaît"/);
   });
 });
 

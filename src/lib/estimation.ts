@@ -111,6 +111,12 @@ export function texteEstimation(e: Estimation): string {
   return "Prix sur devis";
 }
 
+/** Site 4.0, le résultat du simulateur : le montant seul, avec son astérisque (« 1 200 à 3 500 €* »), la note est dessous. */
+export function montantEstimation(e: Estimation): string {
+  if (e.type === "sur-devis") return "Prix sur devis";
+  return `${e.max ? `${euros(e.min).replace(/\s€$/, "")} à ${euros(e.max)}` : `dès ${euros(e.min)}`}*`;
+}
+
 /** La phrase fixe sous l'estimation. */
 export const PRECISION_ESTIMATION = "Déplacement compris. Le devis exact suit vos photos.";
 

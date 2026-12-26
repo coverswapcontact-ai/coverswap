@@ -13,6 +13,7 @@ import type { CreneauRappel } from "@/lib/rappel";
  * NF13 (Façades), AG13 (Plan de travail) ».
  * Relecture des phases D, E, F : `exemple` part aussi en champ (le CRM marque la simulation, ne range pas l'avant
  * comme photo du client) ; après un échec sur un exemple, l'avant d'exemple ne part JAMAIS comme photo du visiteur.
+ * Site 4.0 (lot 4) : une puce de rappel touchée sous le résultat part seule (`rappelSeul`) ; le message le dit à Lucas.
  */
 
 export type ExtraDemande = { estimation: Estimation | null; rappelCreneau: CreneauRappel | null };
@@ -32,6 +33,8 @@ export type EntreeDemande = {
   exemple?: string | null;
   /** Lot E4 : la personne veut les échantillons des matières du rendu (« Recevoir ces échantillons chez moi »). */
   echantillons?: boolean;
+  /** Site 4.0 : un créneau de rappel choisi sous le résultat, avant toute demande de devis. */
+  rappelSeul?: boolean;
   jetonCaptcha: string | null;
   acquisition: Record<string, string | undefined>;
   consentement: Record<string, unknown>;
@@ -40,9 +43,9 @@ export type EntreeDemande = {
 };
 
 /** Les lignes du message joint à la demande (lots E3 et E4) ; vide pour une demande ordinaire. */
-export function messageDemande(e: Pick<EntreeDemande, "exemple" | "echantillons"> & { references?: EntreeDemande["references"] }): string {
+export function messageDemande(e: Pick<EntreeDemande, "exemple" | "echantillons" | "rappelSeul"> & { references?: EntreeDemande["references"] }): string {
   const echantillons = e.echantillons && e.references?.length ? `Souhaite recevoir les échantillons : ${e.references.map((r) => `${r.ref} (${r.libelle})`).join(", ")}` : null;
-  return [e.exemple ? `Simulation sur une pièce d'exemple : ${e.exemple}` : null, echantillons].filter(Boolean).join("\n");
+  return [e.exemple ? `Simulation sur une pièce d'exemple : ${e.exemple}` : null, echantillons, e.rappelSeul ? "Demande à être rappelé depuis son résultat, pas encore de demande de devis." : null].filter(Boolean).join("\n");
 }
 
 export function corpsDemandeSimulation(e: EntreeDemande): Record<string, unknown> {

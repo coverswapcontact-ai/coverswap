@@ -8,6 +8,7 @@
  *    échec) ;
  *  - les cases cochées d'après l'étape du travail, l'attente en mots.
  */
+import { lireContact, type ContactSimulateur } from "./coordonnees";
 
 export type Selection = { ref: string; nom: string; famille: string; finition: string; categorie: string; tags: string[]; image: string };
 export type ReferenceRendu = { zone: string; libelle: string; ref: string; nom: string };
@@ -25,7 +26,8 @@ export type RenduSimulateur = {
   exemple?: string | null;
 };
 
-export type TravailEnCours = { travailId: string; lanceLe: number; attenteEstimeeS: number };
+/** `exemple` (site 4.0) : la pièce d'exemple du travail lancé, gardée ici car la photo de l'écran peut changer pendant qu'il tourne. */
+export type TravailEnCours = { travailId: string; lanceLe: number; attenteEstimeeS: number; exemple?: string | null };
 
 /**
  * L'attente annoncée quand le CRM ne donne pas d'estimation : la même que la
@@ -56,9 +58,6 @@ export type EtatSimulateur = {
   projet: string;
   /** La photo réduite (data URL), la seule image gardée ici. */
   photo: string | null;
-  /** Ses dimensions (px), connues à la préparation : l'écran réserve le rapport avant que l'image ne soit décodée (rien ne saute). */
-  photoLargeur: number | null;
-  photoHauteur: number | null;
   selections: Record<string, Selection | null>;
   /**
    * Copié depuis le sessionStorage : il survit à la fermeture de l'onglet, mais 7 jours au plus après sa naissance
@@ -75,6 +74,10 @@ export type EtatSimulateur = {
   /** Mission 16 (partie 4) : ville et code postal déjà donnés dans ce parcours — le formulaire ne les redemande pas. */
   ville: string | null;
   codePostal: string | null;
+  /** Site 4.0 : quand la photo a été choisie ; un rendu plus récent est donc un rendu de CETTE photo (« Revoir mon résultat »). */
+  photoLe: number | null;
+  /** Site 4.0 : prénom, téléphone (et e-mail s'il a été donné) déjà laissés dans ce parcours : la garantie de `coordonnees.ts` tient après un rechargement, et rien n'est redemandé. */
+  contact: ContactSimulateur | null;
   /** Mission 16 (partie 4) : la matière demandée par l'adresse (`?ref=`, depuis /matieres), posée à l'écran des matières. */
   refDemandee: string | null;
   /**
@@ -85,12 +88,7 @@ export type EtatSimulateur = {
   majLe: number;
 };
 
-export const ETAT_VIDE: EtatSimulateur = { projet: "cuisine", photo: null, photoLargeur: null, photoHauteur: null, selections: {}, parcoursId: null, parcoursNeLe: 0, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, refDemandee: null, majLe: 0 };
-
-/** Le rapport CSS (`aspect-ratio`) de la photo, quand ses dimensions sont connues. */
-export function rapportPhoto(etat: Pick<EtatSimulateur, "photoLargeur" | "photoHauteur">): string | null {
-  return etat.photoLargeur && etat.photoHauteur && etat.photoLargeur > 0 && etat.photoHauteur > 0 ? `${etat.photoLargeur} / ${etat.photoHauteur}` : null;
-}
+export const ETAT_VIDE: EtatSimulateur = { projet: "cuisine", photo: null, selections: {}, parcoursId: null, parcoursNeLe: 0, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, photoLe: null, contact: null, refDemandee: null, majLe: 0 };
 
 /**
  * Mission 17 (partie B) : la durée de vie d'un parcours du simulateur sur l'appareil, comptée depuis sa naissance,
@@ -128,7 +126,6 @@ export function naissanceDuParcours(memoire: Pick<EtatSimulateur, "parcoursId" |
 
 const estObjet = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object";
 const texteOuNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
-const entierPositifOuNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : null);
 
 function lireReferences(v: unknown): ReferenceRendu[] {
   return Array.isArray(v) ? v.filter(estObjet).map((r) => ({ zone: String(r.zone ?? ""), libelle: String(r.libelle ?? ""), ref: String(r.ref ?? ""), nom: String(r.nom ?? "") })) : [];
@@ -172,12 +169,12 @@ export function migrerEtat(brut: unknown): EtatSimulateur | null {
   const projet = typeof brut.projet === "string" && brut.projet ? brut.projet : "cuisine";
   const majLe = typeof brut.majLe === "number" ? brut.majLe : 0;
   const photo = texteOuNull(brut.photo);
-  const base: EtatSimulateur = { projet, photo, photoLargeur: photo ? entierPositifOuNull(brut.photoLargeur) : null, photoHauteur: photo ? entierPositifOuNull(brut.photoHauteur) : null, selections: lireSelections(brut.selections), parcoursId: texteOuNull(brut.parcoursId), parcoursNeLe: typeof brut.parcoursNeLe === "number" && brut.parcoursNeLe > 0 ? brut.parcoursNeLe : majLe, travailEnCours: null, rendus: [], analyse: lireAnalyse(brut.analyse), ville: texteOuNull(brut.ville), codePostal: typeof brut.codePostal === "string" && /^\d{5}$/.test(brut.codePostal) ? brut.codePostal : null, refDemandee: texteOuNull(brut.refDemandee), ...avecExemple(photo ? brut.exemple : null), majLe };
+  const base: EtatSimulateur = { projet, photo, selections: lireSelections(brut.selections), parcoursId: texteOuNull(brut.parcoursId), parcoursNeLe: typeof brut.parcoursNeLe === "number" && brut.parcoursNeLe > 0 ? brut.parcoursNeLe : majLe, travailEnCours: null, rendus: [], analyse: lireAnalyse(brut.analyse), ville: texteOuNull(brut.ville), codePostal: typeof brut.codePostal === "string" && /^\d{5}$/.test(brut.codePostal) ? brut.codePostal : null, photoLe: typeof brut.photoLe === "number" ? brut.photoLe : null, contact: lireContact(brut.contact), refDemandee: texteOuNull(brut.refDemandee), ...avecExemple(photo ? brut.exemple : null), majLe };
   if (brut.version === 2) {
     const t = brut.travailEnCours;
     return {
       ...base,
-      travailEnCours: estObjet(t) && typeof t.travailId === "string" ? { travailId: t.travailId, lanceLe: typeof t.lanceLe === "number" ? t.lanceLe : majLe, attenteEstimeeS: typeof t.attenteEstimeeS === "number" ? t.attenteEstimeeS : ATTENTE_PAR_DEFAUT_S } : null,
+      travailEnCours: estObjet(t) && typeof t.travailId === "string" ? { travailId: t.travailId, lanceLe: typeof t.lanceLe === "number" ? t.lanceLe : majLe, attenteEstimeeS: typeof t.attenteEstimeeS === "number" ? t.attenteEstimeeS : ATTENTE_PAR_DEFAUT_S, ...avecExemple(t.exemple) } : null,
       rendus: Array.isArray(brut.rendus)
         ? brut.rendus.filter(estObjet).filter((r) => typeof r.travailId === "string").map((r) => ({ travailId: String(r.travailId), simulationSiteId: texteOuNull(r.simulationSiteId), urlApres: String(r.urlApres ?? ""), urlAvant: texteOuNull(r.urlAvant), references: lireReferences(r.references), le: typeof r.le === "number" ? r.le : majLe, ...avecExemple(r.exemple) }))
         : [],
@@ -275,8 +272,8 @@ export const EN_COURS_MAX_MS = 10 * 60_000;
  * le répète.
  */
 export const MESSAGE_INJOIGNABLE = "Le service de simulation ne répond pas pour l'instant. Votre photo et vos choix sont conservés : réessayez dans un instant.";
-export const MESSAGE_ECHEC_GENERIQUE = "Votre photo et vos choix sont conservés : réessayez, ou laissez-nous vos coordonnées et nous vous envoyons la simulation.";
-export const MESSAGE_DELAI = "La génération a pris trop de temps. Votre photo et vos choix sont conservés : réessayez, ou laissez-nous vos coordonnées et nous vous envoyons la simulation.";
+export const MESSAGE_ECHEC_GENERIQUE = "Votre photo et vos choix sont conservés : réessayez, ou demandez-nous de la faire pour vous.";
+export const MESSAGE_DELAI = "La génération a pris trop de temps. Votre photo et vos choix sont conservés : réessayez, ou demandez-nous de la faire pour vous.";
 export const MESSAGE_INTROUVABLE = "Nous ne retrouvons pas cette simulation. Votre photo et vos choix sont conservés : relancez-la.";
 /** Sans photo sur cet appareil (lien d'un mail, mémoire vide), « conservés » serait faux : on le dit honnêtement. */
 export const MESSAGE_SANS_PHOTO = "Nous ne retrouvons pas cette simulation sur cet appareil. Si un mail vous l'a annoncée, le rendu y est joint ; pour en faire une nouvelle, commencez par une photo.";
@@ -372,4 +369,33 @@ export function texteAttente(attenteEstimeeS: number): string {
   const min = Math.floor(s / 60);
   const reste = s % 60;
   return reste === 0 ? `environ ${min} min` : `environ ${min} min ${String(reste).padStart(2, "0")}`;
+}
+
+const enMots = (s: number): string => {
+  if (s < 60) return `${s} secondes`;
+  const reste = s % 60;
+  return `${Math.floor(s / 60)} min${reste ? ` ${String(reste).padStart(2, "0")}` : ""}`;
+};
+
+/**
+ * Le temps qui reste (site 4.0) : l'attente estimée par le CRM (une durée habituelle, pas un compte à rebours) moins le
+ * temps passé depuis le lancement. Par pas de 5 s ; passé l'estimation, on ne promet plus de chiffre. `part` : la barre et
+ * le trait, de 0 à 0,95, jamais pleins tant que le rendu n'est pas là.
+ */
+export function tempsRestant(attenteEstimeeS: number, lanceLe: number, maintenant: number): { texte: string; part: number } {
+  const estimee = attenteEstimeeS > 0 ? attenteEstimeeS : ATTENTE_PAR_DEFAUT_S;
+  const ecoule = Math.max(0, (maintenant - lanceLe) / 1000);
+  const reste = Math.ceil((estimee - ecoule) / 5) * 5;
+  return { texte: reste >= 10 ? `Encore ${enMots(reste)}` : "Encore un instant", part: Math.min(0.95, ecoule / estimee) };
+}
+
+/**
+ * Le rendu déjà fait de ces teintes sur cette photo (site 4.0), le plus récent, sinon null : revenir du résultat à la teinte
+ * puis toucher le bouton sans rien changer rouvre ce résultat, au lieu de payer deux fois la même image.
+ */
+export function renduDejaFait(etat: Pick<EtatSimulateur, "rendus" | "photoLe">, choix: readonly { zone: string; ref: string }[]): RenduSimulateur | null {
+  const cle = (l: readonly { zone: string; ref: string }[]) => l.map((r) => `${r.zone}:${r.ref}`).sort().join(",");
+  if (etat.photoLe === null || choix.length === 0) return null;
+  const { photoLe } = etat;
+  return etat.rendus.findLast((r) => r.le > photoLe && !!r.urlApres && cle(r.references) === cle(choix)) ?? null;
 }

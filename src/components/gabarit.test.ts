@@ -151,10 +151,8 @@ describe("gabarit : le bouton collé s'efface pendant une saisie (accueil seulem
     assert.match(bouton, /if \(cibleVisible \|\| enSaisie\) return null;/);
   });
 
-  test("l'accueil le demande ; le bouton « Voir le résultat » de l'écran des matières ne change pas", () => {
+  test("l'accueil le demande ; le simulateur a sa propre barre d'action, jamais ce bouton", () => {
     assert.match(lire("app/page.tsx"), /<BoutonColle mobileSeulement masquerSurSaisie cibles=\{CIBLES_BOUTON_COLLE\}>/);
-    const matieres = lire("app/simulateur/_components/EcranMatieres.tsx");
-    assert.match(matieres, /<BoutonColle>\s*<Bouton plein[^>]*>\s*Voir le résultat/);
-    for (const f of ["app/simulateur/_components/EcranMatieres.tsx", "app/simulateur/_components/Simulateur.tsx"]) assert.doesNotMatch(lire(f), /masquerSurSaisie/, f);
+    for (const f of ["Simulateur.tsx", "EcranPiece.tsx", "EcranTeinte.tsx", "EcranGeneration.tsx", "EcranResultat.tsx", "Cadre.tsx"]) assert.doesNotMatch(lire(`app/simulateur/_components/${f}`), /BoutonColle/, f);
   });
 });

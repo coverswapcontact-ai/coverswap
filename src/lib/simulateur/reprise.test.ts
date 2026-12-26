@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { debuterSondage, decisionAuMontage, etapesCochees, migrerEtat, rapportPhoto, reduireAnalyse, reduireSondage, texteAttente, zoneNonVisible, ATTENTE_PAR_DEFAUT_S, MESSAGE_ANALYSE_SAUTEE, MESSAGE_DELAI, MESSAGE_ECHEC_GENERIQUE, MESSAGE_INJOIGNABLE, MESSAGE_INTROUVABLE, MESSAGE_SANS_PHOTO, REPRISE_MAX_MS, type EtatSimulateur } from "./reprise";
+import { debuterSondage, decisionAuMontage, etapesCochees, migrerEtat, reduireAnalyse, reduireSondage, renduDejaFait, tempsRestant, texteAttente, zoneNonVisible, ATTENTE_PAR_DEFAUT_S, MESSAGE_ANALYSE_SAUTEE, MESSAGE_DELAI, MESSAGE_ECHEC_GENERIQUE, MESSAGE_INJOIGNABLE, MESSAGE_INTROUVABLE, MESSAGE_SANS_PHOTO, REPRISE_MAX_MS, type EtatSimulateur } from "./reprise";
 import { DELAI_RENDU } from "@/lib/offre";
 
 /** Mission 15 (partie 1) — fonctions pures de la reprise du simulateur (aucun réseau, aucune génération). */
 
 const PHOTO = "data:image/jpeg;base64,AAAA";
-const etatV2 = (extra: Partial<EtatSimulateur> = {}): EtatSimulateur => ({ projet: "cuisine", photo: PHOTO, photoLargeur: null, photoHauteur: null, selections: {}, parcoursId: "aaaaaaaa-1500-4000-8000-000000000001", parcoursNeLe: Date.now() - 120_000, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, refDemandee: null, majLe: Date.now() - 60_000, ...extra });
+const etatV2 = (extra: Partial<EtatSimulateur> = {}): EtatSimulateur => ({ projet: "cuisine", photo: PHOTO, selections: {}, parcoursId: "aaaaaaaa-1500-4000-8000-000000000001", parcoursNeLe: Date.now() - 120_000, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, photoLe: null, contact: null, refDemandee: null, majLe: Date.now() - 60_000, ...extra });
 
 describe("migration de l'état v1 → v2", () => {
   test("l'ancien état repart sans image : identifiants gardés dans rendus, résultat et rendusLocaux abandonnés", () => {
@@ -28,16 +28,10 @@ describe("migration de l'état v1 → v2", () => {
     assert.equal(etat?.rendus[0].urlApres, "https://crm/api/simulate/image?id=x");
     assert.equal(migrerEtat(null), null);
     assert.equal(migrerEtat("n'importe quoi"), null);
-    assert.deepEqual(migrerEtat({}), { projet: "cuisine", photo: null, photoLargeur: null, photoHauteur: null, selections: {}, parcoursId: null, parcoursNeLe: 0, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, refDemandee: null, majLe: 0 });
+    assert.deepEqual(migrerEtat({}), { projet: "cuisine", photo: null, selections: {}, parcoursId: null, parcoursNeLe: 0, travailEnCours: null, rendus: [], analyse: null, ville: null, codePostal: null, photoLe: null, contact: null, refDemandee: null, majLe: 0 });
   });
 
-  test("les dimensions de la photo sont gardées (rapport réservé à l'écran) ; sans estimation du CRM, l'attente par défaut est celle de la promesse du site", () => {
-    const etat = migrerEtat({ version: 2, projet: "cuisine", photo: PHOTO, photoLargeur: 1600, photoHauteur: 1200 });
-    assert.deepEqual([etat?.photoLargeur, etat?.photoHauteur, etat ? rapportPhoto(etat) : null], [1600, 1200, "1600 / 1200"]);
-    // Un ancien état v2 (sans dimensions) et des valeurs absurdes : rapport inconnu, jamais une erreur.
-    assert.equal(rapportPhoto(migrerEtat({ version: 2, projet: "cuisine", photo: PHOTO })!), null);
-    assert.equal(rapportPhoto(migrerEtat({ version: 2, projet: "cuisine", photo: PHOTO, photoLargeur: -3, photoHauteur: "x" })!), null);
-    assert.equal(migrerEtat({ version: 2, projet: "cuisine", photoLargeur: 1600, photoHauteur: 1200 })?.photoLargeur, null, "sans photo, pas de dimensions");
+  test("sans estimation du CRM, l'attente par défaut est celle de la promesse du site", () => {
     const sansEstimation = migrerEtat({ version: 2, projet: "cuisine", travailEnCours: { travailId: "cmun000000000001" } });
     assert.equal(sansEstimation?.travailEnCours?.attenteEstimeeS, ATTENTE_PAR_DEFAUT_S);
     assert.equal(texteAttente(ATTENTE_PAR_DEFAUT_S), DELAI_RENDU, "la même formulation que la promesse du site");
@@ -126,20 +120,16 @@ describe("décision au montage : un picto de l'accueil (site 3.0, lot B6)", () =
     assert.doesNotMatch(readFileSync(path.join(process.cwd(), "src/lib/simulateur/reprise.ts"), "utf8"), /depuisAccueil|suite=1/);
     // Aucun événement compté d'avance au montage : l'émetteur part vide (PIECE_CHOISIE et PHOTO_CHARGEE partent du simulateur).
     assert.equal((simulateur.match(/creerEmetteur\(/g) ?? []).length, 1);
-    assert.match(simulateur, /const projetInitial = !base\.travailEnCours && demande && zones\.pieces\.some\(\(p\) => p\.id === demande\) \? demande : base\.projet;/);
-    assert.match(simulateur, /setPieceChoisie\(!!repris\.photo \|\| \(!!demande && projetInitial === demande\)\);/);
+    assert.match(simulateur, /const projet = !base\.travailEnCours && demandee && zones\.pieces\.some\(\(p\) => p\.id === demandee\) \? demandee : base\.projet;/);
   });
 
-  test("le simulateur : `choix` seulement pour la pièce de l'adresse, PIECE_CHOISIE émise par marquerPiece au montage et au clic, écran Photo ensuite", () => {
+  test("le simulateur : `choix` seulement pour la pièce de l'adresse, PIECE_CHOISIE émise par marquerPiece au montage, au clic et avec la photo (une fois par parcours)", () => {
     const simulateur = readFileSync(path.join(process.cwd(), "src/app/simulateur/_components/Simulateur.tsx"), "utf8");
-    assert.match(simulateur, /choix: parametres\.get\("choix"\) === "1" && projetInitial === demande/);
-    assert.match(simulateur, /setEcran\(decision\.pieceChoisie \? 2 : ecranDepuisEtape\(decision\.etape, repris\)\)/);
-    assert.match(simulateur, /if \(decision\.ecran === "direct" && decision\.pieceChoisie\) marquerPiece\(projetInitial\);/);
+    assert.match(simulateur, /choix: parametres\.get\("choix"\) === "1" && projet === demandee/);
+    assert.match(simulateur, /if \(decision\.ecran === "direct" && decision\.pieceChoisie\) marquerPiece\(projet\);/);
     assert.equal(simulateur.split("const marquerPiece = (id: string) =>").length - 1, 1, "définie une fois");
-    assert.equal(simulateur.split("marquerPiece(").length - 1, 2, "appelée au montage et au clic");
-    // L'élément (`?element=`) : sa zone, si elle est dans la pièce, s'ouvre d'abord à l'écran des matières.
-    assert.match(simulateur, /zoneDemandee\.current = zoneDeLElement\(lireElementDemande\(parametres\.get\("element"\)\), projetInitial\);/);
-    assert.match(simulateur, /useMatiereDemandee\([^)]*, zoneDemandee, setZoneOuverte\);/);
+    assert.equal(simulateur.split("marquerPiece(").length - 1, 3, "au montage, au clic sur une tuile, et juste avant PHOTO_CHARGEE pour qui garde la pièce proposée");
+    assert.match(simulateur, /marquerPiece\(etat\.projet\);\s+changerDeSource\(/);
   });
 });
 
@@ -205,6 +195,42 @@ describe("écran d'attente", () => {
     assert.equal(texteAttente(120), "environ 2 min");
     assert.equal(texteAttente(40), "environ 45 s");
     assert.equal(texteAttente(0), "environ 15 s");
+  });
+});
+
+describe("site 4.0, lot 4 : le contact, l'attente et le résultat déjà fait", () => {
+  test("le contact et la date de la photo survivent à un rechargement ; un contact incomplet est oublié, donc redemandé", () => {
+    const etat = migrerEtat({ version: 2, projet: "cuisine", photo: PHOTO, photoLe: 12, contact: { name: "Camille", phone: "0600000000", email: "" } });
+    assert.deepEqual([etat?.photoLe, etat?.contact], [12, { name: "Camille", phone: "0600000000", email: "" }]);
+    assert.equal(migrerEtat({ version: 2, projet: "cuisine", contact: { name: "Camille", phone: "06" } })?.contact, null);
+    assert.equal(migrerEtat({ version: 2, projet: "cuisine" })?.contact, null);
+  });
+
+  test("la pièce d'exemple d'une génération en cours est gardée avec elle", () => {
+    const travail = { travailId: "cmun000000000001", lanceLe: 5, attenteEstimeeS: 90, exemple: "cuisine-merisier" };
+    assert.deepEqual(migrerEtat({ version: 2, projet: "cuisine", travailEnCours: travail })?.travailEnCours, travail);
+  });
+
+  test("temps restant : l'estimation du CRM moins le temps passé, par pas de 5 s ; plus de chiffre une fois dépassée, une barre jamais pleine", () => {
+    assert.deepEqual(tempsRestant(75, 0, 0), { texte: "Encore 1 min 15", part: 0 });
+    assert.equal(tempsRestant(75, 0, 30_000).texte, "Encore 45 secondes");
+    assert.equal(tempsRestant(120, 0, 0).texte, "Encore 2 min");
+    assert.equal(tempsRestant(75, 0, 73_000).texte, "Encore un instant");
+    assert.deepEqual(tempsRestant(75, 0, 500_000), { texte: "Encore un instant", part: 0.95 });
+    assert.equal(tempsRestant(75, 10_000, 0).part, 0, "horloge reculée");
+    assert.equal(tempsRestant(0, 0, 0).texte, tempsRestant(ATTENTE_PAR_DEFAUT_S, 0, 0).texte, "sans estimation, celle du site");
+  });
+
+  test("les mêmes teintes sur la même photo rouvrent le résultat ; une autre teinte, une autre photo ou un rendu sans image, non", () => {
+    const choix = [{ zone: "facades-cuisine", ref: "NF13" }, { zone: "credence", ref: "NE31" }];
+    const rendu = { travailId: "a", simulationSiteId: null, urlApres: "https://crm/a", urlAvant: null, references: [{ zone: "credence", libelle: "Crédence", ref: "NE31", nom: "x" }, { zone: "facades-cuisine", libelle: "Façades", ref: "NF13", nom: "y" }], le: 20 };
+    assert.equal(renduDejaFait({ rendus: [rendu], photoLe: 10 }, choix)?.travailId, "a", "l'ordre des zones ne compte pas");
+    assert.equal(renduDejaFait({ rendus: [rendu], photoLe: 10 }, choix.slice(0, 1)), null);
+    assert.equal(renduDejaFait({ rendus: [rendu], photoLe: 10 }, []), null);
+    assert.equal(renduDejaFait({ rendus: [rendu], photoLe: 30 }, choix), null, "photo changée depuis");
+    assert.equal(renduDejaFait({ rendus: [rendu], photoLe: null }, choix), null, "photo d'avant le site 4.0, de date inconnue");
+    assert.equal(renduDejaFait({ rendus: [{ ...rendu, urlApres: "" }], photoLe: 10 }, choix), null);
+    assert.equal(renduDejaFait({ rendus: [rendu, { ...rendu, travailId: "b", le: 25 }], photoLe: 10 }, choix)?.travailId, "b", "le plus récent");
   });
 });
 

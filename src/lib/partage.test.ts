@@ -29,8 +29,8 @@ describe("paireDePartage : l'avant / après que la page montre", () => {
   test("accueil, simulateur, réalisations, cuisine : la bordeaux brillante en Deep Green NF13 (l'ouverture de l'accueil)", () => {
     const attendue = { avant: IMAGE_OUVERTURE.avant, apres: IMAGE_OUVERTURE.apres };
     for (const chemin of ["/", "/simulateur", "/realisations", "/prestations/cuisine", "/realisations/"]) assert.deepEqual(paireDePartage(chemin), attendue, chemin);
-    // Le premier exemple du simulateur est cet avant ; la première paire de /realisations est cet après.
-    assert.equal(exemplesSimulateur()[0]?.avant.src.includes(IMAGE_OUVERTURE.avant), true);
+    // Cet avant est une des six cuisines montrées d'abord par le simulateur ; la première paire de /realisations est cet après.
+    assert.ok(exemplesSimulateur().slice(0, 6).some((e) => e.avant.src.includes(IMAGE_OUVERTURE.avant)));
     assert.equal(PAIRES_REALISATIONS[0].apres, IMAGE_OUVERTURE.apres);
   });
 

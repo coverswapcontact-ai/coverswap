@@ -570,76 +570,36 @@ des effets, pas des couleurs d'interface. La signature trace à la couleur calcu
 - Les dessins de la salle de bain, du mobilier, du local professionnel et des murs sont supprimés ; `CuisineDeFace`
   aussi depuis le lot E2 (voir « Les pictos du simulateur »).
 
-## Les pictos du simulateur
+## Le simulateur (site 4.0, lot 4)
 
-Lot E2 (énoncé, phase E point 1) : les pictos de la série 1 (5 familles, 4 plans) et de la série 2 (7 éléments, la
-cuisine en couloir) remplacent tout dessin au trait dans le choix de la pièce, de l'élément et de la forme. Images
-détourées, AVIF puis WebP en 128 et 256 px (`Picto`, `espace/Illustrations`), décoratives (`alt=""`), **64 px au
-moins** partout, jamais d'étiquette d'honnêteté.
+Deux étapes, une attente, un résultat. Une seule action par écran, collée en bas sur téléphone. Sur ordinateur, la photo à
+gauche, la décision à droite (`Cadre.tsx`). La barre du bas du site n'y est pas : le bouton collé est celui de l'écran.
 
-| Écran | Ce qui porte le picto | Taille |
-|---|---|---|
-| 1. Pièce | une carte sans photo prête : le picto de la pièce (`pictoDeLaPiece`, `lib/simulateur/projets`) | la largeur de la carte |
-| 1. Pièce | « Un élément précis ? » : sept boutons (portes, placards, plan de travail, meuble vasque, commode, porte d'entrée, réfrigérateur), 4 colonnes au téléphone, 7 dès 640 px | 64 px |
-| 2. Photo | le conseil « Toute la zone visible » : le picto de la pièce choisie | 64 px, 128 dès 640 px |
-| 3. Matières | chaque zone sans matière (`pictoDeZone` : la table `PICTO_DE_ZONE`, sinon le picto de la pièce) ; la vignette du film prend sa place une fois choisie, rangées de 64 px dans les deux états | 64 px |
-| 4. Estimation | le plan vu de dessus de chaque format de cuisine publié par le CRM (`plan-parallele` seulement si le CRM publie `parallele`), le picto de la famille sinon | 64 px |
+| Écran | Fichier | Ce qu'il demande | Action |
+|---|---|---|---|
+| 1. Votre photo, ou une cuisine modèle | `EcranPiece.tsx` | « La mienne », ou une des six cuisines (« Voir d'autres cuisines » ouvre les cinq autres) ; dessous, une autre pièce ou un élément précis | rouge : le « + » de « La mienne », puis « Continuer avec « Hêtre » » |
+| 2. La teinte | `EcranTeinte.tsx` | la partie, la famille, quatre teintes | rouge : « Voir ma cuisine en Deep Green » |
+| 2 bis. Toutes les teintes | `FeuilleTeintes.tsx` | recherche, famille, clair / moyen / foncé | rouge : « Choisir … » |
+| 3. L'attente | `EcranGeneration.tsx` | prénom et téléphone, puis plus rien | noire : « Recevoir mon résultat » |
+| 3 bis. L'échec | `EcranGeneration.tsx` | rien | rouge : « Réessayer » |
+| 4. Le résultat | `EcranResultat.tsx` | un créneau de rappel, en un geste | rouge : « Recevoir mon devis » |
+| 5. Le devis | `FeuilleDevis.tsx` | e-mail, code postal, ville | rouge : « Envoyer ma demande de devis » |
 
-- Un élément est un raccourci : il choisit sa pièce et ouvre d'abord sa zone à l'écran des matières, sans état
-  « choisi » à lui. La porte d'entrée (portes du dressing) et le réfrigérateur (façades de cuisine) sont rattachés côté
-  site ; le moteur et les consignes du CRM ne changent pas.
-- Les libellés des éléments passent à la ligne avec une coupure de mot (`hyphens-auto`, la page est en `lang="fr"`) ;
-  « Réfrigérateur » tient sur une ligne à 360 px.
-- « De face » et « Lumière du jour » restent deux schémas d'interface (pas des pièces), à la couleur du texte
-  (`currentColor`) et aux jetons : plus aucune couleur écrite dans `EcranPhoto.tsx`.
+- **Le rouge suit la décision** : dès qu'un modèle est choisi ou qu'une photo est gardée, le « + » passe au blanc.
+- **Les modèles** (`lib/exemples-simulateur.ts`) sont les AVANTS de la bibliothèque, étiquetés « Ambiance » ; leurs après
+  ne partent pas au simulateur. Le résultat d'un modèle dit « Ambiance · avant / après » et « Cette cuisine en … », celui
+  d'une photo du visiteur « Simulation » et « Votre cuisine en … ».
+- **Les teintes proposées** (`lib/simulateur/teintes-proposees.ts`) : « Les plus choisies » est une sélection écrite à la
+  main, quatre par famille, à confirmer par Lucas. Aucun chiffre n'est affiché. Clair, moyen et foncé viennent de la
+  couleur mesurée de chaque film dans le catalogue.
+- **Pendant l'attente**, un balayage flou passe sur la photo du visiteur. C'est une animation : aucune teinte n'y est posée,
+  aucune image n'y ressemble à un résultat. Mouvement réduit : le trait avance d'un cran par seconde, sans glisser.
+- **Les pictos** (`Picto`, 64 px au moins, décoratifs) ne servent plus qu'à « Une autre pièce ? », « Ou un élément précis »
+  et aux plans de « Quelle taille ? » dans la feuille du devis.
+- **Les textes par pièce** (cuisine, salle de bain, meubles, murs, local) vivent dans `lib/simulateur/textes-piece.ts`.
 
-## Les pièces d'exemple du simulateur
-
-Lot E3 (énoncé, phase E point 2) : « Pas de photo sous la main ? », sous les trois conseils de l'écran Photo, et un
-lien souligné vers lui dans le cadre des boutons (« Pas de photo sous la main ? Prenez une pièce d'exemple »).
-
-- **Les 18 avants de la série 2** (`lib/exemples-simulateur.ts`, côté serveur, passés par la page) : cuisine 11, salle
-  de bain 3, meubles 3, pro 1 ; aucun pour les murs (la cuisine s'ouvre alors). Choisis par pièce (pastilles à
-  l'encre, `aria-pressed`, le nombre d'exemples) puis par **aspect**, écrit à la main avec la forme : « Hêtre · Cuisine
-  en L », « Blanc jauni · Cuisine sur un mur », « Bordeaux brillant », « Merisier »…
-- **Vignettes** : 2 colonnes au téléphone, 3 dès 640 px, au rapport 3 / 2 (un avant portrait y est recadré),
-  `loading="lazy"`, la pastille « Ambiance » (muette : l'image est décorative, le bouton porte l'aspect et la forme).
-- **Un exemple choisi** (état local, rien ne part) : son titre reçoit le focus ; « Version 1 / Version 2 »
-  (`aria-pressed`, le titre de l'après à côté) ; le curseur avant / après « Ambiance · avant / après » (un portrait
-  plafonné à `max-w-sm`) ; les cartels de l'après, chacun lien vers sa fiche (sans préchargement : choisir un exemple
-  ne fait aucune requête hors ses images) ; « Voir les autres pièces ».
-- **« Essayer d'autres matières sur cette pièce »** : bouton **secondaire** pleine largeur (le principal de l'écran
-  reste « Prendre une photo »), avec dessous « Le résultat reste une image d'ambiance : la pièce n'est pas la vôtre. »
-  Il charge l'avant en pleine taille et suit le chemin d'une photo du visiteur jusqu'à l'écran des matières.
-- **Le résultat** d'une pièce d'exemple porte « Ambiance · avant / après », jamais « Simulation » ; le rendu sur la
-  photo du visiteur porte désormais « Simulation » (pastille en bas à gauche, aussi pendant le chargement).
-- L'étiquette d'honnêteté du curseur passe au-dessus de son trait blanc (`AvantApres`) : à 390 px le trait la
-  coupait quand le curseur était près de la moitié.
-
-Captures de référence (lot G1) : `docs/captures/site-3-0/simulateur-exemples-390.jpg` et `-1440.jpg` (l'écran Photo,
-cuisine choisie : `/simulateur?projet=cuisine&choix=1`).
-
-## Après le rendu
-
-Lot E4 (énoncé, phase E point 3), sous l'image du résultat, dans cet ordre :
-
-- **La composition** (`CartelComposition.tsx`) : un cadre blanc par film posé, la vignette du CRM, la zone, le nom et
-  la référence réels du rendu (`TuileFilm`), puis en petites capitales la famille et la finition (`.cartel`) quand la
-  sélection de la zone est bien ce film, et « Voir la fiche » : le cadre entier mène à la fiche
-  (`/matieres/<famille>/<REF>`, le présentoir ouvert sur la référence si la famille n'est pas connue). 1 colonne au
-  téléphone, 2 dès 640 px.
-- **« Recevoir ces échantillons chez moi »** : un lien souligné (jamais un bouton, encore moins le principal) vers
-  `#demande`, qui coche la case « Recevoir les échantillons de ces matières chez moi » de la demande (les zones et
-  références écrites dessous). La demande l'écrit dans son message : « Souhaite recevoir les échantillons : NF13
-  (Façades), AG13 (Plan de travail) ». Le lien disparaît une fois la demande envoyée.
-- Puis, sans changement : la note sur le rendu, « Essayer d'autres matières », « Télécharger », « Partager »,
-  l'estimation, la demande et son **seul** bouton principal, « Recevoir mon devis ».
-
-Captures de référence (lot G1) : `docs/captures/site-3-0/simulateur-resultat-390.jpg` et `-1440.jpg`, faites **sans
-aucune génération** par `node scripts/captures.mjs --etat-resultat` : la mémoire locale du simulateur reçoit l'avant
-« bordeaux » de la bibliothèque comme photo et son après « couleur » (NF13, AG13) comme rendu, la pièce d'exemple
-posée, puis « Reprendre ». L'image porte donc « Ambiance · avant / après », et la note dit « Image d'ambiance : une
-pièce d'exemple, générée par une intelligence artificielle avec vos matières. »
+Captures : `docs/captures/site-4-0/simulateur-*-390.jpg` et `-1440.jpg`, refaites par `scripts/parcours-simulateur.mjs`, qui
+rejoue aussi les huit parcours (toute requête autre que GET est interceptée, rien ne part et rien ne se génère).
 
 ## Performance et accessibilité (lot F6)
 
@@ -672,7 +632,7 @@ pièce d'exemple, générée par une intelligence artificielle avec vos matière
   génération (`lib/simulateur/adresses-crm.ts`). `perf.test.ts` suit les imports et le vérifie.
 - **À la demande** : le plein écran du curseur (au survol ou au clic de « Plein écran »), la feuille « Être rappelé »
   et son captcha (au premier geste vers le bouton), les écrans du simulateur qui ne sont jamais le premier (attente,
-  échec, résultat, demande, feuille du catalogue : `ecrans-differes.ts`, préchargés dès l'écran Photo). Le rendu ne
+  résultat, devis, feuille des teintes : `ecrans-differes.ts`, préchargés au premier geste ou trois secondes après `load`). Le rendu ne
   change pas (captures identiques au pixel près, avant / après le lot).
 - **Images décoratives** : les pastilles de 22 px des cartes en `fetchPriority="low"` (sinon le navigateur les hisse
   devant la photo de la carte). L'icône de l'onglet en 64 px (`icone-64.png`, 2 Ko) ; le logo de 512 px reste celui de

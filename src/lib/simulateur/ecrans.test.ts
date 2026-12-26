@@ -1,77 +1,42 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ecranAtteignable, ecranDepuisEtape, ecranMax, reduireEcran, type Progression } from "./ecrans";
-import { titrePiece, ZONES_REPLI } from "./zones";
+import { NB_ETAPES, ecranDepuisEtape, ecranPrecedent, profondeur, teintesAVider, type Ecran, type Progression } from "./ecrans";
 
-/** Mission 15 (partie 4) — la machine d'état des quatre écrans : retour arrière sans perte, titre par pièce. */
+/** Site 4.0, lot 4 : les quatre écrans (pièce, teinte, attente, résultat), le retour sans perte, la place dans l'historique. */
 
 const PHOTO = "data:image/jpeg;base64,AAAA";
 const rendu = { travailId: "cmun000000000002", simulationSiteId: "s", urlApres: "https://crm/image", urlAvant: null, references: [], le: 1 };
-const sansRien: Progression = { photo: null, rendus: [], travailEnCours: null };
-const avecPhoto: Progression = { photo: PHOTO, rendus: [], travailEnCours: null };
-const avecRendu: Progression = { photo: PHOTO, rendus: [rendu], travailEnCours: null };
+const sansRien: Progression = { photo: null, rendus: [] };
+const avecPhoto: Progression = { photo: PHOTO, rendus: [] };
+const avecRendu: Progression = { photo: PHOTO, rendus: [rendu] };
 
-describe("écrans atteignables", () => {
-  test("on va aussi loin que ce qui est fait : rien → pièce ; photo → matières ; rendu → résultat ; toujours en arrière", () => {
-    assert.equal(ecranMax(sansRien), 1);
-    assert.equal(ecranMax(avecPhoto), 3);
-    assert.equal(ecranMax(avecRendu), 4);
-    assert.equal(ecranAtteignable(avecPhoto, 4, 3), false);
-    assert.equal(ecranAtteignable(avecPhoto, 2, 3), true);
-    assert.equal(ecranAtteignable(avecPhoto, 1, 3), true);
-    assert.equal(ecranAtteignable(avecRendu, 4, 3), true);
-    assert.equal(ecranAtteignable(sansRien, 2, 1), false, "pas de photo : l'écran photo se gagne en choisissant la pièce");
+describe("les écrans du simulateur", () => {
+  test("deux étapes comptées : l'attente et le résultat n'en sont pas", () => {
+    assert.equal(NB_ETAPES, 2);
   });
 
-  test("pendant une génération (travail en cours ou lancement), rien ne bouge", () => {
-    const enCours: Progression = { ...avecPhoto, travailEnCours: { travailId: "cmun000000000001", lanceLe: 1, attenteEstimeeS: 75 } };
-    assert.equal(ecranAtteignable(enCours, 2, 3), false);
-    assert.equal(ecranAtteignable(enCours, 3, 3), true);
-    assert.equal(ecranAtteignable({ ...avecPhoto, generationEnCours: true }, 1, 3), false);
-    assert.equal(reduireEcran(3, { type: "retour", vers: 1 }, enCours).ecran, 3);
-  });
-});
-
-describe("gestes et retour arrière sans perte", () => {
-  test("choisir la même pièce garde les matières ; une autre pièce vide seulement les matières", () => {
-    assert.deepEqual(reduireEcran(1, { type: "piece-choisie", projet: "cuisine", projetPrecedent: "cuisine" }, avecPhoto), { ecran: 2, viderSelections: false });
-    assert.deepEqual(reduireEcran(1, { type: "piece-choisie", projet: "meubles", projetPrecedent: "cuisine" }, avecPhoto), { ecran: 2, viderSelections: true });
-  });
-
-  test("photo chargée → matières ; reprendre la photo → écran photo, matières gardées ; résultat reçu → résultat", () => {
-    assert.deepEqual(reduireEcran(2, { type: "photo-chargee" }, avecPhoto), { ecran: 3, viderSelections: false });
-    assert.deepEqual(reduireEcran(3, { type: "photo-reprise" }, avecPhoto), { ecran: 2, viderSelections: false });
-    assert.deepEqual(reduireEcran(3, { type: "generation-lancee" }, avecPhoto), { ecran: 3, viderSelections: false });
-    assert.deepEqual(reduireEcran(3, { type: "resultat-recu" }, avecRendu), { ecran: 4, viderSelections: false });
-  });
-
-  test("« Essayer d'autres matières » revient aux matières avec la photo et les choix ; sans photo sur cet appareil, à la photo", () => {
-    assert.deepEqual(reduireEcran(4, { type: "autres-matieres" }, avecRendu), { ecran: 3, viderSelections: false });
-    assert.deepEqual(reduireEcran(4, { type: "autres-matieres" }, { ...avecRendu, photo: null }), { ecran: 2, viderSelections: false });
-  });
-
-  test("retour par le fil : seulement vers un écran atteignable, jamais en vidant quoi que ce soit", () => {
-    assert.deepEqual(reduireEcran(4, { type: "retour", vers: 2 }, avecRendu), { ecran: 2, viderSelections: false });
-    assert.deepEqual(reduireEcran(2, { type: "retour", vers: 4 }, avecPhoto), { ecran: 2, viderSelections: false });
-    assert.deepEqual(reduireEcran(2, { type: "retour", vers: 3 }, avecPhoto), { ecran: 3, viderSelections: false });
-  });
-
-  test("écran de départ d'après la décision de reprise", () => {
+  test("écran de départ d'après la décision de reprise : jamais un écran sans ce qu'il lui faut", () => {
     assert.equal(ecranDepuisEtape(1, sansRien), 1);
-    assert.equal(ecranDepuisEtape(2, avecPhoto), 3);
+    assert.equal(ecranDepuisEtape(1, avecRendu), 1);
+    assert.equal(ecranDepuisEtape(2, avecPhoto), 2);
     assert.equal(ecranDepuisEtape(2, sansRien), 1);
     assert.equal(ecranDepuisEtape(3, avecRendu), 4);
-    assert.equal(ecranDepuisEtape(3, avecPhoto), 3, "étape 3 sans rendu affichable : les matières");
+    assert.equal(ecranDepuisEtape(3, { photo: null, rendus: [rendu] }), 4, "résultat ouvert par un lien, sans la photo sur cet appareil");
+    assert.equal(ecranDepuisEtape(3, avecPhoto), 2, "étape 3 sans résultat affichable : la teinte");
+    assert.equal(ecranDepuisEtape(3, { photo: PHOTO, rendus: [{ ...rendu, urlApres: "" }] }), 2, "un identifiant sans image n'est pas un résultat");
   });
-});
 
-describe("titre par pièce (libellés du CRM)", () => {
-  test("« Votre cuisine », « Vos meubles », « Vos murs », « Votre espace pro » ; cuisine à défaut", () => {
-    assert.equal(titrePiece(ZONES_REPLI, "cuisine"), "Votre cuisine");
-    assert.equal(titrePiece(ZONES_REPLI, "salle-de-bain"), "Votre salle de bain");
-    assert.equal(titrePiece(ZONES_REPLI, "meubles"), "Vos meubles");
-    assert.equal(titrePiece(ZONES_REPLI, "mur-plafond"), "Vos murs");
-    assert.equal(titrePiece(ZONES_REPLI, "professionnel"), "Votre espace pro");
-    assert.equal(titrePiece(ZONES_REPLI, "garage"), "Votre cuisine");
+  test("le retour : une étape en arrière ; du résultat ou de l'attente, la teinte ; sans photo sur l'appareil, la pièce", () => {
+    assert.deepEqual(([1, 2, 3, 4] as Ecran[]).map((e) => ecranPrecedent(e, avecRendu)), [1, 1, 2, 2]);
+    assert.equal(ecranPrecedent(4, { photo: null, rendus: [rendu] }), 1);
+  });
+
+  test("l'historique du navigateur : une marche par étape, le résultat prend la place de l'attente", () => {
+    assert.deepEqual(([1, 2, 3, 4] as Ecran[]).map(profondeur), [0, 1, 2, 2]);
+  });
+
+  test("changer de pièce vide les teintes, la même pièce les garde", () => {
+    assert.equal(teintesAVider("cuisine", "cuisine"), false);
+    assert.equal(teintesAVider("meubles", "cuisine"), true);
   });
 });

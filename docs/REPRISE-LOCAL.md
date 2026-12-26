@@ -2151,3 +2151,55 @@ pastille « 497 matières », les teintes par prestation. Honnêteté, prix, ré
 - Le guide du prix (`data/blog-articles.ts`) annonce « le démontage des façades » dans le devis ; tout le reste du site dit « sans démontage ».
 - Espaces insécables devant « : ; ? » : corrigées là où une capture montrait un signe seul en début de ligne, pas partout.
 - Non vérifiable ici : le clavier réel d'un iPhone au-dessus d'une feuille.
+
+## Site 4.0, lot 4 : le simulateur (26/12/2026)
+
+**Fait**
+- Les écrans 2 à 5 des maquettes : votre photo ou une cuisine modèle, la teinte, toutes les teintes, l'attente avec les
+  coordonnées, le résultat, le devis. Le tableau des écrans est dans `docs/DESIGN.md`, « Le simulateur ».
+- `Simulateur.tsx` ne fait plus que relier : la génération est dans `useGeneration.ts`, les demandes dans `useDemande.ts`, le
+  jeton anti-robot dans `useJeton.ts`, les teintes dans `useTeintes.ts`.
+- `scripts/parcours-simulateur.mjs` : huit parcours au navigateur (photo, modèle, reprise, échec, faire à la main, zone refusée,
+  retour du navigateur, clavier), toute requête autre que GET interceptée. À chaque écran : rien ne
+  dépasse en largeur, une seule action rouge, aucune cible sous 44 px.
+
+**La garantie : pas de résultat sans contact**
+1. La génération part une fois le contact donné, pas avant. « Voir ma cuisine en … » ouvre l'attente avec le formulaire ; « Recevoir
+   mon résultat » envoie le contact au CRM, puis `prepare`, puis `simulate`. Si le contact n'est pas enregistré, rien ne se génère.
+2. Pourquoi pas dès l'attente : chaque image est payante et le quota du jour est partagé ; une personne qui part sans laisser son
+   numéro coûterait une image sans rien donner ; le jeton anti-robot ne sert qu'une fois et doit couvrir le contact d'abord.
+   Prix à payer : environ 1 min 30 d'attente après la saisie, au lieu d'une attente entamée pendant la saisie.
+3. Un seul endroit lance la génération (`useGeneration.ts › lancer`), et il exige un téléphone. Les cuisines modèles y passent aussi.
+4. Le contact reste sur l'appareil avec le parcours (7 jours au plus) : recharger, revenir en arrière ou essayer une autre teinte ne
+   le redemande pas. Fermer la page avant de l'avoir donné ne laisse aucun résultat à retrouver, puisqu'il n'y en a pas.
+5. Un résultat ouvert sur un autre appareil par le lien du CRM (`?reprise=`) s'affiche : le contact est déjà au CRM.
+
+**Décisions**
+1. « Où vous joindre ? » au lieu de « Où vous envoyer le résultat ? » : le résultat s'affiche sur la page, il ne part pas par SMS.
+2. La case commerciale n'est qu'à l'étape du devis ; avant, le CRM reçoit « non demandé », jamais un oui déduit.
+3. La même teinte sur la même photo rouvre le résultat déjà fait, sans nouvelle image.
+4. « Les plus choisies » : une sélection écrite dans `lib/simulateur/teintes-proposees.ts`. **À confirmer par Lucas** : le titre affirme
+   un fait qu'aucune mesure ne prouve ; à défaut, l'appeler « Notre sélection ».
+5. Les après de la bibliothèque ne s'affichent plus dans le simulateur : voir une cuisine modèle refaite demande aussi le contact.
+6. « Quelle taille ? » est dans la feuille du devis, et seulement quand elle change le chiffre.
+7. Le zoom et « Appliquer aussi à… » de l'ancienne feuille des matières ne sont pas repris.
+8. « Ouvrir l'appareil photo » reste sur les écrans tactiles : certains Android ne le proposent pas dans le choix d'un fichier.
+9. La démo de 20 secondes n'est plus qu'un lien : elle montre les anciens écrans, elle est à refaire.
+10. Les créneaux de rappel viennent de `creneauxRappel()` : « Dès que possible » apparaîtra avec la fusion, sans reprise ici.
+
+**Tests** : 613 avant, 627 après. Réécrits : écrans, coordonnées, reprise, attente, résultat, exemples, tunnel. Retirés avec ce qu'ils
+décrivaient : les exemples visibles sans coordonnées (l'énoncé demande l'inverse), les versions 1 et 2 d'un exemple, les pictos des zones,
+les schémas de l'écran Photo, `titrePiece`, les dimensions de la photo, l'écran « matières sans photo », l'ancien ordre des écrans.
+Honnêteté, prix, accessibilité, référencement, formulaires : aucune règle affaiblie.
+
+**À essayer par Lucas sur le site en ligne**
+- Une vraie génération, sur une photo prise au téléphone puis sur une cuisine modèle : durée, qualité, image dans le CRM.
+- Le contrôle anti-robot : aucune clé sur ce poste, il n'a jamais été affiché dans les nouveaux écrans.
+- L'appareil photo et une photo HEIC d'iPhone ; le geste de retour d'iOS entre les étapes ; le clavier au-dessus de la feuille du devis.
+- « Me prévenir par e-mail quand c'est prêt », puis le lien du mail sur un autre appareil.
+- Un créneau de rappel et un devis, puis la fiche dans le CRM : une seule fiche, dans l'ordre.
+
+**Reste**
+- `EcranAttente.tsx` (partagé avec l'espace client) garde des branches d'échec que plus personne n'appelle.
+- L'en-tête compact (`EnteteSite`, `compact`) n'est plus utilisé par le simulateur.
+- Les textes d'échec du CRM et le mail « simulation prête » n'ont pas changé.

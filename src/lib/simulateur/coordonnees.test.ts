@@ -1,39 +1,48 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { EcranCoordonnees } from "@/app/simulateur/_components/EcranCoordonnees";
-import { FORMULAIRE_VIDE } from "@/app/simulateur/_components/Formulaires";
 import { validerContactSimulation } from "@/app/api/simulation/contact/validation";
 import { corpsDemandeSimulation } from "./demande";
-import { envoyerPuisLancer, erreurCoordonnees, etapeAuClic } from "./coordonnees";
+import { emailValide, envoyerPuisLancer, erreursContact, erreursDevis, lireContact, sansErreur } from "./coordonnees";
 
 /**
- * Aucune vraie génération sans contact (décembre 2026) : « Voir le résultat » mène à l'écran des coordonnées tant que
- * le contact n'est pas pris ; le lead part AVANT `lancerGeneration` ; les pièces d'exemple déjà calculées n'y passent
- * pas. Jeux de test fictifs, aucun réseau.
+ * LA GARANTIE (décembre 2026, gardée au site 4.0) : aucune génération sans prénom ni téléphone, pièce d'exemple comprise,
+ * donc aucun résultat. Elle tient par construction : `lancerGeneration` n'est appelé qu'à un endroit (`useGeneration ›
+ * lancer`), qui exige un contact ; et le lead est créé AVANT. L'écran, le retour, le rechargement et la pièce d'exemple sont
+ * joués au navigateur par `scripts/parcours-simulateur.mjs`. Jeux de test fictifs, aucun réseau.
  */
-const lire = (f: string) => readFileSync(path.join(process.cwd(), "src", f), "utf8");
-const FICTIF = { name: "Camille", phone: "06 00 00 00 00", email: "camille@exemple.test", codePostal: "" };
+const lire = (f: string) => readFileSync(path.join(process.cwd(), "src", f), "utf8").replace(/\r\n/g, "\n");
+const sources = (dossier: string): string[] => readdirSync(path.join(process.cwd(), "src", dossier), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dossier}/${e.name}`) : /\.tsx?$/.test(e.name) && !/\.test\./.test(e.name) ? [`${dossier}/${e.name}`] : []));
+const FICTIF = { name: "Camille", phone: "06 00 00 00 00", email: "" };
 
-describe("coordonnées avant la génération", () => {
-  test("sans contact, le clic mène à l'écran des coordonnées ; avec, à la génération", () => {
-    assert.equal(etapeAuClic(null), "coordonnees");
-    assert.equal(etapeAuClic(FICTIF), "generation");
+describe("le contact : prénom et téléphone", () => {
+  test("les deux sont exigés, un message par champ ; ni e-mail, ni ville avant le résultat", () => {
+    assert.deepEqual(erreursContact(FICTIF), {});
+    assert.deepEqual(Object.keys(erreursContact({ name: " ", phone: "" })), ["name", "phone"]);
+    assert.match(erreursContact({ ...FICTIF, name: "" }).name ?? "", /prénom/);
+    assert.match(erreursContact({ ...FICTIF, phone: "" }).phone ?? "", /Indiquez votre téléphone/);
+    assert.match(erreursContact({ ...FICTIF, phone: "06 12" }).phone ?? "", /dix chiffres/);
+    for (const bon of ["0612345678", "+33 6 12 34 56 78", "06.12.34.56.78", "612345678"]) assert.ok(sansErreur(erreursContact({ ...FICTIF, phone: bon })), bon);
+    assert.ok(!sansErreur(erreursContact({ ...FICTIF, phone: "0".repeat(16) })));
   });
 
-  test("prénom, téléphone et e-mail exigés ; code postal facultatif mais à 5 chiffres", () => {
-    assert.equal(erreurCoordonnees(FICTIF), null);
-    assert.match(erreurCoordonnees({ ...FICTIF, name: " " }) ?? "", /prénom/);
-    assert.match(erreurCoordonnees({ ...FICTIF, phone: "06" }) ?? "", /téléphone/);
-    assert.match(erreurCoordonnees({ ...FICTIF, email: "" }) ?? "", /e-mail/);
-    assert.match(erreurCoordonnees({ ...FICTIF, codePostal: "123" }) ?? "", /5 chiffres/);
-    assert.equal(erreurCoordonnees({ ...FICTIF, codePostal: "33000" }), null);
+  test("le devis : e-mail, ville, code postal à cinq chiffres", () => {
+    assert.deepEqual(erreursDevis({ email: "camille@exemple.test", ville: "Lattes", codePostal: "34970" }), {});
+    assert.deepEqual(Object.keys(erreursDevis({ email: "camille@", ville: " ", codePostal: "3497" })), ["email", "ville", "codePostal"]);
+    assert.equal(emailValide(" a@b.fr "), true);
+    assert.equal(emailValide("a@b"), false);
   });
 
-  test("le lead est envoyé AVANT lancerGeneration ; lead refusé : rien n'est lancé", async () => {
+  test("relu dans la mémoire de l'appareil : complet, ou redemandé", () => {
+    assert.deepEqual(lireContact(FICTIF), FICTIF);
+    assert.deepEqual(lireContact({ name: " Camille ", phone: "0600000000" }), { name: "Camille", phone: "0600000000", email: "" });
+    for (const v of [null, undefined, "x", {}, { name: "Camille" }, { name: "", phone: "0600000000" }, { name: "Camille", phone: "06" }, { name: 3, phone: "0600000000" }]) assert.equal(lireContact(v), null, JSON.stringify(v));
+  });
+});
+
+describe("la garantie : pas de contact, pas de génération", () => {
+  test("le lead est envoyé AVANT la génération ; lead refusé : rien n'est lancé", async () => {
     const ordre: string[] = [];
     const ok = await envoyerPuisLancer({
       envoyerLead: async () => (ordre.push("lead"), { ok: true, leadId: "lead-fictif" }),
@@ -49,63 +58,52 @@ describe("coordonnées avant la génération", () => {
     assert.equal(lance, false);
   });
 
+  test("`lancerGeneration` n'est appelé qu'une fois dans tout le site, dans `lancer`, qui s'arrête sans téléphone", () => {
+    const appelants = sources("app").concat(sources("components"), sources("lib")).filter((f) => /\blancerGeneration\(/.test(lire(f)) && f !== "lib/simulateur/generation-client.ts");
+    assert.deepEqual(appelants, ["app/simulateur/_components/useGeneration.ts"]);
+    const g = lire("app/simulateur/_components/useGeneration.ts");
+    assert.equal((g.match(/\blancerGeneration\(/g) ?? []).length, 1);
+    assert.match(g, /const lancer = async \(contact: ContactSimulateur, jetonCaptcha: string \| null\) => \{\s*if \(!contact\.phone \|\| /);
+    // `lancer` n'est pas rendu : seuls `valider` (le lead d'abord) et `relancer` (contact déjà laissé) y mènent.
+    assert.match(g, /return \{ occupe, erreur, echec, setEchec, refus, setRefus, effacer, valider, relancer \};/);
+    assert.match(g, /envoyerPuisLancer\(\{\s*envoyerLead: async \(\) => \{\s*const lead = await envoyerLead\(contact\);\s*\/\/[^\n]*\n\s*if \(lead\.ok\) mettreAJour\(\{ contact \}\);/, "le contact n'est retenu que si le lead existe");
+  });
+
+  test("le simulateur : « Voir ma cuisine en… » ne relance que si le contact est connu ; aucune exception pour une pièce d'exemple", () => {
+    const s = lire("app/simulateur/_components/Simulateur.tsx");
+    assert.match(s, /if \(etat\.contact\) void gen\.relancer\(etat\.contact\);/);
+    assert.equal((s.match(/gen\.(relancer|valider)\(/g) ?? []).length, 2, "deux portes, pas une de plus");
+    assert.match(s, /onValider=\{\(contact\) => void gen\.valider\(contact\)\}/);
+    assert.doesNotMatch(s, /exemple[^\n]*gen\.(relancer|valider)/);
+    // Et un résultat ne s'affiche que s'il existe : un rendu gardé, jamais une image de la bibliothèque.
+    assert.match(s, /\{ecran === 4 && rendu \? \(/);
+    for (const f of sources("app/simulateur/_components")) assert.doesNotMatch(lire(f), /\bapres-(bois|couleur|pierre)\b|versions\[/, f);
+  });
+
   test("le corps du lead avant génération : photo, matières, drapeau, jamais le lien d'espace ; la route le garde", () => {
-    const corps = corpsDemandeSimulation({
-      formulaire: { ...FICTIF, ville: "" },
-      connus: { ville: null, codePostal: null },
-      projet: "cuisine",
-      parcoursId: "0b6c1d1e-0000-4000-8000-000000000001",
-      simulationIds: [],
-      references: [{ libelle: "Façades", ref: "NF13", nom: "Blanc" }],
-      echec: null,
-      avantGeneration: { photo: "data:image/jpeg;base64,AAAA" },
-      jetonCaptcha: null,
-      acquisition: {},
-      consentement: {},
-      page: "/simulateur",
-    });
+    const base = { formulaire: { ...FICTIF, ville: "", codePostal: "" }, connus: { ville: null, codePostal: null }, projet: "cuisine", parcoursId: "0b6c1d1e-0000-4000-8000-000000000001", simulationIds: [], references: [{ libelle: "Façades", ref: "NF13", nom: "Blanc" }], echec: null, avantGeneration: { photo: "data:image/jpeg;base64,AAAA" }, jetonCaptcha: null, acquisition: {}, consentement: {}, page: "/simulateur" };
+    const corps = corpsDemandeSimulation(base);
     assert.equal(corps.avantGeneration, true);
     assert.equal(corps.photoAvant, "data:image/jpeg;base64,AAAA");
     assert.equal(corps.afficherLienEspace, undefined);
     assert.match(String(corps.references), /NF13/);
+    // Sans e-mail ni ville (demandés au devis), le lead est valable ; la case des e-mails commerciaux n'étant pas à l'écran, rien n'en est dit.
     const v = validerContactSimulation(corps);
     assert.ok(v.ok && v.contact.avantGeneration === true && v.contact.photoAvant);
+    assert.ok(!("consentementMail" in corps));
     // Sur une pièce d'exemple, l'avant ne part jamais comme photo du visiteur.
-    const exemple = corpsDemandeSimulation({ formulaire: { ...FICTIF, ville: "" }, connus: { ville: null, codePostal: null }, projet: "cuisine", parcoursId: null, simulationIds: [], references: [], echec: null, avantGeneration: { photo: "data:image/jpeg;base64,AAAA" }, exemple: "cuisine-bordeaux-brillante", jetonCaptcha: null, acquisition: {}, consentement: {}, page: "/simulateur" });
-    assert.equal(exemple.photoAvant, undefined);
+    assert.equal(corpsDemandeSimulation({ ...base, exemple: "cuisine-bordeaux-brillante" }).photoAvant, undefined);
   });
 
-  test("l'écran : prénom, téléphone, e-mail exigé, code postal facultatif, consentement et mention RGPD, texte honnête", () => {
-    const html = renderToStaticMarkup(createElement(EcranCoordonnees, { formulaire: FORMULAIRE_VIDE, onFormulaire: () => {}, occupe: false, erreur: null, onValider: () => {}, onRetour: () => {}, captcha: null }));
-    for (const id of ["avant-nom", "avant-tel", "avant-email", "avant-cp", "consentement-avant"]) assert.match(html, new RegExp(`id="${id}"`), id);
-    assert.match(html, /id="avant-email"[^>]*required|required[^>]*id="avant-email"/);
-    assert.doesNotMatch(html, /id="avant-cp"[^>]*required/);
-    assert.match(html, /Le rendu est gratuit/);
-    assert.match(html, /politique-confidentialite/);
-  });
-
-  test("le simulateur : « Voir le résultat » passe par l'écran des coordonnées, le lead part avant lancerGeneration, le rendu est rattaché et envoyé", () => {
-    const s = lire("app/simulateur/_components/Simulateur.tsx");
-    assert.match(s, /if \(etapeAuClic\(coord\.contact\) === "generation"\) return lancer\(jetonCaptcha, coord\.contact\);\s+setFormulaire[^\n]+\s+coord\.ouvrir\(\);/, "sans contact : l'écran, pas la génération");
-    assert.equal((s.match(/lancerGeneration\(\{/g) ?? []).length, 1, "un seul appel, dans `lancer`");
-    assert.match(s, /onGenerer=\{\(\) => void generer\(\)\}/, "le bouton passe par `generer`, jamais directement par `lancer`");
-    assert.match(s, /if \(connu\) void demanderAEtrePrevenu\(\{ travailId: lancement\.travailId/, "le rendu rattaché et envoyé par e-mail");
-    assert.match(s, /contactConnu=\{coord\.contact\}/, "après le rendu, les coordonnées ne sont pas redemandées");
-    const h = lire("app/simulateur/_components/useCoordonnees.ts");
-    assert.match(h, /envoyerPuisLancer\(\{\s*envoyerLead,/);
-    assert.match(h, /avantGeneration: etat\.photo \? \{ photo: etat\.photo \} : null/);
-    assert.match(h, /fetch\("\/api\/simulation\/contact"/);
-  });
-
-  test("les exemples déjà calculés restent visibles sans coordonnées : rien n'y appelle la génération ni l'écran", () => {
-    for (const f of ["app/simulateur/_components/ExemplesPhoto.tsx", "app/simulateur/_components/useExemple.ts"]) {
-      const code = lire(f);
-      for (const motif of [/lancerGeneration/, /generation-client/, /EcranCoordonnees/, /coordonnees/]) assert.doesNotMatch(code, motif, `${f} ${motif}`);
-    }
+  test("les e-mails commerciaux : la preuve de la case ne part que de la feuille du devis, la seule qui la montre, jamais cochée d'avance", () => {
+    assert.match(lire("app/simulateur/_components/useGeneration.ts"), /consentement: \{\},/);
+    assert.match(lire("app/simulateur/_components/useDemande.ts"), /consentement: d\.genre === "devis" \? consentementPourEnvoi\(!!d\.consentement, "simulateur"\) : \{\},/);
+    assert.deepEqual(sources("app/simulateur/_components").filter((f) => lire(f).includes("<CaseConsentement")), ["app/simulateur/_components/FeuilleDevis.tsx"]);
+    assert.match(lire("app/simulateur/_components/FeuilleDevis.tsx"), /const \[consentement, setConsentement\] = useState\(false\);/);
   });
 
   test("plus aucune promesse inverse sur le site", () => {
-    for (const f of ["app/simulateur/page.tsx", "app/simulateur/_components/EcranPhoto.tsx", "app/simulateur/_components/EcranPiece.tsx", "app/comment-ca-marche/page.tsx", "components/accueil/DernierAppel.tsx", "data/faq.ts", "app/llms.txt/route.ts"]) {
+    for (const f of ["app/simulateur/page.tsx", "app/simulateur/_components/EcranPiece.tsx", "app/simulateur/_components/EcranTeinte.tsx", "app/simulateur/_components/EcranGeneration.tsx", "app/comment-ca-marche/page.tsx", "components/accueil/DernierAppel.tsx", "data/faq.ts", "app/llms.txt/route.ts"]) {
       const code = lire(f);
       for (const motif of [/sans inscription/i, /ne sont pas demandées/, /ne sont demandées que/, /Dois-je laisser mes coordonnées/, /sans e-mail ni téléphone/]) assert.doesNotMatch(code, motif, `${f} ${motif}`);
     }

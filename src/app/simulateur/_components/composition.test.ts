@@ -8,14 +8,12 @@ import { TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
 import { corpsDemandeSimulation, messageDemande } from "@/lib/simulateur/demande";
 import type { RenduSimulateur, Selection } from "@/lib/simulateur/reprise";
 import { CartelComposition } from "./CartelComposition";
-import { DemandeApresRendu } from "./DemandeApresRendu";
 import EcranResultat from "./EcranResultat";
-import { FORMULAIRE_VIDE } from "./Formulaires";
 
 /**
- * Site 3.0, lot E4 : après le rendu, le cartel de la composition (références réelles, zones, liens vers les fiches),
- * l'estimation inchangée, et « Recevoir ces échantillons chez moi » (lien secondaire vers `#demande`, qui coche la case
- * des échantillons ; la demande dit les références). Rien n'est envoyé ici : rendus statiques, aucun réseau.
+ * Site 3.0, lot E4 ; site 4.0, lot 4 : sous le résultat, le cartel de la composition (références réelles, zones, liens vers
+ * les fiches) et « Recevoir ces échantillons chez moi », qui ouvre la demande de devis avec la case des échantillons cochée ;
+ * la demande dit les références. Rien n'est envoyé ici : rendus statiques, aucun réseau.
  */
 const lire = (f: string) => readFileSync(path.join(process.cwd(), "src", f), "utf8");
 const texte = (html: string) => html.replace(/&#x27;|&apos;/g, "'");
@@ -35,8 +33,13 @@ const RENDU: RenduSimulateur = {
 };
 const SELECTIONS = { "facades-cuisine": choix("NF13", "Deep Green", "couleur"), "plan-de-travail": choix("K1", "Black", "couleur") };
 const cartel = (onEchantillons?: () => void, references = RENDU.references) => texte(renderToStaticMarkup(createElement(CartelComposition, { references, selections: SELECTIONS, onEchantillons })));
-const demande = (formulaire = FORMULAIRE_VIDE, envoye: { lienEspace: string | null; phraseRappel: string | null } | null = null) =>
-  texte(renderToStaticMarkup(createElement(DemandeApresRendu, { projet: "cuisine", rendu: RENDU, tarifs: null, formulaire, onFormulaire: rien, avecVille: true, occupe: false, envoye, onEnvoyer: rien, onEstimationVue: rien, captcha: null, onRecommencer: rien })));
+const DEVIS_ENVOYE = { travailId: RENDU.travailId, lienEspace: null, phraseRappel: null };
+const resultat = (devis: typeof DEVIS_ENVOYE | null = null) =>
+  texte(
+    renderToStaticMarkup(
+      createElement(EcranResultat, { projet: "cuisine", rendu: RENDU, rendus: [RENDU], photo: null, fondu: false, onFonduFini: rien, onChoisirRendu: rien, selections: SELECTIONS, estimation: { type: "sur-devis" }, onRappel: rien, rappelEnCours: false, rappel: null, devis, erreur: null, onAutreTeinte: rien, onDevis: rien, onEchantillons: rien, onRecommencer: rien, onRetour: rien, captcha: null, contact: null })
+    )
+  );
 
 describe("lot E4 : le cartel de la composition", () => {
   test("les références réelles du rendu, leurs zones, nom et vignette ; famille et finition quand la sélection est ce film ; un lien vers chaque fiche", () => {
@@ -56,28 +59,28 @@ describe("lot E4 : le cartel de la composition", () => {
     assert.equal(principaux(html), 0);
   });
 
-  test("« Recevoir ces échantillons chez moi » : un lien vers #demande, seulement avant l'envoi ; « Essayer cette composition chez moi » n'est pas là", () => {
-    assert.match(cartel(rien), /<a href="#demande"[^>]*>Recevoir ces échantillons chez moi<\/a>/);
+  test("« Recevoir ces échantillons chez moi » : un bouton de 44 px, seulement avant l'envoi du devis ; rien ne part du cartel", () => {
+    assert.match(cartel(rien), /<button type="button"[^>]*min-h-\[44px\][^>]*>Recevoir ces échantillons chez moi<\/button>/);
     assert.doesNotMatch(cartel(), /Recevoir ces échantillons/);
     assert.equal(cartel(rien, []), "", "pas de film, pas de cartel");
-    const resultat = texte(renderToStaticMarkup(createElement(EcranResultat, { rendu: RENDU, rendus: [RENDU], photo: null, titre: "Votre cuisine", fondu: false, onFonduFini: rien, onChoisirRendu: rien, onAutresMatieres: rien, selections: SELECTIONS, onEchantillons: rien })));
-    assert.match(resultat, /La composition/);
-    assert.match(resultat, />Recevoir ces échantillons chez moi</);
-    assert.doesNotMatch(resultat, /Essayer cette composition chez moi/);
+    assert.match(resultat(), /La composition[\s\S]*>Recevoir ces échantillons chez moi</);
+    assert.doesNotMatch(resultat(DEVIS_ENVOYE), /Recevoir ces échantillons/);
+    assert.doesNotMatch(resultat(), /Essayer cette composition chez moi/);
     assert.doesNotMatch(lire("app/simulateur/_components/CartelComposition.tsx"), /fetch\(|sendBeacon/);
   });
 
-  test("la demande : id=\"demande\" (avant et après l'envoi), la case des échantillons cochée par le lien, toujours un seul principal ; l'estimation reste", () => {
-    const html = demande();
-    assert.match(html, /^<div id="demande"/);
-    const caseEchantillons = (h: string) => /<input type="checkbox"[^>]*name="echantillons"[^>]*>/.exec(h)?.[0] ?? "";
-    assert.ok(caseEchantillons(html) && !caseEchantillons(html).includes("checked"), "décochée par défaut");
-    assert.match(html, /Recevoir les échantillons de ces matières chez moi/);
-    assert.match(html, /Façades : NF13 · Plan de travail : AG13/);
-    assert.match(html, /Combien ça coûte \?/, "l'estimation ne change pas");
-    assert.equal(principaux(html), 1);
-    assert.ok(caseEchantillons(demande({ ...FORMULAIRE_VIDE, echantillons: true })).includes('checked=""'), "cochée par le lien");
-    assert.match(demande(FORMULAIRE_VIDE, { lienEspace: null, phraseRappel: null }), /^<div id="demande"/);
+  test("la feuille du devis : la case des échantillons décochée par « Recevoir mon devis », cochée par le lien, avec les références en clair", () => {
+    // La feuille est un portail, que React ne rend pas côté serveur : la source ici, le geste dans `scripts/parcours-simulateur.mjs`.
+    const s = lire("app/simulateur/_components/Simulateur.tsx");
+    assert.match(s, /onDevis=\{\(\) => setDevis\(\{ genre: "devis", echantillons: false \}\)\}/);
+    assert.match(s, /onEchantillons=\{\(\) => setDevis\(\{ genre: "devis", echantillons: true \}\)\}/);
+    const f = lire("app/simulateur/_components/FeuilleDevis.tsx");
+    assert.match(f, /const \[echantillons, setEchantillons\] = useState\(devis && ouverture\.echantillons\);/);
+    assert.match(f, /name="echantillons" checked=\{echantillons\}/);
+    assert.match(f, /\{rendu\.references\.map\(\(r\) => `\$\{r\.libelle\} : \$\{r\.ref\}`\)\.join\(" · "\)\}/);
+    assert.match(lire("app/simulateur/_components/useDemande.ts"), /echantillons: d\.echantillons,/);
+    // Seule la feuille du devis en parle : ni le rappel, ni la demande faite à la main après un échec.
+    assert.equal((s.match(/echantillons/g) ?? []).length, 2);
   });
 
   test("le message de la demande : « Souhaite recevoir les échantillons : RÉF (zone), … », seulement si la case est cochée ; avec l'exemple, deux lignes", () => {
@@ -87,8 +90,5 @@ describe("lot E4 : le cartel de la composition", () => {
     const base = { formulaire: { name: "Aline", phone: "0611000001", email: "", ville: "Lattes", codePostal: "34970" }, connus: { ville: null, codePostal: null }, projet: "cuisine", parcoursId: null, simulationIds: [], references: RENDU.references, echec: null, jetonCaptcha: null, acquisition: {}, consentement: {}, page: "/simulateur" };
     assert.equal(corpsDemandeSimulation({ ...base, echantillons: true, exemple: "cuisine-l-hetre" }).message, "Simulation sur une pièce d'exemple : cuisine-l-hetre\nSouhaite recevoir les échantillons : NF13 (Façades), AG13 (Plan de travail)");
     assert.ok(!("echantillons" in corpsDemandeSimulation({ ...base, echantillons: true })), "pas de champ à part : la note seulement");
-    const s = lire("app/simulateur/_components/Simulateur.tsx");
-    assert.match(s, /echantillons: !depuisEchec && !!formulaire\.echantillons,/, "jamais avec la demande après un échec");
-    assert.match(s, /onEchantillons=\{envoye \? undefined : \(\) => setFormulaire\(\(f\) => \(\{ \.\.\.f, echantillons: true \}\)\)\}/);
   });
 });

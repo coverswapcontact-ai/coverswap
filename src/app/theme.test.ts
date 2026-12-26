@@ -266,7 +266,7 @@ describe("le rouge réservé aux actions", () => {
     assert.notEqual(JETONS["alerte-texte"], JETONS.accent);
     assert.notEqual(JETONS["alerte-fond"], JETONS.accent);
     // Chaque message d'erreur des formulaires et du simulateur prend le brun.
-    for (const f of ["app/pro/_components/FormulairePro.tsx", "components/DevisForm.tsx", "app/simulateur/_components/Simulateur.tsx", "components/simulation/FeuilleCatalogue.tsx"]) {
+    for (const f of ["app/pro/_components/FormulairePro.tsx", "components/DevisForm.tsx", "app/simulateur/_components/EcranPiece.tsx", "app/simulateur/_components/EcranGeneration.tsx", "app/simulateur/_components/FeuilleDevis.tsx", "components/simulation/FeuilleCatalogue.tsx"]) {
       assert.match(lire(join(SRC, f)), /role="alert" className="[^"]*\bbg-alerte-fond\b[^"]*\btext-alerte-texte\b|className="[^"]*\bbg-alerte-fond\b[^"]*\btext-alerte-texte\b[^"]*" role="alert"/, f);
     }
   });
@@ -357,7 +357,7 @@ describe("site 3.0, lot F6 : cibles de 44 px", () => {
     assert.match(lire(join(SRC, "app", "matieres", "[famille]", "[ref]", "page.tsx")), /<Link href=\{cheminFamille\(m\.famille\)\} className="inline-flex min-h-\[44px\] items-center/);
     assert.match(lire(join(SRC, "components", "Breadcrumb.tsx")), /<Link href=\{item\.href\} className="inline-flex min-h-\[44px\] min-w-\[44px\] items-center/);
     // Aucun décalage au chargement des polices : le titre de l'écran Pièce réserve ses deux lignes au téléphone (CLS 0,027 mesuré à 412 px).
-    assert.match(lire(join(SRC, "app", "simulateur", "_components", "EcranPiece.tsx")), /<h2 id="etape-piece" className="[^"]*max-sm:min-h-\[2\.5em\]"/);
+    assert.match(lire(join(SRC, "app", "simulateur", "_components", "EcranPiece.tsx")), /<h2 id="etape-piece"[^>]* className="[^"]*max-sm:min-h-\[2\.24em\]"/);
     // … et chaque carte de pièce, les deux lignes de sa description (la grille gardait 18 px de plus en police de repli).
     assert.match(lire(join(SRC, "components", "simulation", "CartesPieces.tsx")), /line-clamp-2 min-h-\[2\.75em\] text-\[13px\] leading-snug/);
     // Aucune question repliable sans sa hauteur de cible, où qu'elle soit.

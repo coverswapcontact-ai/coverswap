@@ -8,13 +8,13 @@
  *   npm run captures                                   # les huit pages de Lighthouse, 3 largeurs, dans captures/
  *   node scripts/captures.mjs sortie --pages=accueil,/prestations/cuisine --largeurs=390,1440
  *   SITE=https://coverswap.fr npm run captures
- *   node scripts/captures.mjs sortie --pages=simulateur-exemples --etat-resultat --largeurs=390,1440
+ *   node scripts/captures.mjs sortie --pages=simulateur --etat-resultat --largeurs=390,1440
  *   node scripts/captures.mjs --controle-plan             # seulement le contrôle à 360 px, sur tout le plan du site
  *
  * - `--etat-resultat` (site 3.0, lot G1) ajoute `simulateur-resultat` : l'écran de résultat du simulateur **sans
  *   aucune génération** — un état est écrit dans la mémoire locale (IndexedDB) du navigateur : la photo est l'avant
  *   « bordeaux » de la bibliothèque, le rendu son après « couleur » (NF13 et AG13), la pièce d'exemple posée (donc
- *   « Ambiance · avant / après », jamais « Simulation ») ; la page est rechargée et « Reprendre » cliqué.
+ *   « Ambiance · avant / après », jamais « Simulation ») ; la page est rechargée et « Le revoir » cliqué.
  * - `--controle-plan` : lit `/sitemap.xml` du site et ouvre chacune de ses adresses à 360 px (aucune capture).
  * - Sous 768 px, `deviceScaleFactor: 2` (un téléphone se regarde comme sur un téléphone) ; 1 au-dessus.
  * - **Contrôle à 360 px** : chaque page capturée est ouverte à 360 px ; si `scrollWidth` dépasse 360, le script le dit
@@ -49,8 +49,6 @@ export const PAGES_CAPTURES = [
 /** Pages connues hors sélection par défaut, appelables par leur nom avec `--pages`. */
 export const PAGES_SUPPLEMENTAIRES = [
   { nom: "matieres-nf13", chemin: "/matieres?ref=NF13" },
-  // Site 3.0, lot G1 : l'écran Photo du simulateur (cuisine choisie), avec « Pas de photo sous la main ? » et ses exemples.
-  { nom: "simulateur-exemples", chemin: "/simulateur?projet=cuisine&choix=1" },
 ];
 
 /**
@@ -62,8 +60,6 @@ export const RESULTAT_INJECTE = {
   exemple: "cuisine-bordeaux-brillante",
   avant: "/images/prep/cuisine-bordeaux-brillante-avant-1536.jpg",
   apres: "/images/prep/cuisine-bordeaux-brillante-apres-couleur-1536.jpg",
-  largeur: 1536,
-  hauteur: 1024,
   references: [
     { zone: "facades-cuisine", libelle: "Façades (toutes)", ref: "NF13", nom: "Deep Green" },
     { zone: "plan-de-travail", libelle: "Plan de travail", ref: "AG13", nom: "Pale Oak" },
@@ -80,8 +76,6 @@ export function etatResultat(photo, maintenant = Date.now(), donnees = RESULTAT_
     version: 2,
     projet: "cuisine",
     photo,
-    photoLargeur: donnees.largeur,
-    photoHauteur: donnees.hauteur,
     selections: donnees.selections,
     parcoursId: "00000000-0000-4000-8000-00000000c0de",
     parcoursNeLe: maintenant,
@@ -264,13 +258,13 @@ async function injecterResultat(page) {
   }, { avant: RESULTAT_INJECTE.avant, etatSansPhoto: etatResultat(null) });
 }
 
-/** Ouvre une page ; pour `simulateur-resultat`, injecte l'état, recharge et clique « Reprendre ». Puis la fait défiler. */
+/** Ouvre une page ; pour `simulateur-resultat`, injecte l'état, recharge et clique « Le revoir ». Puis la fait défiler. */
 async function ouvrir(page, p, site) {
   await page.goto(new URL(p.chemin, site).toString(), { waitUntil: "networkidle", timeout: 60_000 });
   if (p.scenario === "etat-resultat") {
     await injecterResultat(page);
     await page.reload({ waitUntil: "networkidle", timeout: 60_000 });
-    await page.getByRole("button", { name: "Reprendre", exact: true }).click();
+    await page.getByRole("button", { name: "Le revoir", exact: true }).click();
     await page.getByRole("heading", { name: "La composition" }).waitFor({ timeout: 20_000 });
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   }

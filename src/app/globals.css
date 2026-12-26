@@ -177,6 +177,9 @@
 /* Simulateur, écran d'attente (mission 15) : la lueur lente qui parcourt la photo ; coupée par prefers-reduced-motion. */
 @keyframes lueur-attente { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 
+/* Le simulateur en cours (site 4.0, lot 4) : dès l'étape 2, il prend tout l'écran, sans le pied de page dessous. */
+body:has([data-en-cours]) #pied-de-page { display: none; }
+
 /* Étiquettes matière (mission 19, `ambiances/CalqueMatieres`) : apparition en fondu, coupée si moins de mouvement. */
 @keyframes apparition-etiquettes { from { opacity: 0; } to { opacity: 1; } }
 .calque-matieres { animation: apparition-etiquettes 700ms var(--ease) 250ms both; }

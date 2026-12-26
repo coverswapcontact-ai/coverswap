@@ -9,8 +9,8 @@ import type { ReferenceRendu, Selection } from "@/lib/simulateur/reprise";
  * Le cartel de la composition (site 3.0, lot E4), sous le rendu : chaque film posé, avec sa zone, sa vignette, son nom
  * et sa référence réels (`TuileFilm`, ceux que le CRM a rendus), sa famille et sa finition quand la sélection les
  * connaît, et le lien de sa fiche (`cheminMatiere` : `/matieres/<famille>/<REF>`, sinon le présentoir ouvert sur elle).
- * Dessous, « Recevoir ces échantillons chez moi » : un lien secondaire vers la demande (`#demande`) qui y coche la case
- * des échantillons (`onEchantillons`) ; absent une fois la demande envoyée. Rien ne part d'ici.
+ * Dessous, « Recevoir ces échantillons chez moi » ouvre la demande de devis avec la case des échantillons cochée
+ * (`onEchantillons`) ; absent une fois la demande envoyée. Rien ne part d'ici.
  */
 export function CartelComposition({ references, selections, onEchantillons }: { references: readonly ReferenceRendu[]; selections: Readonly<Record<string, Selection | null>>; onEchantillons?: () => void }) {
   if (references.length === 0) return null;
@@ -19,7 +19,7 @@ export function CartelComposition({ references, selections, onEchantillons }: { 
       <h3 id="titre-composition" className="titre-3 text-encre">
         La composition
       </h3>
-      <ul className="grid gap-2 sm:grid-cols-2" aria-label="Films utilisés">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1" aria-label="Films utilisés">
         {references.map((r) => {
           // La sélection de la zone ne vaut que si c'est bien ce film (un rendu plus ancien peut en porter un autre).
           const sel = selections[r.zone];
@@ -39,9 +39,9 @@ export function CartelComposition({ references, selections, onEchantillons }: { 
         })}
       </ul>
       {onEchantillons ? (
-        <a href="#demande" onClick={onEchantillons} className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
+        <button type="button" onClick={onEchantillons} className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
           Recevoir ces échantillons chez moi
-        </a>
+        </button>
       ) : null}
     </section>
   );
