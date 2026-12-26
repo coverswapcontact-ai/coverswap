@@ -4,7 +4,6 @@ import Breadcrumb from "@/components/Breadcrumb";
 import { CartesAtouts, EtapesPrestation, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { CommentOnTravaille, TAILLES_VIDEO_LARGE } from "@/components/accueil/CommentOnTravaille";
 import { FormulaireRappel } from "@/components/accueil/FormulaireRappel";
-import { ContenuPrix } from "@/components/BlocPrix";
 import { FAQSchema } from "@/components/JsonLd";
 import { Video } from "@/components/base/Video";
 import { Lien } from "@/components/simulation/Lien";
@@ -14,7 +13,7 @@ import { articles } from "@/data/blog-articles";
 import { PHOTOS_UTILES } from "@/data/ambiances";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import { metadonneesPage } from "@/lib/metadonnees";
-import { chargerTarifs } from "@/lib/tarifs-site";
+import { ESTIMATIONS, PRIX_EXPLICATION } from "@/lib/offre-legere";
 import {
   A_PREPARER,
   DEROULE,
@@ -30,8 +29,7 @@ import {
   OBJECTIONS,
   PRIX_COMPRIS,
   PRIX_CONDITIONS,
-  PRIX_MESURE,
-  PRIX_REGLE,
+  PRIX_REPERES,
   QUAND_RENOVER_NON,
   QUAND_RENOVER_OUI,
   QUESTIONS_BALISEES,
@@ -41,6 +39,7 @@ import {
   TITRE_ENTRETIEN,
   TITRE_EN_PLACE,
   TITRE_PAGE,
+  TITRE_PRIX,
   TITRE_QUAND_RENOVER,
 } from "./contenu";
 import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE, INTRO_DEVIS_EN_LIGNE, LIEN_DEVIS_EN_LIGNE, MOTS_CLES_DEVIS_EN_LIGNE, TITRE_DEVIS_EN_LIGNE } from "./devis-en-ligne";
@@ -56,18 +55,16 @@ import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE, INTRO_DEVIS_EN_LIGNE, 
  *  3. `#deroule` : le déroulé complet et ses délais (`mesure-visite`, `outils-pose`) ;
  *  4. `#en-place` : ce qui reste en place, ce que vous préparez ;
  *  5. `#entretien` : quatre gestes et le guide ;
- *  6. `#prix` : au mètre linéaire, ce qui est compris, les tarifs du CRM (`ContenuPrix`, ceux de l'accueil ; la table
- *     des fourchettes d'`offre.ts` les contredisait), le lien vers l'estimation ;
+ *  6. `#prix` (« Quel budget ? », la tuile de l'accueil y mène) : ce qui fait varier le prix, ce qui est compris, une
+ *     estimation pour une cuisine complète, le lien vers l'estimation sur photo ;
  *  7. `#objections` : une ligne et deux phrases au plus par objection, puis la FAQ générale (`#faq`, repliée) sans les
  *     questions que les objections reprennent ; UN balisage `FAQPage` pour les deux (`QUESTIONS_BALISEES`) ;
  *  8. `#quand-renover` : l'encart « Quand rénover ? » (`usure-detail`) ;
  *  9. `#devis` : le devis en ligne (textes de l'ancienne /devis, partie 4) ;
  * 10. `#guides` : les guides `/blog/<slug>` (hors menu ; l'index /blog est redirigé ici) et les films pour vitrages ;
  * 11. le dernier appel, en encre : le même principal, « Être rappelé » en `sur-encre`.
- * Chacune des six photos utiles une fois, étiquetée « Ambiance » ; la capture du simulateur, « Simulation ». Composant serveur (le rappel seul est client) ; les tarifs, relus au
- * plus une fois par heure.
+ * Chacune des six photos utiles une fois, étiquetée « Ambiance » ; la capture du simulateur, « Simulation ». Composant serveur (le rappel seul est client).
  */
-export const revalidate = 3600;
 
 const CHEMIN = "/comment-ca-marche";
 const DEPUIS = "comment-ca-marche";
@@ -84,8 +81,7 @@ const altPhoto = (nom: string) => PHOTOS_UTILES.find((p) => p.image === nom)?.al
 const TAILLES_DEROULE = "(min-width: 1024px) 420px, (min-width: 768px) 45vw, calc(100vw - 40px)";
 const GUIDE = articles.find((a) => a.slug === GUIDE_ENTRETIEN);
 
-export default async function PageCommentCaMarche() {
-  const tarifs = await chargerTarifs();
+export default function PageCommentCaMarche() {
   return (
     <div>
       <FAQSchema faqs={QUESTIONS_BALISEES} />
@@ -108,7 +104,7 @@ export default async function PageCommentCaMarche() {
       </section>
 
       {/* ── 2. Les quatre étapes, la preuve de finition, les garanties, le bouton principal ── */}
-      <CommentOnTravaille id="comment-ca-marche" titre="De la photo à la pose" intro={null} note={NOTE_ETAPES} depuis={DEPUIS} preuve enTete video={false} />
+      <CommentOnTravaille id="comment-ca-marche" titre="De la photo à la pose" note={NOTE_ETAPES} depuis={DEPUIS} />
 
       {/* ── 3. Le déroulé complet et ses délais ── */}
       <Section id="deroule" large differee titre={TITRE_DEROULE} intro={INTRO_DEROULE}>
@@ -169,20 +165,22 @@ export default async function PageCommentCaMarche() {
       </Section>
 
       {/* ── 6. Le prix ── */}
-      <Section id="prix" large differee titre="Le prix" intro={PRIX_MESURE}>
+      <Section id="prix" large differee titre={TITRE_PRIX} intro={PRIX_EXPLICATION}>
         <div className="grid gap-8 md:grid-cols-2 md:gap-12">
-          <div className="texte-2 space-y-4">
-            <p>{PRIX_REGLE}</p>
-            <p>{PRIX_COMPRIS}</p>
-            <p>{PRIX_CONDITIONS}</p>
-          </div>
-          <div>
-            <ContenuPrix tarifs={tarifs} sansIntro />
+          <div className="sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-5 md:p-8">
+            <p className="text-[15px] text-encre-2">Estimation pour une cuisine complète</p>
+            <p className="titre-2 mt-1 text-encre">{ESTIMATIONS.cuisine}</p>
+            <p className="texte-2 mt-3">Façades, plan de travail et crédence, fourni et posé. {PRIX_REPERES}</p>
             <div className="mt-6">
               <Lien href={LIEN_SIMULER} variante="clair">
                 Estimer sur ma photo
               </Lien>
             </div>
+          </div>
+          <div className="texte-2 space-y-4 md:self-center">
+            <p>Le prix exact, c&apos;est votre devis : nous mesurons chaque surface et chacune a sa ligne.</p>
+            <p>{PRIX_COMPRIS}</p>
+            <p>{PRIX_CONDITIONS}</p>
           </div>
         </div>
       </Section>

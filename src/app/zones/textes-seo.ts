@@ -1,4 +1,4 @@
-import { DELAI_REPONSE, DUREE_POSE_TEXTE, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_REPONSE, DUREE_POSE_TEXTE } from "@/lib/offre";
 import { LONGUEUR_MAX_DESCRIPTION, LONGUEUR_MAX_TITRE } from "@/lib/metadonnees";
 
 /**
@@ -17,8 +17,8 @@ export function titreVille(ville: string): string {
 export function descriptionVille(ville: string, codePostal: string): string {
   const cp = codePostal.split(" / ")[0];
   const candidats = [
-    `Covering adhésif à ${ville} (${cp}) : cuisine, salle de bain et meubles rénovés en ${DUREE_POSE_TEXTE}, sans travaux. Devis gratuit ${DELAI_REPONSE}, ${PRIX_PLAGE}.`,
-    `Covering adhésif à ${ville} (${cp}) : cuisine, salle de bain et meubles rénovés en ${DUREE_POSE_TEXTE}, sans travaux. Devis ${DELAI_REPONSE}, ${PRIX_PLAGE}.`,
+    `Covering adhésif à ${ville} (${cp}) : cuisine, salle de bain et meubles rénovés en ${DUREE_POSE_TEXTE}, sans travaux. Simulation et devis gratuits ${DELAI_REPONSE}.`,
+    `Covering adhésif à ${ville} (${cp}) : cuisine, salle de bain et meubles rénovés en ${DUREE_POSE_TEXTE}, sans travaux. Devis gratuit ${DELAI_REPONSE}.`,
     `Covering adhésif à ${ville} : cuisine, salle de bain et meubles rénovés en ${DUREE_POSE_TEXTE}, sans travaux. Devis ${DELAI_REPONSE}.`,
   ];
   return candidats.find((d) => d.length <= LONGUEUR_MAX_DESCRIPTION) ?? candidats[candidats.length - 1];

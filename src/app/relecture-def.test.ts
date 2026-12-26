@@ -9,7 +9,7 @@ import nextConfig from "../../next.config";
 import { ambiances, vueDans } from "@/lib/ambiances";
 import { ambiancesDeLaFiche, estFicheIndexee, ficheDe, photosUtilesDeLaFiche, prochesDeLaFiche, resumeFiche } from "@/lib/fiches-matieres";
 import { fichesIndexees } from "@/lib/indexation-matieres";
-import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre-legere";
+import { DELAI_REPONSE } from "@/lib/offre-legere";
 import revetements from "@/data/revetements.json";
 import type { Matiere } from "@/lib/matieres";
 import sitemap from "./sitemap";
@@ -95,7 +95,7 @@ describe("relecture D, E, F, mineur 5 : la description par défaut du gabarit", 
     const gabarit = lire("src/app/layout.tsx");
     const brut = /\n {2}description: `([^`]+)`,/.exec(gabarit)?.[1];
     assert.ok(brut, "la description par défaut est un gabarit de texte");
-    const description = brut.replace("${DELAI_REPONSE}", DELAI_REPONSE).replace("${PRIX_PLAGE}", PRIX_PLAGE);
+    const description = brut.replace("${DELAI_REPONSE}", DELAI_REPONSE);
     assert.ok(!description.includes("${"), description);
     assert.ok(description.length <= 155, `${description.length} signes`);
     assert.match(description, /covering adhésif/);

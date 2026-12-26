@@ -156,9 +156,14 @@ describe("site 4.0 : ce qui est parti (§ 3) ne revient pas", () => {
 
   test(`${SOURCES.length} sources : aucune classe du grain, des filets, des surtitres, des capitales espacées, de l'italique ou des titres à empattements`, () => {
     const PARTI = /(?<![\w-])(?:papier|surtitre|filet(?:-[a-z]+)?|cartel|grand-numero|titre-0|font-display|uppercase|italic|bg-gradient-[a-z-]+|bg-linear-[a-z0-9-]+)(?![\w-])/;
+    // Le seul dégradé permis, celui des maquettes : un voile d'encre sous un texte blanc posé sur une photo de l'accueil.
+    const VOILES = new Map([["components/accueil/Ouverture.tsx", / bg-linear-to-b from-encre\/75 to-transparent /], ["components/accueil/Decouvrir.tsx", / bg-linear-to-t from-encre\/85 from-30% to-transparent /]]);
     const constats: string[] = [];
     for (const f of SOURCES) {
-      for (const [, classes] of lire(f).matchAll(/className=(?:\{?["`])([^"`]*)["`]/g)) if (PARTI.test(classes)) constats.push(`${nom(f)} : ${classes.slice(0, 120)}`);
+      for (const [, brutes] of lire(f).matchAll(/className=(?:\{?["`])([^"`]*)["`]/g)) {
+        const classes = brutes.replace(VOILES.get(nom(f)) ?? /(?!)/, " ");
+        if (PARTI.test(classes)) constats.push(`${nom(f)} : ${classes.slice(0, 120)}`);
+      }
       for (const [, classes] of lire(f).matchAll(/^(?:export )?const [A-Z_]+ = ["`]([^"`]*)["`]/gm)) if (PARTI.test(classes)) constats.push(`${nom(f)} : ${classes.slice(0, 120)}`);
     }
     assert.deepEqual(constats, []);

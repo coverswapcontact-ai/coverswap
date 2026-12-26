@@ -1,33 +1,33 @@
 import { FAQSchema } from "@/components/JsonLd";
+import Link from "@/components/LienSite";
 import { Section } from "@/components/simulation/Section";
 import { QUESTIONS_ACCUEIL } from "@/data/faq";
-import { DernierAppel } from "./DernierAppel";
 
 /**
- * 9. Questions avant de se lancer, puis le dernier appel (site 3.0, lot B6 ; énoncé, § C.1) : six questions de la FAQ
- * (`QUESTIONS_ACCUEIL`, une seule source), repliées (`<details>`, sans JavaScript), avec leur
- * balisage `FAQPage` — un seul sur la page. Puis le dernier appel, en encre. Composant serveur.
+ * Trois questions de la FAQ (`QUESTIONS_ACCUEIL`, une seule source), repliées (`<details>`, sans JavaScript) sauf la
+ * première : c'est elle qui dit ce qu'est le covering, une seule fois sur l'accueil. Leur balisage `FAQPage`, un seul sur
+ * la page, puis le lien vers toutes les questions. Composant serveur.
  */
 export function QuestionsAccueil() {
   return (
-    <>
+    <Section id="questions" large differee titre="Trois questions avant de vous lancer">
       <FAQSchema faqs={QUESTIONS_ACCUEIL} />
-      <Section id="questions" large differee titre="Questions avant de se lancer">
-        <div className="max-w-3xl border-b border-trait">
-          {QUESTIONS_ACCUEIL.map((f) => (
-            <details key={f.q} className="group border-t border-trait">
-              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold text-encre [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <span aria-hidden="true" className="text-[26px] leading-none font-normal transition-transform duration-[var(--duree-courte)] group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="texte-2 pb-5">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </Section>
-      <DernierAppel />
-    </>
+      <div className="max-w-3xl border-b border-trait">
+        {QUESTIONS_ACCUEIL.map((f, i) => (
+          <details key={f.q} open={i === 0} className="group border-t border-trait">
+            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold text-encre [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span aria-hidden="true" className="text-[26px] leading-none font-normal transition-transform duration-[var(--duree-courte)] group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p className="texte-2 pb-5">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <Link href="/comment-ca-marche#faq" className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2">
+        Toutes les questions
+      </Link>
+    </Section>
   );
 }

@@ -11,7 +11,7 @@ import HorsSimulateur from "@/components/HorsSimulateur";
 import PrechargementDiffere from "@/components/PrechargementDiffere";
 import { LocalBusinessSchema, OrganizationSchema } from "@/components/JsonLd";
 
-import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_REPONSE } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
 import BaliseGoogle from "@/components/BaliseGoogle";
 import BarreDuBas from "@/components/BarreDuBas";
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s | CoverSwap",
   },
   // Relecture des phases D, E, F : 155 signes au plus, comme toutes les descriptions (elle n'était lue que sur la 404).
-  description: `Cuisine, salle de bain, meubles rénovés en une journée par covering adhésif, posé sur place. Simulation et devis gratuits ${DELAI_REPONSE}, ${PRIX_PLAGE} posé.`,
+  description: `Cuisine, salle de bain, meubles rénovés en une journée par covering adhésif, posé sur place. Simulation et devis gratuits ${DELAI_REPONSE}.`,
   keywords:
     "covering adhésif, rénovation cuisine, covering salle de bain, covering meubles, revêtement adhésif, simulation IA, rénovation rapide",
   applicationName: "CoverSwap",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CoverSwap — Covering adhésif, rénovation en une journée",
     description:
-      `Cuisine, salle de bain et meubles rénovés en une journée. Simulation gratuite sur votre photo. Au mètre linéaire, ${PRIX_PLAGE} fourni et posé selon la pose.`,
+      `Cuisine, salle de bain et meubles rénovés en une journée. Simulation gratuite sur votre photo, devis gratuit ${DELAI_REPONSE}.`,
     url: SITE_URL,
     siteName: "CoverSwap",
     locale: "fr_FR",

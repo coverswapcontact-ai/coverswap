@@ -1,54 +1,43 @@
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { DUREE_POSE_TEXTE, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_RENDU, DUREE_POSE_TEXTE, GARANTIE } from "@/lib/offre-legere";
 
 /**
- * L'accueil du site 3.0 (lot B6), dans l'ordre du tunnel de vente (énoncé, § C.1) : il DÉCOUVRE (ouverture), il SE
- * PROJETTE (par où commencer, des cuisines comme la sienne), il est RASSURÉ (comment on travaille, le présentoir,
- * les réalisations, les professionnels, avis et prix, les questions), il DEMANDE (le dernier appel, dans la section
- * des questions). `page.tsx` rend EXACTEMENT cette liste : une section ajoutée ailleurs ne compile pas
- * (`Record<IdSectionAccueil, …>`), une section retirée d'ici disparaît de la page. Module pur (testé sans React).
+ * L'accueil du site 4.0 : six sections, dans cet ordre et rien d'autre. `page.tsx` rend EXACTEMENT cette liste : une
+ * section ajoutée ailleurs ne compile pas (`Record<IdSectionAccueil, …>`). Module pur (testé sans React).
  */
-export type IdSectionAccueil = "ouverture" | "par-ou-commencer" | "cuisines" | "comment" | "presentoir" | "realisations" | "pro" | "avis-prix" | "questions";
+export type IdSectionAccueil = "ouverture" | "rappel" | "decouvrir" | "preuve" | "questions" | "dernier-appel";
 
 export const SECTIONS_ACCUEIL: readonly { id: IdSectionAccueil; nom: string }[] = [
   { id: "ouverture", nom: "Ouverture" },
-  { id: "par-ou-commencer", nom: "Par où commencer ?" },
-  { id: "cuisines", nom: "Des cuisines comme la vôtre" },
-  { id: "comment", nom: "Comment on travaille" },
-  { id: "presentoir", nom: "Le présentoir" },
-  { id: "realisations", nom: "Réalisations" },
-  { id: "pro", nom: "Professionnels" },
-  { id: "avis-prix", nom: "Avis et prix" },
-  { id: "questions", nom: "Questions, puis le dernier appel" },
+  { id: "rappel", nom: "Pas votre cuisine sous les yeux ?" },
+  { id: "decouvrir", nom: "Découvrir" },
+  { id: "preuve", nom: "La preuve" },
+  { id: "questions", nom: "Trois questions" },
+  { id: "dernier-appel", nom: "Le dernier appel" },
 ];
 
-/** La liste des sections de l'accueil, dans l'ordre. */
-export function sectionsAccueil(): { id: IdSectionAccueil; nom: string }[] {
-  return SECTIONS_ACCUEIL.map((s) => ({ ...s }));
-}
-
-/** La promesse de l'ouverture et du dernier appel (7 mots au plus). */
-export const TITRE_ACCUEIL = `Votre cuisine, transformée en ${DUREE_POSE_TEXTE}.`;
-export const LIGNE_ACCUEIL = "Sans travaux, sans remplacer vos meubles. Réversible.";
+export const TITRE_ACCUEIL = "Voyez votre cuisine refaite avant de décider.";
+/** Le délai ne se coupe pas en fin de ligne (« 1 / min 30 »). */
+export const LIGNE_ACCUEIL = `Une photo suffit. Le résultat arrive en ${DELAI_RENDU.replace("1 min 30", "1\u00a0min\u00a030")}, avec une estimation.`;
+/** Trois repères courts, sans prix. */
+export const REPERES_ACCUEIL: readonly { valeur: string; texte: string }[] = [
+  { valeur: "1 jour", texte: "de pose" },
+  { valeur: "0 travaux", texte: "meubles gardés" },
+  { valeur: GARANTIE, texte: "de garantie" },
+];
+export const TITRE_DERNIER_APPEL = `Votre cuisine, transformée en ${DUREE_POSE_TEXTE}.`;
 
 /** Métadonnées de l'accueil (titre : 60 caractères au plus ; description : 155 ; testé ; `docs/SEO.md`). */
 export const TITRE_META_ACCUEIL = `Rénover sa cuisine sans travaux, en ${DUREE_POSE_TEXTE} | CoverSwap`;
-export const DESCRIPTION_META_ACCUEIL = `Covering adhésif à Montpellier : votre cuisine rénovée en ${DUREE_POSE_TEXTE}, sans travaux. ${PRIX_PLAGE} fourni et posé. Simulation gratuite sur votre photo.`;
+export const DESCRIPTION_META_ACCUEIL = `Covering adhésif à Montpellier : votre cuisine rénovée en ${DUREE_POSE_TEXTE}, sans travaux. Simulation gratuite sur votre photo, devis gratuit, garantie ${GARANTIE}.`;
 
 /**
- * D'où vient un clic vers le simulateur depuis l'accueil : l'ouverture, « Comment on travaille », le dernier appel (la
- * barre du bas du téléphone dit `barre`, `BarreDuBas`) ; site 3.0 (lot B6) : les pictos de « Par où commencer ? » (`accueil`) et les
- * compositions de « Des cuisines comme la vôtre » (`accueil-cuisines`). Porté par `?depuis=` et repris par le
- * simulateur dans le meta de PIECE_CHOISIE (docs/SUIVI.md).
+ * D'où vient un clic vers le simulateur depuis l'accueil (la barre du bas du téléphone dit `barre`, `BarreDuBas`).
+ * Porté par `?depuis=` et repris par le simulateur dans le meta de PIECE_CHOISIE (docs/SUIVI.md).
  */
-export type DepuisAccueil = "accueil-ouverture" | "accueil-etapes" | "accueil-final" | "accueil" | "accueil-cuisines";
+export type DepuisAccueil = "accueil-ouverture" | "accueil-final";
 
-/** « Simuler ma pièce » (ouverture, étapes, dernier appel) : le simulateur à l'écran 1, sans pièce imposée. */
+/** « Simuler ma cuisine » : le simulateur, la cuisine présélectionnée, comme la barre du bas. */
 export function lienSimulerAccueil(depuis: DepuisAccueil): string {
-  return lienSimuler({ depuis });
+  return lienSimuler({ projet: "cuisine", depuis });
 }
-
-export const ANCRES_ACCUEIL = {
-  parOuCommencer: "par-ou-commencer",
-  dernierAppel: "dernier-appel",
-} as const;

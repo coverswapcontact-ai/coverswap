@@ -1,6 +1,5 @@
 import type { Prestation } from "@/data/prestations";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { FACTEURS_PRIX, PRIX_PLAGE } from "@/lib/offre-legere";
 
 /**
  * Les blocs d'une page de prestation (mission 16, partie 4), dessinés UNE fois et rendus par `ContenuPrestation`
@@ -61,13 +60,9 @@ export function EtapesPrestation({ etapes, titre = "h3" }: { etapes: Prestation[
   );
 }
 
-/** La phrase du tarif au mètre linéaire, telle que toutes les pages de prestation la disent (`offre`). */
-export function PhraseTarif({ className = "" }: { className?: string }) {
-  return (
-    <p className={`text-[14px] text-encre-2${className ? ` ${className}` : ""}`}>
-      Tarif au mètre linéaire de film posé, fourni et posé : {PRIX_PLAGE}, déterminé au devis selon {FACTEURS_PRIX}. {ENTREPRISE.tvaMention}.
-    </p>
-  );
+/** Sous le prix d'une page de prestation : c'est le devis qui le fixe, et la mention de TVA. */
+export function PhrasePrix({ className = "" }: { className?: string }) {
+  return <p className={`text-[14px] text-encre-2${className ? ` ${className}` : ""}`}>Le prix exact, c&apos;est votre devis, gratuit. {ENTREPRISE.tvaMention}.</p>;
 }
 
 export function QuestionsPrestation({ faq }: { faq: Prestation["faq"] }) {

@@ -40,7 +40,7 @@ export default function CGV() {
             <p>
               Les présentes conditions régissent les prestations de rénovation intérieure par pose de revêtements adhésifs (films Cover Styl&apos;)
               réalisées par <strong className="text-encre">{SITE.owner}</strong>, entrepreneur individuel exerçant sous le nom CoverSwap
-              (SIRET {SITE.siret}, {SITE.address}), ci-après « le prestataire », au profit de tout client, particulier ou professionnel. Toute
+              (SIRET {SITE.siret}, {SITE.address}), ci-après «&nbsp;le prestataire&nbsp;», au profit de tout client, particulier ou professionnel. Toute
               commande implique l&apos;acceptation sans réserve de ces conditions, remises avec le devis.
             </p>
           </Article>
@@ -60,7 +60,7 @@ export default function CGV() {
 
           <Article numero={3} titre="Commande">
             <p>
-              La commande est ferme à réception du devis daté et signé « bon pour accord » et du versement de l&apos;acompte de{" "}
+              La commande est ferme à réception du devis daté et signé «&nbsp;bon pour accord&nbsp;» et du versement de l&apos;acompte de{" "}
               <strong className="text-encre">{ACOMPTE_POURCENT} %</strong> du montant total. Les films sont commandés auprès du fabricant après
               cet acompte ; toute modification de référence après commande peut entraîner un surcoût et un nouveau délai.
             </p>
@@ -68,8 +68,8 @@ export default function CGV() {
 
           <Article numero={4} titre="Prix et paiement">
             <p>
-              Les prix sont exprimés en euros. Le prestataire relève de la franchise en base de TVA : « TVA non applicable, article 293 B du
-              CGI ». Le solde est payable à la fin de l&apos;intervention, à réception de la facture, par virement, chèque ou espèces dans les
+              Les prix sont exprimés en euros. Le prestataire relève de la franchise en base de TVA : «&nbsp;TVA non applicable, article 293 B du
+              CGI&nbsp;». Le solde est payable à la fin de l&apos;intervention, à réception de la facture, par virement, chèque ou espèces dans les
               limites légales. Pour un client professionnel, tout retard de paiement entraîne de plein droit des pénalités égales à trois fois le
               taux d&apos;intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement (art. L. 441-10 du Code de commerce). Pour
               un consommateur, des intérêts au taux légal sont dus à compter de la mise en demeure restée infructueuse.
@@ -167,7 +167,7 @@ export default function CGV() {
           </Article>
 
           <Article numero={12} titre="Droit applicable">
-            <p>Les présentes conditions sont soumises au droit français. Elles peuvent être modifiées ; la version applicable est celle remise avec le devis.</p>
+            <p>Les présentes conditions sont soumises au droit français. Elles peuvent être modifiées&nbsp;; la version applicable est celle remise avec le devis.</p>
           </Article>
         </div>
       </div>

@@ -1,30 +1,17 @@
-import { Video } from "@/components/base/Video";
 import { Lien } from "@/components/simulation/Lien";
 import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE } from "@/lib/offre-legere";
-import type { DepuisAccueil } from "./sections";
 
 /**
- * 4. Comment on travaille (site 3.0, lot B6 ; énoncé, § C.1) : quatre étapes numérotées, chacune avec sa photo étiquetée — votre photo (« Ambiance »), la simulation (la capture de l'écran Résultat
- * du simulateur : « Simulation »), les échantillons chez vous (« Ambiance »), la pose en une journée (« Ambiance ») —,
- * puis la preuve de finition (`detail-chant`, « Ambiance ») et les garanties concrètes : sans démontage, sans
- * poussière, devis gratuit sous 48 h, un seul interlocuteur. C'est ICI, et nulle part ailleurs sur l'accueil, que le
- * covering est expliqué (une phrase, `PHRASE_COVERING`). Puis le bouton principal.
- *
- * Fait pour l'accueil, repris par `/comment-ca-marche` (lot C3) : `id` garde l'ancre de la page (`#comment-ca-marche`),
- * `intro={null}` retire la phrase sur le covering (la FAQ de la page l'explique déjà : une fois par page), `note` pose
- * une ligne sous les étapes, `enTete` la rend au premier écran (sans rendu différé, première photo prioritaire), et
- * `depuis` accepte `comment-ca-marche`.
- * Composant serveur, sans JavaScript.
- *
- * Mission 22 (partie B) : le film « Comment ça marche » (30 s, 16/9, `base/Video` au clic : l'affiche étiquetée
- * « Ambiance » et « Voir en 30 s ») au-dessus des quatre étapes. `video={false}` : `/comment-ca-marche` le pose dans
- * son bloc de tête, sous le titre (son affiche est alors l'image prioritaire : la première étape passe en `immediat`).
+ * Les quatre étapes de `/comment-ca-marche`, numérotées, chacune avec sa photo étiquetée : votre photo (« Ambiance »), la
+ * simulation (la capture de l'écran Résultat du simulateur : « Simulation »), les échantillons chez vous (« Ambiance »),
+ * la pose en une journée (« Ambiance ») ; puis la preuve de finition (`detail-chant`, « Ambiance »), les garanties
+ * concrètes et le bouton principal. `note` : une ligne sous les étapes. La section est au premier écran (sans rendu
+ * différé, première photo tout de suite) : le film de la page, posé au-dessus, est l'image prioritaire. Site 4.0 :
+ * l'accueil ne la reprend plus, il en compte les étapes (`Decouvrir`). Composant serveur, sans JavaScript.
  */
-export const PHRASE_COVERING = "Le covering, c'est un film adhésif haute résistance qu'on pose sur vos meubles, vos portes ou vos murs.";
-
 export type EtapeTravail = { titre: string; texte: string; image: string; etiquette: "Ambiance" | "Simulation" };
 
 export const ETAPES_TRAVAIL: readonly EtapeTravail[] = [
@@ -47,15 +34,13 @@ const TAILLES_ETAPE = "(min-width: 1024px) 330px, (min-width: 640px) 45vw, calc(
 /** L'affiche du film : toute la largeur de la section (1 152 px au plus), comme l'ouverture. */
 export const TAILLES_VIDEO_LARGE = "(min-width: 1200px) 1152px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
 
-export function CommentOnTravaille({ id = "comment-on-travaille", depuis, preuve = false, titre = "Comment on travaille", intro = PHRASE_COVERING, note, enTete = false, video = true }: { id?: string; /** La section ouvre la page (`/comment-ca-marche`) : rendue tout de suite, la photo de la première étape chargée tout de suite (l'affiche du film, posée par la page, est le LCP). */ enTete?: boolean; depuis?: DepuisAccueil | "comment-ca-marche"; preuve?: boolean; titre?: string; /** `null` : pas de phrase sous le titre. */ intro?: string | null; /** Une ligne sous les étapes (`/comment-ca-marche`). */ note?: string; /** Le film au-dessus des étapes (mission 22) ; `false` quand la page le pose elle-même. */ video?: boolean }) {
-  const lien = lienSimuler({ depuis: depuis ?? "accueil-etapes" });
+export function CommentOnTravaille({ id, titre, depuis, note }: { id: string; titre: string; /** D'où vient le clic vers le simulateur. */ depuis: string; note?: string }) {
   return (
-    <Section id={id} large differee={!enTete} titre={titre} intro={intro ?? undefined}>
-      {video ? <Video id="commentCaMarche" mode="clic" priorite={enTete} tailles={TAILLES_VIDEO_LARGE} className="mb-10 md:mb-14" /> : null}
+    <Section id={id} large titre={titre}>
       <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {ETAPES_TRAVAIL.map((etape, i) => (
           <li key={etape.image} className="flex flex-col">
-            <Photo nom={etape.image} alt="" ratio="3 / 2" tailles={TAILLES_ETAPE} immediat={enTete && i === 0} etiquette={etape.etiquette} className="rounded-[var(--rayon-md)]" />
+            <Photo nom={etape.image} alt="" ratio="3 / 2" tailles={TAILLES_ETAPE} immediat={i === 0} etiquette={etape.etiquette} className="rounded-[var(--rayon-md)]" />
             <h3 className="titre-3 mt-4 text-encre">
               {i + 1}. {etape.titre}
             </h3>
@@ -64,34 +49,28 @@ export function CommentOnTravaille({ id = "comment-on-travaille", depuis, preuve
         ))}
       </ol>
       {note ? <p className="texte-2 mt-10 max-w-2xl">{note}</p> : null}
-      {preuve ? (
-        <div className="mt-14 grid gap-8 md:mt-16 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:items-center md:gap-12">
-          <figure className="m-0">
-            <Photo nom={PREUVE_FINITION.image} alt="" ratio="3 / 2" tailles="(min-width: 768px) 55vw, calc(100vw - 40px)" etiquette="Ambiance" className="rounded-[var(--rayon-md)]" />
-            <figcaption className="mt-3">
-              <span className="titre-3 block text-encre">{PREUVE_FINITION.titre}</span>
-              <span className="texte-2 mt-1 block">{PREUVE_FINITION.texte}</span>
-            </figcaption>
-          </figure>
-          <div>
-            <dl className="grid gap-x-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-              {GARANTIES.map((g) => (
-                <div key={g.titre} className="border-t border-trait py-4">
-                  <dt className="text-[17px] font-semibold text-encre">{g.titre}</dt>
-                  <dd className="texte-2 mt-1">{g.texte}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6">
-              <Lien href={lien}>Simuler ma pièce</Lien>
-            </div>
+      <div className="mt-14 grid gap-8 md:mt-16 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:items-center md:gap-12">
+        <figure className="m-0">
+          <Photo nom={PREUVE_FINITION.image} alt="" ratio="3 / 2" tailles="(min-width: 768px) 55vw, calc(100vw - 40px)" etiquette="Ambiance" className="rounded-[var(--rayon-md)]" />
+          <figcaption className="mt-3">
+            <span className="titre-3 block text-encre">{PREUVE_FINITION.titre}</span>
+            <span className="texte-2 mt-1 block">{PREUVE_FINITION.texte}</span>
+          </figcaption>
+        </figure>
+        <div>
+          <dl className="grid gap-x-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            {GARANTIES.map((g) => (
+              <div key={g.titre} className="border-t border-trait py-4">
+                <dt className="text-[17px] font-semibold text-encre">{g.titre}</dt>
+                <dd className="texte-2 mt-1">{g.texte}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6">
+            <Lien href={lienSimuler({ depuis })}>Simuler ma pièce</Lien>
           </div>
         </div>
-      ) : (
-        <div className="mt-10">
-          <Lien href={lien}>Simuler ma pièce</Lien>
-        </div>
-      )}
+      </div>
     </Section>
   );
 }

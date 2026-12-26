@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
-import { AvisPrix } from "@/components/accueil/AvisPrix";
-import { CommentOnTravaille } from "@/components/accueil/CommentOnTravaille";
-import { CuisinesCommeLaVotre } from "@/components/accueil/CuisinesCommeLaVotre";
-import { choisirOuverture, imageObjetOuverture, prechargementsOuverture } from "@/components/accueil/etudes";
+import { Decouvrir } from "@/components/accueil/Decouvrir";
+import { DernierAppel } from "@/components/accueil/DernierAppel";
+import { choisirOuverture, imageObjetOuverture, prechargementsAccueil } from "@/components/accueil/etudes";
 import { Ouverture } from "@/components/accueil/Ouverture";
-import { ParOuCommencer } from "@/components/accueil/ParOuCommencer";
-import { Presentoir } from "@/components/accueil/Presentoir";
-import { ProAccueil } from "@/components/accueil/ProAccueil";
+import { Preuve, realisationsAccueil } from "@/components/accueil/Preuve";
 import { QuestionsAccueil } from "@/components/accueil/QuestionsAccueil";
-import { RealisationsAccueil, realisationsAccueil } from "@/components/accueil/RealisationsAccueil";
-import { DESCRIPTION_META_ACCUEIL, TITRE_META_ACCUEIL, sectionsAccueil, type IdSectionAccueil } from "@/components/accueil/sections";
+import { RappelAccueil } from "@/components/accueil/RappelAccueil";
+import { DESCRIPTION_META_ACCUEIL, SECTIONS_ACCUEIL, TITRE_META_ACCUEIL, type IdSectionAccueil } from "@/components/accueil/sections";
 import { DonneesStructurees, ServiceSchema, refImage } from "@/components/JsonLd";
 import { Prechargements } from "@/components/Prechargements";
+import { Section } from "@/components/simulation/Section";
+import { blocAvis, chargerAvisGoogle } from "@/lib/avis-google";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerPublications } from "@/lib/publications";
 
 /**
- * L'accueil du site 3.0 (lot B6) : neuf sections, dans l'ordre de `sectionsAccueil()` (énoncé, § C.1), rien d'autre —
- * ouverture, par où commencer, des cuisines comme la vôtre, comment on travaille, le présentoir, réalisations,
- * professionnels, avis et prix, questions puis le dernier appel —, séparées par les bandes de matière
- * (`BANDES_ACCUEIL` : chêne, marbre, vert profond dans le présentoir, terracotta, bleu nuit).
- * Relu toutes les cinq minutes (publications du CRM ; avis Google et tarifs : une heure).
+ * L'accueil du site 4.0 : six sections, dans l'ordre de `SECTIONS_ACCUEIL`, rien d'autre. Relu toutes les cinq minutes
+ * (publications du CRM ; avis Google : une heure).
  */
 export const revalidate = 300;
 
@@ -30,29 +26,38 @@ export const revalidate = 300;
 export const metadata: Metadata = metadonneesPage({ titre: TITRE_META_ACCUEIL, description: DESCRIPTION_META_ACCUEIL, chemin: "/" });
 
 export default async function PageAccueil() {
-  const { realisations } = await chargerPublications();
+  const [{ realisations }, avis] = await Promise.all([chargerPublications(), chargerAvisGoogle()]);
   const ouverture = choisirOuverture(realisations);
+  const reelles = realisationsAccueil(realisations, ouverture?.idPublication);
 
   const sections: Record<IdSectionAccueil, ReactNode> = {
     ouverture: <Ouverture choix={ouverture} />,
-    "par-ou-commencer": <ParOuCommencer />,
-    cuisines: <CuisinesCommeLaVotre />,
-    comment: <CommentOnTravaille depuis="accueil-etapes" preuve />,
-    presentoir: <Presentoir />,
-    realisations: <RealisationsAccueil reelles={realisationsAccueil(realisations, ouverture?.idPublication)} ouvertureReelle={ouverture?.type === "realisation"} />,
-    pro: <ProAccueil />,
-    "avis-prix": <AvisPrix />,
+    rappel: (
+      <Section id="rappel" large>
+        <div className="grid gap-4 md:grid-cols-2 md:items-center md:gap-12">
+          <div>
+            <h2 className="titre-2 text-encre">Pas votre cuisine sous les yeux&nbsp;?</h2>
+            <p className="texte-2 mt-2">Laissez votre numéro. Lucas vous rappelle et s&apos;occupe de tout avec vous.</p>
+          </div>
+          <div>
+            <RappelAccueil depuis="accueil-rappel" />
+          </div>
+        </div>
+      </Section>
+    ),
+    decouvrir: <Decouvrir realisation={reelles[0]} />,
+    preuve: <Preuve reelles={reelles} ouvertureReelle={ouverture?.type === "realisation"} avis={blocAvis(avis)} />,
     questions: <QuestionsAccueil />,
+    "dernier-appel": <DernierAppel />,
   };
 
   const imageOuverture = imageObjetOuverture(ouverture);
 
   return (
     <>
-      {/* Mission 16 (partie 6) : l'« avant » de l'ouverture, préchargé sur l'accueil seulement (un lien de préchargement
-          `as="image"` avec imagesrcset, imagesizes, type et fetchpriority="high" dans le <head>) ; lot F6 : par un composant
-          client, pour que le préchargement de « / » depuis le logo des autres pages ne le télécharge plus (`Prechargements`). */}
-      <Prechargements liste={prechargementsOuverture(ouverture)} />
+      {/* La photo de l'ouverture (le LCP), préchargée sur l'accueil seulement ; par un composant client, pour que le
+          préchargement de « / » depuis le logo des autres pages ne la télécharge pas (`Prechargements`). */}
+      <Prechargements liste={prechargementsAccueil(ouverture)} />
       <ServiceSchema
         name="Covering adhésif : rénovation de cuisine sans travaux"
         description={DESCRIPTION_META_ACCUEIL}
@@ -61,7 +66,7 @@ export default async function PageAccueil() {
         image={refImage(imageOuverture)}
       />
       <DonneesStructurees data={imageOuverture} />
-      {sectionsAccueil().map((s) => (
+      {SECTIONS_ACCUEIL.map((s) => (
         <Fragment key={s.id}>{sections[s.id]}</Fragment>
       ))}
     </>

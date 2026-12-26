@@ -13,7 +13,7 @@ export const INTRO_DEVIS_EN_LIGNE = `Cuisine, salle de bain, meubles ou local pr
 
 export const ETAPES_DEVIS_EN_LIGNE = [
   { titre: "Décrivez votre projet", texte: "Type de surface, dimensions approximatives, style souhaité." },
-  { titre: "On étudie votre demande", texte: "Chiffrage au mètre linéaire selon la complexité de la pose : découpes, accès, état du support, métrage." },
+  { titre: "On étudie votre demande", texte: "Chiffrage surface par surface, selon la pose : découpes, accès, état du support, dimensions." },
   { titre: "Vous recevez votre devis", texte: `Détaillé, gratuit, ${DELAI_REPONSE}. Vous décidez ensuite.` },
 ];
 

@@ -21,7 +21,7 @@ import { DATE_VIDEOS, LIBELLES_VIDEO, VIDEOS, adresseVideo, dureeIso, ratioVideo
  *    pour « Comment ça marche », 2,5 Mo pour les autres), `faststart` (l'atome `moov` avant `mdat`), sans piste son ;
  *  - le composant `Video` (serveur) : l'affiche étiquetée (« Ambiance », « Démonstration »), le bouton, le `VideoObject`
  *    (nom, description, affiche, date, durée ISO 8601, `contentUrl`) ; en mode `lien`, un lien de texte seul ;
- *  - aucun octet de vidéo au premier affichage : aucun `<video>` dans le HTML des quatre pages (ni en mode clic, ni
+ *  - aucun octet de vidéo au premier affichage : aucun `<video>` dans le HTML des pages (ni en mode clic, ni
  *    en mode boucle : la boucle ne monte son `<video>` qu'à l'écran, dans le navigateur), aucun préchargement ;
  *  - `prefers-reduced-motion` : la boucle rend l'affiche et « Lire » (le rendu serveur ne joue jamais).
  */
@@ -185,9 +185,9 @@ describe("le composant Video (serveur) et ses parts clientes", () => {
   });
 });
 
-describe("aucun octet de vidéo au premier affichage des quatre pages", () => {
+describe("aucun octet de vidéo au premier affichage", () => {
   const fetchOrigine = globalThis.fetch;
-  const PAGES = ["@/app/page", "@/app/comment-ca-marche/page", "@/app/matieres/page", "@/app/simulateur/page"];
+  const PAGES = ["@/app/comment-ca-marche/page", "@/app/matieres/page", "@/app/simulateur/page"];
 
   test("aucun <video>, aucun préchargement de vidéo, aucune adresse .mp4 hors des VideoObject ; les affiches seules", async () => {
     globalThis.fetch = (async () => new Response("{}", { status: 404 })) as typeof fetch;
@@ -199,15 +199,9 @@ describe("aucun octet de vidéo au premier affichage des quatre pages", () => {
         assert.ok(!sansBalisage(html).includes(".mp4"), `${chemin} : une adresse de film hors du VideoObject`);
         assert.ok(sansBalisage(html).includes("/images/prep/affiche-"), `${chemin} : une affiche rendue`);
       }
-      // L'accueil : le reel (bouton seul, son affiche n'y est pas rendue), le film « Comment ça marche » (affiche), deux liens.
+      // Site 4.0 : l'accueil ne montre plus de film (ni affiche, ni bouton, ni balise).
       const accueil = await page("@/app/page");
-      assert.match(accueil, /aria-label="Voir en 15 s : Avant \/ après en 15 secondes"/);
-      assert.equal(compter(accueil, 'aria-label="Voir en 15 s : Avant / après en 15 secondes"'), 2, "le bouton des outils (dès 768 px) et le petit bouton sur l'image (téléphone)");
-      assert.ok(!sansBalisage(accueil).includes("/images/prep/affiche-reel-avant-apres-"), "l'affiche du reel ne sert qu'au poster du plein écran (et au VideoObject)");
-      assert.match(accueil, /aria-label="Voir en 30 s : Comment ça marche, en 30 secondes"/);
-      assert.match(accueil, /aria-label="Voir le présentoir en 20 s : Le présentoir des matières, en 20 secondes"/);
-      assert.match(accueil, /aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"/);
-      assert.equal(compter(accueil, '"@type":"VideoObject"'), 4);
+      for (const trace of ["<video", ".mp4", "/images/prep/affiche-", "VideoObject", "Voir en 15 s", "Voir en 30 s"]) assert.ok(!accueil.includes(trace), `accueil : ${trace}`);
       // /matieres : la boucle à droite du titre, « Lire » ; /simulateur : la démo dans son cadre de téléphone et en lien.
       const matieres = await page("@/app/matieres/page");
       assert.match(matieres, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-center/);

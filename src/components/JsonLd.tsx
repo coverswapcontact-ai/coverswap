@@ -1,6 +1,6 @@
 import { ENTREPRISE } from "@/lib/entreprise";
 import { ZONES } from "@/data/zones";
-import { GARANTIE_ANS, PRIX_ML_MIN, PRIX_ML_MAX } from "@/lib/offre";
+import { GARANTIE_ANS } from "@/lib/offre";
 import { Script } from "./ScriptJsonLd";
 import { IMAGE_PARTAGE } from "@/lib/partage";
 import { adresseImage } from "@/lib/donnees-images";
@@ -43,7 +43,7 @@ export const LOCAL_BUSINESS = {
   url: ENTREPRISE.site,
   telephone: ENTREPRISE.telephoneInternational,
   email: ENTREPRISE.email,
-  priceRange: `${PRIX_ML_MIN}-${PRIX_ML_MAX} €/ml`,
+  priceRange: "Sur devis",
   currenciesAccepted: "EUR",
   paymentAccepted: "Virement, chèque, espèces",
   slogan: "Rénover sans casser",
@@ -118,13 +118,6 @@ export function ServiceSchema({ name, description, url, typeProjet, urlOffre = `
         offers: {
           "@type": "Offer",
           priceCurrency: "EUR",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            priceCurrency: "EUR",
-            minPrice: PRIX_ML_MIN,
-            maxPrice: PRIX_ML_MAX,
-            unitText: "mètre linéaire de film posé, fourni et posé",
-          },
           availability: "https://schema.org/InStock",
           url: urlOffre,
         },

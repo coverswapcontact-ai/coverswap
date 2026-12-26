@@ -110,7 +110,7 @@ export default async function ZonePage({
       <section className="px-5 pt-6 pb-2 md:px-6 md:pt-12">
         <div className="mx-auto max-w-6xl">
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Zones d'intervention", href: "/zones" }, { label: `Covering ${zone.ville}`, href: `/zones/${getZoneSlug(zone)}` }]} />
-          <h1 className="titre-1 max-w-4xl text-encre">Covering adhésif à {zone.ville} — Cuisine, salle de bain, meubles : rénovés en {DUREE_POSE}</h1>
+          <h1 className="titre-1 max-w-4xl text-encre">Covering adhésif à {zone.ville} — Cuisine, salle de bain, meubles&nbsp;: rénovés en {DUREE_POSE}</h1>
           <p className="texte mt-4 mb-8 max-w-3xl text-encre-2">
             Vous habitez {zone.ville} et souhaitez moderniser votre cuisine, salle de bain ou vos meubles sans
             engager de gros travaux&nbsp;? Nous intervenons à {zone.ville} et {nancy ? "dans tout le Grand Nancy" : "dans toute la métropole"} avec le covering
@@ -173,7 +173,7 @@ export default async function ZonePage({
         <div id="realisations" className="mt-12">
           <h3 className="titre-3 text-encre">{chantiers.length > 0 ? `Nos réalisations à ${zone.ville}` : "Nos réalisations"}</h3>
           <p className="texte-2 mt-2 max-w-2xl">
-            {chantiers.length > 0 ? `Photos prises à la fin de nos chantiers à ${zone.ville}, publiées avec l'accord des clients.` : "Les photos de nos chantiers paraissent sur la page Réalisations, avec l'accord des clients. Vous y trouverez aussi des avant / après en ambiance, étiquetés comme tels, et nos tarifs."}
+            {chantiers.length > 0 ? `Photos prises à la fin de nos chantiers à ${zone.ville}, publiées avec l'accord des clients.` : "Les photos de nos chantiers paraissent sur la page Réalisations, avec l'accord des clients. Vous y trouverez aussi des avant / après en ambiance, étiquetés comme tels."}
           </p>
           {chantiers.length > 0 ? (
             <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -237,7 +237,7 @@ export default async function ZonePage({
       {/* ══════════════════ DERNIER APPEL ══════════════════ */}
       <Section
         titre={`Votre projet covering à ${zone.ville} commence ici`}
-        intro={`Envoyez-nous une photo, recevez un rendu IA en ${DELAI_RENDU} et un devis détaillé ${DELAI_REPONSE}. Sans engagement, sans visite obligatoire.`}
+        intro={`Envoyez-nous une photo, recevez un rendu IA en ${DELAI_RENDU} et un devis détaillé ${DELAI_REPONSE.replace("48 h", "48\u00a0h")}. Sans engagement, sans visite obligatoire.`}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Lien href="/simulateur?projet=cuisine">Simuler ma cuisine</Lien>

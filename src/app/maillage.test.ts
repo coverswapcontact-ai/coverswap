@@ -74,7 +74,6 @@ describe("maillage (site 3.0, lot F5)", () => {
   test("toute ambiance rendue → la fiche de chacune de ses matières et sa prestation (pas un lien vers la page où l'on est)", async () => {
     publications = [];
     const pages: [string, string, Record<string, unknown>?][] = [
-      ["/", "@/app/page"],
       ["/inspirations", "@/app/inspirations/page"],
       ["/realisations", "@/app/realisations/page"],
       ["/pro", "@/app/pro/page"],
@@ -98,6 +97,11 @@ describe("maillage (site 3.0, lot F5)", () => {
         vues.add(id);
       }
     }
+    // Site 4.0 : le bandeau de l'accueil reste léger ; chaque cuisine mène à SA carte de /inspirations, qui porte ces liens.
+    const preuve = (await rendre("@/app/page")).match(/<section[^>]*id="preuve"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const vers = [...liens(preuve)].filter((h) => h.startsWith("/inspirations#")).map((h) => h.split("#")[1]);
+    assert.equal(vers.length, 6);
+    for (const id of vers) assert.ok(vues.has(id), `l'accueil mène à ${id}, qui n'est pas une carte de /inspirations`);
     // Les 52 cartes de /inspirations : toutes les ambiances d'inspiration y passent.
     for (const a of PAR_ID.values()) if (a.inspiration) assert.ok(vues.has(a.id), `${a.id} jamais rendue avec ses liens`);
   });

@@ -1,7 +1,6 @@
 import Link from "@/components/LienSite";
 import Breadcrumb, { type BreadcrumbItem } from "@/components/Breadcrumb";
-import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhraseTarif, QuestionsPrestation } from "@/components/BlocsPrestation";
-import { ContenuPrix } from "@/components/BlocPrix";
+import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { MatieresPosees } from "@/components/ambiances/MatieresPosees";
 import { classesPuce } from "@/components/base/Puce";
@@ -26,7 +25,6 @@ import { lienSimuler } from "@/lib/liens-simulateur";
 import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
 import { DELAI_REPONSE, GARANTIE_ANS, NB_REFERENCES } from "@/lib/offre";
 import type { Publication } from "@/lib/publications";
-import type { IdFamilleTarifs, TarifsSite } from "@/lib/tarifs-site";
 
 /**
  * Une page par pièce (`/prestations/[slug]`) : mission 16 (partie 5), refaite au site 3.0 (lot C1 ; énoncé, § C.2) :
@@ -39,15 +37,15 @@ import type { IdFamilleTarifs, TarifsSite } from "@/lib/tarifs-site";
  *     étiquetés), chacun avec « Essayer cette composition chez moi ».
  *  3. Les matières vedettes, en vrais échantillons, vers leur fiche.
  *  4. La présentation (l'ancien titre de la page quand il est plus long que le titre court, et ses paragraphes), les
- *     surfaces et les atouts ; 5. le déroulement ; 6. les prix (le texte de la page, puis les tarifs du CRM de la
- *     famille tels quels, `ContenuPrix`) ; 7. les villes ; 8. la FAQ ; 9. les autres prestations ; 10. le dernier
+ *     surfaces et les atouts ; 5. le déroulement ; 6. le prix (ce qui le fait varier, puis une
+ *     estimation ou « Sur devis ») ; 7. les villes ; 8. la FAQ ; 9. les autres prestations ; 10. le dernier
  *     appel, en encre (le même principal, « Être rappelé » et le devis en `sur-encre`).
  * Textes et balisage (`Service`, `FAQPage`, `HowTo`, fil d'Ariane) : ceux de `data/prestations.ts`, rien de réécrit.
  * Sans simulateur (vitrages, page inchangée) : ni image, ni cas, ni vedettes ; « Demander un devis » est le
  * bouton principal, et l'offre du `Service` le suit.
  *  - `lienDevis` : où mène « Demander un devis » (`/contact`) ;
  *  - `devisPrincipal` : le devis est le bouton principal même avec un simulateur.
- * Composant serveur, synchrone : la page charge les publications et les tarifs du CRM et les passe.
+ * Composant serveur, synchrone : la page charge les publications et les passe.
  */
 export type ProprietesContenuPrestation = {
   p: Prestation;
@@ -58,8 +56,6 @@ export type ProprietesContenuPrestation = {
   devisPrincipal?: boolean;
   /** Les réalisations publiées par le CRM (toutes pièces : la page garde les siennes). */
   realisations?: readonly Publication[];
-  /** Les tarifs publics du CRM (`chargerTarifs`) ; `null` : le repli d'`offre.ts`. */
-  tarifs?: TarifsSite | null;
 };
 
 /** L'attribut `sizes` de l'image de l'ouverture : 7/12 de 1 152 px dès 1 024 px, toute la largeur avant. */
@@ -69,9 +65,6 @@ const TAILLES_REALISATION = "(min-width: 1024px) 360px, (min-width: 768px) 50vw,
 
 /** Les réalisations publiées montrées sous l'ouverture, au plus (hors celle de l'ouverture). */
 export const REALISATIONS_PRESTATION_MAX = 3;
-
-/** La famille des tarifs du CRM d'une prestation (`null` : vitrages, « AUTRE »). */
-const FAMILLE_TARIFS: Readonly<Record<Prestation["crmTypeProjet"], IdFamilleTarifs | null>> = { CUISINE: "CUISINE", SDB: "SDB", MEUBLES: "MEUBLES", PRO: "PRO", AUTRE: null };
 
 /** La valeur `depuis` des liens vers le simulateur d'une page de prestation (docs/SUIVI.md). */
 export const depuisPrestation = (slug: string) => `prestation-${slug}`;
@@ -109,13 +102,12 @@ export function vueDeLaPrestation(p: Prestation, realisations: readonly Publicat
   return { ouverture, reelles, cas, vedettes };
 }
 
-export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact", devisPrincipal = false, realisations = [], tarifs = null }: ProprietesContenuPrestation) {
+export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact", devisPrincipal = false, realisations = [] }: ProprietesContenuPrestation) {
   const autres = PRESTATIONS.filter((a) => a.slug !== p.slug);
   const depuis = depuisPrestation(p.slug);
   const lienSimulation = p.simulateur ? lienSimuler({ projet: p.simulateur, depuis }) : null;
   const devisEnPremier = devisPrincipal || !lienSimulation;
   const libelleSimuler = p.libelleSimuler ?? "Simuler sur ma photo";
-  const famille = FAMILLE_TARIFS[p.crmTypeProjet];
   const { ouverture, reelles, cas, vedettes } = vueDeLaPrestation(p, realisations);
   const donnees = p.simulateur ? casDeLaPrestation(p.slug) : null;
   // Site 3.0 (lot F4) : l'ImageObject de l'avant / après de l'ouverture, auquel le Service renvoie.
@@ -254,15 +246,11 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
         <EtapesPrestation etapes={p.deroulement} />
       </Section>
 
-      {/* ── 6. Prix : le texte de la page, puis les tarifs du CRM de la famille, tels quels ── */}
+      {/* ── 6. Prix : ce qui le fait varier, puis l'estimation (ou « sur devis ») ── */}
       <Section id="prix" large differee titre="Combien ça coûte">
         <p className="texte max-w-2xl text-encre-2">{p.prix.texte}</p>
-        {famille ? (
-          <ContenuPrix tarifs={tarifs} familles={[famille]} sansIntro className="mt-8 max-w-xl" />
-        ) : (
-          <p className="titre-3 mt-6 text-encre">{p.prix.fourchette}</p>
-        )}
-        <PhraseTarif className="mt-6 max-w-2xl" />
+        <p className="titre-3 mt-6 text-encre">{p.prix.fourchette}</p>
+        <PhrasePrix className="mt-2 max-w-2xl" />
         <div className="mt-8 flex flex-wrap gap-3">
           {lienSimulation ? (
             <Lien href={lienSimulation} variante="clair">

@@ -1,7 +1,7 @@
 import type { MatiereCalque } from "@/components/ambiances/CalqueMatieres";
 import { PAIRES_SERIE_2 } from "@/data/ambiances";
 import { ambianceDeLImage } from "@/lib/ambiances";
-import { sourcesPhoto, type ManifesteImages, type SourcesImage, MEDIA_ECRAN_LARGE, MEDIA_TELEPHONE, plafonnerSrcset } from "@/lib/images-preparees";
+import { sourcesPhoto, type ManifesteImages, type SourcesImage, type SourcesPhoto, MEDIA_ECRAN_LARGE, MEDIA_TELEPHONE, plafonnerSrcset } from "@/lib/images-preparees";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
 import { imageObjet } from "@/lib/donnees-images";
 import type { ImagePartage } from "@/lib/metadonnees";
@@ -170,8 +170,10 @@ export function adresseMoyenne(srcset: string): string {
  * série entière. Jamais deux téléchargements de la même image.
  */
 export function prechargementsOuverture(choix: ChoixOuverture | null, tailles: string = TAILLES_OUVERTURE): PrechargementImage[] {
-  if (!choix) return [];
-  const sources = choix.preparees.avant;
+  return choix ? prechargementsImage(choix.preparees.avant, tailles) : [];
+}
+
+function prechargementsImage(sources: SourcesImage, tailles: string): PrechargementImage[] {
   const commun = { as: "image", fetchPriority: "high", referrerPolicy: "no-referrer" } as const;
   const format = sources.avif ? { srcset: sources.avif, type: "image/avif" } : sources.webp ? { srcset: sources.webp, type: "image/webp" } : sources.jpg ? { srcset: sources.jpg, type: undefined } : null;
   if (!format) return [{ href: sources.src, options: commun }];
@@ -181,5 +183,32 @@ export function prechargementsOuverture(choix: ChoixOuverture | null, tailles: s
   return [
     { href: adresseMoyenne(plafonne) || sources.src, options: options(plafonne, MEDIA_TELEPHONE) },
     { href: adresseMoyenne(format.srcset) || sources.src, options: options(format.srcset, MEDIA_ECRAN_LARGE) },
+  ];
+}
+
+/* ── L'accueil (site 4.0) : l'« après » seul, bord à bord ── */
+
+/** La photo de l'ouverture de l'accueil recadrée en hauteur (sharp, dans l'original de 1 536 px, sans génération). */
+export const IMAGE_ACCUEIL_TELEPHONE = "ouverture-accueil-telephone";
+/** Dès 768 px, la photo déborde de son cadre (`object-cover`) : la plus grande. Au téléphone, une photo du CRM, en largeur, aussi. */
+export const TAILLES_ACCUEIL = "(min-width: 768px) 1536px, 170vw";
+
+/** Le cadrage du téléphone : seulement pour notre image d'ambiance ; une photo publiée par le CRM n'en a pas. */
+export function cadrageTelephone(choix: ChoixOuverture, manifeste: ManifesteImages = MANIFESTE_IMAGES): { sources: SourcesPhoto; tailles: string } | null {
+  const sources = choix.type === "ambiance" ? sourcesPhoto(IMAGE_ACCUEIL_TELEPHONE, manifeste) : null;
+  return sources ? { sources, tailles: "100vw" } : null;
+}
+
+/** Les préchargements de l'ouverture de l'accueil : exactement ce que son `<picture>` choisit (le LCP). */
+export function prechargementsAccueil(choix: ChoixOuverture | null): PrechargementImage[] {
+  if (!choix) return [];
+  const large = prechargementsImage(choix.preparees.apres, TAILLES_ACCUEIL);
+  const telephone = cadrageTelephone(choix);
+  if (!telephone) return large;
+  const [petit] = prechargementsImage(telephone.sources, telephone.tailles);
+  const grand = large[large.length - 1];
+  return [
+    { ...petit, options: { ...petit.options, media: MEDIA_TELEPHONE } },
+    { ...grand, options: { ...grand.options, media: MEDIA_ECRAN_LARGE } },
   ];
 }

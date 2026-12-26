@@ -33,7 +33,7 @@ Zones d'intervention, Contact, Espace client, pages légales).
 - **Informationnelle** (le blog) : une question par guide, jamais deux guides sur la même ; le comparatif à trois
   options reste distinct du face-à-face covering / peinture et du guide des prix (tableau du lot C7 plus bas).
 - **Commerciale** (« prix covering cuisine », « avis ») : le prix → le guide des prix (titre « Prix d'un covering de
-  cuisine au mètre linéaire ») et les blocs de prix des prestations ; « avis » → `/realisations`, **seulement quand
+  cuisine : estimation ») et le bloc « Votre budget » des prestations ; « avis » → `/realisations`, **seulement quand
   le CRM publie des avis** (sans avis, le titre dit « Réalisations de covering à Montpellier » : on ne promet pas ce
   que la page ne montre pas) ; « comment ça marche / devis covering en ligne » → `/comment-ca-marche` et `/simulateur`.
 
@@ -44,7 +44,7 @@ restent (sans effet sur Google, lus par d'autres moteurs), sans ajout.
 
 | Page | Intention | Requête cible | H1 (inchangé) | Title (car.) | Description (car.) | Y mènent | Mène à |
 |---|---|---|---|---|---|---|---|
-| `/` | locale + marque | « rénovation cuisine sans travaux », « covering adhésif Montpellier », « CoverSwap » | Votre cuisine, transformée en une journée. | Rénover sa cuisine sans travaux, en une journée \| CoverSwap (59) | Covering adhésif à Montpellier : votre cuisine rénovée en une journée, sans travaux. 50 à 150 €/ml fourni et posé. Simulation gratuite sur votre photo. (151) | toutes les pages (logo), les 12 guides, familles, prestations, villes | simulateur, `/matieres`, fiches vedettes, `/inspirations`, `/pro`, `/zones` |
+| `/` | locale + marque | « rénovation cuisine sans travaux », « covering adhésif Montpellier », « CoverSwap » | Voyez votre cuisine refaite avant de décider. (site 4.0) | Rénover sa cuisine sans travaux, en une journée \| CoverSwap (59) | Covering adhésif à Montpellier : votre cuisine rénovée en une journée, sans travaux. Simulation gratuite sur votre photo, devis gratuit, garantie 10 ans. (153) | toutes les pages (logo), les 12 guides, familles, prestations, villes | simulateur, `/matieres`, `/realisations`, `/comment-ca-marche`, `/inspirations` (six cartes) |
 | `/simulateur` | commerciale (outil) | « simulateur covering cuisine », « devis covering en ligne » | Simulateur de covering sur votre photo | Simulateur de covering sur votre photo, gratuit \| CoverSwap (59) | Votre pièce avec une matière Cover Styl', sur votre photo, en <délai>. Puis un devis covering en ligne, gratuit et sans engagement, sous 48 h. (151) | menu, accueil, guides, familles, fiches, prestations, villes, `/zones`, `/realisations`, `/inspirations` | accueil (le reste est l'outil) |
 | `/matieres` | produit | « film adhésif Cover Styl' », « revêtement adhésif meuble » | Choisissez votre matière | Films adhésifs Cover Styl' : 497 matières \| CoverSwap (53) | 497 films adhésifs Cover Styl' rangés par teinte : bois, marbre, béton, couleurs unies, métal. Chaque référence a sa fiche et s'essaie sur votre photo. (151) | menu, accueil, guides, familles, fiches, prestations, villes, `/contact` | les 7 familles, les fiches (présentoir) |
 | `/matieres/bois` | produit | « adhésif cuisine imitation bois », « film adhésif bois » | Bois | Adhésif imitation bois : 267 références \| CoverSwap (51) | Chêne, noyer, frêne, pin : 267 films adhésifs bois Cover Styl' posés sur vos meubles. Où les poser, l'entretien, les limites, et l'essai sur votre photo. (153) | `/matieres`, les autres familles, ses fiches | ses fiches, 3 prestations, simulateur, contact, les autres familles |
@@ -54,17 +54,17 @@ restent (sans effet sur Google, lus par d'autres moteurs), sans ajout.
 | `/matieres/metal` | produit | « film adhésif effet métal », « adhésif aluminium brossé » | Métaux | Métaux adhésifs Cover Styl' : 31 références \| CoverSwap (55) | Aluminium brossé, or, cuivre, bronze, corten : 31 films adhésifs Cover Styl' pour meubles et commerces. Où les poser, l'entretien, les limites. (143) | idem | idem |
 | `/matieres/beton` | produit | « film adhésif effet béton », « adhésif béton ciré » | Bétons et stucs | Bétons et stucs adhésifs : 17 références \| CoverSwap (52) | Béton brut, ciment, stuc, brique : 17 films adhésifs Cover Styl' pour cuisine, salle de bain et commerce. Où les poser, l'entretien, les limites. (145) | idem | ses fiches, 3 prestations, simulateur, contact, familles |
 | `/matieres/paillettes` | produit | « film adhésif pailleté » | Paillettes | Films pailletés adhésifs : 16 références \| CoverSwap (52) | Or, argent, cuivre, rose, bleu nuit : 16 films pailletés Cover Styl' pour un bar, une niche ou une porte d'enfant. Où les poser, l'entretien, les limites. (154) | idem | ses fiches, meubles, `/pro`, simulateur, contact, familles |
-| `/matieres/<famille>/<REF>` (52 indexées ; les 445 autres en `noindex, follow`) | produit, précise | « <nom> <référence> », « Cover Styl' <référence> » | le nom de la matière (« Deep Green ») | `titreFiche` : « Deep Green NF13 : film adhésif uni \| CoverSwap » (39 à 60) | `descriptionFiche` : nom, référence, genre, finition, ambiances, les deux actions (114 à 155) | sa famille, `/inspirations`, les prestations (vedettes), l'accueil (vedettes), ses voisines | sa famille, `/matieres`, simulateur, contact, 3 prestations, `/inspirations`, ses voisines |
-| `/prestations/cuisine` | locale | « covering cuisine Montpellier », « rénover cuisine sans changer » | Rénover sa cuisine sans la casser | Covering cuisine à Montpellier, sans travaux \| CoverSwap (56) | Façades, plan de travail, crédence recouverts d'un film Cover Styl' en une journée. Prix au mètre linéaire, fourni et posé. Devis sous 48 h. (140) | 3 guides, familles, fiches, autres prestations, `/realisations`, les 8 villes | `/realisations`, simulateur, contact, vedettes, `/matieres`, 8 villes, autres prestations, `/pro` |
-| `/prestations/salle-de-bain` | locale | « covering salle de bain Montpellier », « recouvrir carrelage salle de bain » | Une salle de bain rénovée, sans casse | Covering salle de bain à Montpellier, sans casse \| CoverSwap (60) | Meuble vasque, murs carrelés, baignoire recouverts d'un film Cover Styl' qui résiste à l'humidité. Prix au mètre linéaire, fourni et posé. Devis sous 48 h. (155 ; l'ancienne, 164, était coupée à 147) | familles, fiches, autres prestations, `/realisations`, les 8 villes | idem cuisine |
-| `/prestations/meubles` | locale | « relooking meuble adhésif Montpellier », « covering meuble » | Un meuble relooké, sans poncer ni peindre | Covering meubles à Montpellier, sans poncer \| CoverSwap (55) | Commodes, buffets, dressings, meubles TV, têtes de lit recouverts d'un film Cover Styl'. Prix au mètre linéaire, fourni et posé. Devis sous 48 h. (145) | les 7 familles, fiches, autres prestations, `/realisations`, les 8 villes | idem cuisine |
+| `/matieres/<famille>/<REF>` (52 indexées ; les 445 autres en `noindex, follow`) | produit, précise | « <nom> <référence> », « Cover Styl' <référence> » | le nom de la matière (« Deep Green ») | `titreFiche` : « Deep Green NF13 : film adhésif uni \| CoverSwap » (39 à 60) | `descriptionFiche` : nom, référence, genre, finition, ambiances, les deux actions (114 à 155) | sa famille, `/inspirations`, les prestations (vedettes), ses voisines | sa famille, `/matieres`, simulateur, contact, 3 prestations, `/inspirations`, ses voisines |
+| `/prestations/cuisine` | locale | « covering cuisine Montpellier », « rénover cuisine sans changer » | Rénover sa cuisine sans la casser | Covering cuisine à Montpellier, sans travaux \| CoverSwap (56) | Façades, plan de travail, crédence recouverts d'un film Cover Styl' en une journée. Simulation gratuite sur votre photo, devis sous 48 h. (137) | 3 guides, familles, fiches, autres prestations, `/realisations`, les 8 villes | `/realisations`, simulateur, contact, vedettes, `/matieres`, 8 villes, autres prestations, `/pro` |
+| `/prestations/salle-de-bain` | locale | « covering salle de bain Montpellier », « recouvrir carrelage salle de bain » | Une salle de bain rénovée, sans casse | Covering salle de bain à Montpellier, sans casse \| CoverSwap (60) | Meuble vasque, murs carrelés, baignoire recouverts d'un film Cover Styl' qui résiste à l'humidité. Simulation gratuite, devis sous 48 h. (136) | familles, fiches, autres prestations, `/realisations`, les 8 villes | idem cuisine |
+| `/prestations/meubles` | locale | « relooking meuble adhésif Montpellier », « covering meuble » | Covering de meubles à Montpellier | Covering meuble Montpellier : simulation, devis \| CoverSwap (59) | Covering de meubles à Montpellier : commode, buffet, dressing, meuble sur mesure. Estimation : à partir de 250 € par meuble. Simulation et devis gratuits. (154) | les 7 familles, fiches, autres prestations, `/realisations`, les 8 villes | idem cuisine |
 | `/prestations/vitrages` | locale | « film vitrage Montpellier », « film dépoli fenêtre » | Habiller un vitrage, sans changer le verre | Film dépoli ou solaire pour vitrage, Montpellier \| CoverSwap (60) | Films dépolis, décoratifs et solaires posés sur vos vitrages : intimité sans perdre la lumière, chaleur réduite, verre inchangé. Devis sous 48 h. (145) | `/comment-ca-marche`, prestations, `/pro`, `/realisations`, villes | `/realisations`, contact, 8 villes, autres prestations, `/pro` |
-| `/pro` | locale, professionnelle | « covering professionnel Montpellier », « covering comptoir restaurant » | Vos espaces professionnels, rénovés sans fermer. | Covering pour professionnels à Montpellier \| CoverSwap (54) | Comptoirs, mobilier, portes et murs de vos locaux recouverts d'un film Cover Styl', hors heures d'ouverture. Aussi pour les cuisinistes. Devis sous 48 h. (153) | menu, accueil, prestations, familles métal / textile / paillettes, villes, `/realisations` | vitrages, confidentialité (formulaire) |
-| `/comment-ca-marche` | commerciale + informationnelle | « covering adhésif comment ça marche », « devis covering en ligne », « délai pose covering » | Comment ça marche | Comment ça marche : covering, devis et pose \| CoverSwap (55) | Une photo, une simulation en <délai>, un devis sous 48 h, une journée de pose. 50 à 150 €/ml fourni et posé, garantie 10 ans. Vos questions. (149) | menu, les 12 guides | simulateur, les 12 guides, contact, vitrages, accueil |
+| `/pro` | locale, professionnelle | « covering professionnel Montpellier », « covering comptoir restaurant » | Vos espaces professionnels, rénovés sans fermer. | Covering pour professionnels à Montpellier \| CoverSwap (54) | Comptoirs, mobilier, portes et murs de vos locaux recouverts d'un film Cover Styl', hors heures d'ouverture. Aussi pour les cuisinistes. Devis sous 48 h. (153) | menu, prestations, familles métal / textile / paillettes, villes, `/realisations` | vitrages, confidentialité (formulaire) |
+| `/comment-ca-marche` | commerciale + informationnelle | « covering adhésif comment ça marche », « devis covering en ligne », « délai pose covering » | Comment ça marche | Comment ça marche : covering, devis et pose \| CoverSwap (55) | Une photo, une simulation en <délai>, un devis sous 48 h, une journée de pose. Le budget, la garantie de 10 ans, vos questions. (144) | menu, les 12 guides | simulateur, les 12 guides, contact, vitrages, accueil |
 | `/inspirations` | informationnelle (idées) | « idées cuisine film adhésif », « inspiration covering » | Inspirations | Inspirations covering : cuisines, bains, meubles \| CoverSwap (60) | 52 pièces composées avec les vraies matières Cover Styl', chaque surface avec sa référence. Filtrez par pièce et par teinte, puis essayez chez vous. (148) | menu, accueil, fiches | fiches, simulateur, `/matieres`, accueil |
-| `/realisations` | commerciale (preuve) | « avis covering Montpellier », « covering avant après » | Ce que ça donne | avec avis : Réalisations et avis : covering à Montpellier \| CoverSwap (57) ; sans : Réalisations de covering à Montpellier \| CoverSwap (50) | avec chantiers : … photos après chantier publiées avec l'accord des clients[, et leurs avis]. (≤ 151) ; sans : … des exemples en ambiance, étiquetés comme tels, et nos tarifs. (141) | menu, 4 prestations | simulateur, 4 prestations, `/pro`, contact, accueil |
-| `/zones` | locale (département) | « covering Hérault », « rénovation cuisine sans travaux Hérault » | Zones d'intervention CoverSwap | Covering adhésif dans l'Hérault et le Gard \| CoverSwap (54) | On pose à Montpellier, Pérols, Lattes, Mauguio, Castelnau-le-Lez, Béziers, Nîmes et Sète : cuisine, salle de bain et meubles rénovés sans travaux. (146) | pied, accueil, les 8 villes | les 8 villes, simulateur, contact, accueil |
-| `/zones/<ville>` (8) | locale (ville) | « covering adhésif <ville> », « rénovation cuisine sans travaux <ville> » | Covering adhésif à <ville> — Cuisine, salle de bain, meubles : rénovés en 1 journée | « Covering adhésif à <ville>, sans travaux \| CoverSwap » (49 à 56) ; Castelnau-le-Lez, trop long : « Covering adhésif à Castelnau-le-Lez \| CoverSwap » (47) | Covering adhésif à <ville> (<code postal>) : cuisine, salle de bain et meubles rénovés en une journée, sans travaux. Devis gratuit sous 48 h, 50 à 150 €/ml. (145 à 152 ; Castelnau-le-Lez sans « gratuit », 149) | `/zones`, les 4 prestations, les 7 autres villes | 4 prestations, `/pro`, `/matieres`, simulateur, contact, `/zones`, les autres villes |
+| `/realisations` | commerciale (preuve) | « avis covering Montpellier », « covering avant après » | Ce que ça donne | avec avis : Réalisations et avis : covering à Montpellier \| CoverSwap (57) ; sans : Réalisations de covering à Montpellier \| CoverSwap (50) | avec chantiers : … photos après chantier publiées avec l'accord des clients[, et leurs avis]. (≤ 151) ; sans : … des exemples en ambiance, étiquetés comme tels. (126) | menu, 4 prestations | simulateur, 4 prestations, `/pro`, contact, accueil |
+| `/zones` | locale (département) | « covering Hérault », « rénovation cuisine sans travaux Hérault » | Zones d'intervention CoverSwap | Covering adhésif dans l'Hérault et le Gard \| CoverSwap (54) | On pose à Montpellier, Pérols, Lattes, Mauguio, Castelnau-le-Lez, Béziers, Nîmes et Sète : cuisine, salle de bain et meubles rénovés sans travaux. (146) | pied, les 8 villes | les 8 villes, simulateur, contact, accueil |
+| `/zones/<ville>` (8) | locale (ville) | « covering adhésif <ville> », « rénovation cuisine sans travaux <ville> » | Covering adhésif à <ville> — Cuisine, salle de bain, meubles : rénovés en 1 journée | « Covering adhésif à <ville>, sans travaux \| CoverSwap » (49 à 56) ; Castelnau-le-Lez, trop long : « Covering adhésif à Castelnau-le-Lez \| CoverSwap » (47) | Covering adhésif à <ville> (<code postal>) : cuisine, salle de bain et meubles rénovés en une journée, sans travaux. Simulation et devis gratuits sous 48 h. (152 au plus ; Castelnau-le-Lez : « Devis gratuit sous 48 h », 142) | `/zones`, les 4 prestations, les 7 autres villes | 4 prestations, `/pro`, `/matieres`, simulateur, contact, `/zones`, les autres villes |
 | `/contact` | navigationnelle | « CoverSwap contact », « devis covering » | Écrivez-nous | Contact — Devis gratuit covering adhésif \| CoverSwap (52) | Contactez CoverSwap pour un devis gratuit de covering adhésif. Rénovation cuisine, salle de bain, meubles et locaux pro. Réponse sous 48 h. (139) | pied, familles, fiches, prestations, villes, `/zones`, `/realisations`, `/comment-ca-marche` | `/matieres`, confidentialité |
 
 Les 12 guides (intention informationnelle, sauf mention ; « y mènent » : `/comment-ca-marche#guides` et les guides
@@ -77,7 +77,7 @@ voisins ; « mène à » : accueil, `/comment-ca-marche`, simulateur, `/matieres
 | `/blog/cuisine-blanche-jaunie-que-faire` | « cuisine blanche jaunie que faire » | Cuisine blanche qui a jauni : que faire ? | Cuisine blanche qui a jauni : que faire ? \| CoverSwap (53) | Pourquoi le blanc jaunit, ce que le nettoyage peut faire, les signes qui comptent sur le meuble, et trois façons d'en sortir sans casser. (137) |
 | `/blog/covering-peinture-remplacement-comparatif` (commerciale) | « covering ou peinture ou changer cuisine » | Covering, peinture ou remplacement : le vrai comparatif | Covering, peinture ou remplacement de cuisine \| CoverSwap (57) | Trois façons de changer une cuisine, comparées sur le délai, la poussière, la réversibilité et la durée. Et quand nous déconseillons le covering. (145) |
 | `/blog/covering-adhesif-vs-peinture-cuisine` (commerciale) | « covering ou peinture cuisine » | Covering adhésif ou peinture : quel choix pour votre cuisine ? | Covering adhésif ou peinture en cuisine ? \| CoverSwap (53) | Deux façons de changer une cuisine sans la remplacer. Durée du chantier, tenue dans le temps, rendu, prix, réversibilité : la comparaison honnête. (146) |
-| `/blog/prix-renovation-cuisine-covering` (commerciale) | « prix covering cuisine » | Combien coûte une rénovation de cuisine par covering ? | Prix d'un covering de cuisine au mètre linéaire \| CoverSwap (59) | Prix au mètre linéaire, nos tarifs publiés, ce qui fait varier le devis et ce qu'il contient. (93) |
+| `/blog/prix-renovation-cuisine-covering` (commerciale) | « prix covering cuisine » | Prix d'un covering de cuisine : notre estimation, de 1 200 à 3 500 € | Prix d'un covering de cuisine : estimation \| CoverSwap (54) | Covering de cuisine : estimation de 1 200 à 3 500 € pour une cuisine complète. Ce qui fait varier le prix, face au neuf et à la peinture. (137) |
 | `/blog/comment-se-passe-une-pose-de-covering` | « pose covering déroulement » | Comment se passe une pose de covering, concrètement | Comment se passe une pose de covering \| CoverSwap (49) | De la première photo à la vérification finale : les étapes d'un chantier de covering, ce que vous préparez, ce que nous faisons, combien de temps ça prend. (155) |
 | `/blog/covering-adhesif-durabilite` | « covering adhésif durée de vie » | Covering adhésif : combien de temps ça tient, et à quoi ça résiste ? | Covering adhésif : combien de temps ça tient ? \| CoverSwap (58) | Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et ce que couvre la garantie de 10 ans. (145) |
 | `/blog/covering-salle-de-bain-carrelage` | « recouvrir carrelage salle de bain sans casser » | Recouvrir un carrelage de salle de bain sans le casser | Recouvrir un carrelage de salle de bain \| CoverSwap (51) | Ce qui se recouvre dans une salle de bain (murs carrelés, meuble vasque, tablier de baignoire), ce qui ne se recouvre pas, et la tenue à l'humidité. (148) |
@@ -124,15 +124,15 @@ Relevé du lot F1, gardé pour mémoire — mots comptés dans le `<main>` rendu
   - `/inspirations` : la première ambiance de la page qui a un avant ;
   - une famille : la première de ses ambiances qui a un avant ; une fiche : la première ambiance de « Vue dans » qui
     a un avant ; un guide : sa paire (`paire`) ;
-  - les autres pages (vitrages, `/comment-ca-marche`, `/matieres`, `/zones`, villes, contact, pages légales, fiches
-    sans ambiance à avant) : l'image du site (`og-image.jpg`).
+  - les autres pages (vitrages, `/comment-ca-marche`, `/zones`, villes, pages légales, fiches sans ambiance à avant) : l'image du
+    site (`IMAGE_PARTAGE`, `images/partage/partage-accueil.jpg`).
 - **Une réalisation publiée la remplace** là où elle est montrée en premier : accueil, prestation de sa pièce, `/pro`
   (l'ouverture), `/realisations` (la première), la fiche d'une matière qu'elle porte : sa photo « après » du CRM.
 - Une image d'ambiance n'est jamais partagée sans son étiquette : seule l'image composée (bandeau compris) part.
 - **Résultat (build du 06/10)** : 33 images composées (2,8 Mo, JPEG qualité 82) pour 57 pages : accueil,
   simulateur, réalisations, cuisine et le guide « bordeaux » partagent la même ; salle de bain, meubles, `/pro`,
   `/inspirations`, le guide « jaunie », bois, couleur, pierre et béton, et 43 des 52 fiches indexées ont la leur ;
-  les autres pages gardent `og-image.jpg`. Composition : l'avant à gauche, l'après à droite (recadrés au centre,
+  les autres pages gardent l'image du site. Composition : l'avant à gauche, l'après à droite (recadrés au centre,
   filet papier entre les deux), pastilles « Avant » / « Après », bandeau papier « Ambiance · avant / après » et
   « coverswap.fr » ; Segoe UI (les polices du site ne sont pas installées sur le poste). Relancer `npm run og` après
   un changement de la bibliothèque ou des ouvertures : `partage.test.ts` échoue tant qu'une image manque ou traîne.
@@ -173,7 +173,8 @@ Tout le balisage part de `src/components/JsonLd.tsx` (et de `lib/donnees-images.
 
 - **Une seule entreprise locale** : `HomeAndConstructionBusiness` (`@id` `https://coverswap.fr/#entreprise`) et
   `Organization`, posés par le gabarit, sur toutes les pages ; aucune page n'en écrit une autre. Chaque `Service` y
-  renvoie (`provider`).
+  renvoie (`provider`). Aucun prix dans le balisage (site 4.0, lot 3) : `priceRange` dit « Sur devis », les `Offer` n'ont
+  plus de `priceSpecification`.
 - **Un `Service` par prestation** (cuisine, salle de bain, meubles, vitrages, `/pro`), plus celui de l'accueil et un
   par ville (`areaServed` : la ville) : `@id` (`<adresse de la page>#service`) et `image` (une référence `{ "@id" }`
   à l'`ImageObject` de l'ouverture) juste après `@type` ; vitrages n'a pas d'image.
@@ -191,13 +192,13 @@ Tout le balisage part de `src/components/JsonLd.tsx` (et de `lib/donnees-images.
   « Image d'ambiance aux teintes du catalogue » ; un « avant » dit la pièce d'origine ; une réalisation, « Après la
   pose — <titre>, <matières publiées> ». Seules restent muettes (`alt=""`) les images posées dans un lien qui a déjà
   son texte (rangée « Ambiances » de l'accueil, cartes des pièces) et les pictos.
-- **`VideoObject` par vidéo portée par la page** (mission 22, partie B ; `VideoSchema`, posé par `revue/Video`, par
-  l'ouverture de l'accueil et par la page du simulateur) : `name`, `description`, `thumbnailUrl` (le plus grand JPEG
+- **`VideoObject` par vidéo portée par la page** (mission 22, partie B ; `VideoSchema`, posé par `base/Video` et par
+  la page du simulateur) : `name`, `description`, `thumbnailUrl` (le plus grand JPEG
   préparé de l'affiche, 1 080 px), `uploadDate` (`DATE_VIDEOS`, 2026-10-06), `duration` en ISO 8601 (secondes
   entières : `PT15S`, `PT30S`, `PT20S`, `PT9S`, `PT21S`), `contentUrl` (le fichier de `/videos/`, avec son empreinte
   `?v=`), `width` / `height`, `creditText` honnête (« Film d'ambiance : images générées aux teintes du catalogue », ou
-  « Démonstration du simulateur, images de l'outil »), `publisher` (l'organisation). L'accueil en porte quatre (le
-  reel de l'ouverture, « Comment ça marche », le présentoir en lien, la démo en lien) ; `/matieres` décrit la boucle
+  « Démonstration du simulateur, images de l'outil »), `publisher` (l'organisation). L'accueil n'en porte plus
+  (site 4.0, lot 3 : plus de film) ; `/matieres` décrit la boucle
   courte qu'elle joue (9,6 s), pas le film entier. `src/app/donnees-structurees.test.ts` compte les blocs par page ;
   `src/lib/videos.test.ts` vérifie le contenu.
 
@@ -206,7 +207,7 @@ depuis la mission 22) :
 
 | Page | Types |
 |---|---|
-| `/` | `Service`, `FAQPage`, `ImageObject` × 8, `VideoObject` × 4 |
+| `/` | `Service`, `FAQPage`, `ImageObject` × 7 (site 4.0 : l'ouverture et les six de la preuve ; plus de `VideoObject`) |
 | `/simulateur` | `HowTo`, `FAQPage`, `BreadcrumbList`, `VideoObject` |
 | `/matieres` | `BreadcrumbList`, `VideoObject` (la boucle du présentoir) |
 | familles sans avant / après, fiches | `BreadcrumbList` |
@@ -229,11 +230,12 @@ hors gabarit), un `BreadcrumbList` exactement là où un fil est visible, un `Im
 
 Vérifié sur les pages rendues par `src/app/maillage.test.ts` :
 
-- **Toute ambiance → ses matières et sa prestation** : chaque carte d'ambiance (accueil, prestations, `/pro`,
+- **Toute ambiance → ses matières et sa prestation** : chaque carte d'ambiance (prestations, `/pro`,
   `/inspirations`, `/realisations`, familles, guides) a un lien vers la fiche de chacune de ses matières et vers sa
   prestation (`prestationDeLaPiece` : cuisine, salle de bain, meubles, `/pro` ; les murs n'en ont pas depuis la
   relecture des phases D, E, F — « Covering meubles » sous un mur de chambre était faux), sauf sur la page de cette
-  prestation. Les 52 ambiances d'inspiration y passent toutes.
+  prestation. Les 52 ambiances d'inspiration y passent toutes. L'accueil (site 4.0) n'a plus de cartels : ses six
+  cuisines mènent à leur carte de `/inspirations`, qui porte ces liens.
 - **Toute matière → ses ambiances et sa prestation** : les 497 fiches mènent à leur famille et aux prestations de
   `prestationsDeFamille` (celles sans ambiance comprises, 448) ; les 49 vues dans une ambiance mènent à chacune
   (`/inspirations#<id>`) et, sous chaque ambiance, à la prestation de celle-ci.
@@ -640,3 +642,16 @@ passages par page, le meilleur gardé (performance la plus haute, puis LCP le pl
 
 À ne pas perdre au site 4.0. Les deux seuls audits en échec sont sur l'accueil : `target-size` (l'artefact de
 `content-visibility` décrit à la mission 22) et `label-content-name-mismatch` (la pastille « 497 matières », poids nul).
+
+## Site 4.0, l'accueil après le lot 3 (26/12/2026)
+
+Même procédé, même poste, même page que « avant » : build local de la copie de travail (`site-4-0`, commit 80ef9eb et le lot 3).
+
+| Accueil | Perf | Access. | Bonnes prat. | SEO | LCP | CLS | TBT | Perf des passages | Poids |
+|---|---|---|---|---|---|---|---|---|---|
+| avant (0180c19) | 84 | 97 | 100 | 100 | 4,0 s | 0,000 | 219 ms | 84 / 82 / 77 | 682 Ko |
+| après | 92 | 100 | 100 | 100 | 3,2 s | 0,000 | 110 ms | 92 / 89 / 86 | 381 Ko |
+
+Ce qui a compté : une seule image au premier écran (l'« après », dans un cadrage fait pour le téléphone) au lieu de deux,
+plus de curseur ni de films, six sections au lieu de douze. Les deux audits en échec (`target-size`,
+`label-content-name-mismatch`) sont passés avec les sections qui les portaient. LCP des trois passages : 3,19 / 3,30 / 3,23 s.

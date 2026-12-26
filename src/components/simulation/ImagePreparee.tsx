@@ -21,9 +21,11 @@ export type ProprietesImagePreparee = Omit<ImgHTMLAttributes<HTMLImageElement>, 
   /** L'attribut `sizes`. */
   tailles?: string;
   alt: string;
+  /** Un autre cadrage de la même photo pour le téléphone (l'ouverture de l'accueil : en hauteur). */
+  telephone?: { sources: SourcesImage; tailles: string } | null;
 };
 
-export function ImagePreparee({ sources, tailles, alt, ...props }: ProprietesImagePreparee) {
+export function ImagePreparee({ sources, tailles, alt, telephone: cadrage, ...props }: ProprietesImagePreparee) {
   // Téléphone : la même série plafonnée à 960 px (voir `plafonnerSrcset`), écrite seulement si elle diffère. Toutes
   // les sources du téléphone viennent AVANT les autres (la première qui convient l'emporte).
   const plafond = (s?: string) => (s ? plafonnerSrcset(s) : undefined);
@@ -32,6 +34,8 @@ export function ImagePreparee({ sources, tailles, alt, ...props }: ProprietesIma
   const telephone = [sources.avif, webp, jpgTelephone].some((s) => !!s && plafond(s) !== s);
   return (
     <picture>
+      {cadrage?.sources.avif ? <source media={MEDIA_TELEPHONE} type="image/avif" srcSet={cadrage.sources.avif} sizes={cadrage.tailles} /> : null}
+      {cadrage?.sources.jpg ? <source media={MEDIA_TELEPHONE} srcSet={cadrage.sources.jpg} sizes={cadrage.tailles} /> : null}
       {telephone && sources.avif ? <source media={MEDIA_TELEPHONE} type="image/avif" srcSet={plafond(sources.avif)} sizes={tailles} /> : null}
       {telephone && webp ? <source media={MEDIA_TELEPHONE} type="image/webp" srcSet={plafond(webp)} sizes={tailles} /> : null}
       {telephone && jpgTelephone ? <source media={MEDIA_TELEPHONE} srcSet={plafond(jpgTelephone)} sizes={tailles} /> : null}

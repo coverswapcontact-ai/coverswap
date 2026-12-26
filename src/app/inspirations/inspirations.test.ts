@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { classesBouton } from "@/components/simulation/Bouton";
-import { AMBIANCES_ACCUEIL } from "@/components/accueil/RealisationsAccueil";
+import { cuisinesAccueil } from "@/components/accueil/Preuve";
 import { PAIRES_SERIE_2 } from "@/data/ambiances";
 import { PIECES_INSPIRATION, inspirations } from "@/lib/ambiances";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
@@ -82,7 +82,7 @@ describe("/inspirations : la page rendue", () => {
     for (const c of cartes) assert.match(c, /^<li id="[a-z0-9-]+" data-inspiration="" data-piece="[a-z-]+" data-teintes="[a-z- ]+"/);
     assert.equal(compter(html, "<h2"), 52);
     assert.match(html, /<ul class="sm:columns-2 sm:gap-x-6 lg:columns-3">/);
-    for (const id of AMBIANCES_ACCUEIL) assert.ok(html.includes(`<li id="${id}"`), `l'ancre de l'accueil #${id}`);
+    for (const { ambiance } of cuisinesAccueil()) assert.ok(html.includes(`<li id="${ambiance.id}"`), `l'ancre de l'accueil #${ambiance.id}`);
   });
 
   test("honnêteté : « Ambiance » ou « Ambiance · avant / après » sur chaque carte, jamais un avant seul, jamais « Simulation » ni « Réalisation »", async () => {
@@ -152,6 +152,6 @@ describe("/inspirations : la page rendue", () => {
     for (const f of ["app/inspirations/page.tsx", "app/inspirations/_components/FiltresInspirations.tsx", "app/inspirations/_components/ordre.ts"]) assert.doesNotMatch(lire(f), /"use client"/, f);
     assert.doesNotMatch(lire("app/inspirations/page.tsx"), /PhotoAmbiance|LegendeMatieres/);
     // L'accueil mène aux ambiances par un lien de page (l'ancre `:target` passe la suite), jamais par `Link`.
-    assert.doesNotMatch(lire("components/accueil/RealisationsAccueil.tsx"), /<Link href=\{lienInspiration/);
+    assert.match(lire("components/accueil/Preuve.tsx"), /<a href=\{href\} className="group block">/);
   });
 });

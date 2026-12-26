@@ -74,9 +74,10 @@ describe("la série 2 (site 3.0, lot B4)", () => {
     }
   });
 
-  test("le manifeste : 22 images de la série 1, 62 de la série 2 et les 4 affiches des films (mission 22), rien d'autre (ni originaux, ni essais ratés, ni planches)", () => {
+  test("le manifeste : 22 images de la série 1, 62 de la série 2 les 4 affiches des films (mission 22) et le cadrage en hauteur de l'ouverture (site 4.0), rien d'autre (ni originaux, ni essais ratés, ni planches)", () => {
     const noms = Object.keys(MANIFESTE_IMAGES);
-    assert.equal(noms.length, 88);
+    assert.equal(noms.length, 89);
+    assert.ok(noms.includes("ouverture-accueil-telephone"));
     assert.equal(noms.filter((n) => photos.includes(n)).length, 62);
     assert.deepEqual(noms.filter((n) => n.startsWith("affiche-")).sort(), [...new Set(Object.values(VIDEOS).map((v) => v.affiche))].sort());
     assert.deepEqual(noms.filter((n) => /brut|retouche|rate|planche|essai|-\d$/.test(n)), []);

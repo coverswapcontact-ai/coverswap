@@ -1,78 +1,66 @@
-import { VideoSchema } from "@/components/JsonLd";
-import { AvantApres } from "@/components/simulation/AvantApres";
+import { Etiquette } from "@/components/simulation/Etiquette";
+import { ImagePreparee } from "@/components/simulation/ImagePreparee";
 import { Lien } from "@/components/simulation/Lien";
-import { sourcesPhoto } from "@/lib/images-preparees";
-import { LIBELLES_VIDEO, VIDEOS } from "@/lib/videos";
 import { FormulaireRappel } from "./FormulaireRappel";
-import { LIGNE_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
-import { TAILLES_OUVERTURE, type ChoixOuverture } from "./etudes";
+import { TAILLES_ACCUEIL, cadrageTelephone, type ChoixOuverture } from "./etudes";
+import { LIGNE_ACCUEIL, REPERES_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
 
 /**
- * 1. L'ouverture (site 3.0, lot B6 ; énoncé, § C.1) : l'avant / après en pleine largeur, avec son curseur, son
- * étiquette (« Ambiance · avant / après », ou « Réalisation, <ville> ») et sa légende ; la promesse en très grand
- * (`titre-1`) ; UNE action principale, « Voir ma pièce transformée » (`depuis=accueil-ouverture`), et
- * une secondaire, « Être rappelé » (une feuille, `FormulaireRappel`). Au téléphone, la barre du bas porte les deux.
- *
- * Mise en page : dans le document, le titre et les boutons viennent AVANT l'image (lecteurs d'écran, clavier : le
- * bouton est le premier arrêt après l'en-tête). Sur téléphone, l'image passe en haut (`max-md:order-first`), le titre
- * vient sous elle ; dès 768 px, le titre court sur toute la largeur au-dessus de la photo. Le plan prévoyait le titre
- * posé dans le tiers haut de la photo, sur un voile d'encre : les façades vert profond NF13 occupent ce tiers (meubles
- * hauts), le voile les aurait noircies — le titre reste donc hors de la photo à toutes les largeurs.
- *
- * L'image « avant » est le LCP (`fetchpriority="high"`, AVIF préparé ; WebP réduit par le CRM pour une réalisation) ;
- * la page d'accueil la précharge (`prechargementsOuverture`, mêmes `srcset` et `sizes`). Composant serveur (le curseur
- * et la feuille de rappel sont clients). Jamais `100vh` : la photo ne dépasse pas `100svh` (`LARGEUR_OUVERTURE`).
- *
- * Mission 22 (partie B) : le reel avant / après (`VIDEOS.reel`, 15 s, vertical) s'ouvre par « Voir en 15 s », à côté
- * de « Comparer » et « Plein écran » (au téléphone : un petit bouton sur l'image), dans la visionneuse plein écran ;
- * le curseur reste tel quel. Son affiche ne sert que de `poster` au plein écran (aucune image de plus au premier
- * écran) ; le `VideoObject` est posé ici (le bouton vit dans le curseur, client).
+ * L'ouverture de l'accueil (site 4.0) : une cuisine refaite, bord à bord, un titre, une phrase, trois repères sans prix.
+ *  - Au téléphone, la photo est en haut, l'en-tête posé dessus (`data-photo-en-tete`, globals.css), le titre dessous ;
+ *    les deux actions sont dans la barre du bas. Elle prend la hauteur que le texte et la barre laissent :
+ *    les repères se voient sur le premier écran, Safari et ses barres compris (390 × 660), et rien d'autre ne dépasse.
+ *  - Dès 768 px, la photo remplit l'écran sous l'en-tête et le texte est sur une feuille blanche posée dessus, avec les
+ *    deux boutons.
+ * La photo est le LCP : seule image prioritaire de la page, préchargée (`prechargementsAccueil`), avec un cadrage en
+ * hauteur au téléphone. Dans le document, le titre et les boutons viennent avant elle (clavier, lecteur d'écran).
  */
-/**
- * La largeur du bloc : toute la largeur de la page (1 152 px au plus, celle de l'en-tête et des sections), mais jamais une photo plus haute que l'écran utile — `100svh`
- * moins l'en-tête (60 px) et un peu d'air, multiplié par le rapport de la photo (3 / 2). Le titre et la photo gardent
- * les mêmes bords.
- */
-export const LARGEUR_OUVERTURE = "min(72rem, calc((100svh - 84px) * 1.5))";
-
 export function Ouverture({ choix }: { choix: ChoixOuverture | null }) {
-  const reel = { video: VIDEOS.reel, affiche: sourcesPhoto(VIDEOS.reel.affiche)?.src ?? "", libelle: LIBELLES_VIDEO.reel };
   return (
-    <section aria-labelledby="titre-accueil" className="px-5 pt-4 pb-2 md:px-6 md:pt-10 md:pb-6">
-      <VideoSchema video={VIDEOS.reel} />
-      <div className="mx-auto flex w-full flex-col" style={{ maxWidth: LARGEUR_OUVERTURE }}>
-        <div className="mt-4 md:mt-0">
-          <h1 id="titre-accueil" className="titre-1 text-balance text-encre">
-            {TITRE_ACCUEIL}
-          </h1>
-          <div className="mt-3 flex flex-col gap-4 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-10">
-            <p className="texte max-w-md text-encre-2">{LIGNE_ACCUEIL}</p>
-            <div className="flex shrink-0 gap-3 max-md:hidden">
+    <section aria-labelledby="titre-accueil" data-photo-en-tete={choix ? "" : undefined} className={`relative flex flex-col${choix ? " max-md:min-h-[calc(100svh-108px)]" : ""}`}>
+      <div className={`px-5 pt-[22px] md:px-6${choix ? " md:absolute md:inset-x-0 md:bottom-6 md:z-10" : " md:py-16"}`}>
+        <div className="mx-auto max-w-6xl">
+          <div className={choix ? "md:w-[584px] md:rounded-[var(--rayon-lg)] md:bg-fond md:p-8" : "max-w-2xl"}>
+            <h1 id="titre-accueil" className="titre-1 text-encre">
+              {TITRE_ACCUEIL}
+            </h1>
+            <p className="texte-2 mt-3 md:mt-4">{LIGNE_ACCUEIL}</p>
+            <div className="mt-6 flex gap-3 max-md:hidden">
               <Lien href={lienSimulerAccueil("accueil-ouverture")} doubleBarre>
-                Voir ma pièce transformée
+                Simuler ma cuisine
               </Lien>
               <FormulaireRappel depuis="accueil-ouverture" />
             </div>
+            <ul className="mt-4 flex gap-2 md:mt-6">
+              {REPERES_ACCUEIL.map((r) => (
+                <li key={r.valeur} className="flex-1 rounded-[var(--rayon-sm)] bg-fond-2 px-2.5 py-3 md:px-4">
+                  <strong className="block text-[17px] leading-snug font-bold text-encre">{r.valeur}</strong>
+                  <span className="block text-[12.5px] leading-snug text-encre-2 md:text-[15px]">{r.texte}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        {choix ? (
-          <figure className="m-0 w-full max-md:order-first md:mt-10">
-            <AvantApres
-              avant={choix.avant}
-              apres={choix.apres}
-              alt={choix.alt}
-              altAvant={choix.altAvant}
-              ratio={choix.ratio}
-              preparees={{ ...choix.preparees, tailles: TAILLES_OUVERTURE }}
-              priorite
-              outilsMobile="aucun"
-              etiquette={choix.etiquette}
-              film={reel}
-            />
-            <figcaption className="mt-2 max-w-3xl text-[14px] leading-snug text-encre-2 md:mt-3 md:text-[15px]">{choix.legende}</figcaption>
-          </figure>
-        ) : null}
       </div>
+      {choix ? (
+        <figure className="relative m-0 overflow-hidden bg-fond-2 max-md:order-first max-md:min-h-[240px] max-md:flex-1 md:h-[calc(100svh-61px)] md:max-h-[900px] md:min-h-[580px]">
+          <ImagePreparee
+            sources={choix.preparees.apres}
+            telephone={cadrageTelephone(choix)}
+            tailles={TAILLES_ACCUEIL}
+            alt={choix.alt}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          {/* Sous l'en-tête du téléphone : le logo blanc reste lisible sur un plafond clair. */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-encre/75 to-transparent md:hidden" />
+          <figcaption className="absolute bottom-3.5 left-5 flex md:right-6 md:bottom-6 md:left-auto">
+            <Etiquette>{choix.type === "ambiance" ? "Ambiance" : choix.etiquette}</Etiquette>
+          </figcaption>
+        </figure>
+      ) : null}
     </section>
   );
 }

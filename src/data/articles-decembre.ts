@@ -1,11 +1,11 @@
-import { DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS } from "@/lib/offre";
+import { DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import type { BlogArticle } from "./blog-articles";
 
 /**
  * Mission de décembre 2026 (lot 11) — quatre guides sur les cuisines que les gens veulent changer sans tout casser,
  * avec leurs mots (cuisine en chêne, en formica, « chapeau de gendarme », Ikea Faktum). Mêmes règles que les autres
- * guides : aucun montant écrit à la main (les prix viennent du CRM), les images sont des ambiances dites comme telles,
+ * guides : aucun montant, les images sont des ambiances dites comme telles,
  * rien n'est inventé.
  */
 const DATE = "2026-12-14";
@@ -46,15 +46,14 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `${PRIX_EXPLICATION} Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos : chaque surface y a sa ligne.`,
         },
       ],
       tip: "Photographiez une façade de face, une moulure de près et le dessous de l'évier : on voit tout de suite si le chêne peut être recouvert tel quel.",
       conclusion: `Une cuisine en chêne qui tient n'a pas besoin d'être remplacée. Si le bois est sain, un revêtement adhésif lui donne un autre style en ${DUREE_POSE_TEXTE}, garanti ${GARANTIE_ANS} ans.`,
     },
     liens: [
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },
       { href: SIMULER, libelle: "Essayer une teinte sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["cuisine-blanche-jaunie-que-faire", "covering-peinture-remplacement-comparatif", "quelle-finition-choisir"],
@@ -92,15 +91,14 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `${PRIX_EXPLICATION} Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos : chaque surface y a sa ligne.`,
         },
       ],
       tip: "Passez la main sur les chants et regardez autour de l'évier : ce sont les deux endroits qui disent si la cuisine se recouvre telle quelle.",
       conclusion: `Une cuisine en formica qui tient est une bonne candidate au covering : on garde ce qui fonctionne et on change l'allure, en ${DUREE_POSE_TEXTE}.`,
     },
     liens: [
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },
       { href: SIMULER, libelle: "Essayer une teinte sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["cuisine-blanche-jaunie-que-faire", "covering-adhesif-vs-peinture-cuisine", "prix-renovation-cuisine-covering"],
@@ -134,15 +132,14 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé ; le changement de portes, s'il est choisi, est chiffré à part. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `${PRIX_EXPLICATION} Le changement de portes, s'il est choisi, est chiffré à part. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos : chaque surface y a sa ligne.`,
         },
       ],
       tip: "Envoyez une photo de face et une de biais d'une porte : on voit la profondeur de l'arc, et si le film suffit.",
       conclusion: "Une cuisine « chapeau de gendarme » se modernise sans tout casser : recouverte telle quelle pour changer de style, ou avec des portes planes si c'est la forme qui gêne.",
     },
     liens: [
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },
       { href: SIMULER, libelle: "Essayer une teinte sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["cuisine-en-chene-moderniser-sans-changer", "quelle-finition-choisir", "covering-peinture-remplacement-comparatif"],
@@ -176,15 +173,14 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `${PRIX_EXPLICATION} Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos : chaque surface y a sa ligne.`,
         },
       ],
       tip: "Une façade cassée ou un chant qui part se répare souvent avant la pose : montrez-la sur une photo, le devis le précise.",
       conclusion: `Une cuisine Faktum dont les caissons tiennent n'a pas besoin d'être remplacée : recouverte, elle change de style en ${DUREE_POSE_TEXTE}, garantie ${GARANTIE_ANS} ans.`,
     },
     liens: [
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },
       { href: SIMULER, libelle: "Essayer une teinte sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["cuisine-blanche-jaunie-que-faire", "renovation-locataire-covering", "prix-renovation-cuisine-covering"],

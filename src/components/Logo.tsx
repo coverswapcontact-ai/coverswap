@@ -10,7 +10,7 @@ export function Logo({ className }: { className?: string }) {
         <span className="absolute inset-[3px] rotate-45 rounded-[6px] bg-accent" />
         <span className="absolute inset-0 flex items-center justify-center text-[16px] font-bold text-blanc">C</span>
       </span>
-      <span className="text-[21px] font-bold tracking-tight text-encre">
+      <span className="logo-mot text-[21px] font-bold tracking-tight text-encre">
         Cover<span className="text-accent">Swap</span>
       </span>
     </span>

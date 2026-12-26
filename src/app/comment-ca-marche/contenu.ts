@@ -1,16 +1,16 @@
 import { FAQ_EAU_CHALEUR, FAQ_GARANTIE, FAQ_GENERALE, FAQ_RETRAIT, type QuestionReponse } from "@/data/faq";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_EXPLICATION, PRIX_PLAGE, VALIDITE_DEVIS_JOURS } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, GARANTIE_ANS, VALIDITE_DEVIS_JOURS } from "@/lib/offre";
 
 /**
  * Les textes de « Comment ça marche » (mission 16, partie 5) : le procédé, le prix, les objections, les guides.
  * Chiffres lus dans `offre.ts` et `entreprise.ts`, jamais écrits ici. Reprises (règle « aucun texte SEO retiré sans
- * reprise ») : « Ce que ça change », le tableau des tarifs et sa phrase, les conditions du devis (ancien accueil,
+ * reprise ») : « Ce que ça change », les conditions du devis (ancien accueil,
  * partie 3) ; l'intro de l'index /blog (301 ici) ; la section `#devis` (ancienne /devis, `devis-en-ligne.ts`).
  */
 
 export const TITRE_PAGE = "Comment ça marche : covering, devis et pose | CoverSwap";
-export const DESCRIPTION_PAGE = `Une photo, une simulation en ${DELAI_RENDU}, un devis ${DELAI_REPONSE}, une journée de pose. ${PRIX_PLAGE} fourni et posé, garantie ${GARANTIE_ANS} ans. Vos questions.`;
+export const DESCRIPTION_PAGE = `Une photo, une simulation en ${DELAI_RENDU}, un devis gratuit ${DELAI_REPONSE}, une journée de pose. Le budget, la garantie de ${GARANTIE_ANS} ans, vos questions.`;
 
 /** L'ouverture (l'ouverture provisoire et « Pas de travaux » de l'ancien accueil). */
 // Trois lignes au plus sur un téléphone (énoncé § 1). Phrase de l'ancien accueil, gardée pour le référencement ;
@@ -32,7 +32,7 @@ export const TITRE_DEROULE = "Le déroulé, et ses délais";
 export const INTRO_DEROULE = "De votre photo à la pièce finie : ce qui se passe, et quand.";
 export const DEROULE: readonly EtapeDeroule[] = [
   { quand: "Tout de suite", titre: "Votre photo, votre simulation", texte: `Une photo de face, lumière allumée, et les matières de votre choix : le rendu arrive en ${DELAI_RENDU}.` },
-  { quand: `Sous ${DELAI_REPONSE_COURT}`, titre: "Le devis", texte: `On relève les surfaces sur vos photos et on chiffre au mètre linéaire, surface par surface, avec la référence de chaque film. Gratuit, valable ${VALIDITE_DEVIS_JOURS} jours.` },
+  { quand: `Sous ${DELAI_REPONSE_COURT}`, titre: "Le devis", texte: `On relève les surfaces sur vos photos et on chiffre surface par surface, avec la référence de chaque film. Gratuit, valable ${VALIDITE_DEVIS_JOURS} jours.` },
   { quand: "Sur rendez-vous", titre: "La visite : échantillons et mesures", texte: "On vient chez vous avec les vrais échantillons : vous choisissez à la lumière de votre pièce. On mesure chaque surface au passage.", photo: "mesure-visite" },
   { quand: "À la commande", titre: "Le film commandé", texte: `Devis signé et acompte de ${ACOMPTE_POURCENT} % : on commande le film au fabricant et on fixe la date de pose avec vous.` },
   { quand: "Le jour de la pose", titre: `La pose, en ${DUREE_POSE_TEXTE}`, texte: "On protège la pièce, on nettoie et on dégraisse chaque surface, puis on pose le film à chaud, panneau par panneau, chants compris. Un meuble seul prend quelques heures ; plusieurs pièces, deux jours.", photo: "outils-pose" },
@@ -69,9 +69,9 @@ export const QUAND_RENOVER_OUI = "Le bon moment, c'est quand le meuble est sain 
 export const SIGNES_RENOVER: readonly string[] = ["un blanc qui a jauni, un bois qui a foncé ou viré à l'orange ;", "une couleur ou une finition brillante qui date ;", "des rayures et des marques d'usage en surface."];
 export const QUAND_RENOVER_NON = "Un panneau qui a gonflé à l'eau ou qui s'effrite : le film ne le répare pas, il faut changer la pièce. Un chant qui se décolle, un petit éclat : montrez-les sur votre photo, on vous dit au devis ce qu'on peut reprendre.";
 
-/** Le prix (« Un prix lisible » et « Des prix au mètre linéaire » de l'ancien accueil). */
-export const PRIX_MESURE = `Nous mesurons le film réellement posé et le facturons au mètre linéaire, fourni et posé : ${PRIX_PLAGE}.`;
-export const PRIX_REGLE = PRIX_EXPLICATION;
+/** « Quel budget ? » : ce qui fait varier le prix (`PRIX_EXPLICATION`), une estimation, ce qui est compris. L'estimateur prendra sa place ici. */
+export const TITRE_PRIX = "Quel budget ?";
+export const PRIX_REPERES = "Une petite cuisine aux façades planes est vers le bas, une grande cuisine avec îlot et crédence vers le haut.";
 export const PRIX_COMPRIS = "Compris : le film, le nettoyage des surfaces, la pose et les finitions. Les teintes se valident sur échantillons avant la commande ; les frais de déplacement éventuels sont écrits dans le devis.";
 export const PRIX_CONDITIONS = `${ENTREPRISE.tvaMention}. Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % à la commande.`;
 

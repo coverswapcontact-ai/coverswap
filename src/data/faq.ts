@@ -1,4 +1,4 @@
-import { DELAI_RENDU, DELAI_REPONSE, GARANTIE_ANS, PRIX_EXPLICATION, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
 
 export type QuestionReponse = { q: string; a: string };
@@ -27,7 +27,7 @@ export const FAQ_GARANTIE: QuestionReponse = {
  * Servies sur /comment-ca-marche (#faq) : les objections de « Vos questions »
  * en reprennent trois (ci-dessus), la FAQ repliée montre les autres, et le
  * balisage FAQPage porte chaque question une fois (mission 16, partie 5).
- * Site 3.0 (lot B6) : l'accueil en reprend six (`QUESTIONS_ACCUEIL`), avec son
+ * Site 4.0 : l'accueil en reprend trois (`QUESTIONS_ACCUEIL`), avec son
  * propre balisage FAQPage.
  */
 export const FAQ_GENERALE: QuestionReponse[] = [
@@ -37,7 +37,7 @@ export const FAQ_GENERALE: QuestionReponse[] = [
   },
   {
     q: "Combien coûte une rénovation par covering ?",
-    a: `Nous facturons au mètre linéaire de film posé, fourni et posé : ${PRIX_PLAGE}. ${PRIX_EXPLICATION} Le prix d'une pièce se construit surface par surface, à nos tarifs publiés : le devis est gratuit, il vous répond ${DELAI_REPONSE} et détaille chaque surface.`,
+    a: `${ESTIMATION_CUISINE} ${PRIX_EXPLICATION} Le prix exact, c'est votre devis : gratuit, il arrive ${DELAI_REPONSE} et détaille chaque surface.`,
   },
   {
     q: "Combien de temps dure la pose ?",
@@ -87,14 +87,7 @@ const question = (liste: QuestionReponse[], q: string): QuestionReponse => {
 };
 
 /**
- * « Questions avant de se lancer » (site 3.0, lot B6) : six questions de la FAQ, telles quelles (une seule source),
- * dans l'ordre où on se les pose — la durée, le retrait, l'eau et la chaleur, les coordonnées, la garantie, la zone.
+ * Les trois questions de l'accueil (site 4.0), telles quelles (une seule source) : ce que c'est, combien de temps, est-ce
+ * que ça tient.
  */
-export const QUESTIONS_ACCUEIL: QuestionReponse[] = [
-  question(FAQ_GENERALE, "Combien de temps dure la pose ?"),
-  FAQ_RETRAIT,
-  FAQ_EAU_CHALEUR,
-  question(FAQ_SIMULATEUR, "Pourquoi demandez-vous mes coordonnées avant le rendu ?"),
-  FAQ_GARANTIE,
-  question(FAQ_GENERALE, "Où intervenez-vous ?"),
-];
+export const QUESTIONS_ACCUEIL: QuestionReponse[] = [question(FAQ_GENERALE, "Qu'est-ce que le covering adhésif ?"), question(FAQ_GENERALE, "Combien de temps dure la pose ?"), FAQ_EAU_CHALEUR];

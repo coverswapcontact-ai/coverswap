@@ -5,7 +5,7 @@ import { after, before, describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IMAGE_OUVERTURE, LEGENDE_OUVERTURE } from "@/components/accueil/etudes";
-import ContenuPrestation, { vueDeLaPrestation } from "@/components/ContenuPrestation";
+import { vueDeLaPrestation } from "@/components/ContenuPrestation";
 import { classesBouton, type VarianteBouton } from "@/components/simulation/Bouton";
 import { PAIRES_SERIE_2, PHOTOS_UTILES } from "@/data/ambiances";
 import { CAS_PRESTATIONS, casDeLaPrestation } from "@/data/cas-prestations";
@@ -13,13 +13,12 @@ import { articles } from "@/data/blog-articles";
 import { FAQ_EAU_CHALEUR, FAQ_GARANTIE, FAQ_GENERALE, FAQ_RETRAIT } from "@/data/faq";
 import { PRESTATIONS, getPrestation, lienPiece } from "@/data/prestations";
 import { ZONES, getZoneSlug } from "@/data/zones";
-import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, FOURCHETTES, GARANTIE_ANS, PRIX_EXPLICATION, PRIX_PLAGE, VALIDITE_DEVIS_JOURS, euros, fourchette } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, ESTIMATIONS, GARANTIE_ANS, PRIX_EXPLICATION, VALIDITE_DEVIS_JOURS, euros } from "@/lib/offre";
 import { ambianceDeLImage } from "@/lib/ambiances";
 import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
 import type { Publication } from "@/lib/publications";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
 import { lireComposition, lireRefDemandee } from "@/lib/simulateur/matiere-demandee";
-import type { TarifsSite } from "@/lib/tarifs-site";
 import { A_PREPARER, DEROULE, ENTRETIEN, FAQ_RESTANTE, GUIDE_ENTRETIEN, INTRO_GUIDES, OBJECTIONS, QUAND_RENOVER_NON, QUAND_RENOVER_OUI, RESTE_EN_PLACE, SIGNES_RENOVER } from "./comment-ca-marche/contenu";
 import { AVANTAGES_DEVIS_EN_LIGNE, ETAPES_DEVIS_EN_LIGNE } from "./comment-ca-marche/devis-en-ligne";
 
@@ -52,22 +51,12 @@ function balisage(html: string): Record<string, unknown>[] {
 
 /** Le CRM simulé : les publications demandées, rien d'autre (zones, avis : 404 → replis). */
 let publications: Partial<Publication>[] = [];
-/** Les tarifs publiés par le CRM simulé (`null` : 404, le repli). Ceux de la production au 6 octobre 2026, en partie. */
-let tarifsCrm: TarifsSite | null = null;
-const TARIFS_CRM: TarifsSite = {
-  version: 1,
-  familles: [
-    { id: "CUISINE", sousParties: [{ id: "facades-hautes", libelle: "Façades hautes", metrage: true, prixUnitaire: 110, unite: "ml" }, { id: "credence", libelle: "Crédence", metrage: false, prixUnitaire: null, unite: "ml" }], formats: [] },
-    { id: "SDB", sousParties: [{ id: "meuble-vasque", libelle: "Meuble vasque", metrage: true, prixUnitaire: null, unite: "ml" }], formats: [] },
-    { id: "MEUBLES", sousParties: [{ id: "portes-dressing", libelle: "Portes de dressing", metrage: false, prixUnitaire: 50, unite: "ml" }, { id: "meuble-tv", libelle: "Meuble TV", metrage: false, prixUnitaire: 65, unite: "ml" }], formats: [] },
-    { id: "PRO", sousParties: [{ id: "comptoir", libelle: "Comptoir", metrage: true, prixUnitaire: 55, unite: "ml" }], formats: [] },
-  ],
-};
 const fetchOrigine = globalThis.fetch;
 before(() => {
   globalThis.fetch = (async (url: string | URL) => {
     if (String(url).endsWith("/api/site/publications")) return new Response(JSON.stringify({ publications }), { status: 200 });
-    if (String(url).endsWith("/api/site/tarifs") && tarifsCrm) return new Response(JSON.stringify(tarifsCrm), { status: 200 });
+    // Site 4.0 : ces pages n'affichent plus les tarifs du CRM ; elles ne doivent plus les demander.
+    if (String(url).endsWith("/api/site/tarifs")) throw new Error("tarifs demandés par une page");
     return new Response("{}", { status: 404 });
   }) as typeof fetch;
 });
@@ -98,8 +87,7 @@ describe("/realisations", () => {
     assert.equal(compter(html, "<article"), 4);
     assert.equal(compter(html, ">Ambiance · avant / après</span>"), 4 + 1);
     assert.ok(!html.includes(">Simulation</span>") && !/simulés?/.test(html), "des images générées, jamais présentées comme des rendus du simulateur");
-    // Sans le CRM : la plage au mètre linéaire, jamais une fourchette par pièce (relecture des lots B et C).
-    assert.ok(html.includes(`Notre tarif : ${PRIX_PLAGE}, fourni et posé`) && !html.includes(fourchette("cuisine")));
+    assert.ok(!html.includes("€"), "aucun prix (site 4.0)");
     assert.deepEqual(boutons(html, "principal"), [["/simulateur?depuis=realisations", "Simuler ma pièce"]], "le principal dit d'où il vient (relecture des lots B et C)");
     assert.ok(!/Lattes|Réalisation, |>Réalisation</.test(html), "jamais une ville, jamais « Réalisation » sur une image d'ambiance");
     // La description (Open Graph, carte de partage) ne promet pas de photos de chantier qui n'existent pas.
@@ -110,24 +98,14 @@ describe("/realisations", () => {
     assert.equal((m.openGraph as { description?: string }).description, m.description);
   });
 
-  test("« Avant / après en ambiance » : une section séparée, après les vrais chantiers ; quatre paires (cuisine, salle de bain, meubles, pro), leurs matières, le tarif du CRM, « Essayer » depuis=realisations", async () => {
-    const { PAIRES_REALISATIONS, pairesRealisations, prixPaire } = await import("@/app/realisations/paires");
-    tarifsCrm = TARIFS_CRM;
-    const paires = pairesRealisations(TARIFS_CRM);
+  test("« Avant / après en ambiance » : une section séparée, après les vrais chantiers ; quatre paires (cuisine, salle de bain, meubles, pro), leurs matières, la durée de pose, « Essayer » depuis=realisations", async () => {
+    const { PAIRES_REALISATIONS, pairesRealisations } = await import("@/app/realisations/paires");
+    const paires = pairesRealisations();
     assert.deepEqual(paires.map((p) => p.id), ["cuisine", "salle-de-bain", "meubles", "professionnel"], "les quatre paires sont préparées");
     // Les mêmes paires que les ouvertures des pages de prestation, et le comptoir de /pro : une paire, une histoire.
     assert.deepEqual(PAIRES_REALISATIONS.map((p) => p.apres), [CAS_PRESTATIONS.cuisine.ouverture.apres, CAS_PRESTATIONS["salle-de-bain"].ouverture.apres, CAS_PRESTATIONS.meubles.ouverture.apres, "pro-comptoir-accueil-apres-bois"]);
     assert.ok(paires.every((p) => p.cas.preparees.avant), "des paires, jamais un avant seul ni un après seul");
-    // Relecture des lots B et C : le tarif de la famille LU AU CRM — plus la fourchette d'offre.ts qui le contredisait
-    // (une salle de bain chiffrée là où le CRM dit « Sur devis », un comptoir « sur devis » là où il publie un prix).
-    assert.deepEqual(paires.map((p) => p.prix), [
-      `Notre tarif : ${euros(110)}/ml, fourni et posé · pose en une journée en général`,
-      "Sur devis, après une visite ou sur vos photos · pose en une journée en général",
-      `Notre tarif : dès ${euros(50)}/ml, fourni et posé`,
-      `Notre tarif : ${euros(55)}/ml, fourni et posé`,
-    ]);
-    assert.equal(prixPaire({ famille: "SDB", enUneJournee: false }, null), `Notre tarif : ${PRIX_PLAGE}, fourni et posé`, "sans le CRM : la plage au mètre linéaire");
-    for (const p of paires) for (const cle of ["cuisine", "sdb", "meuble"] as const) assert.ok(!p.prix.includes(fourchette(cle)), `${p.id} : ${cle}`);
+    assert.deepEqual(paires.map((p) => p.duree), ["Pose en une journée, en général", "Pose en une journée, en général", null, null], "aucun prix ; aucune durée promise pour un meuble ou un comptoir");
 
     for (const avecChantiers of [false, true]) {
       publications = avecChantiers ? [publication({ id: "r1" })] : [];
@@ -143,7 +121,7 @@ describe("/realisations", () => {
         assert.ok(section.includes(`>${p.cas.nom}</h3>`), p.cas.nom);
         assert.ok(section.includes(`/images/prep/${p.cas.ambiance.avant}-`) && section.includes(`/images/prep/${p.cas.ambiance.image}-`), p.id);
         for (const m of p.cas.matieres) assert.ok(section.includes(` · ${m.matiere.id}`), `${p.id} : ${m.matiere.id}`);
-        assert.ok(texteHtml(section).includes(p.prix), p.prix);
+        if (p.duree) assert.ok(section.includes(`>${p.duree}</p>`), p.id);
       }
       const liens = essais(section);
       assert.equal(liens.length, 4);
@@ -157,7 +135,6 @@ describe("/realisations", () => {
     }
     // La valeur `depuis` est documentée au suivi.
     assert.ok(readFileSync(join(process.cwd(), "docs", "SUIVI.md"), "utf8").includes("`realisations`"));
-    tarifsCrm = null;
   });
 
   test("les cinq pièces → les pages par pièce ; les textes de l'ancien index /prestations sont repris", async () => {
@@ -169,7 +146,7 @@ describe("/realisations", () => {
     }
     assert.equal(compter(html, 'aria-pressed="'), 0, "des liens, pas des boutons de choix");
     for (const nom of ["piece-cuisine", "piece-salle-de-bain", "piece-meubles", "piece-murs", "piece-pro"]) assert.ok(html.includes(`/images/prep/${nom}-`), nom);
-    for (const texte of ["Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats, et le film se retire sans trace.", `Tarif au mètre linéaire, ${PRIX_PLAGE} fourni et posé : le chiffre se détermine au devis selon la complexité de la pose.`, "Un doute sur ce qui est possible chez vous ? Envoyez des photos : nous vous disons ce qui se recouvre, ce qui ne se recouvre pas, et à quel prix"]) assert.ok(html.includes(texte), texte.slice(0, 40));
+    for (const texte of ["Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats, et le film se retire sans trace.", "Le prix se lit sur votre devis, gratuit, sous 48 h.", "Un doute sur ce qui est possible chez vous ? Envoyez des photos : nous vous disons ce qui se recouvre, ce qui ne se recouvre pas, et à quel prix"]) assert.ok(html.includes(texte), texte.slice(0, 40));
     assert.ok(html.includes('href="/contact"') && html.includes('href="/prestations/vitrages"'));
   });
 
@@ -299,7 +276,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
     assert.ok(meubles.includes("meubles-dressing-avant") && meubles.includes("etude-meubles-avant") && meubles.includes(" · RM30") && meubles.includes(" · NH12"), "meubles : le dressing et le meuble TV de la série 1");
   });
 
-  test("les matières vedettes (8 vrais échantillons vers leur fiche), les prix du CRM de la famille tels quels, les villes", async () => {
+  test("les matières vedettes (8 vrais échantillons vers leur fiche), ce qui fait le prix et l'estimation, les villes", async () => {
     publications = [];
     for (const slug of PIECES) {
       const html = await page(slug);
@@ -309,33 +286,16 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       // Les villes : une page chacune.
       for (const z of ZONES) assert.ok(html.includes(`href="/zones/${getZoneSlug(z)}"`), `${slug} : ${z.ville}`);
     }
-    // Les prix : les tarifs du CRM de la famille, tels quels (sans le CRM : la plage au mètre linéaire seule).
-    const tarifs: TarifsSite = {
-      version: 1,
-      familles: [
-        { id: "CUISINE", sousParties: [{ id: "facades-hautes", libelle: "Façades hautes", metrage: true, prixUnitaire: 110, unite: "ml" }, { id: "credence", libelle: "Crédence", metrage: false, prixUnitaire: null, unite: "ml" }], formats: [] },
-        { id: "MEUBLES", sousParties: [{ id: "meuble-tv", libelle: "Meuble TV", metrage: false, prixUnitaire: 65, unite: "ml" }], formats: [] },
-      ],
+    // Site 4.0 : ce qui fait varier le prix, puis l'estimation (cuisine, meubles) ou « Sur devis » ; ni tarif du CRM, ni prix au mètre.
+    const prixDe = async (slug: (typeof PIECES)[number]) => {
+      const html = await page(slug);
+      return html.slice(html.indexOf('id="prix"'), html.indexOf('id="villes"'));
     };
-    const avec = texteHtml(renderToStaticMarkup(createElement(ContenuPrestation, { p: getPrestation("cuisine")!, url: "https://coverswap.fr/prestations/cuisine", fil: [], tarifs })));
-    const prix = avec.slice(avec.indexOf('id="prix"'), avec.indexOf('id="villes"'));
-    assert.ok(prix.includes("Façades hautes") && prix.includes(`${euros(110)}/ml`), "le prix du CRM, tel quel");
-    assert.ok(!prix.includes("Crédence") && !prix.includes("Meuble TV"), "un prix nul est masqué ; les autres familles n'y sont pas");
-    const sans = texteHtml(renderToStaticMarkup(createElement(ContenuPrestation, { p: getPrestation("salle-de-bain")!, url: "https://coverswap.fr/prestations/salle-de-bain", fil: [], tarifs: null })));
-    const repli = sans.slice(sans.indexOf('id="prix"'), sans.indexOf('id="villes"'));
-    assert.ok(repli.includes(PRIX_PLAGE) && !repli.includes(fourchette("sdb")) && !repli.includes(fourchette("cuisine")), "le repli : la plage au mètre linéaire, aucune fourchette par pièce (relecture des lots B et C)");
-    // Ni le texte de la page, ni sa FAQ, ni sa description ne chiffrent la pièce : le bloc du CRM est le seul prix.
-    for (const slug of ["cuisine", "salle-de-bain"]) {
-      const p = getPrestation(slug)!;
-      const texte = JSON.stringify([p.descriptionSeo, p.prix, p.faq]);
-      for (const n of [FOURCHETTES.cuisine.min, FOURCHETTES.cuisine.max, FOURCHETTES.sdb.max, FOURCHETTES.meuble.min]) assert.ok(!texte.includes(euros(n)), `${slug} : ${euros(n)}`);
-    }
-    // Décembre (référencement) : la page meubles cite le prix du socle, toujours « à partir de », et rien d'autre.
-    const meubles = JSON.stringify([getPrestation("meubles")!.descriptionSeo, getPrestation("meubles")!.prix, getPrestation("meubles")!.faq]);
-    assert.ok(meubles.includes("à partir de " + euros(FOURCHETTES.meuble.min)), "meubles : à partir de 250 €");
-    for (const n of [FOURCHETTES.cuisine.min, FOURCHETTES.cuisine.max, FOURCHETTES.sdb.max]) assert.ok(!meubles.includes(euros(n)), `meubles : ${euros(n)}`);
-    const sdbCrm = texteHtml(renderToStaticMarkup(createElement(ContenuPrestation, { p: getPrestation("salle-de-bain")!, url: "https://coverswap.fr/prestations/salle-de-bain", fil: [], tarifs: { version: 1, familles: [{ id: "SDB", sousParties: [{ id: "meuble-vasque", libelle: "Meuble vasque", metrage: true, prixUnitaire: null, unite: "ml" }], formats: [] }] } })));
-    assert.ok(sdbCrm.includes("Sur devis, après une visite ou sur vos photos."), "une famille sans aucun prix : « Sur devis »");
+    assert.ok((await prixDe("cuisine")).includes(`>Estimation : ${ESTIMATIONS.cuisine} la cuisine complète</p>`));
+    assert.ok((await prixDe("meubles")).includes(`>Estimation : ${ESTIMATIONS.meuble}, fourni et posé</p>`));
+    const sdb = await prixDe("salle-de-bain");
+    assert.ok(sdb.includes(">Sur devis</p>") && !sdb.includes("€"), "le CRM met la salle de bain sur devis : aucun chiffre");
+    for (const slug of PIECES) assert.ok((await prixDe(slug)).includes("Le prix exact, c'est votre devis, gratuit. TVA non applicable"), slug);
   });
 
   test("une réalisation publiée de la pièce passe d'abord : l'ouverture (avec ses deux photos), puis les autres de la pièce, puis les ambiances", async () => {
@@ -496,7 +456,8 @@ describe("/comment-ca-marche", () => {
 
   test("des listes séparées d'un trait, pas des rangées de cartes : ni fond ni cadre sur la page et dans les blocs partagés", async () => {
     const html = await rendre();
-    assert.doesNotMatch(lire("app/comment-ca-marche/page.tsx"), /bg-white|bg-fond-2|border border-trait|CLASSES_CARTE/);
+    assert.doesNotMatch(lire("app/comment-ca-marche/page.tsx"), /bg-white|border border-trait|CLASSES_CARTE/);
+    assert.equal(compter(lire("app/comment-ca-marche/page.tsx"), "bg-fond-2"), 1, "un seul aplat : l'estimation");
     assert.doesNotMatch(lire("components/BlocsPrestation.tsx"), /bg-white|border border-trait|CARTE_PRESTATION/);
     const devis = html.slice(html.indexOf('id="devis"'), html.indexOf('id="guides"'));
     for (const e of [...ETAPES_DEVIS_EN_LIGNE, ...AVANTAGES_DEVIS_EN_LIGNE]) assert.ok(texteHtml(devis).includes(e.titre), e.titre);
@@ -505,21 +466,13 @@ describe("/comment-ca-marche", () => {
     assert.ok(!existsSync(join(SRC, "components", "accueil", "CommentCaMarche.tsx")), "les trois étapes d'avant sont retirées");
   });
 
-  test("le prix : au mètre linéaire, ce qui est compris, les tarifs du CRM (ceux de l'accueil, plus les fourchettes d'offre.ts qui les contredisaient), le lien vers l'estimation", async () => {
-    tarifsCrm = TARIFS_CRM;
+  test("« Quel budget ? » : ce qui fait varier le prix, une estimation, ce qui est compris, le lien vers l'estimation sur photo", async () => {
     const html = await rendre();
-    tarifsCrm = null;
-    for (const texte of [PRIX_PLAGE, PRIX_EXPLICATION, "Nous mesurons le film réellement posé", `Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % à la commande.`, "Compris : le film"]) assert.ok(html.includes(texte), texte.slice(0, 40));
     const prix = html.slice(html.indexOf('id="prix"'), html.indexOf('id="objections"'));
-    // Les quatre familles du CRM, chaque prix tel quel ; la salle de bain sans prix : « Sur devis ».
-    for (const famille of ["Cuisine", "Salle de bain", "Meubles", "Professionnels"]) assert.ok(prix.includes(`>${famille}</h3>`), famille);
-    assert.ok(prix.includes(`>${euros(110)}/ml</dd>`) && prix.includes(`>${euros(55)}/ml</dd>`) && prix.includes("Sur devis, après une visite ou sur vos photos."));
-    for (const cle of ["cuisine", "sdb", "meuble"] as const) assert.ok(!html.includes(fourchette(cle)), cle);
-    assert.equal(compter(html, "<table"), 0, "plus de table des ordres de grandeur");
+    assert.match(prix, />Quel budget \?<\/h2>/);
+    for (const texte of [PRIX_EXPLICATION, "Estimation pour une cuisine complète", ESTIMATIONS.cuisine, `Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % à la commande.`, "Compris : le film"]) assert.ok(prix.includes(texte), texte.slice(0, 40));
+    assert.equal(compter(html, "<table"), 0, "pas de tableau de prix");
     assert.ok(boutons(html, "clair").some(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Estimer sur ma photo"));
-    // Sans le CRM : la plage au mètre linéaire seule.
-    const repli = await rendre();
-    assert.ok(repli.includes(PRIX_PLAGE) && !repli.includes(fourchette("cuisine")));
   });
 
   test("les objections : une ligne, deux phrases au plus ; la FAQ générale fondue dedans, sans doublon (un seul FAQPage)", async () => {

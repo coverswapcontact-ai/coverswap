@@ -16,10 +16,9 @@ import { PHOTOS_PIECES } from "@/lib/images-pieces";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { photosDesCartes } from "@/lib/photos-cartes";
 import { imagePartage, realisationPartagee } from "@/lib/partage";
-import { DELAI_REPONSE, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_REPONSE } from "@/lib/offre";
 import { chargerPublications, libelleProjet, type Publication } from "@/lib/publications";
 import { chargerZonesSimulateur } from "@/lib/simulateur/zones";
-import { chargerTarifs } from "@/lib/tarifs-site";
 import { pairesRealisations } from "./paires";
 
 /**
@@ -60,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     realisations.length > 0
       ? `${SUJET} : photos après chantier publiées avec l'accord des clients${avis.length > 0 ? ", et leurs avis" : ""}.`
-      : `${SUJET} : des exemples en ambiance, étiquetés comme tels, et nos tarifs.`;
+      : `${SUJET} : des exemples en ambiance, étiquetés comme tels.`;
   // L'image de partage : la première réalisation publiée qui a sa photo « après », sinon l'avant / après de la page.
   const image = imagePartage(CHEMIN, realisationPartagee(realisations.find((p) => p.photoApres)));
   return metadonneesPage({ titre: avis.length > 0 ? TITRE_AVEC_AVIS : TITRE_SANS_AVIS, description, chemin: CHEMIN, image });
@@ -79,8 +78,8 @@ function CarteAvis({ p }: { p: Publication }) {
 }
 
 export default async function PageRealisations() {
-  const [{ realisations, avis }, zones, tarifs] = await Promise.all([chargerPublications(), chargerZonesSimulateur(), chargerTarifs()]);
-  const paires = pairesRealisations(tarifs);
+  const [{ realisations, avis }, zones] = await Promise.all([chargerPublications(), chargerZonesSimulateur()]);
+  const paires = pairesRealisations();
   const pieces = zones.pieces.map((piece) => ({ id: piece.id, libelle: piece.libelle, description: piece.zones.map((z) => z.libelle).join(", ") }));
   const liens = Object.fromEntries(pieces.map((piece) => [piece.id, lienPiece(piece.id)]));
   const lienTexte = "text-encre underline underline-offset-4";
@@ -92,7 +91,7 @@ export default async function PageRealisations() {
           <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Réalisations", href: CHEMIN }]} />
           <h1 className="titre-1 max-w-3xl text-encre">Ce que ça donne</h1>
           <p className="texte mt-4 max-w-2xl text-encre-2">
-            {realisations.length > 0 ? "Photos prises à la fin des chantiers, publiées avec l'accord des personnes. Pas d'image de catalogue présentée comme une pose." : "Des avant / après en ambiance, étiquetés comme tels, avec nos tarifs, en attendant les photos de nos chantiers."}
+            {realisations.length > 0 ? "Photos prises à la fin des chantiers, publiées avec l'accord des personnes. Pas d'image de catalogue présentée comme une pose." : "Des avant / après en ambiance, étiquetés comme tels, en attendant les photos de nos chantiers."}
           </p>
         </div>
       </section>
@@ -134,11 +133,11 @@ export default async function PageRealisations() {
             <span className="text-[15px] text-encre-2">Images d&apos;ambiance, pas des chantiers&nbsp;: les teintes sont celles du catalogue.</span>
           </p>
           <ul className="mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6">
-            {paires.map(({ cas, prix }) => (
+            {paires.map(({ cas, duree }) => (
               <li key={cas.ambiance.id} className="flex flex-col">
                 <article className="flex grow flex-col">
                   <CarteAmbiance cas={cas} tailles={TAILLES_PAIRE}>
-                    <p className="mt-4 text-[15px] font-semibold text-encre">{prix}</p>
+                    {duree ? <p className="mt-4 text-[15px] font-semibold text-encre">{duree}</p> : null}
                   </CarteAmbiance>
                 </article>
               </li>
@@ -162,7 +161,7 @@ export default async function PageRealisations() {
         <CartesPieces pieces={pieces} liens={liens} photos={photosDesCartes(PHOTOS_PIECES)} nom="Les pièces que nous recouvrons" />
         <div className="texte-2 mt-8 max-w-2xl space-y-3">
           <p>
-            Tarif au mètre linéaire, {PRIX_PLAGE} fourni et posé : le chiffre se détermine au devis selon la complexité de la pose. Devis gratuit {DELAI_REPONSE}. Aussi : les{" "}
+            Le prix se lit sur votre devis, gratuit, {DELAI_REPONSE}. Aussi : les{" "}
             <Link href="/prestations/vitrages" className={lienTexte}>
               films pour vitrages
             </Link>

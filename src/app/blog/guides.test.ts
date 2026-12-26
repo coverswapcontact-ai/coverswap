@@ -7,15 +7,14 @@ import { classesBouton } from "@/components/simulation/Bouton";
 import { PAIRES_SERIE_2, PHOTOS_UTILES } from "@/data/ambiances";
 import { articles, getArticleBySlug, type BlogArticle } from "@/data/blog-articles";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
-import { PRIX_PLAGE, fourchette } from "@/lib/offre";
+import { ESTIMATIONS } from "@/lib/offre";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
 import { lireComposition } from "@/lib/simulateur/matiere-demandee";
-import type { TarifsSite } from "@/lib/tarifs-site";
 import { DEPUIS_BLOG, actionDuGuide, illustrationDe, imageDuBalisage, insecables } from "./[slug]/illustration";
 
 /**
  * Site 3.0, lot C7 — les guides écrits avec la bibliothèque (énoncé, § C.2) : trois articles utiles, 800 mots au plus,
- * sans aucun montant écrit (les prix sont ceux du CRM, `ContenuPrix`, ou son repli documenté), le curseur « Ambiance ·
+ * sans aucun montant (site 4.0 : ce qui fait varier le prix, et le devis), le curseur « Ambiance ·
  * avant / après » de leurs paires et les photos utiles « Ambiance », le balisage `Article` sur une image du manifeste,
  * le maillage vers la prestation, le simulateur (`depuis=blog`) et les guides voisins (liens réciproques). Le CRM est
  * simulé (`fetch` remplacé) : aucune requête réseau.
@@ -41,14 +40,12 @@ const NOUVEAUX = [BORDEAUX, JAUNIE, COMPARATIF].map(guide);
 const texteGuide = (a: BlogArticle) => [a.title, a.excerpt, a.content.intro, ...a.content.sections.flatMap((s) => [s.title, s.text]), a.content.tip ?? "", a.content.conclusion, ...(a.liens ?? []).map((l) => l.libelle)].join(" ");
 const mots = (texte: string) => texte.split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
 
-/** Le CRM simulé : les tarifs demandés (`null` : il ne répond pas), les appels comptés. */
-let tarifs: TarifsSite | null = null;
+/** Le CRM simulé : il ne répond pas ; les appels sont comptés. */
 let appels: string[] = [];
 const fetchOrigine = globalThis.fetch;
 before(() => {
   globalThis.fetch = (async (url: string | URL) => {
     appels.push(String(url));
-    if (String(url).endsWith("/api/site/tarifs") && tarifs) return new Response(JSON.stringify(tarifs), { status: 200 });
     return new Response("{}", { status: 404 });
   }) as typeof fetch;
 });
@@ -106,27 +103,24 @@ describe("les trois guides du lot C7 : les données", () => {
     }
   });
 
-  test("aucun montant écrit : ni « € » dans leur texte, ni « \\d+ € » dans les sources du blog ; les prix viennent de ContenuPrix", () => {
+  test("aucun montant écrit : ni « € » dans leur texte, ni « \\d+ € » dans les sources du blog", () => {
     for (const a of NOUVEAUX) {
       assert.doesNotMatch(texteGuide(a), /€/, a.slug);
       assert.doesNotMatch(texteGuide(a), /\d\s*(euros?|EUR)\b/i, a.slug);
-      assert.ok(a.content.sections.some((s) => s.prix?.includes("CUISINE")), `${a.slug} : les prix de la cuisine`);
+      assert.ok(a.content.sections.some((s) => /prix/i.test(s.title)), `${a.slug} : ce qui fait le prix`);
     }
     for (const f of ["data/blog-articles.ts", "app/blog/[slug]/page.tsx", "app/blog/[slug]/illustration.ts"]) assert.ok(!/\d+\s?€/.test(lire(f)), `${f} : un montant écrit`);
   });
 
-  test("relecture des lots B et C : aucun guide ne chiffre une pièce à la main ; ceux qui parlent du prix montrent les tarifs du CRM", () => {
+  test("site 4.0 : les seuls montants d'un guide sont nos deux estimations, et le mot « estimation » y est", () => {
     for (const a of articles) {
-      // Seule la plage au mètre linéaire d'offre.ts peut s'écrire (« 50 à 150 € ») ; aucune fourchette par pièce.
-      const montants = [...texteGuide(a).matchAll(/(\d[\d\s]*)\s?€/g)].map((m) => Number(m[1].replace(/\D/g, "")));
-      // Décembre (référencement) : le guide du prix cite les prix du socle (fourchette ou « à partir de »), rien d'autre.
-      const permis = a.slug === "prix-renovation-cuisine-covering" ? [50, 150, 1200, 3500, 250, 80] : [50, 150];
-      assert.deepEqual(montants.filter((n) => !permis.includes(n)), [], a.slug);
-      assert.doesNotMatch(texteGuide(a), /fourchettes? (réelles|constatées)|ordre de grandeur, une (cuisine|salle)/i, a.slug);
+      const texte = [texteGuide(a), ...(a.faq ?? []).map((f) => f.a)].join(" ");
+      const montants = [...texte.matchAll(/(\d[\d\s]*)\s?€/g)].map((m) => Number(m[1].replace(/\D/g, "")));
+      assert.deepEqual(montants.filter((n) => ![3500, 250].includes(n)), [], a.slug);
+      if (montants.length > 0) assert.match(texte, /estimation/i, a.slug);
     }
-    for (const slug of ["covering-adhesif-vs-peinture-cuisine", "covering-salle-de-bain-carrelage", "renovation-locataire-covering"]) {
-      assert.ok(guide(slug).content.sections.some((s) => s.prix?.length), `${slug} : les tarifs publiés`);
-    }
+    const prix = guide("prix-renovation-cuisine-covering");
+    assert.ok(prix.title.includes(`notre estimation, ${ESTIMATIONS.cuisine}`) && prix.excerpt.includes("estimation"));
   });
 
   test("relecture des lots B et C : une image d'ambiance n'est jamais présentée comme une pièce où l'on a posé ou essayé", () => {
@@ -210,18 +204,9 @@ describe("les trois guides du lot C7 : la page rendue", () => {
     assert.deepEqual(actionDuGuide({}), { href: "/simulateur?depuis=blog", libelle: "Simuler ma pièce" });
   });
 
-  test("les prix : ceux du CRM tels quels (« Sur devis » sans prix), sinon le repli documenté ; un guide sans prix n'appelle pas le CRM", async () => {
-    tarifs = { version: 1, familles: [{ id: "CUISINE", sousParties: [{ id: "facades", libelle: "Façades", metrage: true, prixUnitaire: 97, unite: "ml" }, { id: "credence", libelle: "Crédence", metrage: false, prixUnitaire: null, unite: "ml" }], formats: [] }] };
-    let html = await rendreGuide(BORDEAUX);
-    assert.ok(html.includes(">97 €/ml</dd>") && !html.includes(">Crédence<"));
-    tarifs = { version: 1, familles: [{ id: "CUISINE", sousParties: [{ id: "facades", libelle: "Façades", metrage: true, prixUnitaire: null, unite: "ml" }], formats: [] }] };
-    html = await rendreGuide(COMPARATIF);
-    assert.ok(html.includes("Sur devis, après une visite ou sur vos photos."));
-    tarifs = null;
-    html = await rendreGuide(JAUNIE);
-    assert.ok(html.includes(PRIX_PLAGE) && !html.includes(fourchette("cuisine")), "le repli : la plage au mètre linéaire seule (relecture des lots B et C)");
+  test("aucun guide n'appelle le CRM pour un prix", async () => {
     appels = [];
-    await rendreGuide("entretenir-revetement-adhesif");
+    for (const slug of [BORDEAUX, COMPARATIF, "entretenir-revetement-adhesif"]) await rendreGuide(slug);
     assert.deepEqual(appels, []);
   });
 
@@ -247,7 +232,6 @@ describe("les trois guides du lot C7 : la page rendue", () => {
   test("la page du guide : sur la page, sans carte ; trois guides de plus listés à « Comment ça marche »", () => {
     const page = lire("app/blog/[slug]/page.tsx");
     assert.doesNotMatch(page, /bg-white|bg-fond"/);
-    assert.match(page, /<ContenuPrix tarifs=\{tarifs\} familles=\{section\.prix\}/);
     assert.equal(articles.length, 16, "mission de décembre : quatre guides de plus (chêne, formica, chapeau de gendarme, Faktum)");
     // Jamais un « : » en début de ligne : l'espace qui le précède est insécable dans le titre et le texte affichés.
     const insecable = String.fromCharCode(160);

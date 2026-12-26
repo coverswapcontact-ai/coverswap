@@ -2181,3 +2181,50 @@ cibles, la réserve `RESERVE_BOUTON_COLLE_MOBILE`, l'attribut `data-feuille-ouve
 - « Simuler ma cuisine » s'affiche aussi sur les pages salle de bain, meubles et pro (énoncé § 4) : à revoir au lot 6 si besoin.
 - Un « : » (page Zones, « sur devis : la simulation ») et un « ; » (CGV, article 12) commencent une ligne à 390 px : espace insécable à poser.
 - Vérifié avec le moteur d'Edge, pas sur un iPhone : la barre au-dessus de l'indicateur d'accueil et le clavier réel restent à regarder.
+
+## Site 4.0, lot 3 : l'accueil, et le retrait des prix au mètre (26/12/2026)
+
+**Fait**
+- Accueil : six sections au lieu de douze (`docs/DESIGN.md` § L'accueil). Le premier écran tient en entier de 360 × 640 à 430 × 932.
+- « Dès que possible » (`des-que-possible`) : premier et choisi d'avance dans la feuille et sur l'accueil, la règle du CRM recopiée dans
+  `lib/rappel.ts`. `creneauxRappel` n'a pas bougé : l'écran de rappel du simulateur le lit encore.
+- Prix au mètre : plus aucun, nulle part (pages, guides, FAQ, villes, balises, JSON-LD, `llms.txt`). Reste « Dès 60 € le mètre* » dans
+  « Découvrir », avec sa note. Les autres montants sont des « estimations ». `src/app/prix.test.ts` l'empêche de revenir.
+- Images de partage, logo et icône refaits par script, sans coût. Les deux ponctuations du lot 2 corrigées, et d'autres vues en
+  regardant les captures (titres des villes, CGV, montants, « 30 % »).
+
+**Décisions**
+1. L'étiquette de l'ouverture dit « Ambiance » et rien d'autre. Celle de la maquette (« même cuisine, une journée plus tard ») se lirait
+   comme un chantier ; `honnetete.test.ts` la refuse.
+2. L'accueil demande le numéro d'abord ; la feuille s'ouvre ensuite et ne demande plus que le prénom. Rien ne part avant.
+3. La preuve : deux moitiés d'image, sans curseur (il se battait avec le défilement). Chaque vue mène à sa carte d'/inspirations, ou à
+   /realisations pour un vrai chantier.
+4. Le choix de la pièce et des éléments quitte l'accueil : le simulateur le fait déjà.
+5. « 80 €/m² » (vitrages) retiré avec les prix au mètre. « 250 € par meuble » reste, dit « estimation ».
+6. Données structurées : `priceRange` dit « Sur devis », `priceSpecification` est parti.
+7. Les pages ne lisent plus les tarifs du CRM ; seul le simulateur les lit, pour son estimation.
+8. « Quel budget ? » mène à `/comment-ca-marche#prix`. C'est la place de l'estimateur, non codé.
+9. La note Google ne s'affiche que si le CRM en lit une. Aucun avis inventé, aucune place vide.
+10. La photo du téléphone prend la hauteur que laissent le texte et la barre : à hauteur fixe, les repères passaient sous la barre
+   (390 × 660) et la barre s'effaçait sur les grands écrans (430 × 932), le formulaire étant déjà à sa hauteur.
+11. Les six cuisines vont du changement le plus net au plus discret.
+12. `logo.svg` et `og-image.svg` (sous-produits de l'ancien script, cités nulle part) supprimés ; `og-image.jpg` garde son adresse.
+
+**Tests** : 617 avant, 618 après. Retirés avec ce qu'ils décrivaient : les pictos de « Par où commencer », les six curseurs, le
+présentoir, le bloc des professionnels et « Avis et prix » de l'accueil, ses films, les tarifs du CRM affichés sur les prestations, les
+réalisations, Comment ça marche et les guides. Remplacés par `prix.test.ts` et par la règle « un montant est une estimation ». Le
+maillage de l'accueil (matières, prestation) se vérifie maintenant sur sa carte d'/inspirations. Honnêteté : inchangé.
+
+**Ce qu'il manque, à fournir par Lucas**
+- Des photos de chantiers (avant et après, même angle, accord du client) publiées depuis le CRM : elles prennent la place des ambiances
+  dans l'ouverture, « Découvrir » et la preuve, sans toucher au code.
+- Des avis Google : la note apparaît dès que le CRM en lit une.
+
+**À reprendre**
+- Films et affiches à l'ancien style : `/comment-ca-marche` (affiche « Rénover sa cuisine, sans travaux. », papier crème et Playfair),
+  `/matieres` (affiche et boucle « 497 matières. »), la démo du simulateur. `reel-avant-apres.mp4` et `presentoir.mp4` ne sont plus
+  montrés nulle part : les garder ou les retirer est à décider.
+- `/realisations` dit encore « Les premières réalisations arrivent » (lot 6).
+- « Démontage des façades » : le guide du prix le compte dans le devis, d'autres pages disent que rien n'est démonté. Fait non tranché.
+- /contact annonce le téléphone de 8 h à 17 h ; les créneaux de rappel vont de 9 h à 19 h. À accorder par Lucas.
+- Clavier réel d'un iPhone et anti-robot : non vérifiables ici.

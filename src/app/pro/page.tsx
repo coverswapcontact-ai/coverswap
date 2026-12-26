@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/LienSite";
 import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
-import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhraseTarif, QuestionsPrestation } from "@/components/BlocsPrestation";
+import { CartesAtouts, CartesSurfaces, EtapesPrestation, PhrasePrix, QuestionsPrestation } from "@/components/BlocsPrestation";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { TAILLES_OUVERTURE_PRESTATION } from "@/components/ContenuPrestation";
 import { MatieresPosees } from "@/components/ambiances/MatieresPosees";
@@ -185,7 +185,7 @@ export default async function PagePro() {
 
         <h3 className="titre-3 mt-10 mb-3 text-encre">Combien ça coûte</h3>
         <p className="texte max-w-3xl text-encre-2">{PRO.prix.texte}</p>
-        <PhraseTarif className="mt-3" />
+        <PhrasePrix className="mt-3" />
 
         <h3 className="titre-3 mt-10 mb-4 text-encre">Questions fréquentes</h3>
         <div className="max-w-3xl">

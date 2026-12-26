@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { creneauxRappel, estCreneauRappel, libelleRappel, phraseRappel, rappelDuCreneau } from "./rappel";
+import { creneauxProposes, creneauxRappel, estCreneauRappel, libelleRappel, phraseDuCreneau, phraseRappel, rappelDuCreneau } from "./rappel";
 
 /**
  * Mission 16 (partie 4) — « Être rappelé » : les libellés des trois créneaux selon l'heure et le jour, en heure de
@@ -60,6 +60,39 @@ describe("rappelDuCreneau : les instants du CRM", () => {
     assert.equal(phraseRappel(new Date("2026-09-30T16:00:00Z"), mercredi), "Lucas vous appelle ce soir à 18 h.");
     assert.equal(phraseRappel(new Date("2026-10-05T08:00:00Z"), new Date("2026-10-02T10:00:00Z")), "Lucas vous appelle lundi à 10 h.");
     assert.equal(libelleRappel(new Date("2026-09-30T12:30:00Z"), mercredi), "Aujourd'hui 14 h 30");
-    assert.deepEqual(["ce-soir-18h", "demain-10h", "demain-18h", "demain-9h", "", null].map(estCreneauRappel), [true, true, true, false, false, false]);
+    assert.deepEqual(["des-que-possible", "ce-soir-18h", "demain-10h", "demain-18h", "demain-9h", "", null].map(estCreneauRappel), [true, true, true, true, false, false, false]);
+  });
+});
+
+describe("« Dès que possible » (site 4.0) : la règle du CRM, et la phrase qui va avec", () => {
+  const le = (instant: string) => iso(rappelDuCreneau("des-que-possible", new Date(instant)));
+  const phrase = (instant: string) => phraseDuCreneau("des-que-possible", new Date(instant));
+
+  test("en semaine, aux heures d'appel : le quart d'heure qui suit, cinq minutes au moins après", () => {
+    assert.equal(le("2026-09-30T08:02:00Z"), "2026-09-30T08:15:00.000Z");
+    assert.equal(le("2026-09-30T08:10:00Z"), "2026-09-30T08:15:00.000Z", "cinq minutes tout juste");
+    assert.equal(le("2026-09-30T08:11:00Z"), "2026-09-30T08:30:00.000Z", "moins de cinq minutes : le quart d'après");
+    assert.equal(le("2026-09-30T16:39:00Z"), "2026-09-30T16:45:00.000Z", "18 h 39 à Paris");
+    for (const instant of ["2026-09-30T08:02:00Z", "2026-09-30T16:39:00Z"]) assert.equal(phrase(instant), "Lucas vous appelle dès que possible.");
+  });
+
+  test("tôt, tard, le week-end : la prochaine ouverture, à 9 h, et la phrase dit le jour et l'heure", () => {
+    const cas: [string, string, string][] = [
+      ["2026-09-30T04:00:00Z", "2026-09-30T07:00:00.000Z", "Lucas vous appelle aujourd'hui à 9 h."],
+      ["2026-09-30T16:50:00Z", "2026-10-01T07:00:00.000Z", "Lucas vous appelle demain à 9 h."],
+      ["2026-10-02T18:00:00Z", "2026-10-05T07:00:00.000Z", "Lucas vous appelle lundi à 9 h."],
+      ["2026-10-03T09:00:00Z", "2026-10-05T07:00:00.000Z", "Lucas vous appelle lundi à 9 h."],
+      ["2026-12-27T10:00:00Z", "2026-12-28T08:00:00.000Z", "Lucas vous appelle demain à 9 h."],
+    ];
+    for (const [instant, attendu, dit] of cas) assert.deepEqual([le(instant), phrase(instant)], [attendu, dit], instant);
+    assert.equal(phraseDuCreneau("demain-10h", new Date("2026-10-02T10:00:00Z")), "Lucas vous appelle lundi à 10 h.", "un créneau fixe dit toujours son heure");
+  });
+
+  test("la feuille et l'accueil : « Dès que possible » d'abord, puis deux créneaux ; le simulateur garde les siens", () => {
+    const proposes = (instant: string) => creneauxProposes(new Date(instant)).map((o) => o.libelle);
+    assert.deepEqual(proposes("2026-09-30T08:00:00Z"), ["Dès que possible", "Ce soir 18 h", "Demain 10 h"]);
+    assert.deepEqual(proposes("2026-09-30T15:45:00Z"), ["Dès que possible", "Demain 10 h", "Demain 18 h"]);
+    assert.deepEqual(proposes("2026-10-03T09:00:00Z"), ["Dès que possible", "Lundi 10 h", "Lundi 18 h"]);
+    assert.ok(!creneauxRappel(new Date("2026-09-30T08:00:00Z")).some((o) => o.code === "des-que-possible"));
   });
 });

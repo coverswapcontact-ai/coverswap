@@ -10,16 +10,12 @@ import sharp from "sharp";
 import nextConfig from "../../next.config";
 import { FORMAT_CAPTURE, HAUTEUR_MAX_CAPTURE, LARGEUR_CONTROLE, LARGEURS_CAPTURES, PAGE_RESULTAT, PAGES_CAPTURES, cheminsDuPlan, echelle, hotesCrm, lireOptions, nomCapture, nomDeChemin, requeteCoupee, tranchesCapture } from "../../scripts/captures.mjs";
 import { comparerCaptures, lireNomCapture, resumeMarkdown } from "../../scripts/comparer-captures.mjs";
-import { ContenuAvisPrix } from "@/components/accueil/AvisPrix";
-import { CommentOnTravaille } from "@/components/accueil/CommentOnTravaille";
-import { CuisinesCommeLaVotre } from "@/components/accueil/CuisinesCommeLaVotre";
+import { Decouvrir } from "@/components/accueil/Decouvrir";
+import { DernierAppel } from "@/components/accueil/DernierAppel";
 import { IMAGE_OUVERTURE, TAILLES_OUVERTURE, adresseMoyenne, choisirOuverture, prechargementsOuverture } from "@/components/accueil/etudes";
 import { Ouverture } from "@/components/accueil/Ouverture";
-import { ParOuCommencer } from "@/components/accueil/ParOuCommencer";
-import { Presentoir } from "@/components/accueil/Presentoir";
-import { ProAccueil } from "@/components/accueil/ProAccueil";
+import { Preuve } from "@/components/accueil/Preuve";
 import { QuestionsAccueil } from "@/components/accueil/QuestionsAccueil";
-import { RealisationsAccueil } from "@/components/accueil/RealisationsAccueil";
 import { ImagePreparee } from "@/components/simulation/ImagePreparee";
 import { Section } from "@/components/simulation/Section";
 import { differer } from "./differer";
@@ -86,6 +82,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/app/matieres/_components/Matieres.tsx": "le catalogue : familles, recherche, favoris, matière en grand",
   "src/components/accueil/BoutonWhatsApp.tsx": "le clic compté (WHATSAPP_CLIQUE)",
   "src/components/accueil/FormulaireRappel.tsx": "formulaire : « Être rappelé » de l'accueil, dans une feuille (site 3.0, lot B6)",
+  "src/components/accueil/RappelAccueil.tsx": "formulaire : le numéro et le moment laissés sur l'accueil (site 4.0, lot 3)",
   "src/components/BaliseGoogle.tsx": "mission de décembre 2026 : la balise Google, seulement avec son identifiant ET le consentement (bandeau Accepter / Refuser)",
   "src/components/HorsEspaceClient.tsx": "lit l'adresse (usePathname) ; ses enfants restent serveur",
   "src/components/HorsSimulateur.tsx": "lit l'adresse (usePathname) ; ses enfants restent serveur",
@@ -117,7 +114,7 @@ describe("JavaScript client : « use client » sur la liste blanche seulement", 
     assert.ok(!estClient(cartes));
     assert.match(cartes, /onClick=\{onChoisir \? \(\) => onChoisir\(p\.id\) : undefined\}/, "un bouton sans onChoisir n'a pas de gestionnaire");
     // Les composants de page qui n'ont pas d'état restent serveur.
-    for (const f of ["src/components/EnteteSite.tsx", "src/components/PiedDePage.tsx", "src/components/simulation/Section.tsx", "src/components/simulation/Lien.tsx", "src/components/simulation/Photo.tsx", "src/components/simulation/Bouton.tsx", "src/components/accueil/Ouverture.tsx", "src/components/accueil/AvisPrix.tsx", "src/components/accueil/ParOuCommencer.tsx", "src/components/accueil/CuisinesCommeLaVotre.tsx", "src/components/accueil/CommentOnTravaille.tsx", "src/components/accueil/Presentoir.tsx", "src/components/accueil/RealisationsAccueil.tsx", "src/components/accueil/ProAccueil.tsx", "src/components/accueil/QuestionsAccueil.tsx", "src/components/accueil/DernierAppel.tsx", "src/components/BlocPrix.tsx", "src/components/Logo.tsx", "src/components/base/Carte.tsx", "src/components/base/Cartel.tsx", "src/components/base/Champ.tsx", "src/components/base/Echantillon.tsx", "src/components/base/Puce.tsx"]) assert.ok(!estClient(lire(f)), f);
+    for (const f of ["src/components/EnteteSite.tsx", "src/components/PiedDePage.tsx", "src/components/simulation/Section.tsx", "src/components/simulation/Lien.tsx", "src/components/simulation/Photo.tsx", "src/components/simulation/Bouton.tsx", "src/components/accueil/Ouverture.tsx", "src/components/accueil/Decouvrir.tsx", "src/components/accueil/Preuve.tsx", "src/components/accueil/AvisGoogle.tsx", "src/components/accueil/CommentOnTravaille.tsx", "src/components/accueil/QuestionsAccueil.tsx", "src/components/accueil/DernierAppel.tsx", "src/components/Logo.tsx", "src/components/base/Carte.tsx", "src/components/base/Cartel.tsx", "src/components/base/Champ.tsx", "src/components/base/Echantillon.tsx", "src/components/base/Puce.tsx"]) assert.ok(!estClient(lire(f)), f);
   });
 });
 
@@ -218,7 +215,7 @@ describe("scripts tiers et cookies : plus rien hors Turnstile", () => {
   });
 });
 
-describe("l'ouverture : l'« avant » préchargé sur / et les prestations seulement", () => {
+describe("l'ouverture : l'image du premier écran préchargée sur les pages qui en ont une, par elles seules", () => {
   test("simulation : deux préchargements AVIF (téléphone plafonné à 960 px, écran large entier), mêmes sizes et media que le <picture>", () => {
     const choix = choisirOuverture([]);
     assert.ok(choix);
@@ -232,12 +229,10 @@ describe("l'ouverture : l'« avant » préchargé sur / et les prestations seule
     assert.deepEqual(telephone.options, { as: "image", fetchPriority: "high", referrerPolicy: "no-referrer", imageSrcSet: plafonne, imageSizes: TAILLES_OUVERTURE, type: "image/avif", media: MEDIA_TELEPHONE });
     assert.deepEqual(large.options, { as: "image", fetchPriority: "high", referrerPolicy: "no-referrer", imageSrcSet: avant.avif, imageSizes: TAILLES_OUVERTURE, type: "image/avif", media: MEDIA_ECRAN_LARGE });
     assert.equal(telephone.href, `/images/prep/${IMAGE_OUVERTURE.avant}-960.avif?v=${v}`);
-    // Le <picture> de l'ouverture annonce les mêmes séries, sizes et media : le préchargement sert la même image.
-    const html = renderToStaticMarkup(createElement(Ouverture, { choix }));
+    // Le <picture> du curseur (prestations, /pro) annonce les mêmes séries, sizes et media : le préchargement sert la même image.
+    const html = renderToStaticMarkup(createElement(ImagePreparee, { sources: choix.preparees.avant, tailles: TAILLES_OUVERTURE, alt: "" }));
     assert.ok(html.includes(`<source media="${MEDIA_TELEPHONE}" type="image/avif" srcSet="${plafonne}" sizes="${TAILLES_OUVERTURE}"/>`));
     assert.ok(html.includes(`<source type="image/avif" srcSet="${avant.avif}" sizes="${TAILLES_OUVERTURE}"/>`));
-    // Les deux images de l'ouverture (l'« après » est le LCP) en priorité haute.
-    assert.equal((html.match(/fetchPriority="high"/g) ?? []).length, 2);
   });
 
   test("plafonnerSrcset : garde jusqu'à 960 px, jamais vide", () => {
@@ -260,10 +255,10 @@ describe("l'ouverture : l'« avant » préchargé sur / et les prestations seule
     assert.equal(adresseMoyenne("/a-1200.avif 1200w, /a-1600.avif 1600w"), "/a-1200.avif");
   });
 
-  test("appelé par la page d'accueil, les pages de prestation (lot C1) et /pro (lot C2), qui ouvrent sur un curseur, par elles seules ; l'ancien préchargement du poster n'existe plus", () => {
+  test("appelé par la page d'accueil, les pages de prestation (lot C1) et /pro (lot C2), qui ouvrent sur une grande image, par elles seules ; l'ancien préchargement du poster n'existe plus", () => {
     // Lot F6 : par le composant client `Prechargements` (jamais `preload` dans un composant serveur : voir le test suivant).
     const accueil = lire("src/app/page.tsx");
-    assert.match(accueil, /<Prechargements liste=\{prechargementsOuverture\(ouverture\)\} \/>/);
+    assert.match(accueil, /<Prechargements liste=\{prechargementsAccueil\(ouverture\)\} \/>/);
     // La page de prestation précharge l'« avant » de SON ouverture, avec les `sizes` de son `<picture>`.
     const prestation = lire("src/app/prestations/[slug]/page.tsx");
     assert.match(prestation, /<Prechargements liste=\{prechargementsOuverture\(ouverture, TAILLES_OUVERTURE_PRESTATION\)\} \/>/);
@@ -313,22 +308,17 @@ describe("CSS et rendu différé", () => {
     assert.match(css, /@utility sous-la-ligne \{\s+content-visibility: auto;\s+contain-intrinsic-size: auto 640px;\s+\}/);
   });
 
-  test("Section differee → sous-la-ligne ; les sections 2 à 9 de l'accueil le sont (site 3.0, lot B6), pas l'ouverture", () => {
+  test("Section differee → sous-la-ligne ; les sections 3 à 6 de l'accueil le sont, pas l'ouverture ni le rappel (visibles d'emblée)", () => {
     assert.match(renderToStaticMarkup(createElement(Section, { differee: true, titre: "T" })), /<section[^>]* class="[^"]*\bsous-la-ligne\b/);
     assert.doesNotMatch(renderToStaticMarkup(createElement(Section, { titre: "T" })), /sous-la-ligne/);
     const racine = (html: string) => html.slice(0, html.indexOf(">"));
     for (const [nom, element] of [
-      ["2. par où commencer", createElement(ParOuCommencer)],
-      ["3. des cuisines comme la vôtre", createElement(CuisinesCommeLaVotre)],
-      ["4. comment on travaille", createElement(CommentOnTravaille, { depuis: "accueil-etapes", preuve: true })],
-      ["5. le présentoir", createElement(Presentoir)],
-      ["6. réalisations", createElement(RealisationsAccueil, { reelles: [] })],
-      ["7. professionnels", createElement(ProAccueil)],
-      ["8. avis et prix", createElement(ContenuAvisPrix, { avis: null, tarifs: null })],
+      ["3. découvrir", createElement(Decouvrir, {})],
+      ["4. la preuve", createElement(Preuve, { reelles: [] })],
+      ["5. trois questions", createElement(QuestionsAccueil)],
+      ["6. le dernier appel", createElement(DernierAppel)],
     ] as const) assert.match(racine(renderToStaticMarkup(element)), /sous-la-ligne/, nom);
-    // 9. Les questions, puis le dernier appel : deux sections, différées toutes deux (le balisage FAQPage les précède).
-    const questions = renderToStaticMarkup(createElement(QuestionsAccueil));
-    assert.equal((questions.match(/<section[^>]* class="[^"]*\bsous-la-ligne\b/g) ?? []).length, 2, "9. questions et dernier appel");
+    assert.match(lire("src/app/page.tsx"), /<Section id="rappel" large>/);
     assert.doesNotMatch(renderToStaticMarkup(createElement(Ouverture, { choix: choisirOuverture([]) })), /sous-la-ligne/);
     // Jamais sur une section qui porte un élément fixe ou collant (la barre des familles de /matieres).
     assert.doesNotMatch(lire("src/app/matieres/page.tsx"), /differee/);
@@ -728,8 +718,9 @@ describe("lot F7 : le JavaScript du démarrage", () => {
     for (const absent of ["src/components/accueil/FeuilleRappel.tsx", "src/components/Turnstile.tsx", "src/components/simulation/Feuille.tsx", "src/components/CaseConsentement.tsx", "src/app/simulateur/_components/Formulaires.tsx"]) assert.ok(!g.has(absent), absent);
     const bouton = lire("src/components/accueil/FormulaireRappel.tsx");
     assert.match(bouton, /const chargerFeuille = \(\) => import\("\.\/FeuilleRappel"\);/);
-    assert.match(bouton, /onClick=\{ouvrir\} onPointerEnter=\{chargerFeuille\} onFocus=\{chargerFeuille\} onTouchStart=\{chargerFeuille\}/);
-    assert.match(bouton, /\{demandee \? \(\s*<Suspense fallback=\{null\}>\s*<FeuilleRappel depuis=\{depuis\} ouverte=\{ouverte\}/);
+    assert.match(bouton, /onClick=\{\(\) => ouvrir\(\)\} onPointerEnter=\{preparer\} onFocus=\{preparer\} onTouchStart=\{preparer\}/);
+    assert.match(bouton, /demandee \? \(\s*<Suspense fallback=\{null\}>\s*<FeuilleRappel depuis=\{depuis\} ouverte=\{ouverte\}/);
+    assert.ok(!grapheStatique("src/components/accueil/RappelAccueil.tsx").has("src/components/accueil/FeuilleRappel.tsx"), "le bloc de l'accueil non plus");
     // Les pages qui l'emploient ne chargent plus le captcha au démarrage.
     for (const page of ["src/app/page.tsx", "src/app/prestations/[slug]/page.tsx", "src/app/comment-ca-marche/page.tsx"]) assert.ok(!clientsDe(page).includes("src/components/Turnstile.tsx"), page);
   });

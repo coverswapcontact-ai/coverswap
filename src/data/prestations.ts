@@ -1,12 +1,10 @@
-import { DELAI_REPONSE, FACTEURS_PRIX, GARANTIE_ANS, PRIX_EXPLICATION, PRIX_PLAGE } from "@/lib/offre";
-import { PRIX_SOCLE, majuscule } from "@/lib/offre-legere";
+import { DELAI_REPONSE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
 import type { QuestionReponse } from "./faq";
 
 /**
  * Les prestations : une entrée par page /prestations/<slug>, rendue par un
  * seul gabarit. Tout ce qui est écrit ici est vrai ou renvoie au devis.
- * Aucun montant par pièce (site 3.0, relecture des lots B et C) : les tarifs se lisent au CRM, dans le bloc des prix
- * de la page (`ContenuPrix`) ; ici, seulement la plage au mètre linéaire et ce qui la fait varier.
+ * Le prix (site 4.0) : ce qui le fait varier, puis une estimation (cuisine, meuble : `ESTIMATIONS`) ou « sur devis ».
  */
 export type Prestation = {
   slug: string;
@@ -29,7 +27,7 @@ export type Prestation = {
   surfaces: { titre: string; texte: string }[];
   atouts: { titre: string; texte: string }[];
   deroulement: { titre: string; texte: string }[];
-  /** `fourchette` : affichée seulement sans famille de tarifs au CRM (vitrages) ; jamais un montant écrit ici. */
+  /** `fourchette` : l'estimation (le mot y est) ou « Sur devis » ; jamais un montant écrit ici. */
   prix: { texte: string; fourchette: string };
   faq: QuestionReponse[];
   /** Décembre (référencement) : un guide lié sous les prix (lien visible, ex. l'article sur le prix d'un covering). */
@@ -41,7 +39,7 @@ export type Prestation = {
 
 const DEROULEMENT_PARTICULIER = [
   { titre: "Photos ou simulation", texte: "Vous envoyez quelques photos, ou vous lancez la simulation en ligne pour voir l'effet d'une finition sur votre propre pièce." },
-  { titre: `Devis ${DELAI_REPONSE}`, texte: "Nous chiffrons au mètre linéaire, finition par finition, avec le déplacement éventuel écrit noir sur blanc. Une visite est proposée si les mesures l'exigent." },
+  { titre: `Devis ${DELAI_REPONSE}`, texte: "Nous chiffrons chaque surface, finition par finition, avec le déplacement éventuel écrit noir sur blanc. Une visite est proposée si les mesures l'exigent." },
   { titre: "Choix sur échantillons", texte: "Les teintes se valident sur de vrais échantillons Cover Styl', dans votre lumière, avant la commande du film." },
   { titre: "Pose en une journée", texte: "Nettoyage et dégraissage des surfaces, pose à chaud, finitions vérifiées avec vous. Pas de gravats, pièce utilisable le soir même." },
 ];
@@ -52,7 +50,7 @@ export const PRESTATIONS: Prestation[] = [
     nom: "Covering cuisine",
     court: "Cuisine",
     titreSeo: "Covering cuisine à Montpellier, sans travaux",
-    descriptionSeo: `Façades, plan de travail, crédence recouverts d'un film Cover Styl' en une journée. Prix au mètre linéaire, fourni et posé. Devis ${DELAI_REPONSE}.`,
+    descriptionSeo: `Façades, plan de travail, crédence recouverts d'un film Cover Styl' en une journée. Simulation gratuite sur votre photo, devis ${DELAI_REPONSE}.`,
     h1: "Rénover sa cuisine sans la casser",
     titreCourt: "Rénover sa cuisine sans la casser",
     libelleSimuler: "Simuler ma cuisine",
@@ -76,8 +74,8 @@ export const PRESTATIONS: Prestation[] = [
     ],
     deroulement: DEROULEMENT_PARTICULIER,
     prix: {
-      texte: `Nous facturons au mètre linéaire de film posé, fourni et posé : ${PRIX_PLAGE}. ${PRIX_EXPLICATION} Une cuisine se chiffre surface par surface : façades, plan de travail, crédence.`,
-      fourchette: "sur devis",
+      texte: `${PRIX_EXPLICATION} Une cuisine se chiffre surface par surface : façades, plan de travail, crédence.`,
+      fourchette: `Estimation : ${ESTIMATIONS.cuisine} la cuisine complète`,
     },
     faq: [
       { q: "Peut-on recouvrir des façades en mélaminé ou en stratifié ?", a: "Oui, ce sont les supports les plus courants et les mieux adaptés : lisses et stables. Les façades d'une cuisine en kit (mélaminé blanc ou gris) se recouvrent très bien." },
@@ -85,9 +83,9 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Et la chaleur des plaques de cuisson ?", a: "Le film supporte la chaleur d'un usage courant. Pour la bande de plan de travail et de crédence située au contact direct des plaques, nous vérifions sur place ce qui est possible et utilisons les références prévues pour les hautes températures ; un dessous-de-plat reste conseillé pour les casseroles sortant du feu." },
       { q: "Peut-on ne recouvrir que les façades ?", a: "Oui. Beaucoup de projets ne concernent que les façades, ou seulement le plan de travail et la crédence. Le devis détaille chaque surface séparément." },
       { q: "Combien de temps dure un covering de cuisine ?", a: `Films et pose sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration. Passé ce délai, le film peut être retiré ou recouvert à nouveau.` },
-      { q: "Combien ça coûte ?", a: `Au mètre linéaire de film posé, aux tarifs publiés sur cette page, surface par surface : façades, plan de travail, crédence. Le chiffre dépend de la complexité de la pose (${FACTEURS_PRIX}), pas du seul revêtement choisi. Le devis est gratuit et vous répond ${DELAI_REPONSE}.` },
+      { q: "Combien ça coûte ?", a: `${ESTIMATION_CUISINE} ${PRIX_EXPLICATION} Le devis, gratuit, arrive ${DELAI_REPONSE} et détaille chaque surface.` },
     ],
-    guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Prix d'un covering de cuisine : la fourchette et ce qui la fait varier" },
+    guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Prix d'un covering de cuisine : l'estimation et ce qui la fait varier" },
     simulateur: "cuisine",
     crmTypeProjet: "CUISINE",
   },
@@ -96,7 +94,7 @@ export const PRESTATIONS: Prestation[] = [
     nom: "Covering salle de bain",
     court: "Salle de bain",
     titreSeo: "Covering salle de bain à Montpellier, sans casse",
-    descriptionSeo: `Meuble vasque, murs carrelés, baignoire recouverts d'un film Cover Styl' qui résiste à l'humidité. Prix au mètre linéaire, fourni et posé. Devis ${DELAI_REPONSE}.`,
+    descriptionSeo: `Meuble vasque, murs carrelés, baignoire recouverts d'un film Cover Styl' qui résiste à l'humidité. Simulation gratuite, devis ${DELAI_REPONSE}.`,
     h1: "Rénover sa salle de bain sans casser le carrelage",
     titreCourt: "Une salle de bain rénovée, sans casse",
     libelleSimuler: "Simuler ma salle de bain",
@@ -120,15 +118,15 @@ export const PRESTATIONS: Prestation[] = [
     ],
     deroulement: DEROULEMENT_PARTICULIER,
     prix: {
-      texte: `Au mètre linéaire de film posé, ${PRIX_PLAGE} fourni et posé. ${PRIX_EXPLICATION} Une salle de bain se chiffre surface par surface : meuble vasque, murs carrelés, contour de baignoire.`,
-      fourchette: "sur devis",
+      texte: `${PRIX_EXPLICATION} Une salle de bain se chiffre surface par surface : meuble vasque, murs carrelés, contour de baignoire.`,
+      fourchette: "Sur devis",
     },
     faq: [
       { q: "Le film tient-il sur du carrelage ?", a: "Oui, sur un carrelage sain et propre. Les joints creux sont lissés au préalable pour que le film reste plan ; un carrelage très en relief est étudié au cas par cas." },
       { q: "Peut-on recouvrir l'intérieur d'une douche ?", a: "Nous ne recouvrons pas les zones d'immersion permanente (bac et parois intérieures d'une douche à l'italienne). Les murs autour de la baignoire, le tablier et le meuble vasque, oui." },
       { q: "Comment l'entretenir ?", a: "Éponge douce et produit ménager courant. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints." },
       { q: "Combien de temps dure la pose ?", a: "Une journée pour une salle de bain courante. La pièce est utilisable le soir même ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités." },
-      { q: "Combien ça coûte ?", a: `Au mètre linéaire de film posé, selon les surfaces retenues et la complexité de la pose (découpes autour de la robinetterie, accès, état du carrelage). Devis gratuit ${DELAI_REPONSE}.` },
+      { q: "Combien ça coûte ?", a: `Cela dépend des surfaces retenues et de la pose : découpes autour de la robinetterie, accès, état du carrelage. Le devis, gratuit, arrive ${DELAI_REPONSE} et chiffre chaque surface.` },
     ],
     simulateur: "salle-de-bain",
     crmTypeProjet: "SDB",
@@ -138,13 +136,13 @@ export const PRESTATIONS: Prestation[] = [
     nom: "Covering meubles",
     court: "Meubles",
     titreSeo: "Covering meuble Montpellier : simulation, devis",
-    descriptionSeo: `Covering de meubles à Montpellier : commode, buffet, dressing, meuble sur mesure. ${majuscule(PRIX_SOCLE.meuble)}. Simulation gratuite et devis en ligne.`,
+    descriptionSeo: `Covering de meubles à Montpellier : commode, buffet, dressing, meuble sur mesure. Estimation : ${ESTIMATIONS.meuble}. Simulation et devis gratuits.`,
     h1: "Covering de meubles à Montpellier, sans poncer ni peindre",
     titreCourt: "Covering de meubles à Montpellier",
     libelleSimuler: "Simuler mes meubles",
     accroche: "Commode, buffet, dressing, meuble TV, tête de lit : un film texturé posé sur place, sans odeur ni séchage.",
     intro: [
-      `Commode, buffet, dressing ou meuble fait sur mesure : un meuble solide mais démodé se recouvre en une journée, ${PRIX_SOCLE.meuble}. Le film adhésif Cover Styl' épouse les façades, les côtés, les plateaux et les moulures légères.`,
+      `Commode, buffet, dressing ou meuble fait sur mesure : un meuble solide mais démodé se recouvre en une journée. Notre estimation : ${ESTIMATIONS.meuble}. Le film adhésif Cover Styl' épouse les façades, les côtés, les plateaux et les moulures légères.`,
       "Voyez d'abord le résultat sur la photo de votre meuble avec le simulateur gratuit, puis demandez votre devis en ligne : le prix exact s'y lit, meuble par meuble.",
       "Contrairement à la peinture, il n'y a ni ponçage, ni sous-couche, ni odeur, ni temps de séchage. Le meuble reste chez vous, dans sa pièce.",
     ],
@@ -163,15 +161,15 @@ export const PRESTATIONS: Prestation[] = [
     ],
     deroulement: DEROULEMENT_PARTICULIER,
     prix: {
-      texte: `${majuscule(PRIX_SOCLE.meuble)}, fourni et posé. Le prix exact dépend du nombre de faces, de tiroirs, de moulures et de découpes, et se fixe au devis.`,
-      fourchette: `${PRIX_SOCLE.meuble}`,
+      texte: "Le prix exact dépend du nombre de faces, de tiroirs, de moulures et de découpes, et se fixe au devis.",
+      fourchette: `Estimation : ${ESTIMATIONS.meuble}, fourni et posé`,
     },
     faq: [
       { q: "Sur quels matériaux le film tient-il ?", a: "Sur les surfaces lisses et saines : mélaminé, stratifié, bois verni ou laqué, MDF peint, métal. Un bois brut ou une surface poreuse doit être préparé au préalable." },
       { q: "Les meubles en kit se recouvrent-ils ?", a: "Oui, c'est même le cas le plus fréquent : les panneaux mélaminés des meubles de grande distribution sont un support idéal." },
       { q: "Et les moulures ou les arrondis ?", a: "Le film se pose à chaud et suit les reliefs légers et les arrondis. Les moulures très profondes sont étudiées au cas par cas." },
       { q: "Peut-on recouvrir un plateau de table ?", a: "Oui. Le plateau résiste à l'usage courant et au nettoyage ; protégez-le des objets brûlants et des coupures." },
-      { q: "Combien coûte le covering d'un meuble ?", a: `${majuscule(PRIX_SOCLE.meuble)}, fourni et posé. Le prix exact dépend de la taille du meuble, du nombre de tiroirs, des moulures et des découpes : il se fixe au devis, gratuit et en ligne.` },
+      { q: "Combien coûte le covering d'un meuble ?", a: `Notre estimation : ${ESTIMATIONS.meuble}, fourni et posé. Le prix exact dépend de la taille du meuble, du nombre de tiroirs, des moulures et des découpes : il se fixe au devis, gratuit et en ligne.` },
       { q: "Peut-on recouvrir un dressing ?", a: "Oui : portes battantes ou coulissantes, recouvertes porte par porte, ainsi que les côtés visibles. Vous gardez l'aménagement intérieur." },
       { q: "Et un meuble fait sur mesure ?", a: "Oui. Un meuble sur mesure en mélaminé, stratifié ou bois verni se recouvre comme un meuble standard ; le devis suit ses dimensions réelles." },
       { q: "Combien de temps dure la pose ?", a: "Le meuble est recouvert en une journée, chez vous, sans travaux ni poussière." },
@@ -212,13 +210,13 @@ export const PRESTATIONS: Prestation[] = [
     ],
     deroulement: [
       { titre: "Visite ou photos", texte: "Nous relevons les surfaces sur place ou sur vos photos et plans." },
-      { titre: `Devis ${DELAI_REPONSE}`, texte: "Chiffrage au mètre linéaire par surface, planning d'intervention hors heures d'ouverture." },
+      { titre: `Devis ${DELAI_REPONSE}`, texte: "Chiffrage surface par surface, planning d'intervention hors heures d'ouverture." },
       { titre: "Échantillons et validation", texte: "Teintes validées sur échantillons, fiches techniques jointes si vous en avez besoin." },
       { titre: "Pose planifiée", texte: "Intervention aux créneaux convenus, espace exploitable dès la fin de la pose." },
     ],
     prix: {
-      texte: `Au mètre linéaire de film posé, ${PRIX_PLAGE} fourni et posé. De grandes surfaces planes sans découpe se situent en bas de la plage ; un comptoir cintré, des découpes nombreuses ou un accès difficile la font monter. Chaque projet professionnel est chiffré sur devis après visite ou sur plans.`,
-      fourchette: "sur devis",
+      texte: "Chaque projet professionnel est chiffré sur devis, après une visite ou sur plans. De grandes surfaces planes sans découpe se posent vite ; un comptoir cintré, des découpes nombreuses ou un accès difficile font monter le prix.",
+      fourchette: "Sur devis",
     },
     faq: [
       { q: "Pouvez-vous intervenir de nuit ou le week-end ?", a: "Oui, le planning est fixé avec vous au devis : soirée, nuit ou jour de fermeture." },
@@ -265,7 +263,7 @@ export const PRESTATIONS: Prestation[] = [
     ],
     prix: {
       texte: `Le prix dépend du film et de la surface : chaque vitrage est chiffré sur devis, avec la fiche technique du film proposé. Devis gratuit ${DELAI_REPONSE}.`,
-      fourchette: "sur devis",
+      fourchette: "Sur devis",
     },
     faq: [
       { q: "Voit-on à travers un film dépoli ?", a: "Non : il floute complètement la vue, dans les deux sens, tout en laissant passer la lumière. Pour garder une vue vers l'extérieur, un film solaire teinté est plus adapté ; il ne masque pas la vue la nuit, lumière allumée." },

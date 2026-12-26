@@ -53,7 +53,7 @@ export default async function ContactPage() {
           </h2>
           <p className="texte mt-3 text-encre">
             Votre message arrive chez nous, pas dans un centre d&apos;appels : on vous répond {DELAI_REPONSE}, du lundi au vendredi. Si un point manque, on vous
-            rappelle ou on vous écrit pour le préciser. Le devis suit : chiffré au mètre linéaire, surface par surface, avec la référence de chaque film, gratuit
+            rappelle ou on vous écrit pour le préciser. Le devis suit : chiffré surface par surface, avec la référence de chaque film, gratuit
             et valable {VALIDITE_DEVIS_JOURS} jours. Si le projet vous convient, on passe chez vous avec les vrais échantillons et on mesure chaque surface. Rien
             ne vous engage avant la signature du devis.
           </p>

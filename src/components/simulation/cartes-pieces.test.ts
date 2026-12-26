@@ -108,9 +108,8 @@ describe("les photos des pièces : un seul endroit", () => {
     assert.match(lire("src/app/simulateur/_components/EcranPiece.tsx"), /const PHOTOS_IMMEDIATES = 3;/);
     // Site 3.0 (lot B6) : le module photo de l'accueil (HomeClient) est remplacé par les pictos de « Par où commencer ? ».
     assert.ok(!existsSync(path.join(process.cwd(), "src/components/HomeClient.tsx")));
-    assert.doesNotMatch(lire("src/components/accueil/ParOuCommencer.tsx"), /CartesPieces/);
     assert.ok(!lire("src/components/espace/CreationEcrans.tsx").includes("photos="));
     // Aucune liste de noms piece-* ailleurs que dans lib/images-pieces.
-    for (const f of ["src/app/simulateur/_components/EcranPiece.tsx", "src/components/accueil/ParOuCommencer.tsx", "src/components/simulation/CartesPieces.tsx"]) assert.ok(!/"piece-(cuisine|murs|pro|meubles|salle-de-bain)"/.test(lire(f)), f);
+    for (const f of ["src/app/simulateur/_components/EcranPiece.tsx", "src/components/simulation/CartesPieces.tsx"]) assert.ok(!/"piece-(cuisine|murs|pro|meubles|salle-de-bain)"/.test(lire(f)), f);
   });
 });

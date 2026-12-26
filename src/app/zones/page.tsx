@@ -87,7 +87,7 @@ export default function ZonesIndexPage() {
       </Section>
 
       {/* FRANCE ENTIÈRE — une page propre par grande ville */}
-      <Section titre="Rénovation de cuisine dans les grandes villes de France" intro="Chaque demande est étudiée sur devis : la simulation et vos photos suffisent pour commencer.">
+      <Section titre="Rénovation de cuisine dans les grandes villes de France" intro="Chaque demande est étudiée sur devis : la simulation et vos photos suffisent pour commencer.">
         <div className="flex flex-wrap gap-2">
           {VILLES_FRANCE.map((v) => (
             <Link key={v.slug} href={`/renovation-cuisine/${v.slug}`} className={classesPuce()}>

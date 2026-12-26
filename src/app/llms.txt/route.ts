@@ -8,7 +8,7 @@ import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
 import { choixFamilles } from "@/lib/matieres";
 import { SLUGS_FAMILLES } from "@/lib/pages-familles";
 import { texteFamille } from "@/data/textes-familles";
-import { DELAI_RENDU, DELAI_REPONSE, GARANTIE_ANS, NB_REFERENCES, PRIX_EXPLICATION, PRIX_PLAGE } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_ANS, NB_REFERENCES, PRIX_EXPLICATION } from "@/lib/offre";
 
 /**
  * /llms.txt — la fiche de l'entreprise pour les moteurs génératifs : ce que
@@ -37,7 +37,7 @@ export function GET() {
     "",
     "## Faits vérifiables",
     "",
-    `- Prix : au mètre linéaire de film posé (jamais au mètre carré), fourni et posé, ${PRIX_PLAGE}. ${PRIX_EXPLICATION} Les tarifs par surface sont publiés sur ${ENTREPRISE.site}/comment-ca-marche#prix. ${ENTREPRISE.tvaMention}.`,
+    `- Prix : sur devis gratuit, surface par surface. ${PRIX_EXPLICATION} ${ESTIMATION_CUISINE} Détail : ${ENTREPRISE.site}/comment-ca-marche#prix. ${ENTREPRISE.tvaMention}.`,
     `- Délais : devis gratuit ${DELAI_REPONSE} ; pose en une journée pour une cuisine ou une salle de bain courante ; pièce utilisable le soir même.`,
     `- Garantie : ${GARANTIE_ANS} ans sur les films et la pose (décollement, décoloration en usage normal).`,
     `- Matériaux : films Cover Styl', ${NB_REFERENCES} références — ${familles} —, résistants à l'humidité et au nettoyage courant ; retrait à chaud sans trace.`,

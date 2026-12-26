@@ -126,9 +126,6 @@ défile ailleurs), un toucher sur l'image place le curseur.
 - **Place réservée** : `ratio` obligatoire hors espace client (testé), les deux images remplissent le cadre de la même
   façon.
 - Pastilles « Avant » / « Après » en haut, l'étiquette d'honnêteté en bas à gauche.
-- Mission 22 (partie B), `film` : le reel avant / après de l'ouverture — un troisième bouton « Voir en 15 s » à côté de
-  « Comparer » et « Plein écran » dès 768 px ; au téléphone (outils cachés), un petit bouton blanc en bas à droite de
-  l'image, qui ne déplace pas le curseur. Il ouvre le film dans la visionneuse (section suivante).
 
 ### Vidéos — `base/Video.tsx`
 
@@ -138,9 +135,9 @@ composant serveur, `Video`, par `id` et par `mode` ; il pose le `VideoObject` de
 
 | Mode | Ce qu'on voit | Où |
 |---|---|---|
-| `clic` | l'affiche (AVIF préparé, étiquette d'honnêteté, place réservée au rapport du film) ; tout le cadre est un bouton blanc centré « Voir en 30 s » | « Comment on travaille » (accueil, au-dessus des étapes) ; le bloc de tête de `/comment-ca-marche` (`priorite` : l'affiche est le LCP) ; la démo du simulateur dans un cadre de téléphone (`cadre="telephone"`, bord d'encre de 6 px, coins 28 px) |
+| `clic` | l'affiche (AVIF préparé, étiquette d'honnêteté, place réservée au rapport du film) ; tout le cadre est un bouton blanc centré « Voir en 30 s » | le bloc de tête de `/comment-ca-marche` (`priorite` : l'affiche est le LCP) ; la démo du simulateur dans un cadre de téléphone (`cadre="telephone"`, bord d'encre de 6 px, coins 28 px) |
 | `boucle` | l'affiche, puis le film en boucle muette par-dessus, en fondu, dès qu'il est à l'écran et que le visiteur a fait un premier geste ; bouton « Pause » / « Lire » (44 px, en bas à droite, l'état réel) | le présentoir, à droite du titre de `/matieres` dès 1 024 px (420 px), sous le titre au téléphone |
-| `lien` | un lien de texte souligné, sans affiche | « Voir le présentoir en 20 s » (Le présentoir), « Voir la démo · 20 s » (Par où commencer ?, écran Pièce du simulateur au téléphone) |
+| `lien` | un lien de texte souligné, sans affiche | « Voir la démo · 20 s » (écran Pièce du simulateur au téléphone) |
 
 - **La visionneuse** : le clic ouvre `PleinEcran` en mode `video` — le film centré sur le fond sombre, `controls
   autoplay playsinline`, modal (page verrouillée, focus gardé, Échap et geste retour) ; **muet par défaut**, le bouton
@@ -162,12 +159,6 @@ composant serveur, `Video`, par `id` et par `mode` ; il pose le `VideoObject` de
   générées), « Démonstration » (la démo du simulateur). `honnetete.test.ts` le tient sur les pages rendues.
 - **Cache** : `/videos/*` immuable un an (`next.config.ts`), chaque adresse avec l'empreinte de son fichier (`?v=`,
   vérifiée par `videos.test.ts` : une vidéo remplacée sans nouvelle empreinte fait échouer le test).
-
----
-
-**À partir d'ici, le document décrit encore le site 3.0, page par page.** La mécanique (données, ordre des preuves, règles de
-référencement, accessibilité, performance) reste vraie ; l'habillage (papier, filets, teintes, grands numéros, bandes de
-matière, bouton « secondaire » devenu « clair ») ne l'est plus. Le lot qui refait une page réécrit sa section.
 
 ## Le gabarit
 
@@ -207,14 +198,16 @@ Sous 768 px : « Être rappelé » (clair) et « Simuler ma cuisine » (rouge), 
 
 ### « Être rappelé » — `accueil/FormulaireRappel.tsx` et `FeuilleRappel.tsx` (client)
 
-Le bouton, puis la feuille (chargée au premier geste) : prénom, téléphone, un moment déjà choisi, « Rappelez-moi » en
-noir. Un champ vide ou un numéro incomplet se dit sous le champ, sans envoi. L'usage des données et la case des e-mails
-sont sous « Vos données et nos e-mails ». Puis « C'est noté » : le moment, le numéro relu, comment corriger.
+Le bouton, puis la feuille (chargée au premier geste) : prénom, téléphone, trois moments au plus (`ChoixCreneau.tsx`,
+« Dès que possible » choisi d'avance ; les pilules passent à la ligne à 360 px), « Rappelez-moi » en noir. Un champ vide ou un numéro incomplet se dit sous le champ, sans envoi. L'usage des données et la case des e-mails
+sont sous « Vos données et nos e-mails ». Puis « C'est noté » : le moment (« dès que possible » aux heures d'appel, sinon « lundi à 9 h »), le numéro relu,
+comment corriger. L'accueil a le même choix posé dans la page (`RappelAccueil.tsx`) : le numéro d'abord, la feuille ne
+demande plus que le prénom.
 
 ### Le pied de page — `PiedDePage.tsx` (serveur)
 
-`<footer id="pied-de-page">` en ton encre (`ton-encre bg-encre text-fond`, sans grain). « Une question ? » en
-Playfair, le téléphone et l'e-mail au papier (15,42:1) ; les liens (inchangés : `LIENS_PIED`, réseaux, pages
+`<footer id="pied-de-page">` en ton encre (`ton-encre bg-encre text-fond`, sans grain). « Une question ? »,
+le téléphone et l'e-mail en blanc ; les liens (inchangés : `LIENS_PIED`, réseaux, pages
 légales) et le secondaire en `sur-encre-2` (6,69:1), au papier et soulignés au survol ; jamais le gris chaud
 (2,92:1) ni l'encre en texte ; filets au papier à 20 %. Le focus passe au papier (`.ton-encre :focus-visible`).
 Chaque lien fait au moins 44 × 44 px (`min-h-[44px] min-w-[44px]` : « Pro » et « CGV » étaient plus étroits).
@@ -229,32 +222,43 @@ sur deux lignes, le bouton principal reste au premier écran.
 
 ## L'accueil
 
-Lot B6, `src/app/page.tsx` et `src/components/accueil/`, dans l'ordre du tunnel (énoncé, § C.1). Captures de
-référence : `docs/captures/site-3-0/accueil-390.jpg` et `accueil-1440.jpg`.
+Site 4.0, lot 3 : `src/app/page.tsx`, `src/components/accueil/`, écrans 1 et 1 bis des maquettes. Six sections, dans
+l'ordre de `SECTIONS_ACCUEIL` ; la moitié de ce qu'il y avait. Captures : `docs/captures/site-4-0/accueil-390.jpg`, `-1440.jpg`.
 
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Ouverture | papier | l'avant / après en pleine largeur (1 152 px au plus, jamais plus haut que `100svh`), titre `titre-0` hors de la photo, principal + « Être rappelé » ; « Voir en 15 s » (le reel, mission 22) à côté de « Comparer » et « Plein écran », sur l'image au téléphone |
-| — bande | chêne AG13 | |
-| 2. Par où commencer ? | papier | douze pictos de 64 px (80 dès 768), un filet de 3 px à la teinte de la prestation au-dessus de chacun ; le lien « Voir la démo · 20 s » (mission 22) |
-| 3. Des cuisines comme la vôtre | papier-2 | six curseurs, les cartels des matières sous chaque image |
-| 4. Comment on travaille | papier | le film « Comment ça marche » au clic (affiche « Ambiance », « Voir en 30 s », mission 22), grands numéros à l'encre, photos étiquetées, preuve de finition, garanties entre filets d'encre, principal |
-| — bande | marbre NE31 | |
-| 5. Le présentoir | papier-2 | pastille « 497 matières », le lien « Voir le présentoir en 20 s » (mission 22), 8 échantillons, secondaire ; il se ferme sur la bande vert profond NF13 |
-| 6. Réalisations | papier | les vraies d'abord, puis la rangée « Ambiances » (étiquette en tête de rangée et sur chaque image) |
-| — bande | terracotta NH12 | |
-| 7. Professionnels | encre | curseur, cartels `encre`, secondaire `sur-encre` |
-| 8. Avis et prix | papier | note Google si elle existe, prix du CRM en `tabular-nums`, zone et garantie |
-| — bande | bleu nuit M9 | |
-| 9. Questions, dernier appel | papier-2, puis encre | `<details>` entre filets d'encre ; principal rouge + deux `sur-encre` |
+| Section | Ce qu'on voit |
+|---|---|
+| 1. Ouverture (`Ouverture.tsx`) | une cuisine refaite, bord à bord ; « Voyez votre cuisine refaite avant de décider. », une phrase, trois repères sans prix |
+| 2. « Pas votre cuisine sous les yeux ? » (`RappelAccueil.tsx`) | trois créneaux, le numéro, « Rappelez-moi » en noir, le téléphone en clair |
+| 3. Découvrir (`Decouvrir.tsx`) | deux images (réalisations ; matières en vraies vignettes : un uni, un bois, un marbre), deux cartes grises (« Quel budget ? », « Comment ça marche »), la note de l'astérisque |
+| 4. La preuve (`Preuve.tsx`) | un seul bandeau d'avant / après : les réalisations publiées d'abord, puis six cuisines « Ambiance » ; la note Google si le CRM en lit une |
+| 5. Trois questions (`QuestionsAccueil.tsx`) | une liste séparée de traits, « Toutes les questions » |
+| 6. Dernier appel (`DernierAppel.tsx`) | le seul bloc noir : « Simuler ma cuisine », « Être rappelé », WhatsApp |
 
-- **Le titre reste hors de la photo** à toutes les largeurs : les façades vert profond occupent le tiers haut de
-  l'image (meubles hauts) ; un voile d'encre les aurait noircies. Sur téléphone, la photo vient d'abord (ordre visuel),
-  puis la légende, le titre et les deux boutons, tous au premier écran (390 × 660) ; dès 768 px, le titre court sur
-  toute la largeur au-dessus de la photo.
-- Deux bandes ne se suivent jamais : le vert profond ferme le présentoir au lieu de l'ouvrir (il aurait suivi le
-  marbre).
-- Une seule action principale par écran. Au téléphone, l'ouverture n'a plus de bouton : la barre du bas porte les deux.
+- **Au téléphone, le premier écran se tient en entier** : la photo prend la hauteur que laissent le titre, la phrase, les
+  repères et la barre du bas (`min-height: 100svh - 108px`, la photo en `flex-1`, 240 px au moins). Vu de 360 × 640 à
+  430 × 932. L'en-tête est posé sur la photo, logo blanc sur un voile d'encre (`data-photo-en-tete`, `globals.css`) ;
+  dès qu'on défile, il redevient blanc.
+- **Dès 768 px**, la photo remplit l'écran sous l'en-tête et le texte est sur une feuille blanche posée dessus.
+- **Un voile d'encre** (dégradé) n'existe que là où du texte blanc est posé sur une photo : l'en-tête de l'ouverture et les
+  deux images de « Découvrir ». `theme.test.ts` refuse tout autre dégradé.
+- **Deux cadrages** de la même photo : en hauteur au téléphone (`ouverture-accueil-telephone`, pris dans l'original), en
+  largeur ailleurs. C'est le LCP : AVIF, `fetchpriority="high"`, préchargé ; aucune autre image prioritaire.
+- **L'avant / après de la preuve n'a pas de curseur** : deux moitiés d'une même image. Le doigt sert à faire défiler.
+- **Un seul repère au mètre dans tout le site**, « Dès 60 € le mètre* », avec sa note, dans « Découvrir ». Ailleurs, un
+  montant est une « estimation » (`ESTIMATIONS`). `src/app/prix.test.ts` lit les sources, les pages, le JSON-LD et `llms.txt`.
+- Aucun film. « Quel budget ? » mène à `/comment-ca-marche#prix`, où l'estimateur viendra.
+
+### Le logo, l'icône, les images de partage
+
+`node scripts/generate-assets.mjs` compose en HTML et photographie, avec les jetons et la police du site : `logo.png`,
+`icone-64.png` (le losange seul), les cinq `images/partage/partage-*.jpg` et `og-image.jpg` (l'adresse d'avant, que de
+vieux partages citent). `npm run og` recompose les 33 avant / après. Rien de payant ; à relancer après un changement de jeton.
+
+---
+
+**À partir d'ici, le document décrit encore le site 3.0, page par page.** La mécanique (données, ordre des preuves, règles de
+référencement, accessibilité, performance) reste vraie ; l'habillage (papier, filets, teintes, grands numéros, bandes de
+matière, bouton « secondaire » devenu « clair ») ne l'est plus. Le lot qui refait une page réécrit sa section.
 
 ## Le maillage des cartes d'ambiance (lot F5)
 
@@ -280,7 +284,7 @@ prestations » portent chacune la leur. Vitrages : aucune teinte, ni image, ni c
 | 3. Les matières | papier | 8 échantillons (`Echantillon`, filet à la teinte), « Voir les 497 matières » |
 | 4. Présentation, surfaces | papier-2 | les textes de `data/prestations.ts`, cartes des surfaces et des atouts |
 | 5. Déroulement | papier | |
-| 6. Prix | papier-2 | le texte de la page, puis les tarifs du CRM de la famille (`ContenuPrix`, `familles`), « Estimer sur ma photo » |
+| 6. Prix | papier-2 | site 4.0, lot 3 : « Votre budget », une estimation (cuisine, meubles) ou « sur devis », « Estimer sur ma photo » |
 | 7. Villes | papier | huit villes, de la plus proche, entre filets |
 | 8. Questions | papier-2 | |
 | 9. Autres prestations | papier | pastilles à la teinte de chacune |
@@ -293,7 +297,7 @@ prestations » portent chacune la leur. Vitrages : aucune teinte, ni image, ni c
 - **Une seule action principale** : le simulateur de la pièce (`depuis=prestation-<slug>`), en haut et au dernier
   appel ; « Demander un devis » toujours visible en secondaire ; chaque cas a son lien « Essayer cette composition
   chez moi ».
-- **Les cas** (`components/ambiances/CarteAmbiance.tsx`, partagé avec « Des cuisines comme la vôtre ») : titre,
+- **Les cas** (`components/ambiances/CarteAmbiance.tsx`) : titre,
   curseur ou photo seule étiquetés, cartels (2 colonnes au téléphone, 1 dans une colonne de cas), lien. Aucune image
   n'est à la fois l'ouverture et un cas ; l'après d'une paire est celui au plus petit ΔE affiché (sauf la bordeaux).
 
@@ -344,12 +348,8 @@ les images d'ambiance ensuite, dans une section à part :
 
 - Les quatre paires sont les ouvertures des pages de prestation (cuisine bordeaux → NF13, salle de bain → NF13,
   buffet → NH29 + AA14) et le comptoir de `/pro` : une paire raconte la même histoire partout.
-- Chaque paire : titre, curseur, cartels (filet à la teinte ; D1 pour le pro), **le tarif de sa famille lu au CRM**
-  (`tarifDeLaFamille` de `BlocPrix.tsx` : « Notre tarif : 110 €/ml, fourni et posé », « dès … » quand la famille a
-  plusieurs prix, « Sur devis » quand le CRM n'en publie aucun, la plage au mètre linéaire sans le CRM ; jamais le prix
-  d'un chantier), « Essayer cette composition chez moi » (`depuis=realisations`). Relecture des lots B et C : les
-  fourchettes d'`offre.ts` (« Prix habituel : … ») contredisaient l'accueil ; plus aucune page ne les affiche, et une
-  carte de chantier sans prix publié n'en montre aucun (la durée habituelle reste).
+- Chaque paire : titre, curseur, cartels (filet à la teinte ; D1 pour le pro), « Essayer cette
+  composition chez moi » (`depuis=realisations`). Aucun prix (site 4.0, lot 3).
 - « Simuler ma pièce » de la page part avec `depuis=realisations` (il partait sans).
 
 ## La page Comment ça marche
@@ -363,11 +363,11 @@ les délais, ce qui reste en place, l'entretien, le prix, les objections ; une s
 | Section | Ton | Ce qui la porte |
 |---|---|---|
 | 1. Titre | papier | « Comment ça marche », une phrase, le principal, puis le film « Comment ça marche » au clic (mission 22 : son affiche est l'image prioritaire de la page) |
-| 2. De la photo à la pose (`#comment-ca-marche`) | papier | `CommentOnTravaille enTete video={false}` : les quatre étapes de l'accueil (photo de la première en `immediat`, section non différée), la ligne « pas de démontage… », la preuve de finition `detail-chant`, les garanties, le principal |
+| 2. De la photo à la pose (`#comment-ca-marche`) | papier | `CommentOnTravaille enTete video={false}` : les quatre étapes (photo de la première en `immediat`, section non différée), la ligne « pas de démontage… », la preuve de finition `detail-chant`, les garanties, le principal |
 | 3. Le déroulé, et ses délais (`#deroule`) | papier-2 | six moments entre filets d'encre : le quand en petites capitales, le titre en Playfair, `mesure-visite` à la visite, `outils-pose` au jour de la pose (à droite dès 1 024 px) |
 | 4. Ce qui reste en place (`#en-place`) | papier | quatre choses qui ne bougent pas, puis « Ce que vous préparez » |
 | 5. L'entretien (`#entretien`) | papier-2 | quatre gestes, le guide ; puis la bande de chêne AG13 |
-| 6. Le prix (`#prix`) | papier | les tarifs du CRM (`ContenuPrix`, ceux de l'accueil, quatre familles, chiffres en `tabular-nums`) ; le tableau des ordres de grandeur d'`offre.ts`, qui les contredisait, est retiré |
+| 6. Le prix (`#prix`) | papier | site 4.0, lot 3 : « Quel budget ? », l'estimation d'une cuisine complète sur une carte grise, « Estimer sur ma photo », ce qui fait varier le prix ; aucun prix au mètre |
 | 7. Vos questions (`#objections`, `#faq`) | papier-2 | les objections entre filets, puis la FAQ repliée ; un seul `FAQPage` |
 | 8. Quand rénover ? (`#quand-renover`) | papier | l'encart entre deux filets d'encre : `usure-detail`, les signes, et quand le film ne suffit pas |
 | 9. Le devis en ligne (`#devis`) | papier-2 | étapes à grand numéro et atouts sous filets |
@@ -511,15 +511,13 @@ colonne de 300 px à droite ; au téléphone, la colonne passe sous l'article.
   seul au téléphone) avec sa phrase, les cartels de sa composition et « Essayer cette composition chez moi », ou une
   photo utile « Ambiance » décrite par le texte de la bibliothèque.
 - **Dans le texte** : une section peut porter une image de plus (le second « après » de la paire en `CarteAmbiance`,
-  une photo utile) et les prix publiés de la cuisine (`ContenuPrix`, sans intro : la section dit déjà comment on
-  facture). Aucun montant écrit dans le texte (testé). Relecture des lots B et C : aucun guide ne chiffre plus une
-  pièce à la main (les anciens écrivaient les fourchettes d'`offre.ts`) ; ceux qui parlent du prix montrent les tarifs
-  publiés. Le texte qui commente une image le dit : « ces deux images d'ambiance », jamais « sur cette cuisine, on a
+  une photo utile). Un montant n'y paraît que comme « estimation » (`ESTIMATIONS`, `offre-legere.ts` ; testé par
+  `src/app/prix.test.ts`), jamais au mètre. Le texte qui commente une image le dit : « ces deux images d'ambiance », jamais « sur cette cuisine, on a
   essayé ».
 - **Une seule action principale** : « Simuler ma cuisine » (guide de cuisine) ou « Simuler ma pièce », dans la
   colonne, `depuis=blog`, et la même sous le titre jusqu'à 1 024 px (`lg:hidden` : au téléphone, la colonne arrive
   après l'article) ; le reste en liens de texte entre filets (prestation, simulateur, guides voisins).
-- **Typographie** : l'espace devant « : ; ? ! » est insécable dans tout ce que la page affiche (`insecables`) : jamais
+- **Typographie** : l'espace devant « : ; ? ! % € » est insécable dans tout ce que la page affiche (`insecables`) : jamais
   un deux-points en début de ligne d'un titre.
 
 ## L'espace client
@@ -566,7 +564,7 @@ des effets, pas des couleurs d'interface. La signature trace à la couleur calcu
 - Une action principale rouge par écran : sur « Contact », « Envoyer mon message » reste rouge et « Appeler » passe à
   l'encre pleine (les deux étaient rouges).
 - Le surtitre `ton="rouge"` devient `ton="fort"` (l'encre) : « Donner mon accord », « Acompte à régler »…
-- Les montants (devis, lignes, acompte, solde, paiement) passent en `font-sans tabular-nums` (comme `BlocPrix`), les
+- Les montants (devis, lignes, acompte, solde, paiement) passent en `font-sans tabular-nums`, les
   totaux gardent leur taille ; dans une phrase, le montant est en `tabular-nums`.
 
 ### Les pictogrammes

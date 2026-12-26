@@ -4,7 +4,6 @@ import { fondSrc, fondSrcSet } from "@/lib/images";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/Breadcrumb";
-import { ContenuPrix } from "@/components/BlocPrix";
 import { ArticleSchema, FAQSchema } from "@/components/JsonLd";
 import { CarteAmbiance, imageObjetCas } from "@/components/ambiances/CarteAmbiance";
 import { LiensAmbiance } from "@/components/ambiances/LiensAmbiance";
@@ -16,7 +15,6 @@ import { Photo } from "@/components/simulation/Photo";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { DELAI_RENDU, NB_REFERENCES } from "@/lib/offre";
-import { chargerTarifs } from "@/lib/tarifs-site";
 import { getArticleBySlug, getRelatedArticles, articles, type BlogArticle } from "@/data/blog-articles";
 import { actionDuGuide, illustrationDe, imageDuBalisage, insecables, type IllustrationGuide } from "./illustration";
 
@@ -36,8 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Site 3.0, lot C7 : l'ouverture est la photo
  * de fond des premiers guides (décorative, sans étiquette : une photo, pas une image générée), ou, pour les guides
  * écrits avec la bibliothèque, le curseur « Ambiance · avant / après » d'une paire (`paire`) ou une photo utile
- * « Ambiance » (`imagePreparee`), décrits ; une section peut porter une image de plus et les prix publiés du CRM
- * (`ContenuPrix`, lus seulement quand le guide en montre). Liens vers le simulateur : `depuis=blog`.
+ * « Ambiance » (`imagePreparee`), décrits ; une section peut porter une image de plus. Liens vers le simulateur : `depuis=blog`.
  */
 const GUIDES = "/comment-ca-marche#guides";
 
@@ -108,8 +105,6 @@ export default async function BlogPostPage({ params }: Props) {
 
   const related = getRelatedArticles(article.relatedSlugs);
   const ouverture = illustrationOuverture(article);
-  // Les tarifs ne sont lus que pour un guide qui les montre : les autres restent sans appel au CRM.
-  const tarifs = article.content.sections.some((s) => s.prix) ? await chargerTarifs() : null;
   const action = actionDuGuide(article);
 
   return (
@@ -176,7 +171,6 @@ export default async function BlogPostPage({ params }: Props) {
                     <h2 className="titre-2 mb-4 text-encre">{insecables(section.title)}</h2>
                     <p>{insecables(section.text)}</p>
                     {image ? <ImageSection illustration={image} /> : null}
-                    {section.prix ? <ContenuPrix tarifs={tarifs} familles={section.prix} sansIntro className="mt-6" /> : null}
                   </section>
                 );
               })}

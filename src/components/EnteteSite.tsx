@@ -10,7 +10,8 @@ import MenuMobile from "./MenuMobile";
  *  - le site : le lien d'évitement « Aller au contenu » (visible au clavier seulement, premier arrêt de la page) ; le
  *    logo ; « Appeler » (lien `tel:`) et « Menu », deux pilules grises de 44 px. À partir de 1 024 px, les entrées
  *    remplacent « Menu » ; à partir de 1 280 px, le numéro s'écrit en entier. Rien de rouge ici hors du logo : le seul
- *    rouge de l'écran est celui de la page ou de la barre du bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ;
+ *    rouge de l'écran est celui de la page ou de la barre du bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ; sur
+ *    l'accueil du téléphone, il est posé sur la photo et défile avec elle (`entete-site`, globals.css) ;
  *  - `compact` (le simulateur) : le logo et « Accueil », dans le flux.
  * Composant serveur : seul le menu du téléphone est client.
  */
@@ -49,7 +50,7 @@ export default function EnteteSite({ compact = false }: { compact?: boolean }) {
       <a href="#main-content" className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-3 z-[60] inline-flex min-h-[44px] -translate-y-[200%] items-center rounded-[var(--rayon-sm)] bg-encre px-4 text-[15px] font-medium text-blanc focus:translate-y-0">
         Aller au contenu
       </a>
-      <header className="sticky top-0 z-50 border-b border-trait bg-fond px-5 md:px-6">
+      <header className="entete-site sticky top-0 z-50 border-b border-trait bg-fond px-5 md:px-6">
         <div className="mx-auto flex h-[60px] w-full max-w-6xl items-center justify-between gap-2">
           <LienLogo />
           <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-4">

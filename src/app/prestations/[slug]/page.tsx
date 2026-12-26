@@ -7,7 +7,6 @@ import { PRESTATIONS, getPrestation } from "@/data/prestations";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerPublications } from "@/lib/publications";
-import { chargerTarifs } from "@/lib/tarifs-site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,7 +39,7 @@ export default async function PagePrestation({ params }: Props) {
   const p = getPrestation(slug);
   if (!p || p.slug === "professionnel") notFound();
   const url = `${ENTREPRISE.site}/prestations/${p.slug}`;
-  const [{ realisations }, tarifs] = await Promise.all([chargerPublications(), chargerTarifs()]);
+  const { realisations } = await chargerPublications();
   const ouverture = vueDeLaPrestation(p, realisations).ouverture;
   return (
     <>
@@ -50,7 +49,6 @@ export default async function PagePrestation({ params }: Props) {
         p={p}
         url={url}
         realisations={realisations}
-        tarifs={tarifs}
         fil={[{ label: "Accueil", href: "/" }, { label: "Réalisations", href: "/realisations" }, { label: p.nom, href: `/prestations/${p.slug}` }]}
       />
     </>

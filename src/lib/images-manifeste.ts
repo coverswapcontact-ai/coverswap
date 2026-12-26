@@ -67,6 +67,7 @@ export const MANIFESTE_IMAGES: ManifesteImages = {
   "meubles-dressing-avant": { largeur: 1024, hauteur: 1536, largeurs: [480, 960, 1024], empreinte: "903922182ae4" },
   "mur-salon": { largeur: 1024, hauteur: 1024, largeurs: [480, 960, 1024], empreinte: "5b42caf09818" },
   "outils-pose": { largeur: 1536, hauteur: 1024, largeurs: [480, 960, 1536], empreinte: "51e2e78fb8ea" },
+  "ouverture-accueil-telephone": { largeur: 900, hauteur: 1024, largeurs: [480, 900], empreinte: "41d73fddc4bc" },
   "ouverture-cuisine-apres": { largeur: 1536, hauteur: 1024, largeurs: [480, 960, 1536], empreinte: "5ffe051f6ec0" },
   "ouverture-cuisine-avant": { largeur: 1536, hauteur: 1024, largeurs: [480, 960, 1536], empreinte: "84acc79b95b3" },
   "piece-cuisine": { largeur: 1024, hauteur: 1024, largeurs: [480, 960, 1024], empreinte: "71ad1306ec4a" },

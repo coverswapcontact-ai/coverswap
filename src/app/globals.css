@@ -155,6 +155,20 @@
   .sur-surface { --color-pose: var(--color-fond); }
 }
 
+/* L'accueil au téléphone (site 4.0, maquette 1) : l'en-tête est posé sur la photo d'ouverture et défile avec elle. Le mot
+   du logo passe en blanc sur un voile d'encre (`Ouverture`), les pilules au blanc ; le losange garde son rouge. */
+@media (width < 48rem) {
+  body:has([data-photo-en-tete]) .entete-site {
+    --color-pose: var(--color-blanc);
+    position: absolute;
+    inset-inline: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  body:has([data-photo-en-tete]) .entete-site :is(.logo-mot, .logo-mot span) { color: var(--color-blanc); }
+  body:has([data-photo-en-tete]) .entete-site :focus-visible { outline-color: var(--color-blanc); }
+}
+
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-fond-2); }
 ::-webkit-scrollbar-thumb { background: var(--color-sur-encre-2); border-radius: 4px; }

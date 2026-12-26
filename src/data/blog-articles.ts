@@ -1,31 +1,23 @@
-import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_ML_MAX, PRIX_ML_MIN } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { PRIX_SOCLE, majuscule } from "@/lib/offre-legere";
 import { ARTICLES_DECEMBRE } from "./articles-decembre";
-import type { IdFamilleTarifs } from "@/lib/tarifs-site";
 
 /**
  * Guides : les vraies questions que les gens posent avant un covering, avec
- * des réponses vérifiables. Les chiffres viennent de lib/offre (la plage au
- * mètre linéaire) ; ce qui n'est pas sûr n'est pas écrit. Aucun montant par
- * pièce (relecture des lots B et C : les fourchettes d'`offre.ts` contredisaient
- * les tarifs du CRM) : les guides qui parlent du prix montrent les tarifs
- * publiés (`prix` d'une section). Une image d'ambiance est dite telle quelle,
+ * des réponses vérifiables. Les chiffres viennent de lib/offre ; ce qui n'est
+ * pas sûr n'est pas écrit. Le prix (site 4.0) : ce qui le fait varier et le
+ * devis ; seul le guide du prix donne des estimations. Une image d'ambiance est dite telle quelle,
  * jamais présentée comme une pièce où l'on a posé.
  *
  * Site 3.0, lot C7 : trois guides écrits avec la bibliothèque d'images (`paire` : l'« après » d'une paire de la
  * série 2, en curseur « Ambiance · avant / après » ; `imagePreparee` : une photo utile, « Ambiance » ; noms du
- * manifeste) et les prix du site (`prix` d'une section : les tarifs du CRM de ces familles, `ContenuPrix`). Leur texte
- * ne porte AUCUN montant (testé) : un prix n'est jamais écrit à la main, seulement lu au CRM (ou son repli
- * documenté). 800 mots au plus chacun (testé).
+ * manifeste). Leur texte ne porte aucun montant (testé). 800 mots au plus chacun (testé).
  */
 export type SectionArticle = {
   title: string;
   text: string;
   /** Lot C7 : une image de la bibliothèque sous le texte — l'« après » d'une paire (curseur, cartels, « Essayer ») ou une photo utile (« Ambiance »). */
   image?: string;
-  /** Lot C7 : les prix publiés de ces familles sous le texte (« Sur devis » quand le CRM n'en publie pas). */
-  prix?: readonly IdFamilleTarifs[];
 };
 
 /** L'image d'ouverture : la photo de fond des premiers guides, ou (lot C7) une image de la bibliothèque. */
@@ -128,15 +120,14 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé. Le prix dépend surtout de la pose (le nombre de découpes, l'accès, l'état du support, le métrage), bien plus que de la teinte choisie. Une cuisine en L, façades et plan de travail, se chiffre sur vos photos : le devis est gratuit, il arrive ${DELAI_REPONSE} et détaille chaque surface. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `${PRIX_EXPLICATION} Une cuisine en L, façades et plan de travail, se chiffre sur vos photos : le devis est gratuit, il arrive ${DELAI_REPONSE} et détaille chaque surface.`,
         },
       ],
       tip: `Prenez votre cuisine de face, à hauteur d'yeux, lumière allumée. Le simulateur pose la matière choisie sur votre propre photo en ${DELAI_RENDU}, et on chiffre ensuite sur la même photo.`,
       conclusion: `Une cuisine bordeaux brillante en bon état n'a pas besoin d'être remplacée. On garde ce qui fonctionne, on change la surface en ${DUREE_POSE_TEXTE}, et le film se retire à chaud le jour où vous voulez changer encore. Le plus simple pour commencer : essayer une teinte sur votre photo.`,
     },
     liens: [
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix, nos cas" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix, nos cas" },
       { href: SIMULER_CUISINE, libelle: "Essayer une teinte sur la photo de ma cuisine" },
       { href: "/matieres", libelle: "Voir toutes les matières" },
     ],
@@ -180,8 +171,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Comment se fait le prix",
-          text: `On facture au mètre linéaire de film posé, fourni et posé : les façades seules, ou les façades et le plan de travail. Le prix dépend de la pose (découpes, accès, état du support, métrage) plus que de la teinte. Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos. Voici les prix que nous publions.`,
-          prix: ["CUISINE"],
+          text: `Les façades seules, ou les façades et le plan de travail : vous choisissez. ${PRIX_EXPLICATION} Le devis est gratuit et arrive ${DELAI_REPONSE} après vos photos : chaque surface y a sa ligne.`,
         },
       ],
       tip: "Photographiez une façade près de la fenêtre, une autre loin d'elle, et l'intérieur du meuble sous l'évier : on voit tout de suite si c'est la surface ou le panneau qui a vieilli.",
@@ -189,7 +179,7 @@ export const articles: BlogArticle[] = [
     },
     liens: [
       { href: "/comment-ca-marche#quand-renover", libelle: "Quand rénover, et quand le film ne suffit pas" },
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix, nos cas" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix, nos cas" },
       { href: SIMULER_CUISINE, libelle: "Essayer une teinte sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["covering-peinture-remplacement-comparatif", "cuisine-bordeaux-brillante-renover-sans-changer", "entretenir-revetement-adhesif"],
@@ -228,8 +218,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Le prix",
-          text: "Nous ne donnons ici que nos prix, ceux du covering, au mètre linéaire de film posé, fourni et posé. Pour la peinture et le remplacement, les écarts entre un travail fait soi-même, un peintre et un cuisiniste sont trop grands pour qu'un chiffre soit honnête : demandez des devis, et comparez-les surface par surface avec le nôtre.",
-          prix: ["CUISINE"],
+          text: "Nous ne chiffrons ici que le covering : le guide du prix, en bas de page, donne notre estimation. Pour la peinture et le remplacement, les écarts entre un travail fait soi-même, un peintre et un cuisiniste sont trop grands pour qu'un chiffre soit honnête : demandez des devis, et comparez-les surface par surface avec le nôtre.",
         },
         {
           title: "Quand ne pas choisir le covering",
@@ -242,16 +231,16 @@ export const articles: BlogArticle[] = [
     liens: [
       { href: "/blog/covering-adhesif-vs-peinture-cuisine", libelle: "Covering adhésif ou peinture : le face-à-face détaillé" },
       { href: "/blog/prix-renovation-cuisine-covering", libelle: "Combien coûte un covering de cuisine, et ce que contient le devis" },
-      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos prix, nos cas" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix, nos cas" },
       { href: SIMULER_CUISINE, libelle: "Essayer une matière sur la photo de ma cuisine" },
     ],
     relatedSlugs: ["covering-adhesif-vs-peinture-cuisine", "prix-renovation-cuisine-covering", "cuisine-blanche-jaunie-que-faire"],
   },
   {
     slug: "prix-renovation-cuisine-covering",
-    title: `Prix d'un covering de cuisine : ${PRIX_SOCLE.cuisine}`,
-    titreSeo: `Prix covering cuisine : ${PRIX_SOCLE.cuisine}`,
-    excerpt: `Covering de cuisine : ${PRIX_SOCLE.cuisine} la cuisine complète, ${PRIX_SOCLE.surface}. Ce qui fait varier le prix, face au neuf.`,
+    title: `Prix d'un covering de cuisine : notre estimation, ${ESTIMATIONS.cuisine}`,
+    titreSeo: "Prix d'un covering de cuisine : estimation",
+    excerpt: `Covering de cuisine : estimation ${ESTIMATIONS.cuisine} pour une cuisine complète. Ce qui fait varier le prix, face au neuf et à la peinture.`,
     category: "Prix",
     date: "20 décembre 2026",
     dateIso: MAJ,
@@ -259,11 +248,11 @@ export const articles: BlogArticle[] = [
     readTime: "5 min",
     image: "/images/fonds/photo-1758315417321-83eb30a39710",
     content: {
-      intro: `Un covering de cuisine complète coûte ${PRIX_SOCLE.cuisine}, fourni et posé. Une surface seule (crédence, plan de travail, îlot) se chiffre ${PRIX_SOCLE.surface}, et un meuble ${PRIX_SOCLE.meuble}. Voici ce qui place votre cuisine dans cette fourchette, et comment le comparer à une cuisine neuve ou à la peinture.`,
+      intro: `${ESTIMATION_CUISINE} Voici ce qui place votre cuisine dans cette fourchette, et comment la comparer à une cuisine neuve ou à la peinture.`,
       sections: [
         {
-          title: "Le prix en bref",
-          text: `Cuisine complète : ${PRIX_SOCLE.cuisine}. Surface : ${PRIX_SOCLE.surface}. Meuble : ${PRIX_SOCLE.meuble}. TVA non applicable (article 293 B du CGI). Ce sont nos seuls prix publics : le prix de votre cuisine se lit sur votre devis, gratuit, surface par surface.`,
+          title: "L'estimation en bref",
+          text: `Cuisine complète : ${ESTIMATIONS.cuisine}. Meuble seul : ${ESTIMATIONS.meuble}. TVA non applicable (article 293 B du CGI). Ce sont des estimations : le prix de votre cuisine se lit sur votre devis, gratuit, surface par surface.`,
         },
         {
           title: "Ce qui fait varier le prix",
@@ -283,18 +272,18 @@ export const articles: BlogArticle[] = [
         },
       ],
       tip: "Avant de demander un devis, essayez le simulateur gratuit : une photo de votre cuisine, et vous voyez la matière choisie sur vos propres façades.",
-      conclusion: `Retenez la fourchette : ${PRIX_SOCLE.cuisine} pour une cuisine complète, ${PRIX_SOCLE.surface} pour une surface. Le simulateur gratuit montre le rendu sur votre photo, le devis donne le prix exact.`,
+      conclusion: `Retenez l'estimation : ${ESTIMATIONS.cuisine} pour une cuisine complète. Le simulateur gratuit montre le rendu sur votre photo, le devis donne le prix exact.`,
     },
     liens: [
       { href: SIMULER_CUISINE, libelle: "Simuler ma cuisine, gratuitement" },
       { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, nos cas" },
-      { href: "/prestations/meubles", libelle: `Le covering de meubles, ${PRIX_SOCLE.meuble}` },
+      { href: "/prestations/meubles", libelle: "Le covering de meubles" },
       { href: "/contact", libelle: "Demander mon devis" },
     ],
     faq: [
-      { q: "Combien coûte un covering de cuisine ?", a: `${PRIX_SOCLE.cuisine.replace("de", "De")} pour une cuisine complète, fourni et posé. Le prix exact dépend de la taille de la cuisine, du nombre de façades et de ce que l'on recouvre (crédence, plan de travail, îlot).` },
-      { q: "Quel est le prix au mètre carré ?", a: `Une surface seule se chiffre ${PRIX_SOCLE.surface}.` },
-      { q: "Combien coûte le covering des meubles de cuisine ?", a: `Il est compris dans le prix d'une cuisine complète, ${PRIX_SOCLE.cuisine}. Un meuble seul se recouvre ${PRIX_SOCLE.meuble}.` },
+      { q: "Combien coûte un covering de cuisine ?", a: `${ESTIMATION_CUISINE} Le prix exact dépend de la taille de la cuisine, du nombre de façades et de ce que l'on recouvre (crédence, plan de travail, îlot).` },
+      { q: "Quel est le prix au mètre carré ?", a: "Il dit peu de chose : une crédence pleine de prises demande plus de travail qu'un grand panneau lisse de la même surface. Le devis, gratuit, donne un prix à chaque surface." },
+      { q: "Combien coûte le covering des meubles de cuisine ?", a: `Il est compris dans l'estimation d'une cuisine complète, ${ESTIMATIONS.cuisine}. Pour un meuble seul, notre estimation : ${ESTIMATIONS.meuble}.` },
       { q: "Est-ce moins cher qu'une cuisine neuve ?", a: "Oui : le covering coûte jusqu'à cinq fois moins cher qu'une rénovation classique, et se fait en une journée, sans travaux ni poussière." },
       { q: "Le devis est-il gratuit ?", a: "Oui. Il est valable 30 jours ; l'acompte est de 30 % à la signature, le solde à la fin du chantier." },
     ],
@@ -320,7 +309,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: `2. Le devis, ${DELAI_REPONSE}`,
-          text: "Nous relevons les surfaces sur vos photos (ou sur place quand les mesures l'exigent) et chiffrons au mètre linéaire, finition par finition. Le devis liste chaque surface, sa référence Cover Styl', le déplacement éventuel, et il est valable 30 jours.",
+          text: "Nous relevons les surfaces sur vos photos (ou sur place quand les mesures l'exigent) et chiffrons chaque surface, finition par finition. Le devis liste chaque surface, sa référence Cover Styl', le déplacement éventuel, et il est valable 30 jours.",
         },
         {
           title: "3. Les échantillons et la commande",
@@ -375,8 +364,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Le prix",
-          text: `Repeindre soi-même coûte peu en matériel, beaucoup en temps et en risque de résultat inégal ; faire repeindre par un peintre revient souvent au niveau du covering. Le covering se chiffre au mètre linéaire, ${PRIX_ML_MIN} à ${PRIX_ML_MAX} € posé selon la complexité de la pose. Voici nos tarifs publiés pour une cuisine.`,
-          prix: ["CUISINE"],
+          text: `Repeindre soi-même coûte peu en matériel, beaucoup en temps et en risque de résultat inégal ; faire repeindre par un peintre revient souvent au niveau du covering. ${ESTIMATION_CUISINE}`,
         },
         {
           title: "Quand la peinture reste le bon choix",
@@ -458,8 +446,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Combien de temps, combien ça coûte",
-          text: `Une journée de pose pour une salle de bain courante ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités. Au mètre linéaire, fournie et posée, une salle de bain se chiffre surface par surface (meuble vasque, murs carrelés, contour de baignoire) : voici nos tarifs publiés.`,
-          prix: ["SDB"],
+          text: `Une journée de pose pour une salle de bain courante ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités. Une salle de bain se chiffre surface par surface : meuble vasque, murs carrelés, contour de baignoire. Le devis est gratuit, ${DELAI_REPONSE}.`,
         },
         {
           title: "L'entretien",
@@ -621,8 +608,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Budget",
-          text: `Au mètre linéaire, fourni et posé, de ${PRIX_ML_MIN} à ${PRIX_ML_MAX} € selon la complexité de la pose ; voici nos tarifs publiés. Devis gratuit ${DELAI_REPONSE} sur photos.`,
-          prix: ["CUISINE", "SDB", "MEUBLES"],
+          text: `${ESTIMATION_CUISINE} Pour un meuble seul, notre estimation : ${ESTIMATIONS.meuble}. Devis gratuit ${DELAI_REPONSE} sur photos.`,
         },
       ],
       conclusion: "Réversible, rapide, sans gravats : le covering est la rénovation qui ne pose pas de problème à l'état des lieux de sortie.",

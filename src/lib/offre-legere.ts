@@ -4,8 +4,7 @@
  * entier (`revetements.json`, pour compter les références) et l'embarquerait dans la page. `offre.ts` réexporte
  * tout : les pages serveur n'ont rien à changer.
  *
- * Facturation au mètre linéaire de film posé, prix fourni et posé, TVA non
- * applicable. Le mètre carré n'est jamais une unité de prix ici.
+ * Prix fourni et posé, TVA non applicable.
  */
 
 /** Délai de réponse à une demande de devis ou de contact. */
@@ -19,23 +18,17 @@ export const GARANTIE = `${GARANTIE_ANS} ans`;
 export const GARANTIE_ETENDUE_ANS = 15;
 
 /**
- * Tarif au mètre linéaire de film posé, fourni et posé. Le prix ne dépend pas
- * du seul revêtement : il se détermine au devis selon la complexité de la pose
- * (nombre de découpes, accessibilité, état du support, métrage).
- *  - autour de 50 €/ml : grandes surfaces planes, sans découpe ;
- *  - jusqu'à 150 €/ml : pose complexe (découpes nombreuses, accès difficile,
- *    support à préparer, petit métrage).
- * Le site annonce toujours la plage entière et dit ce qui la fait varier :
- * ni le bas ni le haut ne sont la norme.
+ * Le prix (site 4.0) : le site n'annonce plus de tarif au mètre, ni plage, ni ligne par surface. Il dit ce qui fait
+ * varier le prix, renvoie au devis gratuit, et donne à quelques endroits une grosse fourchette, toujours dite
+ * « estimation » (`ESTIMATIONS`). Testé sur toutes les pages : `app/prix.test.ts`.
  */
-export const PRIX_ML_MIN = 50;
-export const PRIX_ML_MAX = 150;
-export const PRIX_PLAGE = `${PRIX_ML_MIN} à ${PRIX_ML_MAX} €/ml`;
-export const UNITE_PRIX = "mètre linéaire de film posé";
-/** Ce qui fait le prix au mètre : la pose, pas le seul choix du revêtement. */
-export const FACTEURS_PRIX = "le nombre de découpes, l'accessibilité, l'état du support et le métrage";
+export const FACTEURS_PRIX = "le nombre de découpes, l'accès, l'état du support et la surface à couvrir";
 /** La phrase de référence, reprise telle quelle partout où le prix est expliqué. */
-export const PRIX_EXPLICATION = `Le prix au mètre linéaire se détermine au devis, selon la complexité de la pose : ${FACTEURS_PRIX}. Il va de ${PRIX_ML_MIN} €/ml pour de grandes surfaces planes sans découpe à ${PRIX_ML_MAX} €/ml pour une pose complexe : ni l'un ni l'autre n'est la règle, c'est le devis qui fixe le chiffre.`;
+export const PRIX_EXPLICATION = `Le prix dépend de la pose, bien plus que de la teinte choisie : ${FACTEURS_PRIX}.`;
+
+/** Le seul prix au mètre que le site annonce (site 4.0), toujours avec son astérisque et sa note, sur l'accueil seulement. */
+export const REPERE_PRIX = "Dès 60 € le mètre*";
+export const NOTE_REPERE_PRIX = "* Selon les surfaces et les quantités. Le prix exact, c'est votre devis, gratuit.";
 
 /** Fourchettes constatées par type de projet, fourni et posé. */
 export const FOURCHETTES = {
@@ -68,22 +61,16 @@ export const VALIDITE_DEVIS_JOURS = 30;
 const milliers = (valeur: number) => valeur.toLocaleString("fr-FR").replace(/\s/g, "\u00a0");
 
 export function euros(valeur: number): string {
-  return `${milliers(valeur)} €`;
+  return `${milliers(valeur)}\u00a0€`;
 }
 
-/**
- * Décembre (référencement) : les prix publics du socle, écrits toujours avec leur fourchette ou leur « à partir de »
- * (jamais un prix seul). Seules la page meubles et le guide du prix d'un covering de cuisine les citent dans leur
- * texte ; partout ailleurs, les prix restent ceux du CRM (ContenuPrix).
- */
-export const PRIX_SURFACE_M2 = 80;
-export const PRIX_SOCLE = {
+/** Les deux seules estimations que les pages écrivent (cuisine complète, meuble seul), fourni et posé ; le mot « estimation » les accompagne toujours. */
+export const ESTIMATIONS = {
   cuisine: `de ${milliers(FOURCHETTES.cuisine.min)} à ${euros(FOURCHETTES.cuisine.max)}`,
   meuble: `à partir de ${euros(FOURCHETTES.meuble.min)} par meuble`,
-  surface: `à partir de ${euros(PRIX_SURFACE_M2)}/m² fourni-posé`,
 } as const;
-/** En début de phrase. */
-export const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+/** La même, en une phrase. */
+export const ESTIMATION_CUISINE = `Pour une cuisine complète, notre estimation va ${ESTIMATIONS.cuisine}, fourni et posé.`;
 
 export function fourchette(cle: keyof typeof FOURCHETTES): string {
   const f = FOURCHETTES[cle];

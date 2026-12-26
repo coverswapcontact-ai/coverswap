@@ -54,9 +54,9 @@ const parametres = (cle: string, valeur: string) => ({ params: Promise.resolve({
 
 /** Les pages publiques, leur adresse et les types attendus (comptés). */
 const PAGES: { chemin: string; module: string; props?: Record<string, unknown>; attendus: Record<string, number | "curseurs"> }[] = [
-  // Mission 22 (partie B) : un `VideoObject` par vidéo portée par la page — l'accueil en porte quatre (le reel de
-  // l'ouverture, « Comment ça marche », le présentoir en lien, la démo en lien), les trois autres pages une chacune.
-  { chemin: "/", module: "@/app/page", attendus: { Service: 1, FAQPage: 1, ImageObject: "curseurs", VideoObject: 4 } },
+  // Mission 22 (partie B) : un `VideoObject` par vidéo portée par la page. Site 4.0 : plus de film sur l'accueil, donc plus
+  // de `VideoObject` ; ses avant / après n'ont plus de curseur : l'image de l'ouverture et les six cuisines du bandeau.
+  { chemin: "/", module: "@/app/page", attendus: { Service: 1, FAQPage: 1, ImageObject: 7 } },
   { chemin: "/simulateur", module: "@/app/simulateur/page", attendus: { HowTo: 1, FAQPage: 1, BreadcrumbList: 1, VideoObject: 1 } },
   { chemin: "/matieres", module: "@/app/matieres/page", attendus: { BreadcrumbList: 1, VideoObject: 1 } },
   { chemin: "/matieres/bois", module: "@/app/matieres/[famille]/page", props: parametres("famille", "bois"), attendus: { BreadcrumbList: 1, ImageObject: "curseurs" } },
@@ -99,7 +99,7 @@ describe("données structurées des pages rendues (site 3.0, lot F4)", () => {
     }
     // Les comptes du rendu du 06/10/2026 (bibliothèque série 2) : ils changent avec les pages, pas en silence.
     const nombre = async (chemin: string) => types(await page(chemin)).filter((t) => t === "ImageObject").length;
-    assert.deepEqual(await Promise.all(["/", "/prestations/cuisine", "/prestations/salle-de-bain", "/prestations/meubles", "/pro", "/inspirations", "/realisations"].map(nombre)), [8, 11, 3, 5, 3, 41, 4]);
+    assert.deepEqual(await Promise.all(["/", "/prestations/cuisine", "/prestations/salle-de-bain", "/prestations/meubles", "/pro", "/inspirations", "/realisations"].map(nombre)), [7, 11, 3, 5, 3, 41, 4]);
   });
 
   test("du JSON valide partout, sans « < » (rien ne peut fermer le script) ; chaque bloc porte @context et @type", async () => {

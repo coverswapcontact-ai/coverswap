@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Champ } from "@/components/base/Champ";
-import { classesPuce } from "@/components/base/Puce";
 import CaseConsentement from "@/components/CaseConsentement";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Feuille } from "@/components/simulation/Feuille";
@@ -11,15 +10,16 @@ import { consentementPourEnvoi } from "@/lib/consentement";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { envoyerEvenement } from "@/lib/evenements-site";
 import { obtenirParcoursId } from "@/lib/parcours";
-import { phraseRappel, rappelDuCreneau, type CreneauRappel, type OptionRappel } from "@/lib/rappel";
+import { phraseDuCreneau, type CreneauRappel, type OptionRappel } from "@/lib/rappel";
 import { telephonePlausible } from "@/lib/telephone";
 import { acquisitionPourEnvoi } from "@/lib/utm";
+import { ChoixCreneau } from "./ChoixCreneau";
 import { FORMULAIRE_RAPPEL } from "./FormulaireRappel";
 
 /**
- * La feuille « Être rappelé » (site 4.0, lot 2) : prénom, téléphone, un moment déjà choisi (« Ce soir 18 h », « Demain
- * 10 h »… en heure de Paris, `lib/rappel` : les seuls codes que le CRM accepte), « Rappelez-moi », puis la confirmation.
- * L'usage des données et le consentement aux e-mails (facultatif, jamais pré-coché) sont dépliables sous les champs.
+ * La feuille « Être rappelé » (site 4.0) : prénom, téléphone, un moment déjà choisi (« Dès que possible », « Ce soir
+ * 18 h »… en heure de Paris, `lib/rappel` : les seuls codes que le CRM accepte), « Rappelez-moi », puis la confirmation.
+ * `telephone` : le numéro déjà laissé sur l'accueil ; il ne manque alors que le prénom. L'usage des données et le consentement aux e-mails (facultatif, jamais pré-coché) sont dépliables sous les champs.
  *
  * Envoi à `/api/contact` (`formulaire: "coverswap.fr/rappel"`, source `SITE_CONTACT`, `rappelCreneau` : le CRM date le
  * rappel) avec le captcha au premier geste et un pot de miel. Événements : `CONTACT_ENVOYE` et `RAPPEL_DEMANDE`
@@ -34,11 +34,10 @@ type Erreurs = { prenom?: string; telephone?: string };
 /** « 06 12 34 56 78 » : le numéro relu par la personne, espacé quand il est français. */
 const relisible = (numero: string) => (/^0\d{9}$/.test(numero.replace(/[\s.-]/g, "")) ? numero.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ") : numero);
 
-export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[] }) {
+type Proprietes = { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[]; creneau: CreneauRappel; onCreneau: (creneau: CreneauRappel) => void; telephone?: string };
+
+export function FeuilleRappel({ depuis, ouverte, onFermer, options, creneau, onCreneau, telephone: dejaDonne = "" }: Proprietes) {
   const id = useId();
-  // Le premier créneau proposé par défaut ; un créneau choisi reste choisi d'une ouverture à l'autre.
-  const [choix, setCreneau] = useState<CreneauRappel | null>(null);
-  const creneau = choix ?? options[0]?.code ?? null;
   const [consentement, setConsentement] = useState(false);
   const [jeton, setJeton] = useState<string | null>(null);
   const [touche, setTouche] = useState(false);
@@ -58,7 +57,6 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!creneau) return;
     const formulaire = e.currentTarget;
     const champ = (nom: string) => String(new FormData(formulaire).get(nom) ?? "").trim();
     const telephone = champ("telephone");
@@ -99,8 +97,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
       }
       envoyerEvenement("CONTACT_ENVOYE", { formulaire: "rappel", depuis });
       envoyerEvenement("RAPPEL_DEMANDE", { creneau, depuis });
-      const maintenant = new Date();
-      setConfirmation({ phrase: phraseRappel(rappelDuCreneau(creneau, maintenant), maintenant), telephone: relisible(telephone) });
+      setConfirmation({ phrase: phraseDuCreneau(creneau, new Date()), telephone: relisible(telephone) });
     } catch {
       setEchec("Connexion interrompue. Vos réponses sont conservées : réessayez.");
       envoyerEvenement("FORMULAIRE_ECHEC", { formulaire: "rappel", raison: "reseau" });
@@ -143,7 +140,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
       ouverte={ouverte}
       onFermer={onFermer}
       titre="Être rappelé"
-      sousTitre="Laissez votre numéro. Lucas vous rappelle et s'occupe de tout avec vous."
+      sousTitre={dejaDonne ? "Il ne manque que votre prénom." : "Laissez votre numéro. Lucas vous rappelle et s'occupe de tout avec vous."}
       pied={
         <>
           {echec ? (
@@ -151,7 +148,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
               {echec}
             </p>
           ) : null}
-          <Bouton type="submit" form={idFormulaire} variante="fort" plein occupe={envoi} libelleOccupe="Envoi en cours…" raisonDesactive={creneau ? null : "Choisissez un moment"}>
+          <Bouton type="submit" form={idFormulaire} variante="fort" plein occupe={envoi} libelleOccupe="Envoi en cours…">
             Rappelez-moi
           </Bouton>
           <p className="text-center text-[14px] text-encre-2">Gratuit. Votre numéro n&apos;est jamais vendu.</p>
@@ -160,16 +157,11 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options }: { depuis: 
     >
       <form id={idFormulaire} noValidate onSubmit={envoyer} onFocusCapture={toucher} onPointerDownCapture={toucher} className="space-y-3">
         <Champ etiquette="Votre prénom" name="prenom" required autoComplete="given-name" erreur={erreurs.prenom} onChange={() => setErreurs((e) => ({ ...e, prenom: undefined }))} />
-        <Champ etiquette="Votre téléphone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" erreur={erreurs.telephone} onChange={() => setErreurs((e) => ({ ...e, telephone: undefined }))} />
+        {/* Un autre numéro écrit sur l'accueil remplace celui de la feuille. */}
+        <Champ key={dejaDonne} defaultValue={dejaDonne} etiquette="Votre téléphone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" erreur={erreurs.telephone} onChange={() => setErreurs((e) => ({ ...e, telephone: undefined }))} />
         <fieldset className="pt-2">
           <legend className="intertitre mb-2.5 text-encre">Quand vous appeler ?</legend>
-          <div className="grid auto-cols-fr grid-flow-col gap-2">
-            {options.map((o) => (
-              <button key={o.code} type="button" aria-pressed={creneau === o.code} onClick={() => setCreneau(o.code)} className={`${classesPuce(creneau === o.code)} px-1!`}>
-                {o.libelle}
-              </button>
-            ))}
-          </div>
+          <ChoixCreneau options={options} choisi={creneau} onChoisir={onCreneau} />
         </fieldset>
         {/* Déplié, le texte passerait sous le bouton : on l'amène en haut de la feuille. */}
         <details onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: "start" })}>
