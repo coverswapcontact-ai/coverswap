@@ -130,7 +130,7 @@ describe("1. Ouverture", () => {
     assert.ok(choix && choix.type === "ambiance");
     assert.deepEqual(IMAGE_OUVERTURE, { avant: "cuisine-bordeaux-brillante-avant", apres: "cuisine-bordeaux-brillante-apres-couleur" });
     assert.equal(choix.etiquette, "Ambiance · avant / après", "« Simulation » est réservé aux rendus du moteur");
-    assert.equal(choix.legende, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Posé en une journée.");
+    assert.equal(choix.legende, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.");
     assert.equal(LEGENDE_OUVERTURE, choix.legende);
     assert.deepEqual(choix.matieres?.map((m) => m.ref), ["NF13", "AG13"]);
     assert.equal(choix.ratio, "1536 / 1024");

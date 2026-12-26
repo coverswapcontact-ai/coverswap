@@ -26,8 +26,8 @@ import { sourcesPhotoCrm, type Publication } from "@/lib/publications";
 
 /** Site 3.0 (lot B6) : la paire de l'ouverture quand aucune réalisation n'est publiée (énoncé, § C.1). */
 export const IMAGE_OUVERTURE = { avant: "cuisine-bordeaux-brillante-avant", apres: "cuisine-bordeaux-brillante-apres-couleur" } as const;
-/** La légende de l'ouverture, exacte (énoncé, § C.1). */
-export const LEGENDE_OUVERTURE = "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Posé en une journée.";
+/** La légende de l'ouverture (énoncé, § C.1) ; « Se pose », pas « Posé » : une image d'ambiance n'est pas un chantier. */
+export const LEGENDE_OUVERTURE = "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.";
 export const ETIQUETTE_OUVERTURE = "Ambiance · avant / après";
 /** Le cadre d'une réalisation publiée à l'ouverture (ses photos n'ont pas de dimensions connues) : celui des images d'ambiance. */
 export const RATIO_REALISATION = "3 / 2";

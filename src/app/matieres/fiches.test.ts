@@ -166,6 +166,8 @@ describe("/matieres/<famille>/<REF> : les notes", () => {
     for (const [ref, note] of Object.entries(NOTES_MATIERES)) {
       assert.doesNotMatch(note, /€|%|°|\bans\b|\bnorme|\bclass[ée]|\bgaranti|\bimperméable\b|\bignifug|\bM1\b|\bmm\b/i, ref);
       assert.doesNotMatch(note, /\b(Simulation|Réalisation)\b/, `${ref} : ces étiquettes ont un sens réservé`);
+      // Une image d'ambiance n'est pas un chantier : « on l'a posé » ne va jamais sans « ambiance » dans la même phrase.
+      for (const phrase of note.split(/(?<=[.!?])\s+/)) if (/on l'a (posé|mis)|qu'on a posé/i.test(phrase)) assert.match(phrase, /ambiance/i, `${ref} : « ${phrase} »`);
       assert.doesNotMatch(note, /\\u[0-9a-f]{4}/i);
       // Toute référence citée (lettres puis chiffres) est au catalogue, avec son vrai nom juste avant.
       for (const [, nom, cite] of note.matchAll(/([A-Z][\p{L}' -]+?) ([A-Z]{1,2}\d{1,3})\b/gu)) {
