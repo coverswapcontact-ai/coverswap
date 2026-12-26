@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Carte, CLASSES_CARTE } from "@/components/base/Carte";
+import { CLASSES_CHAMP } from "@/components/base/Champ";
 import { AvantApres } from "@/components/simulation/AvantApres";
-import { LIBELLE_AMBIANCE, libelleSimulation } from "./simulations-outils";
+import { classesBouton } from "@/components/simulation/Bouton";
 import { FeuilleCatalogue } from "@/components/simulation/FeuilleCatalogue";
+import { LIBELLE_AMBIANCE, libelleSimulation } from "./simulations-outils";
 import { dateCourte, echantillon, ErreurEspace, euros, MESSAGE_APERCU, vignette, type Client, type Compte, type Etat, type IdFamille, type MessageClient, type ProjetCarte, type Reponse } from "./api";
-import { DessinFamille, IconeCoeur, IconeDevis, IconePlus, IconeTelephone } from "./Illustrations";
-import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitre, cx, FOCUS } from "./ui";
+import { DessinFamille, IconeCoeur, IconeDevis, IconePlus, IconeSuite, IconeTelephone } from "./Illustrations";
+import { Annonce, BoutonEspace, CadreFamille, Coche, EnteteEtape, TitreBloc, classesChoix, cx } from "./ui";
 
 /**
  * L'espace du client AU-DESSUS de ses projets (mission 5) : la confirmation du
@@ -18,10 +21,10 @@ import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitr
 
 const TONS_PASTILLE: Record<ProjetCarte["pastille"], string> = {
   A_VOUS: "bg-encre text-blanc",
-  COVERSWAP: "bg-fond-2 text-encre",
+  COVERSWAP: "bg-pose text-encre",
   EN_COURS: "bg-alerte-fond text-alerte-texte",
   TERMINE: "bg-succes-fond text-succes",
-  NON_REALISE: "bg-fond-2 text-encre-2",
+  NON_REALISE: "bg-pose text-encre-2",
 };
 
 /* ── Confirmation du téléphone ─────────────────────────────────────── */
@@ -49,13 +52,13 @@ export function EcranConfirmation({ compte, client, onReponse }: { compte: Compt
   }
 
   return (
-    <section aria-labelledby="titre-confirmation" className="space-y-6 py-6">
+    <section aria-labelledby="titre-confirmation" className="space-y-6">
       <div>
-        <p className="text-[17px] text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
-        <h1 id="titre-confirmation" className="mt-1.5 text-[29px] leading-[1.13] font-bold tracking-tight text-balance text-encre">
+        <p className="texte text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
+        <h1 id="titre-confirmation" className="titre-2 mt-1">
           Pour votre sécurité, confirmez que c&apos;est bien vous.
         </h1>
-        <p className="mt-3 text-[17px] leading-relaxed text-encre-2">Vous n&apos;êtes pas venu depuis un moment. Tapez les <strong>4 derniers chiffres</strong> du numéro de téléphone que vous nous avez donné.</p>
+        <p className="texte mt-2 text-encre-2">Vous n&apos;êtes pas venu depuis un moment. Tapez les <strong>4 derniers chiffres</strong> du numéro de téléphone que vous nous avez donné.</p>
       </div>
       <label className="block">
         <span className="sr-only">Les 4 derniers chiffres de votre téléphone</span>
@@ -70,18 +73,18 @@ export function EcranConfirmation({ compte, client, onReponse }: { compte: Compt
           onChange={(e) => setChiffres(e.target.value.replace(/\D/g, "").slice(0, 4))}
           onKeyDown={(e) => e.key === "Enter" && void confirmer()}
           placeholder="• • • •"
-          className="min-h-[64px] w-full rounded-2xl border-2 border-trait bg-blanc text-center text-[32px] font-bold tracking-[0.5em] text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none disabled:opacity-50"
+          className={cx(CLASSES_CHAMP, "min-h-[64px]! text-center text-[32px]! font-bold tracking-[0.5em]")}
         />
       </label>
       {message ? <Annonce ton={message.ton}>{message.texte}</Annonce> : null}
       {client.apercu ? <Annonce>{MESSAGE_APERCU}</Annonce> : null}
-      <BoutonPrincipal onClick={() => void confirmer()} disabled={occupe || bloque || chiffres.length !== 4}>
+      <BoutonEspace onClick={() => void confirmer()} disabled={occupe || bloque || chiffres.length !== 4}>
         {occupe ? "Vérification…" : "Ouvrir mon espace"}
-      </BoutonPrincipal>
-      <a href={`tel:${compte.marque.telephoneLien}`} className={cx("flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-trait bg-blanc text-[16px] font-medium text-encre", FOCUS)}>
+      </BoutonEspace>
+      <a href={`tel:${compte.marque.telephoneLien}`} className={classesBouton("clair", true)}>
         <IconeTelephone /> Un souci&nbsp;? Appeler CoverSwap
       </a>
-      <p className="px-1 text-center text-[14px] leading-relaxed text-encre-2">Vos factures et vos paiements ne s&apos;affichent qu&apos;une fois cette vérification faite.</p>
+      <p className="text-[14.5px] leading-relaxed text-encre-2">Vos factures et vos paiements ne s&apos;affichent qu&apos;une fois cette vérification faite.</p>
     </section>
   );
 }
@@ -92,21 +95,18 @@ function CarteProjet({ projet, onOuvrir }: { projet: ProjetCarte; onOuvrir: () =
   const famille = (projet.familles[0]?.id ?? "") as IdFamille | "";
   return (
     <li>
-      <button type="button" onClick={onOuvrir} className={cx("flex w-full items-center gap-3 rounded-[22px] border border-trait bg-blanc p-3.5 text-left shadow-[0_1px_2px_rgba(26,26,26,0.04)] active:bg-fond", FOCUS)}>
-        {/* Relecture D, E, F : la marge est sur le cadre, le picto garde ses 64 px utiles. */}
-        <span className="flex h-[72px] w-20 shrink-0 items-center justify-center rounded-xl bg-fond p-1">
-          <DessinFamille famille={famille} className="h-16 w-16" />
-        </span>
+      <button type="button" onClick={onOuvrir} className={cx(CLASSES_CARTE, "flex w-full items-center gap-3 p-3 text-left transition-colors duration-[var(--duree-courte)] hover:bg-trait")}>
+        <CadreFamille famille={famille} />
         <span className="min-w-0 flex-1">
-          <span className="block line-clamp-2 text-[18px] leading-snug font-semibold text-encre">{projet.nom}</span>
+          <span className="titre-3 line-clamp-2">{projet.nom}</span>
           {/* Ses familles, quand son nom ne les dit pas déjà (« La salle de bain du haut » : oui ; « Cuisine et mobilier » : non). */}
-          {projet.familles.length && !projet.familles.every((f) => projet.nom.toLowerCase().includes(f.libelle.toLowerCase())) ? <span className="block truncate text-[14.5px] text-encre-2">{projet.familles.map((f) => f.libelle).join(", ")}</span> : null}
+          {projet.familles.length && !projet.familles.every((f) => projet.nom.toLowerCase().includes(f.libelle.toLowerCase())) ? <span className="block truncate text-[15px] text-encre-2">{projet.familles.map((f) => f.libelle).join(", ")}</span> : null}
           <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={cx("rounded-full px-2.5 py-0.5 text-[13.5px] font-semibold", TONS_PASTILLE[projet.pastille])}>{projet.libellePastille}</span>
-            {projet.prochaine ? <span className="text-[14.5px] text-encre">{projet.prochaine}</span> : null}
+            {projet.prochaine ? <span className="text-[15px] text-encre">{projet.prochaine}</span> : null}
           </span>
         </span>
-        <span aria-hidden className="text-[22px] text-encre-2">›</span>
+        <IconeSuite />
       </button>
     </li>
   );
@@ -116,10 +116,10 @@ export function MesProjets({ compte, onOuvrir, onNouveau, onCatalogue, onDocumen
   const enCours = compte.projets.filter((p) => !p.fige);
   const passes = compte.projets.filter((p) => p.fige);
   return (
-    <div className="space-y-6 pt-2">
+    <div className="space-y-6">
       <div>
-        <p className="text-[17px] text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
-        <h1 className="mt-1 text-[29px] leading-[1.12] font-bold tracking-tight text-encre">Mes projets</h1>
+        <p className="texte text-encre-2">{compte.prenom ? `Bonjour ${compte.prenom},` : "Bonjour,"}</p>
+        <h1 className="titre-2 mt-1">Mes projets</h1>
       </div>
 
       {enCours.length ? (
@@ -130,19 +130,17 @@ export function MesProjets({ compte, onOuvrir, onNouveau, onCatalogue, onDocumen
         </ul>
       ) : (
         <Carte>
-          <p className="text-[16.5px] leading-relaxed text-encre">Aucun projet en cours. Une autre pièce, un meuble à rafraîchir&nbsp;? Ouvrez un nouveau projet&nbsp;: CoverSwap vous rappelle.</p>
+          <p className="texte">Aucun projet en cours. Une autre pièce, un meuble à rafraîchir&nbsp;? Ouvrez un nouveau projet&nbsp;: CoverSwap vous rappelle.</p>
         </Carte>
       )}
 
-      <BoutonPrincipal onClick={onNouveau}>
+      <BoutonEspace onClick={onNouveau}>
         <IconePlus /> Nouveau projet
-      </BoutonPrincipal>
+      </BoutonEspace>
 
       {passes.length ? (
-        <section aria-labelledby="titre-passes" className="space-y-2.5">
-          <h2 id="titre-passes" className="px-1">
-            <Surtitre>Projets passés</Surtitre>
-          </h2>
+        <section aria-labelledby="titre-passes" className="space-y-3 pt-2">
+          <TitreBloc id="titre-passes">Projets passés</TitreBloc>
           <ul className="space-y-2.5">
             {passes.map((p) => (
               <CarteProjet key={p.code} projet={p} onOuvrir={() => onOuvrir(p.code)} />
@@ -151,18 +149,18 @@ export function MesProjets({ compte, onOuvrir, onNouveau, onCatalogue, onDocumen
         </section>
       ) : null}
 
-      <nav aria-label="Votre espace" className="grid grid-cols-3 gap-2">
+      {/* Une liste, pas trois tuiles : à 360 px, chaque libellé tient avec son aide sur une ligne. */}
+      <nav aria-label="Votre espace" className="divide-y divide-trait border-y border-trait">
         {[
           { libelle: "Catalogue", aide: "Toutes les teintes", onClick: onCatalogue, icone: <IconeCoeur taille={22} /> },
           { libelle: "Documents", aide: compte.documents.length ? `${compte.documents.length} document${compte.documents.length > 1 ? "s" : ""}` : "Devis, factures", onClick: onDocuments, icone: <IconeDevis taille={22} /> },
           { libelle: "Contact", aide: compte.reponsesNonVues ? `${compte.reponsesNonVues} réponse${compte.reponsesNonVues > 1 ? "s" : ""} à lire` : "Appeler, écrire", onClick: onContact, icone: <IconeTelephone taille={22} /> },
         ].map((e) => (
-          <button key={e.libelle} type="button" onClick={e.onClick} className={cx("flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-trait bg-blanc px-2 text-center active:bg-fond", FOCUS)}>
-            <span className="text-encre" aria-hidden>
-              {e.icone}
-            </span>
-            <span className="text-[16px] font-semibold text-encre">{e.libelle}</span>
-            <span className="text-[13px] leading-tight text-encre-2">{e.aide}</span>
+          <button key={e.libelle} type="button" onClick={e.onClick} className="flex min-h-[64px] w-full items-center gap-3 text-left hover:underline hover:underline-offset-4">
+            <span aria-hidden>{e.icone}</span>
+            <span className="text-[17px] font-semibold text-encre">{e.libelle}</span>
+            <span className="ml-auto text-right text-[15px] leading-tight text-encre-2">{e.aide}</span>
+            <IconeSuite />
           </button>
         ))}
       </nav>
@@ -214,15 +212,17 @@ export function NouveauProjet({ compte, client, onReponse, onAnnuler }: { compte
         {place.demandeLe || message?.ton === "succes" ? (
           <Annonce ton="succes">Demande envoyée{place.demandeLe ? ` le ${dateCourte(place.demandeLe)}` : ""}&nbsp;: CoverSwap vous rappelle très vite.</Annonce>
         ) : (
-          <BoutonPrincipal onClick={() => void demander()} disabled={occupe || Boolean(client.apercu)}>
+          <BoutonEspace onClick={() => void demander()} disabled={occupe || Boolean(client.apercu)}>
             {occupe ? "Envoi…" : "Demander à CoverSwap"}
-          </BoutonPrincipal>
+          </BoutonEspace>
         )}
         {message && message.ton !== "succes" ? <Annonce ton={message.ton === "erreur" ? "erreur" : "info"}>{message.texte}</Annonce> : null}
-        <a href={`tel:${compte.marque.telephoneLien}`} className={cx("flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-trait bg-blanc text-[16px] font-medium text-encre", FOCUS)}>
+        <a href={`tel:${compte.marque.telephoneLien}`} className={classesBouton("clair", true)}>
           <IconeTelephone /> Ou appeler CoverSwap
         </a>
-        <BoutonSecondaire onClick={onAnnuler}>Retour à mes projets</BoutonSecondaire>
+        <BoutonEspace variante="discret" onClick={onAnnuler}>
+          Retour à mes projets
+        </BoutonEspace>
       </div>
     );
   }
@@ -230,10 +230,8 @@ export function NouveauProjet({ compte, client, onReponse, onAnnuler }: { compte
   return (
     <div className="space-y-6">
       <EnteteEtape titre="Nouveau projet" phrase="Deux gestes : ce que vous voulez rénover, et un nom pour vous y retrouver." />
-      <section aria-labelledby="titre-nouveau-familles" className="space-y-2.5">
-        <h2 id="titre-nouveau-familles" className="px-1 text-[18px] font-semibold text-encre">
-          Ce que vous voulez rénover
-        </h2>
+      <section aria-labelledby="titre-nouveau-familles" className="space-y-3">
+        <TitreBloc id="titre-nouveau-familles">Ce que vous voulez rénover</TitreBloc>
         <ul className="grid grid-cols-2 gap-2.5">
           {compte.prestations.familles.map((f) => {
             const coche = familles.includes(f.id);
@@ -247,30 +245,32 @@ export function NouveauProjet({ compte, client, onReponse, onAnnuler }: { compte
                     setMessage(null);
                     setFamilles((l) => (l.includes(f.id) ? l.filter((x) => x !== f.id) : [...l, f.id]));
                   }}
-                  className={cx("relative flex w-full flex-col items-start gap-2 rounded-2xl border-2 bg-blanc p-3 text-left", coche ? "border-encre bg-fond" : "border-trait active:bg-fond", FOCUS)}
+                  className={cx("relative flex w-full flex-col items-start gap-2 p-2.5", classesChoix(coche))}
                 >
-                  <DessinFamille famille={f.id} className="w-full rounded-lg bg-fond p-1" />
-                  <span className="text-[17px] leading-snug font-semibold text-encre">{f.libelle}</span>
-                  <span aria-hidden className={cx("absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold", coche ? "border-encre bg-encre text-blanc" : "border-trait bg-blanc")}>
-                    {coche ? "✓" : ""}
-                  </span>
+                  <DessinFamille famille={f.id} className="w-full rounded-[var(--rayon-sm)] bg-fond p-1" />
+                  <span className="px-0.5 text-[17px] leading-snug font-semibold text-encre">{f.libelle}</span>
+                  <Coche coche={coche} className="absolute top-4 right-4" />
                 </button>
               </li>
             );
           })}
         </ul>
       </section>
-      <label className="block space-y-2">
-        <span className="block px-1 text-[18px] font-semibold text-encre">Son nom</span>
-        <span className="block px-1 text-[15px] text-encre-2">Facultatif. Par exemple&nbsp;: «&nbsp;La salle de bain du haut&nbsp;», «&nbsp;Le dressing de la chambre&nbsp;».</span>
-        <input value={nom} maxLength={60} onChange={(e) => setNom(e.target.value)} placeholder="Le nom de votre projet" className="min-h-[56px] w-full rounded-2xl border border-trait bg-blanc px-4 text-[17px] text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none" />
+      <label className="block">
+        <span className="titre-3 block">Son nom</span>
+        <span className="mt-1 mb-3 block text-[15px] text-encre-2">Facultatif. Par exemple&nbsp;: «&nbsp;La salle de bain du haut&nbsp;», «&nbsp;Le dressing de la chambre&nbsp;».</span>
+        <input value={nom} maxLength={60} onChange={(e) => setNom(e.target.value)} placeholder="Le nom de votre projet" className={CLASSES_CHAMP} />
       </label>
       {message ? <Annonce ton={message.ton === "erreur" ? "erreur" : message.ton === "succes" ? "succes" : "info"}>{message.texte}</Annonce> : null}
-      <BoutonPrincipal onClick={() => void creer()} disabled={occupe}>
-        {occupe ? "Un instant…" : "Créer mon projet"}
-      </BoutonPrincipal>
-      <BoutonSecondaire onClick={onAnnuler}>Annuler</BoutonSecondaire>
-      <p className="px-1 text-center text-[14px] leading-relaxed text-encre-2">Ensuite&nbsp;: vos photos, puis votre projet. CoverSwap est prévenu et vous rappelle.</p>
+      <div className="space-y-1">
+        <BoutonEspace onClick={() => void creer()} disabled={occupe}>
+          {occupe ? "Un instant…" : "Créer mon projet"}
+        </BoutonEspace>
+        <BoutonEspace variante="discret" onClick={onAnnuler}>
+          Annuler
+        </BoutonEspace>
+      </div>
+      <p className="text-[14.5px] leading-relaxed text-encre-2">Ensuite&nbsp;: vos photos, puis votre projet. CoverSwap est prévenu et vous rappelle.</p>
     </div>
   );
 }
@@ -284,18 +284,18 @@ export function MesDocuments({ compte, client }: { compte: Compte; client: Clien
     <div className="space-y-5">
       <EnteteEtape titre="Mes documents" phrase={compte.documents.length ? "Tous vos devis et factures, tous projets confondus. Touchez pour ouvrir." : "Vos devis et factures s'afficheront ici."} />
       {compte.documents.length ? (
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-trait border-y border-trait">
           {compte.documents.map((d) => {
             const contenu = (
               <>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-fond-2 text-encre" aria-hidden>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fond-2 text-encre" aria-hidden>
                   <IconeDevis taille={20} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] leading-snug font-semibold text-encre">
                     {TYPES[d.type] ?? d.type} {d.numero}
                   </span>
-                  <span className="block truncate text-[14.5px] text-encre-2">
+                  <span className="block truncate text-[15px] text-encre-2">
                     {d.projet} · {dateCourte(d.le)}
                   </span>
                   <span className="mt-1 block text-[15px] text-encre">
@@ -307,14 +307,14 @@ export function MesDocuments({ compte, client }: { compte: Compte; client: Clien
             return (
               <li key={d.id}>
                 {d.pdf ? (
-                  <a href={client.url(`/${d.pdf}`)} target="_blank" rel="noopener noreferrer" className={cx("flex items-center gap-3 rounded-[22px] border border-trait bg-blanc p-3.5 active:bg-fond", FOCUS)}>
+                  <a href={client.url(`/${d.pdf}`)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4">
                     {contenu}
-                    <span className="text-[14px] font-semibold text-encre underline underline-offset-4">Ouvrir</span>
+                    <span className="text-[15px] font-semibold text-encre underline underline-offset-4">Ouvrir</span>
                   </a>
                 ) : (
-                  <div className="flex items-center gap-3 rounded-[22px] border border-trait bg-blanc p-3.5">
+                  <div className="flex items-center gap-3 py-4">
                     {contenu}
-                    <span className="max-w-[88px] text-right text-[13px] leading-tight text-encre-2">PDF sur demande</span>
+                    <span className="max-w-[88px] text-right text-[14px] leading-tight text-encre-2">PDF sur demande</span>
                   </div>
                 )}
               </li>
@@ -322,7 +322,7 @@ export function MesDocuments({ compte, client }: { compte: Compte; client: Clien
           })}
         </ul>
       ) : null}
-      {compte.documents.some((d) => !d.pdf) ? <p className="px-1 text-[14px] leading-relaxed text-encre-2">Un document établi avant votre espace n&apos;a pas de PDF ici&nbsp;: demandez-le à CoverSwap, nous vous l&apos;envoyons.</p> : null}
+      {compte.documents.some((d) => !d.pdf) ? <p className="text-[14.5px] leading-relaxed text-encre-2">Un document établi avant votre espace n&apos;a pas de PDF ici&nbsp;: demandez-le à CoverSwap, nous vous l&apos;envoyons.</p> : null}
     </div>
   );
 }
@@ -361,43 +361,42 @@ export function Contact({ compte, client }: { compte: Compte; client: Client }) 
   return (
     <div className="space-y-5">
       <EnteteEtape titre="Contact" phrase="Une question, un changement, une date ? CoverSwap vous répond." />
-      <a href={`tel:${compte.marque.telephoneLien}`} className={cx("flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl bg-encre px-5 text-[18px] font-semibold text-blanc active:bg-encre-survol", FOCUS)}>
+      <a href={`tel:${compte.marque.telephoneLien}`} className={classesBouton("fort", true)}>
         <IconeTelephone taille={20} /> Appeler · {compte.marque.telephone}
       </a>
       {messages.length ? (
-        <section aria-labelledby="titre-echanges" className="space-y-2">
-          <h2 id="titre-echanges" className="px-1">
-            <Surtitre>Vos échanges</Surtitre>
-          </h2>
+        <section aria-labelledby="titre-echanges" className="space-y-3 pt-2">
+          <TitreBloc id="titre-echanges">Vos échanges</TitreBloc>
           <ol className="space-y-2">
             {messages.map((m) => (
-              <li key={m.id} className={cx("max-w-[92%] rounded-[20px] px-4 py-3", m.auteur === "COVERSWAP" ? "mr-auto border border-trait bg-blanc" : "ml-auto bg-fond-2")}>
-                <p className="text-[13px] text-encre-2">
+              // CoverSwap à gauche sur la surface, le client à droite sur l'encre.
+              <li key={m.id} className={cx("w-fit max-w-[88%] rounded-[var(--rayon-md)] px-4 py-3", m.auteur === "COVERSWAP" ? "mr-auto bg-fond-2" : "ml-auto bg-encre text-blanc")}>
+                <p className={cx("text-[14px]", m.auteur === "COVERSWAP" ? "text-encre-2" : "text-sur-encre-2")}>
                   {m.auteur === "COVERSWAP" ? "CoverSwap" : "Vous"} · {dateCourte(m.le)}
                   {m.projet ? ` · ${m.projet}` : ""}
-                  {m.auteur === "COVERSWAP" && !m.vue ? <span className="ml-1.5 rounded-full bg-encre px-2 py-0.5 text-[12px] font-semibold text-blanc">Nouveau</span> : null}
+                  {m.auteur === "COVERSWAP" && !m.vue ? <span className="ml-1.5 rounded-full bg-encre px-2 py-0.5 text-[13px] font-semibold text-blanc">Nouveau</span> : null}
                 </p>
-                <p className="mt-1 whitespace-pre-line text-[16.5px] leading-relaxed text-encre">{m.texte}</p>
+                <p className="texte mt-1 whitespace-pre-line">{m.texte}</p>
               </li>
             ))}
           </ol>
         </section>
       ) : null}
-      <Carte className="space-y-3">
+      <Carte className="space-y-3 p-5 md:p-6">
         <label htmlFor="message-coverswap" className="block">
-          <span className="block text-[18px] font-semibold text-encre">Écrire à CoverSwap</span>
-          <span className="block text-[15px] text-encre-2">Votre message arrive directement dans votre dossier.</span>
+          <span className="titre-3 block">Écrire à CoverSwap</span>
+          <span className="mt-1 block text-[15px] text-encre-2">Votre message arrive directement dans votre dossier.</span>
         </label>
-        <textarea id="message-coverswap" rows={5} maxLength={2000} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Votre message…" className="w-full rounded-2xl border border-trait bg-blanc px-4 py-3 text-[17px] leading-relaxed text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none" />
+        <textarea id="message-coverswap" rows={5} maxLength={2000} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Votre message…" className={CLASSES_CHAMP} />
         {etat ? <Annonce ton={etat.ton === "erreur" ? "erreur" : etat.ton === "succes" ? "succes" : "info"}>{etat.texte}</Annonce> : null}
-        <BoutonPrincipal onClick={() => void envoyer()} disabled={occupe}>
+        <BoutonEspace onClick={() => void envoyer()} disabled={occupe}>
           {occupe ? "Envoi…" : "Envoyer mon message"}
-        </BoutonPrincipal>
+        </BoutonEspace>
       </Carte>
       {compte.marque.email ? (
-        <p className="px-1 text-center text-[15px] text-encre-2">
+        <p className="text-[16px] text-encre-2">
           Par e-mail&nbsp;:{" "}
-          <a href={`mailto:${compte.marque.email}`} className="font-semibold text-encre underline decoration-trait underline-offset-2">
+          <a href={`mailto:${compte.marque.email}`} className="inline-flex min-h-[44px] items-center font-semibold text-encre underline underline-offset-4">
             {compte.marque.email}
           </a>
         </p>
@@ -413,22 +412,22 @@ export function CataloguePage({ compte, client, favoris, onFavori }: { compte: C
   return (
     <div className="space-y-5">
       <EnteteEtape titre="Le catalogue" phrase="Toutes les teintes Cover Styl'. Touchez le cœur pour garder celles qui vous plaisent : elles vous suivent dans tous vos projets." />
-      <BoutonPrincipal onClick={() => setOuvert(true)}>Parcourir les teintes</BoutonPrincipal>
-      <Carte>
-        <Surtitre>Mes favoris</Surtitre>
+      <BoutonEspace onClick={() => setOuvert(true)}>Parcourir les teintes</BoutonEspace>
+      <section className="pt-2">
+        <TitreBloc>Mes favoris</TitreBloc>
         {favoris.length ? (
-          <ul className="mt-3 grid grid-cols-4 gap-2">
+          <ul className="mt-3 grid grid-cols-4 gap-2.5">
             {favoris.map((ref) => (
               <li key={ref}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM */}
-                <img src={vignette(client, ref)} alt={`Teinte ${ref}`} className="aspect-square w-full rounded-lg object-cover ring-1 ring-encre/10" loading="lazy" referrerPolicy="no-referrer" />
+                <img src={vignette(client, ref)} alt={`Teinte ${ref}`} className="aspect-square w-full rounded-[var(--rayon-sm)] bg-fond-2 object-cover" loading="lazy" referrerPolicy="no-referrer" />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-[15.5px] leading-relaxed text-encre-2">Pas encore de favori. Ouvrez le catalogue et touchez le cœur d&apos;une teinte.</p>
+          <p className="texte-2 mt-2">Pas encore de favori. Ouvrez le catalogue et touchez le cœur d&apos;une teinte.</p>
         )}
-      </Carte>
+      </section>
       {/* Mission 15 (partie 5) : le catalogue commun au site et à l'espace, en consultation (favoris seulement). */}
       <FeuilleCatalogue ouverte={ouvert} onFermer={() => setOuvert(false)} zone={{ id: "", libelle: "" }} consultation choisie={null} favoris={favoris} onFavori={onFavori} urlVignette={(ref) => vignette(client, ref)} urlEchantillon={(ref) => echantillon(client, ref)} onChoisir={() => setOuvert(false)} />
       <span className="sr-only">{compte.prenom}</span>
@@ -445,67 +444,67 @@ export function ProjetConsultation({ etat, client }: { etat: Etat; client: Clien
   const autres = etat.simulations.filter((s) => !s.choisie);
   const simulationOuverte = etat.simulations.find((s) => s.id === ouverte) ?? null;
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <EnteteEtape
         titre={etat.nomProjet ?? etat.projet}
         phrase={termine ? "Projet terminé. Merci de votre confiance ! Tout y est gardé : vos photos, vos simulations, vos documents." : "Ce projet n'a pas été réalisé. Il reste ici, à consulter."}
         avant={<span className={cx("inline-block rounded-full px-3 py-1 text-[14px] font-semibold", termine ? "bg-succes-fond text-succes" : "bg-fond-2 text-encre-2")}>{termine ? "Terminé" : "Non réalisé"}</span>}
       />
       {etat.apres?.photos.length ? (
-        <Carte>
-          <Surtitre ton="vert">Le résultat</Surtitre>
+        <section>
+          <TitreBloc vert>Le résultat</TitreBloc>
           <ul className="mt-3 grid grid-cols-2 gap-2">
             {etat.apres.photos.map((p) => (
-              <li key={p.id} className="overflow-hidden rounded-2xl bg-fond-2">
+              <li key={p.id} className="overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
                 {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par le CRM */}
                 <img src={client.url(`/photos/${p.id}`)} alt="Après le chantier" className="aspect-square w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
               </li>
             ))}
           </ul>
-        </Carte>
+        </section>
       ) : null}
       {validee.length ? (
-        <Carte className="space-y-3">
-          <Surtitre>La simulation validée</Surtitre>
+        <section className="space-y-3">
+          <TitreBloc>La simulation validée</TitreBloc>
           {validee.map((s) => (
-            <button key={s.id} type="button" onClick={() => setOuverte(s.id)} className={cx("block w-full overflow-hidden rounded-2xl", FOCUS)}>
+            <button key={s.id} type="button" onClick={() => setOuverte(s.id)} className="block w-full overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- image servie par le CRM */}
               <img src={client.url(`/simulations/${s.id}`)} alt={libelleSimulation(s, "Simulation validée")} className="aspect-[4/3] w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
             </button>
           ))}
-        </Carte>
+        </section>
       ) : null}
       {autres.length ? (
-        <Carte>
-          <Surtitre>Ses simulations</Surtitre>
+        <section>
+          <TitreBloc>Ses simulations</TitreBloc>
           <ul className="mt-3 grid grid-cols-3 gap-2">
             {autres.map((s) => (
               <li key={s.id}>
-                <button type="button" onClick={() => setOuverte(s.id)} className={cx("block w-full overflow-hidden rounded-xl", FOCUS)}>
+                <button type="button" onClick={() => setOuverte(s.id)} className="block w-full overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- image servie par le CRM */}
                   <img src={client.url(`/simulations/${s.id}`)} alt={libelleSimulation(s)} className="aspect-square w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
                 </button>
               </li>
             ))}
           </ul>
-        </Carte>
+        </section>
       ) : null}
       {etat.photos.length ? (
-        <Carte>
-          <Surtitre>Vos photos avant</Surtitre>
+        <section>
+          <TitreBloc>Vos photos avant</TitreBloc>
           <ul className="mt-3 grid grid-cols-3 gap-2">
             {etat.photos.map((p) => (
-              <li key={p.id} className="overflow-hidden rounded-xl bg-fond-2">
+              <li key={p.id} className="overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                 {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par le CRM */}
                 <img src={client.url(`/photos/${p.id}`)} alt="Avant" className="aspect-square w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
               </li>
             ))}
           </ul>
-        </Carte>
+        </section>
       ) : null}
       {etat.devis ? (
-        <Carte className="space-y-1.5">
-          <Surtitre>{(etat.devisProposes?.length ?? 0) > 1 && !etat.devis.accepte ? "Les devis proposés" : "Le devis"}</Surtitre>
+        <Carte className="space-y-1.5 p-5 md:p-6">
+          <TitreBloc>{(etat.devisProposes?.length ?? 0) > 1 && !etat.devis.accepte ? "Les devis proposés" : "Le devis"}</TitreBloc>
           {(etat.devisProposes?.length ?? 0) > 1 && !etat.devis.accepte ? (
             <ul className="space-y-1">
               {etat.devisProposes!.map((d) => (
@@ -523,28 +522,28 @@ export function ProjetConsultation({ etat, client }: { etat: Etat; client: Clien
           )}
           {etat.devis.accepte ? <p className="text-[15px] text-succes">Signé le {dateCourte(etat.devis.accepte.le)}</p> : null}
           {etat.devis.pdf ? (
-            <a href={client.url(`/${etat.devis.pdf}`)} target="_blank" rel="noopener noreferrer" className="inline-block pt-1 text-[15.5px] font-semibold text-encre underline underline-offset-4">
+            <a href={client.url(`/${etat.devis.pdf}`)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4">
               Ouvrir le devis (PDF)
             </a>
           ) : null}
-          <p className="pt-1 text-[14px] text-encre-2">Vos factures sont dans «&nbsp;Mes documents&nbsp;».</p>
+          <p className="text-[14.5px] text-encre-2">Vos factures sont dans «&nbsp;Mes documents&nbsp;».</p>
         </Carte>
       ) : null}
       {etat.apres?.avis ? (
         <Carte>
-          <Surtitre>Votre avis</Surtitre>
+          <TitreBloc>Votre avis</TitreBloc>
           <p className="mt-2 text-[22px] text-encre" aria-label={`${etat.apres.avis.note} sur 5`}>
             {"★".repeat(etat.apres.avis.note)}
-            <span className="text-trait">{"★".repeat(5 - etat.apres.avis.note)}</span>
+            <span className="text-sur-encre-2">{"★".repeat(5 - etat.apres.avis.note)}</span>
           </p>
           {etat.apres.avis.texte ? <p className="mt-1 text-[16px] leading-relaxed whitespace-pre-wrap text-encre">« {etat.apres.avis.texte} »</p> : null}
         </Carte>
       ) : null}
       {simulationOuverte ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-sombre" role="dialog" aria-modal="true" aria-label={libelleSimulation(simulationOuverte)}>
-          <div className="flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3">
-            <span className="truncate text-[16px] font-semibold text-blanc">{libelleSimulation(simulationOuverte)}</span>
-            <button type="button" onClick={() => setOuverte(null)} className={cx("min-h-[44px] rounded-full bg-blanc/15 px-4 text-[15px] font-semibold text-blanc", FOCUS)}>
+        <div className="ton-encre fixed inset-0 z-50 flex flex-col bg-sombre" role="dialog" aria-modal="true" aria-label={libelleSimulation(simulationOuverte)}>
+          <div className="flex items-center justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3">
+            <span className="truncate text-[17px] font-semibold text-blanc">{libelleSimulation(simulationOuverte)}</span>
+            <button type="button" onClick={() => setOuverte(null)} className="min-h-[44px] shrink-0 rounded-full bg-blanc/15 px-4 text-[15px] font-semibold text-blanc hover:bg-blanc/25">
               Fermer
             </button>
           </div>

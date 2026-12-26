@@ -3,8 +3,7 @@
  * `simulation/FeuilleCatalogue.tsx` par la mission 16) : UNE liste pour le
  * simulateur, l'espace client et la page Matières. Module sans « use client »
  * ni dépendance : une page ou un composant serveur peut la lire sans tirer
- * le catalogue en feuille dans son JavaScript. `FeuilleCatalogue` la
- * réexporte (ses importeurs ne changent pas).
+ * le catalogue en feuille dans son JavaScript.
  */
 export const FAMILLES = [
   { id: "bois", libelle: "Bois" },

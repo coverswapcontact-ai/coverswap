@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Carte } from "@/components/base/Carte";
 import { Bouton } from "@/components/simulation/Bouton";
 import { FeuilleCatalogue, type Teinte } from "@/components/simulation/FeuilleCatalogue";
 import { FilEtapes } from "@/components/simulation/FilEtapes";
@@ -9,7 +10,7 @@ import { COTE_MAX_DOSSIER, reduirePhoto } from "@/lib/simulateur/photo";
 import { dateCourte, echantillon, envoyerPhoto, ErreurEspace, MESSAGE_APERCU, vignette, type Client, type Etat, type ZoneTeinte } from "./api";
 import { EcranMatieresEspace, EcranPhotoEspace, EcranPieceEspace } from "./CreationEcrans";
 import { mettreEnFile } from "./file-photos";
-import { Annonce, BoutonPrincipal, Carte } from "./ui";
+import { Annonce, BoutonEspace } from "./ui";
 import { useAnalyseEspace } from "./useAnalyseEspace";
 
 /**
@@ -159,15 +160,15 @@ export function CreationSimulation({ etat, client, jeton, onEtat, favoris, onFav
   const total = creation.gratuites + creation.accordees;
   if (creation.restantes <= 0 && creation.enCours.length === 0) {
     return (
-      <Carte className="space-y-3">
-        <p className="text-[17px] leading-relaxed font-semibold text-encre">{texteQuota(0, total)} Demandez-en d&apos;autres à CoverSwap.</p>
-        {creation.faitesSite ? <p className="text-[15px] leading-relaxed text-encre-2">Celles que vous avez faites sur coverswap.fr comptent aussi ({creation.faitesSite}).</p> : null}
+      <Carte className="space-y-3 p-5 md:p-6">
+        <p className="titre-3">{texteQuota(0, total)} Demandez-en d&apos;autres à CoverSwap.</p>
+        {creation.faitesSite ? <p className="texte-2">Celles que vous avez faites sur coverswap.fr comptent aussi ({creation.faitesSite}).</p> : null}
         {creation.demandeesLe ? (
-          <p className="text-[15.5px] text-succes">Demande envoyée le {dateCourte(creation.demandeesLe)}&nbsp;: CoverSwap vous répond très vite.</p>
+          <p className="text-[16px] text-succes">Demande envoyée le {dateCourte(creation.demandeesLe)}&nbsp;: CoverSwap vous répond très vite.</p>
         ) : (
-          <BoutonPrincipal onClick={onDemanderPlus} disabled={demandeEnCours}>
+          <BoutonEspace onClick={onDemanderPlus} disabled={demandeEnCours}>
             {demandeEnCours ? "Envoi…" : "Demander d'autres simulations"}
-          </BoutonPrincipal>
+          </BoutonEspace>
         )}
       </Carte>
     );
@@ -181,7 +182,7 @@ export function CreationSimulation({ etat, client, jeton, onEtat, favoris, onFav
     <div className="space-y-4">
       <FilEtapes etapes={ECRANS_CREATION} courant={ecran} atteignable={(e) => ecranAtteignableCreation(progression, e, ecran)} onAller={(vers) => appliquer(reduireCreation(ecran, choix, { type: "retour", vers }, progression))} verrou={occupe ? "Choix figés pendant le lancement" : null} />
 
-      <div className="min-h-[8px]">{message ? <Annonce ton={message.ton === "erreur" ? "erreur" : "info"}>{message.texte}</Annonce> : null}</div>
+      {message ? <Annonce ton={message.ton === "erreur" ? "erreur" : "info"}>{message.texte}</Annonce> : null}
 
       {ecran === 1 ? (
         <EcranPieceEspace

@@ -3,10 +3,13 @@
 import { RappelCoordonnees } from "./Coordonnees";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dateCourte, dateLongue, euros, type Client, type Etat } from "./api";
+import { Carte, CLASSES_CARTE } from "@/components/base/Carte";
+import { Champ } from "@/components/base/Champ";
 import { AvantApres } from "@/components/simulation/AvantApres";
+import { classesBouton } from "@/components/simulation/Bouton";
 import { LIBELLE_AMBIANCE } from "./simulations-outils";
 import { Signature, type SignatureRef } from "./Signature";
-import { Annonce, BoutonAConfirmer, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitre, cx } from "./ui";
+import { Annonce, BoutonAConfirmer, BoutonEspace, Coche, EnteteEtape, ListeAdresses, TitreBloc, classesChoix, cx } from "./ui";
 import { devisDeLOnglet, enteteDesDevis, precisionAccord } from "@/lib/espace/devis";
 
 /**
@@ -96,7 +99,6 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
     }
   }
 
-  const champ = "min-h-[54px] w-full rounded-2xl border border-trait bg-blanc px-4 text-[17px] text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none";
   // L'e-mail est demandé, jamais exigé : sans lui, le devis signé reste ici. S'il est écrit, il doit être lisible.
   const emailOk = !coord.email.trim() || /.+@.+\..+/.test(coord.email.trim());
   const coordonneesOk = !aCompleter || (coord.adresse.trim().length >= 3 && /^\d{5}$/.test(coord.codePostal) && coord.ville.trim() && emailOk);
@@ -114,35 +116,35 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
 
   // Les devis proposés, côte à côte : libellé et montant ; un toucher ouvre le détail et l'accord.
   const choix = plusieurs ? (
-    <Carte className="space-y-3">
+    <section className="space-y-3">
       <div>
-        <Surtitre ton={selection.aSigner.length ? "fort" : "vert"}>{entete.surtitre}</Surtitre>
-        <p className="mt-1 text-[15.5px] leading-relaxed text-encre">{entete.phrase}</p>
+        <TitreBloc vert={!selection.aSigner.length}>{entete.surtitre}</TitreBloc>
+        <p className="texte-2 mt-1">{entete.phrase}</p>
       </div>
       <ul className="grid grid-cols-2 gap-2.5">
         {proposes.map((d) => {
           const actif = d.id === devis?.id;
           return (
             <li key={d.id}>
-              <button type="button" aria-pressed={actif} onClick={() => setChoisiId(d.id)} className={cx("flex min-h-[124px] w-full flex-col justify-between rounded-2xl border-2 p-3 text-left", actif ? "border-encre bg-fond" : "border-trait bg-blanc active:bg-fond-2")}>
-                <span className="block text-[13px] text-encre-2">
+              <button type="button" aria-pressed={actif} onClick={() => setChoisiId(d.id)} className={cx("flex h-full min-h-[124px] w-full flex-col justify-between p-3", classesChoix(actif))}>
+                <span className="block text-[14px] text-encre-2">
                   Devis n° {d.numero}
                   {d.accepte ? <span className="ml-1.5 font-semibold text-succes">· Signé</span> : null}
                 </span>
                 <span className="mt-1 block text-[16px] leading-snug font-semibold text-encre">{d.libelle || d.objet}</span>
-                <span className="mt-2 block font-sans text-[22px] leading-none font-semibold text-encre">{euros(d.total)}</span>
+                <span className="mt-2 block text-[21px] leading-none font-bold text-encre">{euros(d.total)}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      {!devis ? <p className="text-center text-[14px] text-encre-2">Touchez un devis pour voir son détail.</p> : null}
-    </Carte>
+      {!devis ? <p className="text-[15px] text-encre-2">Touchez un devis pour voir son détail.</p> : null}
+    </section>
   ) : null;
 
   if (!devis) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         <EnteteEtape titre="Vos devis" phrase={"Tout est là, lisible ici. Prenez votre temps\u00a0: une question, appelez-nous."} />
         {onCoordonnees ? <RappelCoordonnees etat={etat} moment="devis" onOuvrir={onCoordonnees} /> : null}
         {choix}
@@ -151,143 +153,123 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape titre={plusieurs ? "Vos devis" : "Votre devis"} phrase={devis.accepte ? `Accepté le ${dateCourte(devis.accepte.le)}. Merci\u00a0!` : "Tout est là, lisible ici. Prenez votre temps\u00a0: une question, appelez-nous."} />
       {!devis.accepte && onCoordonnees ? <RappelCoordonnees etat={etat} moment="devis" onOuvrir={onCoordonnees} /> : null}
       {choix}
 
-      <Carte className="space-y-4">
+      <section className="space-y-4">
         <div>
-          <Surtitre>Devis n° {devis.numero}{devis.libelle ? ` · ${devis.libelle}` : ""}</Surtitre>
-          <h2 className="mt-1 text-[22px] leading-tight font-bold text-encre">{devis.objet}</h2>
-          <p className="mt-1 text-[14.5px] text-encre-2">
+          <TitreBloc>{devis.objet}</TitreBloc>
+          <p className="mt-1.5 text-[15px] text-encre">Devis n° {devis.numero}{devis.libelle ? ` · ${devis.libelle}` : ""}</p>
+          <p className="text-[15px] text-encre-2">
             Émis le {dateCourte(devis.emisLe)} · valable jusqu&apos;au {dateCourte(devis.valableJusquau)}
           </p>
         </div>
-        {devis.lignes.length === 0 ? <p className="border-y border-trait py-3 text-[15.5px] leading-relaxed text-encre">Le détail des prestations figure sur votre devis{devis.pdf ? ", à ouvrir en PDF ci-dessous" : " papier"}.</p> : null}
+        {devis.lignes.length === 0 ? <p className="border-y border-trait py-3 text-[16px] leading-relaxed text-encre">Le détail des prestations figure sur votre devis{devis.pdf ? ", à ouvrir en PDF ci-dessous" : " papier"}.</p> : null}
         <ul className={cx("divide-y divide-trait border-y border-trait", devis.lignes.length === 0 && "hidden")}>
           {devis.lignes.map((ligne, i) =>
             ligne.type === "SECTION" ? (
-              <li key={i} className="pt-3 pb-1.5 text-[15px] font-semibold text-encre-2">
+              <li key={i} className="pt-4 pb-1.5 text-[15px] font-semibold text-encre-2">
                 {ligne.libelle}
               </li>
             ) : (
               <li key={i} className="flex items-start justify-between gap-4 py-3">
                 <span className="min-w-0">
                   <span className="block text-[16px] leading-snug font-semibold text-encre">{ligne.designation}</span>
-                  {ligne.detail ? <span className="mt-0.5 block text-[14.5px] leading-snug text-encre-2">{ligne.detail}</span> : null}
-                  <span className="mt-1 block text-[14px] text-encre-2">
+                  {ligne.detail ? <span className="mt-0.5 block text-[15px] leading-snug text-encre-2">{ligne.detail}</span> : null}
+                  <span className="mt-1 block text-[15px] text-encre-2">
                     {quantite(ligne.quantite, ligne.unite)}
                     {ligne.unite !== "forfait" ? ` × ${euros(ligne.prixUnitaire)}` : ""}
                   </span>
                 </span>
-                <span className="shrink-0 font-sans text-[17px] font-semibold text-encre">{euros(ligne.total)}</span>
+                <span className="shrink-0 text-[17px] font-semibold text-encre">{euros(ligne.total)}</span>
               </li>
             )
           )}
         </ul>
         <div className="flex items-end justify-between gap-3">
           <span className="text-[16px] font-semibold text-encre">Total, fourni et posé</span>
-          <span className="font-sans text-[34px] leading-none font-semibold text-encre">{euros(devis.total)}</span>
+          <span className="text-[30px] leading-none font-bold tracking-tight text-encre">{euros(devis.total)}</span>
         </div>
-        <p className="text-right text-[13px] text-encre-2">{devis.mentionTva}</p>
+        <p className="text-right text-[14px] text-encre-2">{devis.mentionTva}</p>
         {devis.acompte > 0 ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl bg-fond p-3">
-              <span className="block text-[13.5px] text-encre-2">À la commande</span>
-              <span className="block font-sans text-[20px] font-semibold text-encre">{euros(devis.acompte)}</span>
-              <span className="block text-[13px] text-encre-2">acompte {devis.acomptePct ? `de ${devis.acomptePct}\u00a0%` : ""}</span>
+          <div className={cx(CLASSES_CARTE, "grid grid-cols-2 gap-4 p-4")}>
+            <div>
+              <span className="block text-[14px] text-encre-2">À la commande</span>
+              <span className="block text-[20px] font-semibold text-encre">{euros(devis.acompte)}</span>
+              <span className="block text-[14px] text-encre-2">acompte {devis.acomptePct ? `de ${devis.acomptePct}\u00a0%` : ""}</span>
             </div>
-            <div className="rounded-2xl bg-fond p-3">
-              <span className="block text-[13.5px] text-encre-2">À la fin du chantier</span>
-              <span className="block font-sans text-[20px] font-semibold text-encre">{euros(devis.solde)}</span>
-              <span className="block text-[13px] text-encre-2">le solde</span>
+            <div>
+              <span className="block text-[14px] text-encre-2">À la fin du chantier</span>
+              <span className="block text-[20px] font-semibold text-encre">{euros(devis.solde)}</span>
+              <span className="block text-[14px] text-encre-2">le solde</span>
             </div>
           </div>
         ) : null}
-        <ul className="space-y-1.5 text-[14.5px] leading-snug text-encre">
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-snug text-encre marker:text-encre-2">
           {devis.conditions.map((c) => (
-            <li key={c} className="flex gap-2">
-              <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-encre" />
-              {c}
-            </li>
+            <li key={c}>{c}</li>
           ))}
         </ul>
         {devis.pdf ? (
-          <a href={client.url(`/${devis.pdf}`)} target="_blank" rel="noopener noreferrer" className="flex min-h-[52px] items-center justify-center rounded-2xl border border-trait text-[16px] font-medium text-encre active:bg-fond-2">
+          <a href={client.url(`/${devis.pdf}`)} target="_blank" rel="noopener noreferrer" className={classesBouton("clair", true)}>
             Voir le devis en PDF
           </a>
         ) : null}
-      </Carte>
+      </section>
 
       {devis.accepte ? (
-        <Carte className="border-succes bg-succes-fond">
-          <Surtitre ton="vert">{devis.accepte.source === "CRM" ? "Devis signé" : "Bon pour accord donné"}</Surtitre>
+        <section className="sur-surface rounded-[var(--rayon-md)] bg-succes-fond p-5 md:p-6">
+          <TitreBloc vert>{devis.accepte.source === "CRM" ? "Devis signé" : "Bon pour accord donné"}</TitreBloc>
           <p className="mt-1.5 text-[16px] leading-relaxed text-succes">
             {devis.accepte.source === "CRM" ? `Signé le ${dateLongue(devis.accepte.le)}.` : `Par ${devis.accepte.nom}, le ${dateLongue(devis.accepte.le)}.`} {etat.acompte && !etat.acompte.complet ? "Dernière étape\u00a0: l'acompte, dans l'onglet Paiement." : ""}
           </p>
-          <BoutonPrincipal className="mt-3" onClick={onSuite}>
+          <BoutonEspace className="mt-4" onClick={onSuite}>
             {etat.acompte && !etat.acompte.complet ? "Voir le paiement" : "Voir le paiement et la suite"}
-          </BoutonPrincipal>
+          </BoutonEspace>
           {probleme ? <div className="mt-3"><Annonce ton="erreur">{probleme}</Annonce></div> : null}
           {devis.accepte.retirable ? (
             <BoutonAConfirmer className="mt-2" libelle="Revenir sur mon accord" question="Retirer votre bon pour accord ? CoverSwap en sera prévenu." confirmer="Oui, retirer" occupe={occupe} onConfirme={() => void retirerAccord()} />
           ) : devis.accepte.source !== "CRM" ? (
-            <p className="mt-3 text-[14px] leading-relaxed text-succes">Votre projet est engagé. Pour revenir sur votre accord, appelez CoverSwap.</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-succes">Votre projet est engagé. Pour revenir sur votre accord, appelez CoverSwap.</p>
           ) : null}
-        </Carte>
+        </section>
       ) : (
-        <Carte className="space-y-4">
+        <Carte className="space-y-5 p-5 md:p-6">
           <div>
-            <Surtitre ton="fort">Donner mon accord</Surtitre>
-            <p className="mt-1 text-[15.5px] leading-relaxed text-encre">Aucun paiement maintenant. L&apos;acompte se règle ensuite, dans l&apos;onglet Paiement.</p>
+            <TitreBloc>Donner mon accord</TitreBloc>
+            <p className="texte-2 mt-1">Aucun paiement maintenant. L&apos;acompte se règle ensuite, dans l&apos;onglet Paiement.</p>
           </div>
 
           {aCompleter ? (
             <fieldset className="space-y-2.5">
-              <legend className="text-[16px] font-semibold text-encre">L&apos;adresse du chantier</legend>
-              <input className={champ} placeholder="Nom et prénom" autoComplete="name" value={nom} onChange={(e) => setNom(e.target.value)} aria-label="Nom et prénom" />
+              <legend className="intertitre mb-2.5">L&apos;adresse du chantier</legend>
+              <Champ etiquette="Nom et prénom" autoComplete="name" value={nom} onChange={(e) => setNom(e.target.value)} />
               <div className="relative">
-                <input className={champ} placeholder="Numéro et rue" autoComplete="street-address" value={coord.adresse} onChange={(e) => chercherAdresse(e.target.value)} aria-label="Adresse" aria-autocomplete="list" />
+                <Champ etiquette="Numéro et rue" autoComplete="street-address" value={coord.adresse} onChange={(e) => chercherAdresse(e.target.value)} aria-label="Adresse" aria-autocomplete="list" />
                 {suggestions.length > 0 ? (
-                  <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-2xl border border-trait bg-blanc shadow-lg" role="listbox">
-                    {suggestions.map((s) => (
-                      <li key={s.libelle}>
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={false}
-                          onClick={() => {
-                            setCoord((c) => ({ ...c, adresse: s.adresse, codePostal: s.codePostal, ville: s.ville }));
-                            setSuggestions([]);
-                          }}
-                          className="block min-h-[52px] w-full px-4 py-2 text-left text-[16px] text-encre active:bg-fond-2"
-                        >
-                          {s.libelle}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <ListeAdresses
+                    adresses={suggestions}
+                    onChoisir={(s) => {
+                      setCoord((c) => ({ ...c, adresse: s.adresse, codePostal: s.codePostal, ville: s.ville }));
+                      setSuggestions([]);
+                    }}
+                  />
                 ) : null}
               </div>
-              <div className="grid grid-cols-[7.5rem_1fr] gap-2.5">
-                <input className={champ} placeholder="Code postal" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={coord.codePostal} onChange={(e) => setCoord({ ...coord, codePostal: e.target.value.replace(/\D/g, "") })} aria-label="Code postal" />
-                <input className={champ} placeholder="Ville" autoComplete="address-level2" value={coord.ville} onChange={(e) => setCoord({ ...coord, ville: e.target.value })} aria-label="Ville" />
+              <div className="grid grid-cols-[8.25rem_1fr] gap-2.5">
+                <Champ etiquette="Code postal" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={coord.codePostal} onChange={(e) => setCoord({ ...coord, codePostal: e.target.value.replace(/\D/g, "") })} />
+                <Champ etiquette="Ville" autoComplete="address-level2" value={coord.ville} onChange={(e) => setCoord({ ...coord, ville: e.target.value })} />
               </div>
-              <input className={champ} type="email" inputMode="email" placeholder="E-mail (facultatif)" autoComplete="email" value={coord.email} onChange={(e) => setCoord({ ...coord, email: e.target.value })} aria-label="E-mail, facultatif&nbsp;: pour recevoir une copie du devis signé" />
-              <p className="-mt-1 px-1 text-[14px] leading-snug text-encre-2">Pour recevoir une copie du devis signé. Sans e-mail, il reste ici, dans votre espace.</p>
+              <Champ etiquette="E-mail (facultatif)" type="email" inputMode="email" autoComplete="email" value={coord.email} onChange={(e) => setCoord({ ...coord, email: e.target.value })} aria-label="E-mail, facultatif&nbsp;: pour recevoir une copie du devis signé" aide="Pour recevoir une copie du devis signé. Sans e-mail, il reste ici, dans votre espace." />
             </fieldset>
           ) : (
-            <label className="block">
-              <span className="mb-1.5 block text-[16px] font-semibold text-encre">Votre nom</span>
-              <input className={champ} autoComplete="name" value={nom} onChange={(e) => setNom(e.target.value)} />
-            </label>
+            <Champ etiquette="Votre nom" autoComplete="name" value={nom} onChange={(e) => setNom(e.target.value)} />
           )}
 
-          <button type="button" role="checkbox" aria-checked={accepte} aria-label={`J'accepte le devis n° ${devis.numero}${devis.libelle ? ` « ${devis.libelle} »` : ""} d'un montant de ${euros(devis.total)}. Mon accord vaut signature.`} onClick={() => setAccepte(!accepte)} className={cx("flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left", accepte ? "border-encre bg-fond" : "border-trait")}>
-            <span aria-hidden className={cx("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-[16px] font-bold", accepte ? "border-encre bg-encre text-blanc" : "border-encre-2 bg-blanc")}>
-              {accepte ? "✓" : ""}
-            </span>
+          <button type="button" role="checkbox" aria-checked={accepte} aria-label={`J'accepte le devis n° ${devis.numero}${devis.libelle ? ` « ${devis.libelle} »` : ""} d'un montant de ${euros(devis.total)}. Mon accord vaut signature.`} onClick={() => setAccepte(!accepte)} className={cx("flex w-full items-start gap-3 p-4", classesChoix(accepte))}>
+            <Coche coche={accepte} />
             <span className="text-[16px] leading-snug text-encre">
               J&apos;accepte le devis n° {devis.numero}{devis.libelle ? ` «\u00a0${devis.libelle}\u00a0»` : ""} d&apos;un montant de <strong className="font-semibold">{euros(devis.total)}</strong>. Mon accord vaut signature.
               {precisionAccord(selection)}
@@ -295,20 +277,20 @@ export function EtapeDevis({ etat, client, onEtat, onSuite, onCoordonnees }: { e
           </button>
 
           <div>
-            <p className="mb-2 text-[15px] text-encre">Votre signature (facultative)</p>
+            <p className="intertitre mb-2">Votre signature (facultative)</p>
             <Signature ref={signature} />
           </div>
 
           {probleme ? <Annonce ton="erreur">{probleme}</Annonce> : null}
-          <BoutonPrincipal disabled={!pret || occupe} onClick={() => void donnerAccord()}>
+          <BoutonEspace disabled={!pret || occupe} onClick={() => void donnerAccord()}>
             {occupe ? "Enregistrement…" : "Bon pour accord"}
-          </BoutonPrincipal>
+          </BoutonEspace>
           {!apercu && resteAFaire ? (
-            <p className="text-center text-[15px] leading-snug font-medium text-alerte-texte" aria-live="polite">
+            <p className="-mt-3 text-[15px] leading-snug font-semibold text-alerte-texte" aria-live="polite">
               Pour valider, il reste à {resteAFaire}.
             </p>
           ) : null}
-          <p className="text-center text-[13.5px] leading-relaxed text-encre-2">La date, l&apos;heure et votre accord sont enregistrés comme preuve. Votre devis reste ici, à relire quand vous voulez.</p>
+          <p className="text-[14.5px] leading-relaxed text-encre-2">La date, l&apos;heure et votre accord sont enregistrés comme preuve. Votre devis reste ici, à relire quand vous voulez.</p>
         </Carte>
       )}
     </div>
@@ -320,16 +302,16 @@ export function DevisEnPreparation({ etat, client, onSimulations }: { etat: Etat
   const choix = etat.choix;
   const simulation = choix?.mode === "UNE" ? etat.simulations.find((s) => s.id === choix.simulationId) : null;
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape titre="Votre devis" phrase="CoverSwap prépare votre devis sur la base de la simulation que vous avez validée. Il arrive ici même, très vite." />
       {simulation ? (
-        <Carte className="space-y-3 p-3">
+        <div className="space-y-3">
           <AvantApres apres={client.url(`/simulations/${simulation.id}`)} avant={simulation.avant ? client.url(`/simulations/${simulation.id}/avant`) : null} alt={simulation.exemple ? `${LIBELLE_AMBIANCE} validée` : "Votre simulation validée"} etiquette={simulation.exemple ? LIBELLE_AMBIANCE : undefined} sansOutils />
-          <ul className="space-y-1.5 px-1 pb-1">
+          <ul className="divide-y divide-trait">
             {simulation.zones.map((z) => (
-              <li key={`${z.zone}-${z.ref}`} className="flex items-center gap-2.5 text-[15px]">
+              <li key={`${z.zone}-${z.ref}`} className="flex items-center gap-3 py-2.5 text-[16px]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- échantillon servi par le CRM */}
-                <img src={client.url(`/echantillons/${encodeURIComponent(z.ref)}?l=320`)} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-encre/10" loading="lazy" referrerPolicy="no-referrer" />
+                <img src={client.url(`/echantillons/${encodeURIComponent(z.ref)}?l=320`)} alt="" className="h-12 w-12 shrink-0 rounded-[var(--rayon-sm)] bg-fond-2 object-cover" loading="lazy" referrerPolicy="no-referrer" />
                 <span>
                   <span className="text-encre-2">{z.libelle}&nbsp;: </span>
                   <span className="font-semibold text-encre">{z.nom || z.ref}</span>
@@ -337,11 +319,11 @@ export function DevisEnPreparation({ etat, client, onSimulations }: { etat: Etat
               </li>
             ))}
           </ul>
-        </Carte>
+        </div>
       ) : choix?.mode === "COMPOSITE" ? (
         <Carte>
-          <Surtitre ton="vert">Votre mélange validé</Surtitre>
-          <ul className="mt-2 space-y-1.5 text-[15.5px]">
+          <TitreBloc vert>Votre mélange validé</TitreBloc>
+          <ul className="mt-2 space-y-1.5 text-[16px]">
             {choix.zones.map((z) => (
               <li key={`${z.zone}-${z.ref}`}>
                 <span className="text-encre-2">{z.libelle || z.zone}&nbsp;: </span>
@@ -353,8 +335,10 @@ export function DevisEnPreparation({ etat, client, onSimulations }: { etat: Etat
       ) : null}
       {etat.choixModifiable !== false ? (
         <>
-          <p className="px-1 text-[15px] leading-relaxed text-encre-2">Vous pouvez encore changer de simulation tant que le devis n&apos;est pas établi.</p>
-          <BoutonSecondaire onClick={onSimulations}>Revoir mes simulations</BoutonSecondaire>
+          <p className="texte-2">Vous pouvez encore changer de simulation tant que le devis n&apos;est pas établi.</p>
+          <BoutonEspace variante="clair" onClick={onSimulations}>
+            Revoir mes simulations
+          </BoutonEspace>
         </>
       ) : null}
     </div>

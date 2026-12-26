@@ -12,8 +12,8 @@ import { SqueletteTuiles } from "./Squelette";
 import { ZoomImage } from "./ZoomImage";
 
 /**
- * Le catalogue Cover Styl' en feuille (mission 15, partie 4), UN SEUL pour le
- * simulateur du site et, depuis la partie 5, pour l'espace client : recherche en
+ * Le catalogue Cover Styl' en feuille, pour l'espace client (le simulateur a la
+ * sienne, `FeuilleTeintes`, faite des mêmes pièces) : recherche en
  * français (16 px, pas de zoom automatique sur iPhone), familles en filtres
  * sobres (des boutons pressés, rien qui promette un clavier d'onglets), tuiles
  * carrées de hauteur fixe, favoris, « voir en grand » avec
@@ -26,16 +26,6 @@ import { ZoomImage } from "./ZoomImage";
 export type Teinte = Matiere;
 export type ZoneCatalogue = { id: string; libelle: string };
 
-// Les familles vivent dans `lib/familles-matieres` (une seule liste pour le simulateur, l'espace et /matieres).
-export { FAMILLES, libelleFamille };
-
-/**
- * Le catalogue n'est chargé qu'à la première ouverture (il ne pèse rien sur l'ouverture de la page). Mission 16
- * (partie 5) : le chargement vit dans `lib/matieres` (la page Matières lit la même copie en mémoire) ; réexporté ici.
- */
-export { chargerCatalogue };
-
-export const PAR_PAGE = MATIERES_PAR_PAGE;
 type Filtre = "tout" | "favoris" | string;
 
 export type ProprietesFeuilleCatalogue = {
@@ -60,12 +50,13 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
   const [probleme, setProbleme] = useState(false);
   const [recherche, setRecherche] = useState("");
   const [filtre, setFiltre] = useState<Filtre>("tout");
-  const [limite, setLimite] = useState(PAR_PAGE);
+  const [limite, setLimite] = useState(MATIERES_PAR_PAGE);
   const [agrandie, setAgrandie] = useState<Teinte | null>(null);
   const [aussi, setAussi] = useState<string[]>([]);
   const [indisponibles, setIndisponibles] = useState<Set<string>>(() => new Set());
   const prechargees = useRef(new Set<string>());
 
+  // Chargé à la première ouverture seulement : il ne pèse rien sur l'ouverture de la page.
   useEffect(() => {
     if (!ouverte || catalogue) return;
     let actif = true;
@@ -84,7 +75,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
   const [cleFiltre, setCleFiltre] = useState(`${filtre}|${recherche}`);
   if (cleFiltre !== `${filtre}|${recherche}`) {
     setCleFiltre(`${filtre}|${recherche}`);
-    setLimite(PAR_PAGE);
+    setLimite(MATIERES_PAR_PAGE);
   }
   const visibles = filtrees.slice(0, limite);
   const reste = filtrees.length - visibles.length;
@@ -130,7 +121,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
 
   return (
     <>
-      <Feuille ouverte={ouverte} onFermer={onFermer} titre={consultation ? "Le catalogue Cover Styl'" : `Matière pour : ${zone.libelle}`} sousTitre="Touchez un échantillon pour le voir en grand." libelleFermer="Retour" entete={entete} pleine>
+      <Feuille ouverte={ouverte} onFermer={onFermer} titre={consultation ? "Le catalogue Cover Styl'" : `Matière pour\u00a0: ${zone.libelle}`} sousTitre="Touchez un échantillon pour le voir en grand." libelleFermer="Retour" entete={entete} pleine>
         {probleme ? (
           <p className="mt-3 rounded-[var(--rayon-sm)] bg-alerte-fond px-4 py-3 text-[15px] text-alerte-texte" role="alert">
             Le catalogue ne s&apos;est pas chargé. Vérifiez votre réseau, puis rouvrez-le.
@@ -141,7 +132,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
           </div>
         ) : (
           <div className="pt-3">
-            <p className="min-h-[20px] px-1 pb-2 text-[13.5px] text-encre-2" aria-live="polite">
+            <p className="min-h-[22px] pb-2 text-[15px] text-encre-2" aria-live="polite">
               {filtrees.length === 0 ? messageAucuneMatiere(filtre, recherche, "échantillon") : `${filtrees.length} matière${filtrees.length > 1 ? "s" : ""}`}
             </p>
             <ul className="grid grid-cols-3 gap-x-2.5 gap-y-3">
@@ -151,14 +142,14 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
                 return (
                   <li key={r.id} className="relative">
                     <button type="button" onClick={() => setAgrandie(r)} aria-label={`${r.nom}, ${libelleFamille(r.famille)}${active ? " (choisie)" : ""}`} className="block w-full rounded-[var(--rayon-sm)] text-left">
-                      <span className={cx("relative block aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2", active ? "outline-3 -outline-offset-3 outline-encre" : "ring-1 ring-encre/10")}>
+                      <span className={cx("relative block aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2", active && "outline-3 -outline-offset-3 outline-encre")}>
                         {indisponibles.has(r.id) ? (
-                          <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[11px] leading-tight font-medium text-encre-2">Visuel indisponible</span>
+                          <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[13px] leading-tight font-medium text-encre-2">Visuel indisponible</span>
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM
                           <img src={urlVignette(r.id)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" onError={() => setIndisponibles((d) => new Set(d).add(r.id))} />
                         )}
-                        {active ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-encre px-2 py-0.5 text-[11px] font-semibold text-blanc">Choisie</span> : null}
+                        {active ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-encre px-2 py-0.5 text-[13px] font-semibold text-blanc">Choisie</span> : null}
                       </span>
                       <span className="mt-1 block h-[34px] overflow-hidden text-[13px] leading-[17px] font-medium text-encre">{r.nom}</span>
                     </button>
@@ -169,7 +160,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
             </ul>
             {reste > 0 ? (
               <div className="mt-4">
-                <Bouton variante="clair" plein onClick={() => setLimite((l) => l + PAR_PAGE)}>
+                <Bouton variante="clair" plein onClick={() => setLimite((l) => l + MATIERES_PAR_PAGE)}>
                   Voir plus ({reste})
                 </Bouton>
               </div>
@@ -198,14 +189,14 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
       >
         {agrandie ? (
           <div className="space-y-3 pt-1">
-            <div className="overflow-hidden rounded-[var(--rayon-md)] bg-fond-2 ring-1 ring-black/10">
+            <div className="overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
               {indisponibles.has(agrandie.id) ? (
                 <p className="flex aspect-square items-center justify-center p-6 text-center text-[16px] text-encre-2">Échantillon momentanément indisponible : choisissez une autre matière pour votre simulation.</p>
               ) : (
                 <ZoomImage src={urlEchantillon(agrandie.id)} alt={`Échantillon ${agrandie.nom}`} className="aspect-square w-full" />
               )}
             </div>
-            <p className="text-[13.5px] text-encre-2">Pincez pour zoomer.</p>
+            <p className="text-[15px] text-encre-2">Pincez pour zoomer.</p>
             {!consultation && autresZones.length > 0 ? (
               <fieldset>
                 <legend className="intertitre text-encre">Appliquer le même film à…</legend>
@@ -230,7 +221,7 @@ export function FeuilleCatalogue({ ouverte, onFermer, zone, autresZones = [], ch
                 {favoris.includes(agrandie.id) ? "Dans mes favoris" : "Ajouter à mes favoris"}
               </Bouton>
             )}
-            <p className="px-1 text-[14px] leading-relaxed text-encre-2">Le rendu exact dépend de la lumière de votre pièce : la simulation le montre sur votre photo.</p>
+            <p className="text-[15px] leading-relaxed text-encre-2">Le rendu exact dépend de la lumière de votre pièce&nbsp;: la simulation le montre sur votre photo.</p>
           </div>
         ) : null}
       </Feuille>

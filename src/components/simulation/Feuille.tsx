@@ -199,7 +199,7 @@ export function Feuille({ ouverte, onFermer, titre, sousTitre, children, pied, l
   if (!ouverte || typeof document === "undefined") return null;
 
   return createPortal(
-    <div ref={racine} data-theme="simulation" className="fixed inset-0 z-[70] flex flex-col justify-end md:items-center md:justify-center md:p-6" style={clavier ? { bottom: clavier } : undefined}>
+    <div ref={racine} className="fixed inset-0 z-[70] flex flex-col justify-end md:items-center md:justify-center md:p-6" style={clavier ? { bottom: clavier } : undefined}>
       <div aria-hidden onClick={onFermer} className="voile-feuille absolute inset-0 bg-encre/50" style={clavier ? { bottom: -clavier } : undefined} />
       <div
         ref={boite}

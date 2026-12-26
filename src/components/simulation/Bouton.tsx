@@ -31,8 +31,7 @@ export const FOCUS_FICHIER = "has-[:focus-visible]:outline-3 has-[:focus-visible
 const BASE = "inline-flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-[var(--rayon-md)] text-center text-[17px] leading-tight font-semibold transition-colors duration-[var(--duree-courte)] ease-[var(--ease)] disabled:cursor-not-allowed";
 /** Les teintes du bouton principal, sans la forme : pour un libellé-bouton de fichier (`EcranPiece`) qui a sa propre forme. */
 export const TEINTE_PRINCIPALE = "bg-accent text-blanc hover:bg-accent-survol active:bg-accent-survol";
-/** Pareil pour le bouton clair. */
-export const TEINTE_CLAIRE = "bg-pose text-encre hover:bg-trait active:bg-trait";
+const TEINTE_CLAIRE = "bg-pose text-encre hover:bg-trait active:bg-trait";
 /** La marge intérieure d'un bouton plein ; le lien souligné (`discret`) n'en a pas : il s'aligne sur le texte. */
 const MARGE = "px-5";
 const VARIANTES = {

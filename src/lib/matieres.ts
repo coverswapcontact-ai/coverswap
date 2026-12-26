@@ -13,7 +13,7 @@ import { teinteDe } from "./teintes";
  *
  * Le catalogue ENTIER n'est chargé par le navigateur qu'à la demande (`chargerCatalogue`, un fichier à part, gardé en
  * mémoire) : la page en rend le premier lot côté serveur (référencement), le reste suit. Le catalogue en
- * feuille du simulateur et de l'espace (`FeuilleCatalogue`) lit la même copie.
+ * feuille de l'espace client (`FeuilleCatalogue`) lit la même copie.
  */
 
 export type Matiere = { id: string; nom: string; famille: string; categorie: string; finition: string; image: string; tags: string[]; /** La couleur moyenne de l'échantillon (« #RRGGBB ») : le nuancier (`lib/teintes`), la place réservée d'une vignette. */ hex: string };

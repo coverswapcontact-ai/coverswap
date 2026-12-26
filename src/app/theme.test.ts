@@ -224,7 +224,7 @@ describe("composants et pages (hors espace client) : plus rien du thème sombre"
 describe("le rouge réservé aux actions", () => {
   /**
    * Le rouge s'écrit dans ces fichiers seulement : les boutons et la marque (site 4.0, lot 2 : plus l'en-tête).
-   * Lot C6 : l'espace client y entre ; ses boutons principaux prennent `TEINTE_PRINCIPALE` de `Bouton.tsx` (aucun fichier de plus).
+   * L'espace client y entre : ses boutons prennent `classesBouton` de `Bouton.tsx` (aucun fichier de plus).
    */
   const PERMIS = ["components/simulation/Bouton.tsx", "components/Logo.tsx"];
   /** Une classe Tailwind au rouge (`bg-accent`, `hover:text-accent-survol`, `ring-accent/40`…), sa variable CSS ou sa valeur. */
@@ -273,7 +273,6 @@ describe("le rouge réservé aux actions", () => {
     const espace = lire(join(SRC, "components", "espace", "EspaceClient.tsx"));
     assert.doesNotMatch(espace, /text-encre-2\/\d+/, "un gris chaud éclairci (encre-2/70 : 2,91:1)");
     assert.match(espace, /actif \? "text-encre" : "text-encre-2",/);
-    // La barre est blanche ; l'appui passe au fond-2.
     for (const fond of ["blanc", "fond", "fond-2"]) assert.ok(contraste(JETONS["encre-2"], JETONS[fond]) >= 4.5, `encre-2 sur ${fond}`);
     assert.match(espace, /\) : verrou \? \(\s*<span [^>]*bg-encre-2 text-blanc[^>]*>\s*<IconeCadenas taille=\{10\} \/>/);
     assert.match(espace, /verrou \? " : pas encore ouvert"/);
@@ -285,23 +284,17 @@ describe("le rouge réservé aux actions", () => {
   });
 });
 
-describe("site 3.0, lot C6 : l'espace client aux jetons", () => {
+describe("site 4.0, lot 7 : l'espace client au style du site", () => {
   const DOSSIER_ESPACE = join(SRC, "components", "espace");
   const ESPACE = [...fichiers(DOSSIER_ESPACE, ".tsx"), ...fichiers(DOSSIER_ESPACE, ".ts")].filter((f) => !/\.test\.tsx?$/.test(f));
-  /**
-   * Les exceptions (fichier → raison) : aucune à ce jour. Les ombres et le reflet du « contre-jour » restent en `rgba()`
-   * (des effets, pas des couleurs d'interface) ; la signature prend la couleur calculée de sa toile (`text-encre`).
-   */
-  const EXCEPTIONS: Record<string, string> = {};
   const PALETTE = /(?<![\w-])(?:bg|text|border|ring|divide|outline|decoration|fill|stroke|placeholder:text)-(?:white|black|gray|grey|slate|zinc|neutral|stone|red|orange|amber|yellow|green|emerald|blue|rose)(?![\w-])/;
 
-  test(`${ESPACE.length} sources de components/espace/ : aucune valeur hexadécimale, aucune couleur de la palette Tailwind`, () => {
+  test(`${ESPACE.length} sources de components/espace/ : aucune couleur écrite à la main (hexa, rgba), aucune couleur de la palette Tailwind`, () => {
     assert.ok(ESPACE.length >= 15, `${ESPACE.length} sources`);
     const constats: string[] = [];
     for (const f of ESPACE) {
-      if (nom(f) in EXCEPTIONS) continue;
       lire(f).split("\n").forEach((ligne, i) => {
-        if (/#[0-9a-fA-F]{3,8}\b/.test(ligne)) constats.push(`${nom(f)}:${i + 1} hexa`);
+        if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(ligne)) constats.push(`${nom(f)}:${i + 1} couleur écrite à la main`);
         if (PALETTE.test(ligne)) constats.push(`${nom(f)}:${i + 1} palette Tailwind`);
       });
     }
@@ -310,19 +303,27 @@ describe("site 3.0, lot C6 : l'espace client aux jetons", () => {
     for (const avant of ['"text-[#1A1A1A]"', "bg-[#CC0000]", "ring-black/10", "text-white", 'ctx.strokeStyle = "#1A1A1A"']) assert.ok(/#[0-9a-fA-F]{3,8}\b/.test(avant) || PALETTE.test(avant), avant);
   });
 
-  test("le rouge sur les boutons principaux seulement : BoutonPrincipal, LienPrincipal et « Réessayer » prennent TEINTE_PRINCIPALE", () => {
-    const ui = lire(join(DOSSIER_ESPACE, "ui.tsx"));
-    assert.match(ui, /import \{ TEINTE_PRINCIPALE \} from "@\/components\/simulation\/Bouton";/);
-    const principal = ui.slice(ui.indexOf("export function BoutonPrincipal"), ui.indexOf("export function BoutonSecondaire"));
-    assert.match(principal, /\$\{TEINTE_PRINCIPALE\} disabled:bg-trait disabled:text-encre-2/);
-    const lien = ui.slice(ui.indexOf("export function LienPrincipal"), ui.indexOf("export function Carte"));
-    assert.match(lien, /TEINTE_PRINCIPALE, FOCUS, className/);
-    // Les seuls emplois : les deux boutons d'ui.tsx et le « Réessayer » d'un espace qui n'a pas pu s'ouvrir.
-    const emplois = ESPACE.filter((f) => /\bTEINTE_PRINCIPALE\b/.test(lire(f))).map(nom).sort();
-    assert.deepEqual(emplois, ["components/espace/EspaceClient.tsx", "components/espace/ui.tsx"]);
-    // Les surtitres ne sont jamais rouges : « fort » (l'encre), « vert » (le succès), gris par défaut.
-    assert.match(ui, /ton\?: "gris" \| "fort" \| "vert"/);
-    assert.doesNotMatch(ESPACE.map(lire).join("\n"), /ton="rouge"/);
+  test("les boutons sont ceux du site : le rouge ne vient que de classesBouton, aucune forme à part", () => {
+    assert.match(lire(join(DOSSIER_ESPACE, "ui.tsx")), /className=\{cx\(classesBouton\(variante, plein\), className\)\}/);
+    assert.deepEqual(ESPACE.filter((f) => /\bTEINTE_PRINCIPALE\b/.test(lire(f))).map(nom), []);
+  });
+
+  test("les formes du site : rayons des jetons, aucune ombre ni flou, rien à toucher sous 44 px de haut", () => {
+    const ANCIENNES: [string, RegExp][] = [
+      ["rayon hors jeton", /(?<![\w-])rounded(?:-[trbl]{1,2})?-(?:sm|md|lg|xl|2xl|3xl|\[\d+px\])(?![\w-])/],
+      ["ombre", /(?<![\w-])(?:drop-)?shadow(?:-(?!none)[\w[]|(?![\w-]))/],
+      ["flou", /backdrop-blur/],
+      ["cible trop basse", /(?<![\w-])min-h-\[(?:3\d|4[0-3])px\]/],
+    ];
+    const constats: string[] = [];
+    for (const f of ESPACE) {
+      lire(f).split("\n").forEach((ligne, i) => {
+        for (const [quoi, motif] of ANCIENNES) if (motif.test(ligne)) constats.push(`${nom(f)}:${i + 1} ${quoi}`);
+      });
+    }
+    assert.deepEqual(constats, []);
+    for (const avant of ["rounded-2xl", "rounded-[22px]", "shadow-[0_1px_2px_rgba(26,26,26,0.06)]", "bg-blanc shadow-lg", "min-h-[40px]", "backdrop-blur-md"]) assert.ok(ANCIENNES.some(([, m]) => m.test(avant)), avant);
+    for (const bon of ["rounded-full", "rounded-[var(--rayon-md)]", "min-h-[44px]", "min-h-[22px]"]) assert.ok(!ANCIENNES.some(([, m]) => m.test(bon)), bon);
   });
 
   test("les dessins des pièces ont laissé la place aux pictogrammes, la cuisine de face comprise (lot E2)", () => {

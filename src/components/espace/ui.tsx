@@ -1,122 +1,114 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
-import { IconeCadenas } from "./Illustrations";
+import { Carte } from "@/components/base/Carte";
+import { classesBouton, type VarianteBouton } from "@/components/simulation/Bouton";
+import { insecables } from "@/lib/typographie";
+import { DessinFamille, IconeCadenas } from "./Illustrations";
 
 /**
- * Briques visuelles de l'espace client. Fond clair, beaucoup d'air, une seule
- * action rouge par écran ; tout se touche au pouce (52 px au moins), tout se
- * lit sans zoom (17 px), contrastes AA.
+ * Les briques propres à l'espace client, posées sur celles du site 4.0 (docs/DESIGN.md) : `Carte`, `classesBouton`,
+ * `classesPuce`, `Champ`, `Feuille` viennent de `base/` et de `simulation/`. Une seule action rouge par écran, un choix
+ * fait est noir, une confirmation verte, une erreur brune. Le focus clavier est celui du site (globals.css).
  */
 
 export const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
 
-export const FOCUS = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-encre";
+/** Une phrase avec ses espaces insécables (jamais un « : » en début de ligne) ; du JSX passe tel quel. */
+const typographie = (n: ReactNode) => (typeof n === "string" ? insecables(n) : n);
 
-export function BoutonPrincipal({ children, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+/**
+ * Le bouton du site, avec `disabled` : `simulation/Bouton` exige une raison écrite dessous, l'espace dit déjà ailleurs ce
+ * qui manque. Pleine largeur, sauf `plein={false}`.
+ */
+export function BoutonEspace({ variante = "principal", plein = true, className, children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBouton; plein?: boolean }) {
   return (
-    <button
-      type="button"
-      {...props}
-      className={cx(
-        `flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl px-5 text-[17px] font-semibold transition-colors ${TEINTE_PRINCIPALE} disabled:bg-trait disabled:text-encre-2`,
-        FOCUS,
-        className
-      )}
-    >
+    <button type="button" {...props} className={cx(classesBouton(variante, plein), className)}>
       {children}
     </button>
   );
 }
 
-export function BoutonSecondaire({ children, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+/** Le titre d'un bloc ; `vert` : ce qui est fait (signé, validé). */
+export function TitreBloc({ children, vert = false, id }: { children: ReactNode; vert?: boolean; id?: string }) {
   return (
-    <button
-      type="button"
-      {...props}
-      className={cx("flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-trait bg-blanc px-5 text-[16px] font-medium text-encre active:bg-fond-2 disabled:opacity-50", FOCUS, className)}
-    >
-      {children}
-    </button>
+    <h2 id={id} className={cx("titre-3", vert && "text-succes")}>
+      {typographie(children)}
+    </h2>
   );
-}
-
-export function LienPrincipal({ children, className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return (
-    <a {...props} className={cx("flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl px-5 text-[17px] font-semibold", TEINTE_PRINCIPALE, FOCUS, className)}>
-      {children}
-    </a>
-  );
-}
-
-export function Carte({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-[22px] border border-trait bg-blanc p-5 shadow-[0_1px_2px_rgba(26,26,26,0.04)]", className)}>{children}</section>;
-}
-
-export function Surtitre({ children, ton = "gris" }: { children: ReactNode; ton?: "gris" | "fort" | "vert" }) {
-  return <p className={cx("text-[15px] font-semibold", ton === "fort" ? "text-encre" : ton === "vert" ? "text-succes" : "text-encre-2")}>{children}</p>;
 }
 
 /**
  * En-tête d'un onglet : titre, une phrase. Pas de bouton « retour » : la barre
  * d'onglets, toujours là, est la seule navigation.
  */
-export function EnteteEtape({ titre, phrase, avant, apres }: { titre: string; phrase?: ReactNode; avant?: ReactNode; apres?: ReactNode }) {
+export function EnteteEtape({ titre, phrase, avant }: { titre: string; phrase?: ReactNode; avant?: ReactNode }) {
   return (
-    <div className="pt-2">
+    <div>
       {avant ? <div className="mb-3">{avant}</div> : null}
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-[29px] leading-[1.12] font-bold tracking-tight text-balance text-encre">{titre}</h1>
-        {apres}
-      </div>
-      {phrase ? <p className="mt-2.5 text-[17px] leading-relaxed text-encre-2">{phrase}</p> : null}
+      <h1 className="titre-2">{insecables(titre)}</h1>
+      {phrase ? <p className="texte mt-2 text-encre-2">{typographie(phrase)}</p> : null}
     </div>
   );
 }
 
-/** Case à cocher tactile (grande, lisible), avec un texte d'aide facultatif. */
-export function CaseCarte({ coche, onBasculer, titre, aide, illustration, className }: { coche: boolean; onBasculer: () => void; titre: string; aide?: string; illustration?: ReactNode; className?: string }) {
+/** Ce qui se choisit d'un toucher (une famille, une taille, un devis) : une surface, un trait d'encre quand c'est choisi. */
+export const classesChoix = (choisi: boolean) => cx("rounded-[var(--rayon-md)] border-2 bg-pose text-left transition-colors duration-[var(--duree-courte)]", choisi ? "border-encre" : "border-transparent hover:border-trait active:bg-trait");
+
+/** La pastille de coche d'un choix : vide, puis noire. */
+export function Coche({ coche, className }: { coche: boolean; className?: string }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={coche}
-      aria-label={aide ? `${titre} — ${aide}` : titre}
-      onClick={onBasculer}
-      className={cx(
-        "relative flex w-full flex-col items-start gap-2 rounded-2xl border-2 bg-blanc p-3 text-left transition-colors",
-        coche ? "border-encre bg-fond" : "border-trait active:bg-fond",
-        FOCUS,
-        className
-      )}
-    >
+    <span aria-hidden className={cx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-bold", coche ? "border-encre bg-encre text-blanc" : "border-encre-2", className)}>
+      {coche ? "✓" : ""}
+    </span>
+  );
+}
+
+/** Le pictogramme d'une famille dans son cadre : la marge est sur le cadre (72 × 80), le picto garde ses 64 px. */
+export function CadreFamille({ famille }: { famille: string }) {
+  return (
+    <span className="flex h-[72px] w-20 shrink-0 items-center justify-center rounded-[var(--rayon-sm)] bg-fond p-1">
+      <DessinFamille famille={famille} className="h-16 w-16" />
+    </span>
+  );
+}
+
+/** Case à cocher tactile (grande, lisible), avec un texte d'aide facultatif. */
+export function CaseCarte({ coche, onBasculer, titre, aide, illustration }: { coche: boolean; onBasculer: () => void; titre: string; aide?: string; illustration?: ReactNode }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={coche} aria-label={aide ? `${titre} — ${aide}` : titre} onClick={onBasculer} className={cx("relative flex w-full flex-col items-start gap-2 p-3", classesChoix(coche))}>
       {illustration}
       <span className="pr-7">
         <span className="block text-[16px] leading-snug font-semibold text-encre">{titre}</span>
         {aide ? <span className="mt-0.5 block text-[14px] leading-snug text-encre-2">{aide}</span> : null}
       </span>
-      <span
-        aria-hidden
-        className={cx("absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold", coche ? "border-encre bg-encre text-blanc" : "border-trait bg-blanc")}
-      >
-        {coche ? "✓" : ""}
-      </span>
+      <Coche coche={coche} className="absolute top-3 right-3" />
     </button>
   );
 }
 
-/** Message qui s'annonce aux lecteurs d'écran. */
-export function Annonce({ children, ton = "info" }: { children: ReactNode; ton?: "info" | "succes" | "erreur" }) {
+/** Les adresses proposées pendant la saisie, posées sous le champ (le devis et « Vos coordonnées »). */
+export function ListeAdresses<A extends { libelle: string }>({ adresses, onChoisir }: { adresses: A[]; onChoisir: (adresse: A) => void }) {
   return (
-    <p
-      role={ton === "erreur" ? "alert" : "status"}
-      className={cx(
-        "rounded-2xl px-4 py-3 text-[15.5px] leading-snug",
-        ton === "succes" ? "bg-succes-fond text-succes" : ton === "erreur" ? "bg-alerte-fond text-alerte-texte" : "bg-fond-2 text-encre"
-      )}
-    >
-      {children}
+    <ul className="absolute inset-x-0 top-full z-10 mt-1 divide-y divide-trait overflow-hidden rounded-[var(--rayon-sm)] border border-encre-2 bg-fond" role="listbox" aria-label="Adresses proposées">
+      {adresses.map((a) => (
+        <li key={a.libelle}>
+          <button type="button" role="option" aria-selected={false} onClick={() => onChoisir(a)} className="block min-h-[52px] w-full px-4 py-2 text-left text-[16px] text-encre hover:bg-fond-2 focus-visible:-outline-offset-3">
+            {a.libelle}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const TONS_ANNONCE = { info: "bg-pose text-encre", succes: "bg-succes-fond text-succes", erreur: "bg-alerte-fond text-alerte-texte" };
+
+/** Message qui s'annonce aux lecteurs d'écran. */
+export function Annonce({ children, ton = "info" }: { children: ReactNode; ton?: keyof typeof TONS_ANNONCE }) {
+  return (
+    <p role={ton === "erreur" ? "alert" : "status"} className={cx("rounded-[var(--rayon-sm)] px-4 py-3 text-[16px] leading-snug", TONS_ANNONCE[ton])}>
+      {typographie(children)}
     </p>
   );
 }
@@ -140,8 +132,8 @@ export function Enregistrement({ etat, className }: { etat: EtatEnregistrement; 
       {texte ? (
         <span
           className={cx(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium",
-            etat.etat === "ok" ? "bg-succes-fond text-succes" : etat.etat === "erreur" ? "bg-alerte-fond text-alerte-texte" : etat.etat === "attente" || etat.etat === "apercu" ? "bg-alerte-fond text-alerte-texte" : "bg-fond-2 text-encre-2"
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold",
+            etat.etat === "ok" ? "bg-succes-fond text-succes" : etat.etat === "en-cours" ? "bg-fond-2 text-encre-2" : "bg-alerte-fond text-alerte-texte"
           )}
         >
           {etat.etat === "ok" ? <span aria-hidden>✓</span> : null}
@@ -167,28 +159,27 @@ export function BoutonAConfirmer({ libelle, question, confirmer = "Oui", onConfi
   }, [demande]);
   if (!demande)
     return (
-      <button type="button" disabled={occupe} onClick={() => setDemande(true)} className={cx("flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-[15.5px] font-medium text-encre-2 underline decoration-trait underline-offset-4 active:bg-fond-2 disabled:opacity-50", FOCUS, className)}>
+      <BoutonEspace variante="discret" disabled={occupe} onClick={() => setDemande(true)} className={className}>
         {libelle}
-      </button>
+      </BoutonEspace>
     );
   return (
-    <div role="group" aria-label={question} className={cx("rounded-2xl border border-trait bg-blanc p-3", className)}>
-      <p className="px-1 text-[15.5px] leading-snug font-semibold text-encre">{question}</p>
+    <div role="group" aria-label={question} className={className}>
+      <p className="text-[16px] leading-snug font-semibold text-encre">{question}</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setDemande(false)} className={cx("min-h-[48px] rounded-xl border border-trait bg-blanc text-[15.5px] font-medium text-encre active:bg-fond-2", FOCUS)}>
+        <BoutonEspace variante="clair" onClick={() => setDemande(false)}>
           Non
-        </button>
-        <button
-          type="button"
+        </BoutonEspace>
+        <BoutonEspace
+          variante="fort"
           disabled={occupe}
           onClick={() => {
             setDemande(false);
             onConfirme();
           }}
-          className={cx("min-h-[48px] rounded-xl bg-encre text-[15.5px] font-semibold text-blanc active:bg-encre-survol disabled:opacity-50", FOCUS)}
         >
           {occupe ? "Un instant…" : confirmer}
-        </button>
+        </BoutonEspace>
       </div>
     </div>
   );
@@ -199,12 +190,12 @@ export function Verrou({ titre, raison, action }: { titre: string; raison: strin
   return (
     <div className="space-y-5">
       <EnteteEtape titre={titre} />
-      <Carte className="flex flex-col items-center gap-4 px-6 py-9 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-fond-2 text-encre" aria-hidden>
-          <IconeCadenas taille={28} />
+      <Carte className="space-y-4 p-5 md:p-6">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-fond text-encre" aria-hidden>
+          <IconeCadenas taille={24} />
         </span>
-        <p className="max-w-[20rem] text-[18.5px] leading-snug font-semibold text-balance text-encre">{raison}</p>
-        {action ? <BoutonPrincipal onClick={action.onClick}>{action.libelle}</BoutonPrincipal> : null}
+        <p className="titre-3">{raison}</p>
+        {action ? <BoutonEspace onClick={action.onClick}>{action.libelle}</BoutonEspace> : null}
       </Carte>
     </div>
   );

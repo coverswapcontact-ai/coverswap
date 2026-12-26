@@ -64,7 +64,7 @@ export function CadrePhoto({ sources = null, src, largeur, hauteur, alt, ratio, 
       {calque}
       {/* Image décorative (`alt=""`) : son étiquette non plus n'est pas lue, sinon il resterait un mot isolé (« Ambiance »). */}
       {etiquette ? (
-        <Etiquette className={`absolute left-3 ${etiquetteEnBas ? "bottom-3" : "top-3"}`} muette={!alt}>
+        <Etiquette className={`absolute ${etiquetteEnBas ? "bottom-3" : "top-3"} left-3`} muette={!alt}>
           {etiquette}
         </Etiquette>
       ) : null}

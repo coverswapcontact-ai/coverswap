@@ -32,10 +32,6 @@
   --duree-courte: 150ms;
   --duree-moyenne: 250ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --espace-1: 0.5rem;
-  --espace-2: 0.75rem;
-  --espace-3: 1rem;
-  --espace-4: 1.5rem;
   --espace-5: 2rem; /* l'espace vertical d'une section, en haut et en bas : 32 px sur mobile, 64 px à partir de 768 px (plus bas) */
 }
 
@@ -139,8 +135,7 @@
   contain-intrinsic-size: auto 640px;
 }
 
-/* FOCUS — l'encre partout ; le blanc sur un bloc encre (`.ton-encre`), où l'encre serait invisible.
-   L'attribut data-theme="simulation" (simulateur, feuilles, espace) reste accepté : il ne change plus rien. */
+/* FOCUS — l'encre partout ; le blanc sur un bloc encre (`.ton-encre`), où l'encre serait invisible. */
 @layer utilities {
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
   textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {

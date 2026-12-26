@@ -2271,4 +2271,40 @@ accessibilité, maillage : aucune règle affaiblie.
   titre. Gardé parce qu'il porte une donnée structurée (`VideoObject`) : à refaire, ou à retirer si Lucas préfère.
 - Les notes des 52 fiches indexées disent « on l'a posé sur… » à propos d'images d'ambiance. Textes indexés, non touchés ici :
   Lucas dira s'il faut écrire « on l'a essayé sur… ».
-- La feuille des matières de l'espace client (`FeuilleCatalogue`) garde ses anciens mots : lot 7.
+- La feuille des matières de l'espace client (`FeuilleCatalogue`) garde ses anciens mots : lot 7 n'a changé aucun texte.
+
+## Site 4.0, lot 7 : l'espace client (26/12/2026)
+
+**Fait**
+- Tous les écrans de `/e/…` (accueil, projets, photos, projet, simulations, création, devis, paiement, avis, coordonnées,
+  documents, contact, favoris, vérification, liens expirés, hors réseau) ont le style du site. Mêmes textes, mêmes étapes, mêmes
+  boutons, mêmes appels au CRM. Le détail est dans `docs/DESIGN.md`, « L'espace client ».
+- Comparé avant et après sur 72 situations simulées, au téléphone : textes, boutons, images décrites et requêtes identiques, à deux
+  écarts près, voulus (décisions 3 et 4).
+- Corrigé au passage : cinq boutons ou liens faisaient moins de 44 px de haut, des textes étaient à 12 px, et « Composer mon
+  mélange » montrait deux boutons rouges.
+- Ménage : `BoutonPrincipal`, `BoutonSecondaire`, `LienPrincipal`, `Surtitre`, `Carte` et `FOCUS` de l'espace ; `--espace-1` à
+  `--espace-4` ; l'attribut `data-theme` ; la grande taille de `TuileFilm` ; les réexportations de `FeuilleCatalogue`.
+
+**Décisions**
+1. « Catalogue, Documents, Contact » étaient trois tuiles serrées : c'est une liste, une ligne chacun.
+2. « Envoyer ma demande » (avis de CoverSwap) est noir : le rouge reste à « Valider mon mélange ».
+3. Dans le devis, le mot du champ reste visible au-dessus de ce qu'on tape (il disparaissait).
+4. Un code postal faux est annoncé aux lecteurs d'écran ; les chevrons « › » sont des dessins, plus des caractères.
+5. L'espace devant « : ; ? ! » est insécable dans les titres et les messages : plus de ligne qui commence par « : »
+   (`lib/typographie.ts`, que les guides et les matières utilisent aussi).
+
+**Tests** : 633 avant, 634 après. Réécrits parce qu'ils décrivaient l'ancien dessin : les boutons rouges de l'espace (`theme`),
+le cadre des pictogrammes (`relecture-def`), la vignette de `TuileFilm` (`perf`). Ajouté : aucun ancien rayon, aucune ombre, rien à
+toucher sous 44 px de haut dans `components/espace/`. Aucune règle affaiblie.
+
+**Mots notés, pas changés** (l'énoncé demandait de ne toucher à aucun texte)
+- « Créer une autre simulation » s'affiche aussi quand il n'y en a encore aucune.
+- La feuille des matières dit « échantillon » là où le simulateur dit « teinte », et son exemple de recherche n'est pas le même.
+- « Vérifiez vos coordonnées » et « À compléter » disent deux fois la même chose sur l'accueil du projet.
+
+**À essayer par Lucas**
+- Sur son téléphone, avec un vrai lien d'espace : envoyer une photo, ouvrir une simulation, signer au doigt sur un devis d'essai.
+
+**Reste**
+- La page d'entrée « Espace client » est un encart de `/contact` : elle suit le lot 6.

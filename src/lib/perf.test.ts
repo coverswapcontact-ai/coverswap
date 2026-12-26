@@ -70,10 +70,10 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/simulation/PleinEcran.tsx": "le plein écran",
   "src/components/simulation/ZoomImage.tsx": "le zoom du plein écran",
   "src/components/simulation/Feuille.tsx": "les feuilles",
-  "src/components/simulation/FeuilleCatalogue.tsx": "la feuille du catalogue (simulateur, espace)",
+  "src/components/simulation/FeuilleCatalogue.tsx": "la feuille du catalogue (espace client)",
   "src/components/BarreDuBas.tsx": "la barre du bas du téléphone : s'efface devant un bouton rouge, un champ, une saisie (site 4.0, lot 2)",
-  "src/components/simulation/FilEtapes.tsx": "le fil des étapes (simulateur, espace)",
-  "src/components/simulation/FonduRendu.tsx": "l'arrivée du rendu (simulateur, espace)",
+  "src/components/simulation/FilEtapes.tsx": "le fil des étapes (espace client)",
+  "src/components/simulation/FonduRendu.tsx": "l'arrivée du rendu (espace client)",
   "src/components/simulation/TuileFilm.tsx": "un état : la vignette qui ne répond pas",
   "src/components/DevisForm.tsx": "formulaire (/contact)",
   "src/components/ChampPhotos.tsx": "formulaire : les photos",
@@ -406,7 +406,7 @@ describe("INP : la recherche des matières est différée, les vignettes en lazy
     assert.match(partages, /const PREMIERS_CARRES = 4;/);
     assert.match(partages, /priorite=\{rangDepart \+ i < PREMIERS_CARRES\}/);
     assert.match(lire("src/components/base/Echantillon.tsx"), /width=\{320\} height=\{320\} loading=\{priorite \? "eager" : "lazy"\}/);
-    assert.match(lire("src/components/simulation/TuileFilm.tsx"), /width=\{320\} height=\{320\} loading="lazy"/);
+    assert.match(lire("src/components/simulation/TuileFilm.tsx"), /<img src=\{vignette\} alt="" loading="lazy"/);
   });
 });
 

@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ErreurEspace, MESSAGE_APERCU, motsDe, type Client, type Etat, type FamillePublique, type IdFamille, type Prestations, type ProjetClient, type SelectionPrestations, type TailleProjet } from "./api";
-import { DessinFamille, IconeCoche, PlanCuisine } from "./Illustrations";
-import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, CaseCarte, Enregistrement, EnteteEtape, Surtitre, cx, FOCUS, type EtatEnregistrement } from "./ui";
+import { Carte, CLASSES_CARTE } from "@/components/base/Carte";
+import { CLASSES_CHAMP } from "@/components/base/Champ";
+import { IconeCoche, PlanCuisine } from "./Illustrations";
+import { Annonce, BoutonEspace, CadreFamille, CaseCarte, Coche, Enregistrement, EnteteEtape, TitreBloc, cx, type EtatEnregistrement } from "./ui";
 
 /**
  * Onglet Projet (mission 5) : ce qu'il veut rénover, en deux niveaux simples.
@@ -266,17 +268,15 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
 
   const cochees = famillesCochees(saisie.familles);
   const resume = (
-    <dl className="space-y-3 text-[16.5px] leading-snug">
+    <dl className="space-y-3 text-[17px] leading-snug">
       {cochees.map((id) => {
         const f = familles.find((x) => x.id === id)!;
         const parties = (saisie.familles[id] ?? []).map((sp) => f.sousParties.find((x) => x.id === sp)?.libelle).filter(Boolean);
         const taille = libelleTaille(f, saisie.tailles[id]);
         return (
           <div key={id}>
-            <dt>
-              <Surtitre>{f.libelle}</Surtitre>
-            </dt>
-            <dd className="mt-1 font-semibold text-encre">
+            <dt className="text-[15px] text-encre-2">{f.libelle}</dt>
+            <dd className="mt-0.5 font-semibold text-encre">
               {parties.join(", ") || "À préciser"}
               {taille ? <span className="block text-[15px] font-normal text-encre-2">{taille}</span> : null}
             </dd>
@@ -285,10 +285,8 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
       })}
       {saisie.precisions.trim() ? (
         <div>
-          <dt>
-            <Surtitre>Votre mot</Surtitre>
-          </dt>
-          <dd className="mt-1 whitespace-pre-wrap text-encre">« {saisie.precisions.trim()} »</dd>
+          <dt className="text-[15px] text-encre-2">Votre mot</dt>
+          <dd className="mt-0.5 whitespace-pre-wrap text-encre">« {saisie.precisions.trim()} »</dd>
         </div>
       ) : null}
     </dl>
@@ -299,15 +297,15 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
     return (
       <div className="space-y-5">
         <EnteteEtape titre="Votre projet" phrase={etat.projetModifiable?.raison ?? "Votre projet est arrêté."} />
-        <Carte className="space-y-4">{cochees.length ? resume : <p className="text-[16px] text-encre">Votre projet a été précisé avec CoverSwap, au téléphone.</p>}</Carte>
+        <Carte>{cochees.length ? resume : <p className="texte">Votre projet a été précisé avec CoverSwap, au téléphone.</p>}</Carte>
         {etat.devis && onDevis ? (
-          <BoutonPrincipal onClick={onDevis}>
+          <BoutonEspace onClick={onDevis}>
             Voir mon devis <span aria-hidden>→</span>
-          </BoutonPrincipal>
+          </BoutonEspace>
         ) : (
-          <BoutonPrincipal onClick={onSuite}>
+          <BoutonEspace onClick={onSuite}>
             Voir la suite <span aria-hidden>→</span>
-          </BoutonPrincipal>
+          </BoutonEspace>
         )}
       </div>
     );
@@ -318,8 +316,8 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
     return (
       <div className="space-y-5">
         <EnteteEtape titre="Votre projet" phrase="Votre projet est validé. CoverSwap l'a bien reçu." />
-        <Carte className="space-y-4 border-2 border-succes">
-          <p className="inline-flex items-center gap-2 rounded-full bg-succes-fond px-3 py-1.5 text-[14.5px] font-semibold text-succes">
+        <Carte className="space-y-4 p-5 md:p-6">
+          <p className="inline-flex items-center gap-2 rounded-full bg-succes-fond px-3 py-1.5 text-[15px] font-semibold text-succes">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-succes text-blanc" aria-hidden>
               <IconeCoche taille={11} />
             </span>
@@ -328,51 +326,46 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
           {resume}
         </Carte>
         {validation.message ? <Annonce ton={validation.message.ton}>{validation.message.texte}</Annonce> : null}
-        <BoutonPrincipal onClick={onSuite}>
-          Étape suivante&nbsp;: vos simulations <span aria-hidden>→</span>
-        </BoutonPrincipal>
-        <BoutonSecondaire onClick={() => void rouvrir()} disabled={validation.occupe}>
-          {validation.occupe ? "Un instant…" : "Modifier mon projet"}
-        </BoutonSecondaire>
-        <p className="px-1 text-center text-[14px] leading-relaxed text-encre-2">Modifier rouvre votre projet&nbsp;: vous le validerez à nouveau ensuite.</p>
+        <div className="space-y-2.5">
+          <BoutonEspace onClick={onSuite}>
+            Étape suivante&nbsp;: vos simulations <span aria-hidden>→</span>
+          </BoutonEspace>
+          <BoutonEspace variante="clair" onClick={() => void rouvrir()} disabled={validation.occupe}>
+            {validation.occupe ? "Un instant…" : "Modifier mon projet"}
+          </BoutonEspace>
+        </div>
+        <p className="text-[14.5px] leading-relaxed text-encre-2">Modifier rouvre votre projet&nbsp;: vous le validerez à nouveau ensuite.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-7 pb-24">
+    <div className="space-y-8 pb-24">
       <EnteteEtape titre="Votre projet" phrase={cochees.length ? `Cochez ce que vous voulez traiter, puis validez. Tout s'enregistre au fur et à mesure.` : "Touchez ce que vous voulez rénover. Plusieurs choix possibles."} />
 
       {initial.depuis && !modifie ? <Annonce>Prérempli d&apos;après {initial.depuis}. Modifiez si besoin.</Annonce> : null}
 
       <section aria-labelledby="titre-familles" className="space-y-3">
-        <h2 id="titre-familles" className="px-1 text-[18px] font-semibold text-encre">
-          Ce que vous voulez rénover
-        </h2>
+        <TitreBloc id="titre-familles">Ce que vous voulez rénover</TitreBloc>
         <ul className="space-y-2.5">
           {famillesOrdonnees.map((f, i) => {
             const coche = f.id in saisie.familles;
             return (
               <li key={f.id} id={`famille-${f.id}`} className={cx(i === nbSiennes && nbSiennes > 0 && "!mt-6")}>
-                {i === nbSiennes && nbSiennes > 0 ? <p className="mb-2 px-1 text-[15.5px] font-medium text-encre-2">Autre chose à rénover&nbsp;?</p> : null}
-                <div className={cx("overflow-hidden rounded-2xl border-2 bg-blanc", coche ? "border-encre" : "border-trait")}>
-                <button type="button" role="checkbox" aria-checked={coche} onClick={() => basculerFamille(f.id)} className={cx("flex w-full items-center gap-3 p-3 text-left active:bg-fond", FOCUS)}>
-                  {/* Relecture D, E, F : la marge est sur le cadre, le picto garde ses 64 px utiles. */}
-                  <span className="flex h-[72px] w-20 shrink-0 items-center justify-center rounded-xl bg-fond p-1">
-                    <DessinFamille famille={f.id} className="h-16 w-16" />
-                  </span>
+                {i === nbSiennes && nbSiennes > 0 ? <p className="intertitre mb-2.5">Autre chose à rénover&nbsp;?</p> : null}
+                <div className={cx(CLASSES_CARTE, "border-2", coche ? "border-encre" : "border-transparent")}>
+                <button type="button" role="checkbox" aria-checked={coche} onClick={() => basculerFamille(f.id)} className={cx("flex w-full items-center gap-3 rounded-[var(--rayon-sm)] p-2.5 text-left transition-colors duration-[var(--duree-courte)]", !coche && "hover:bg-trait")}>
+                  <CadreFamille famille={f.id} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[18px] leading-snug font-semibold text-encre">{f.libelle}</span>
-                    <span className="mt-0.5 block text-[14.5px] leading-snug text-encre-2">{f.aide}</span>
+                    <span className="titre-3 block">{f.libelle}</span>
+                    <span className="mt-0.5 block text-[15px] leading-snug text-encre-2">{f.aide}</span>
                   </span>
-                  <span aria-hidden className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold", coche ? "border-encre bg-encre text-blanc" : "border-trait bg-blanc")}>
-                    {coche ? "✓" : ""}
-                  </span>
+                  <Coche coche={coche} className="mr-1.5" />
                 </button>
                 {coche ? (
                   // Ses sous-parties se déplient juste dessous : ce qu'il veut traiter dans cette famille.
-                  <div className="border-t border-trait bg-fond p-3">
-                    <p className="mb-2 px-0.5 text-[15px] font-medium text-encre">Qu&apos;est-ce qu&apos;on recouvre&nbsp;?</p>
+                  <div className="p-2.5 pt-1.5">
+                    <p className="intertitre mb-2">Qu&apos;est-ce qu&apos;on recouvre&nbsp;?</p>
                     <div className="grid grid-cols-2 gap-2">
                       {f.sousParties.map((sp) => (
                         <CaseCarte key={sp.id} coche={(saisie.familles[f.id] ?? []).includes(sp.id)} onBasculer={() => basculerPartie(f.id, sp.id)} titre={sp.libelle} aide={sp.aide} />
@@ -394,11 +387,9 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
         const unite = q.unite === "portes" ? "portes" : "m";
         return (
           <section key={id} id={`taille-${id}`} aria-labelledby={`titre-taille-${id}`} className="space-y-3">
-            <div className="px-1">
-              <h2 id={`titre-taille-${id}`} className="text-[18px] font-semibold text-encre">
-                {q.titre}
-              </h2>
-              <p className="mt-0.5 text-[15px] text-encre-2">{q.aide}</p>
+            <div>
+              <TitreBloc id={`titre-taille-${id}`}>{q.titre}</TitreBloc>
+              <p className="mt-1 text-[15px] text-encre-2">{q.aide}</p>
             </div>
             {q.reperes.length ? (
               <div className="grid grid-cols-2 gap-2.5">
@@ -414,15 +405,15 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
                 ))}
               </div>
             ) : null}
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-trait bg-blanc p-2">
-              <button type="button" aria-label="Moins" onClick={() => poserTaille(id, { repere: t.repere, valeur: Math.max(q.min, Math.round(((t.valeur ?? q.depart + q.pas) - q.pas) * 10) / 10) })} className="flex h-12 w-12 items-center justify-center rounded-xl bg-fond text-[24px] font-semibold text-encre active:bg-fond-2">
+            <div className={cx(CLASSES_CARTE, "flex items-center justify-between gap-3 p-2")}>
+              <button type="button" aria-label="Moins" onClick={() => poserTaille(id, { repere: t.repere, valeur: Math.max(q.min, Math.round(((t.valeur ?? q.depart + q.pas) - q.pas) * 10) / 10) })} className="flex h-12 w-12 items-center justify-center rounded-[var(--rayon-sm)] bg-pose text-[24px] font-semibold text-encre hover:bg-trait">
                 −
               </button>
               <span className="text-center" aria-live="polite">
-                <span className="block text-[26px] leading-none font-bold text-encre">{t.valeur ? (unite === "portes" ? `${t.valeur}` : `≈ ${String(t.valeur).replace(".", ",")} m`) : "—"}</span>
-                <span className="text-[13px] text-encre-2">{unite === "portes" ? "portes, à peu près" : id === "CUISINE" ? "de meubles, mis bout à bout" : "à peu près"}</span>
+                <span className="titre-2 block leading-none!">{t.valeur ? (unite === "portes" ? `${t.valeur}` : `≈ ${String(t.valeur).replace(".", ",")} m`) : "—"}</span>
+                <span className="text-[14px] text-encre-2">{unite === "portes" ? "portes, à peu près" : id === "CUISINE" ? "de meubles, mis bout à bout" : "à peu près"}</span>
               </span>
-              <button type="button" aria-label="Plus" onClick={() => poserTaille(id, { repere: t.repere, valeur: Math.min(q.max, Math.round(((t.valeur ?? q.depart - q.pas) + q.pas) * 10) / 10) })} className="flex h-12 w-12 items-center justify-center rounded-xl bg-fond text-[24px] font-semibold text-encre active:bg-fond-2">
+              <button type="button" aria-label="Plus" onClick={() => poserTaille(id, { repere: t.repere, valeur: Math.min(q.max, Math.round(((t.valeur ?? q.depart - q.pas) + q.pas) * 10) / 10) })} className="flex h-12 w-12 items-center justify-center rounded-[var(--rayon-sm)] bg-pose text-[24px] font-semibold text-encre hover:bg-trait">
                 +
               </button>
             </div>
@@ -431,10 +422,10 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
       })}
 
       {cochees.length ? (
-        <section aria-labelledby="titre-note" className="space-y-2">
-          <label id="titre-note" htmlFor="precisions" className="block px-1">
-            <span className="block text-[18px] font-semibold text-encre">Un mot pour CoverSwap</span>
-            <span className="block text-[15px] text-encre-2">Facultatif. Vous pouvez aussi dicter avec le micro du clavier.</span>
+        <section aria-labelledby="titre-note" className="space-y-3">
+          <label id="titre-note" htmlFor="precisions" className="block">
+            <span className="titre-3 block">Un mot pour CoverSwap</span>
+            <span className="mt-1 block text-[15px] text-encre-2">Facultatif. Vous pouvez aussi dicter avec le micro du clavier.</span>
           </label>
           <textarea
             id="precisions"
@@ -444,27 +435,31 @@ export function EtapeProjet({ etat, client, prestations, onEtat, onSuite, onDevi
             onChange={(e) => changer((s) => ({ ...s, precisions: e.target.value }), 1200)}
             onBlur={() => vider()}
             placeholder={cochees.includes("CUISINE") ? "Garder les poignées, un plan de travail qui résiste à la chaleur…" : cochees.includes("SDB") ? "Garder la vasque, une teinte claire qui ne marque pas…" : `Ce qui compte pour ${mots.votre}…`}
-            className="w-full rounded-2xl border border-trait bg-blanc px-4 py-3 text-[17px] leading-relaxed text-encre placeholder:text-encre-2 focus:border-encre focus:outline-none"
+            className={CLASSES_CHAMP}
           />
         </section>
       ) : null}
 
       {/* Toujours sous le pouce, au-dessus des onglets : l'état de l'enregistrement, et le bouton qui valide. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 px-4 pb-2">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-1.5">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(65px+env(safe-area-inset-bottom))] z-20">
+        <div className="mx-auto max-w-xl px-5 pb-2">
           {validation.message ? (
-            <div className="pointer-events-auto w-full drop-shadow-[0_4px_14px_rgba(26,26,26,0.16)]">
+            <div className="pointer-events-auto">
               <Annonce ton={validation.message.ton}>{validation.message.texte}</Annonce>
             </div>
           ) : (
-            <Enregistrement etat={enregistrement} className="text-center drop-shadow-[0_2px_8px_rgba(26,26,26,0.12)]" />
+            <Enregistrement etat={enregistrement} />
           )}
-          {cochees.length ? (
-            <BoutonPrincipal onClick={() => void valider()} disabled={validation.occupe} className="pointer-events-auto shadow-[0_8px_24px_rgba(26,26,26,0.18)]">
-              {validation.occupe ? "Validation…" : "Valider mon projet"}
-            </BoutonPrincipal>
-          ) : null}
         </div>
+        {cochees.length ? (
+          <div className="pointer-events-auto border-t border-trait bg-fond py-2.5">
+            <div className="mx-auto max-w-xl px-5">
+              <BoutonEspace onClick={() => void valider()} disabled={validation.occupe}>
+                {validation.occupe ? "Validation…" : "Valider mon projet"}
+              </BoutonEspace>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
