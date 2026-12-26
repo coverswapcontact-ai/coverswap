@@ -85,7 +85,8 @@ export function VideoBoucle({ video, affiche, libelle = "Lire", tailles, classNa
 
   return (
     <div ref={cadre} className={`relative${className ? ` ${className}` : ""}`}>
-      <CadrePhoto sources={affiche} ratio={ratioVideo(video)} alt="" etiquette={video.etiquette} tailles={tailles} priorite={priorite} immediat={immediat} className="rounded-[var(--rayon-md)]" />
+      {/* L'étiquette en bas : en haut, elle couvrirait le titre écrit dans le film. */}
+      <CadrePhoto sources={affiche} ratio={ratioVideo(video)} alt="" etiquette={video.etiquette} tailles={tailles} priorite={priorite} immediat={immediat} etiquetteEnBas className="rounded-[var(--rayon-md)]" />
       {montee ? (
         <video
           ref={lecteur}
