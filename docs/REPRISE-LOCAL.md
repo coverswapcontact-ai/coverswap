@@ -2277,9 +2277,84 @@ Honnêteté, prix, accessibilité, référencement, formulaires : aucune règle 
 - Un créneau de rappel et un devis, puis la fiche dans le CRM : une seule fiche, dans l'ordre.
 
 **Reste**
-- `EcranAttente.tsx` (partagé avec l'espace client) garde des branches d'échec que plus personne n'appelle.
-- L'en-tête compact (`EnteteSite`, `compact`) n'est plus utilisé par le simulateur.
 - Les textes d'échec du CRM et le mail « simulation prête » n'ont pas changé.
+
+## Site 4.0, lot 5 : les pages Matières (26/12/2026)
+
+**Fait**
+- `/matieres`, les sept pages de famille et les 497 fiches ont les teintes du simulateur : puces, recherche, clair / moyen /
+  foncé, grands carrés deux par ligne, vrais échantillons. Le détail est dans `docs/DESIGN.md`, « Les matières ».
+- Un seul jeu de pièces (`simulation/ElementsCatalogue.tsx`, `lib/simulateur/teintes-proposees.ts`) pour « Tout voir » du
+  simulateur, `/matieres` et les familles. `FeuilleTeintes` a été réécrite avec.
+- La recherche comprend les mots français : vert, bleu, blanc, terre cuite, unis, pierres, bois clair, pailleté.
+- Ménage : la variante `compact` d'`EnteteSite`, les branches d'échec d'`EcranAttente` (et leurs propriétés dans
+  `EtapeSimulations`), les tiroirs, l'affinage, la bande des teintes, les vedettes de famille.
+- Adresses, titres, descriptions, données structurées, plan du site, 52 fiches indexées, valeurs `depuis` : inchangés.
+
+**Décisions**
+1. Une recherche qui commence ouvre « Tout » : « chêne » tapé sous « Unis » ne trouvait rien. Vaut aussi dans le simulateur.
+2. 20 teintes d'abord, puis 32 par 32 : la suite de la page reste à portée de pouce.
+3. Les listes « teinte » et « finition » et la case « Vue dans une ambiance » sont parties : la recherche et clair / moyen /
+   foncé font le même travail en un geste.
+4. « Uni » remplace « Couleur » sous le nom d'une matière, partout. Le titre « Couleurs », son adresse et son fil d'Ariane
+   restent, pour Google.
+5. Le code couleur, la pastille et l'écart chiffré entre deux teintes ne s'affichent plus : ils ne disent rien à un client.
+6. Dans la matière en grand, le cœur est à côté du nom ; le second bouton devient « La voir en vrai chez moi ».
+7. Sur une page de famille, au téléphone, le rouge est celui de la barre du bas : les teintes montent d'autant.
+8. « Les plus choisies » est écrit une seule fois (`TITRE_CHOISIES`). **Toujours à confirmer par Lucas** ; à défaut, « Notre
+   sélection ».
+
+**Tests** : 631 avant, 633 après. Réécrits avec la page qu'ils décrivaient : `matieres`, `familles`, `fiches`, une partie de `perf`.
+Quatre retirés avec ce qu'ils décrivaient : les sept tiroirs, l'affinage par teinte et finition, la bande des teintes, les vedettes
+de famille. Six ajoutés : clair / moyen / foncé, les mots français, « Tout » à la recherche, le premier lot, les familles. Honnêteté, référencement,
+accessibilité, maillage : aucune règle affaiblie.
+
+**À essayer par Lucas sur le site en ligne**
+- Au téléphone : une famille, « Foncé », « Voir plus de teintes », puis un carré en grand et le geste de retour.
+- « La voir en vrai chez moi » depuis une matière : la référence arrive bien dans la demande, puis dans le CRM.
+
+**Reste**
+- Le film de « Choisir sans se tromper » a l'ancienne charte (papier crème, empattements) et son étiquette « Ambiance » couvre son
+  titre. Gardé parce qu'il porte une donnée structurée (`VideoObject`) : à refaire, ou à retirer si Lucas préfère.
+- Les notes des 52 fiches indexées disent « on l'a posé sur… » à propos d'images d'ambiance. Textes indexés, non touchés ici :
+  Lucas dira s'il faut écrire « on l'a essayé sur… ».
+- La feuille des matières de l'espace client (`FeuilleCatalogue`) garde ses anciens mots : lot 7 n'a changé aucun texte.
+
+## Site 4.0, lot 7 : l'espace client (26/12/2026)
+
+**Fait**
+- Tous les écrans de `/e/…` (accueil, projets, photos, projet, simulations, création, devis, paiement, avis, coordonnées,
+  documents, contact, favoris, vérification, liens expirés, hors réseau) ont le style du site. Mêmes textes, mêmes étapes, mêmes
+  boutons, mêmes appels au CRM. Le détail est dans `docs/DESIGN.md`, « L'espace client ».
+- Comparé avant et après sur 72 situations simulées, au téléphone : textes, boutons, images décrites et requêtes identiques, à deux
+  écarts près, voulus (décisions 3 et 4).
+- Corrigé au passage : cinq boutons ou liens faisaient moins de 44 px de haut, des textes étaient à 12 px, et « Composer mon
+  mélange » montrait deux boutons rouges.
+- Ménage : `BoutonPrincipal`, `BoutonSecondaire`, `LienPrincipal`, `Surtitre`, `Carte` et `FOCUS` de l'espace ; `--espace-1` à
+  `--espace-4` ; l'attribut `data-theme` ; la grande taille de `TuileFilm` ; les réexportations de `FeuilleCatalogue`.
+
+**Décisions**
+1. « Catalogue, Documents, Contact » étaient trois tuiles serrées : c'est une liste, une ligne chacun.
+2. « Envoyer ma demande » (avis de CoverSwap) est noir : le rouge reste à « Valider mon mélange ».
+3. Dans le devis, le mot du champ reste visible au-dessus de ce qu'on tape (il disparaissait).
+4. Un code postal faux est annoncé aux lecteurs d'écran ; les chevrons « › » sont des dessins, plus des caractères.
+5. L'espace devant « : ; ? ! » est insécable dans les titres et les messages : plus de ligne qui commence par « : »
+   (`lib/typographie.ts`, que les guides et les matières utilisent aussi).
+
+**Tests** : 633 avant, 634 après. Réécrits parce qu'ils décrivaient l'ancien dessin : les boutons rouges de l'espace (`theme`),
+le cadre des pictogrammes (`relecture-def`), la vignette de `TuileFilm` (`perf`). Ajouté : aucun ancien rayon, aucune ombre, rien à
+toucher sous 44 px de haut dans `components/espace/`. Aucune règle affaiblie.
+
+**Mots notés, pas changés** (l'énoncé demandait de ne toucher à aucun texte)
+- « Créer une autre simulation » s'affiche aussi quand il n'y en a encore aucune.
+- La feuille des matières dit « échantillon » là où le simulateur dit « teinte », et son exemple de recherche n'est pas le même.
+- « Vérifiez vos coordonnées » et « À compléter » disent deux fois la même chose sur l'accueil du projet.
+
+**À essayer par Lucas**
+- Sur son téléphone, avec un vrai lien d'espace : envoyer une photo, ouvrir une simulation, signer au doigt sur un devis d'essai.
+
+**Reste**
+- La page d'entrée « Espace client » est un encart de `/contact` : elle suit le lot 6.
 
 ## Site 4.0, lot 6 : les pages de lecture (26/12/2026)
 

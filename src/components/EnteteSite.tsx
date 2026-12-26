@@ -6,13 +6,12 @@ import { ENTREES_MENU, LIEN_SIMULER } from "@/lib/navigation";
 import MenuMobile from "./MenuMobile";
 
 /**
- * L'en-tête du site (site 4.0, lot 2) : un seul composant, deux rendus.
- *  - le site : le lien d'évitement « Aller au contenu » (visible au clavier seulement, premier arrêt de la page) ; le
- *    logo ; « Appeler » (lien `tel:`) et « Menu », deux pilules grises de 44 px. À partir de 1 024 px, les entrées
- *    remplacent « Menu » ; à partir de 1 280 px, le numéro s'écrit en entier. Rien de rouge ici hors du logo : le seul
- *    rouge de l'écran est celui de la page ou de la barre du bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ; sur
- *    l'accueil du téléphone, il est posé sur la photo et défile avec elle (`entete-site`, globals.css) ;
- *  - `compact` (le simulateur) : le logo et « Accueil », dans le flux.
+ * L'en-tête du site (site 4.0, lot 2) ; le simulateur a le sien (`Cadre`). Le lien d'évitement « Aller au contenu »
+ * (visible au clavier seulement, premier arrêt de la page) ; le logo ; « Appeler » (lien `tel:`) et « Menu », deux
+ * pilules grises de 44 px. À partir de 1 024 px, les entrées remplacent « Menu » ; à partir de 1 280 px, le numéro
+ * s'écrit en entier. Rien de rouge ici hors du logo : le seul rouge de l'écran est celui de la page ou de la barre du
+ * bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ; sur l'accueil du téléphone, il est posé sur la
+ * photo et défile avec elle (`entete-site`, globals.css).
  * Composant serveur : seul le menu du téléphone est client.
  */
 
@@ -28,23 +27,7 @@ function LienLogo() {
 /** Une entrée du menu : à l'encre, soulignée au survol, cible de 44 px. */
 const ENTREE_MENU = "inline-flex min-h-[44px] items-center rounded-[var(--rayon-sm)] px-3 text-[16px] font-semibold whitespace-nowrap text-encre underline-offset-[6px] transition-colors duration-[var(--duree-courte)] hover:underline";
 
-export default function EnteteSite({ compact = false }: { compact?: boolean }) {
-  if (compact) {
-    return (
-      <header className="pt-[calc(0.75rem+env(safe-area-inset-top))]">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-5">
-          <LienLogo />
-          <Link href="/" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rayon-sm)] px-2 text-[14.5px] font-medium text-encre-2 transition-colors duration-[var(--duree-courte)] hover:text-encre">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            Accueil
-          </Link>
-        </div>
-      </header>
-    );
-  }
-
+export default function EnteteSite() {
   return (
     <>
       <a href="#main-content" className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-3 z-[60] inline-flex min-h-[44px] -translate-y-[200%] items-center rounded-[var(--rayon-sm)] bg-encre px-4 text-[15px] font-medium text-blanc focus:translate-y-0">

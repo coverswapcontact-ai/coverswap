@@ -37,13 +37,7 @@ export function imageDuBalisage(article: BlogArticle, manifeste: ManifesteImages
   return `${ENTREPRISE.site}${fondSrc(article.image ?? "", 1600)}`;
 }
 
-/** L'espace insécable (code 160), écrit par son code : aucun caractère invisible dans la source. */
-const INSECABLE = String.fromCharCode(160);
-
-/** Typographie française d'un texte affiché : l'espace avant « : ; ? ! % € » devient insécable (jamais un « : » en début de ligne). */
-export function insecables(texte: string): string {
-  return texte.replace(/ ([:;?!%€])/g, `${INSECABLE}$1`);
-}
+export { insecables } from "@/lib/typographie";
 
 /** Le bouton de la colonne : la pièce du guide quand il en a une (« Simuler ma cuisine »), sinon « Simuler ma pièce » ; toujours `depuis=blog`. */
 export function actionDuGuide(article: Pick<BlogArticle, "projet">): { href: string; libelle: string } {

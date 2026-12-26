@@ -5,9 +5,9 @@ import { envoyerPhoto, ErreurEspace, famillesDe, MESSAGE_APERCU, motsDe, type Cl
 import { COTE_MAX_DOSSIER, reduirePhoto } from "@/lib/simulateur/photo";
 import { mettreEnFile, photosEnFile, retirerDeLaFile, type PhotoEnFile } from "./file-photos";
 import { IconeAppareil, IconeCoche, IconeGalerie, Picto, PICTOS_ELEMENTS, PICTOS_FAMILLES } from "./Illustrations";
-import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitre, cx } from "./ui";
+import { Annonce, BoutonEspace, EnteteEtape, TitreBloc, cx } from "./ui";
 
-/** Site 3.0, lot C6 : le pictogramme d'une prise de cuisine (le plan de travail pour la prise du plan, la cuisine sinon). */
+/** Le pictogramme d'une prise de cuisine (le plan de travail pour la prise du plan, la cuisine sinon). */
 const pictoDeLaPrise = (cadre: PrisePhoto["cadre"]) => (cadre === "plan" ? PICTOS_ELEMENTS["plan-de-travail"] : PICTOS_FAMILLES.CUISINE);
 
 /**
@@ -135,7 +135,7 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
   const refusees = attente.filter((e) => e.etat === "echec" && e.message);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape
         titre={recues > 0 ? "Vos photos" : familles.length === 1 ? `Envoyez-nous quelques photos ${mots.de}` : "Envoyez-nous quelques photos de ce que vous voulez rénover"}
         phrase={recues > 0 ? `${recues > 1 ? `Vos ${recues} photos sont bien arrivées` : "Votre photo est bien arrivée"}. Vous pouvez en ajouter à tout moment, même plus tard.` : "Trois ou quatre photos suffisent. C'est sur elles que se font vos simulations, dans votre propre pièce."}
@@ -146,41 +146,41 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
           <Annonce ton="succes">
             <strong className="font-semibold">Merci, vos photos sont bien arrivées.</strong> Étape suivante&nbsp;: votre projet, en quelques gestes.
           </Annonce>
-          {attente.length === 0 ? <BoutonPrincipal onClick={onSuite}>Continuer&nbsp;: mon projet</BoutonPrincipal> : null}
+          {attente.length === 0 ? <BoutonEspace onClick={onSuite}>Continuer&nbsp;: mon projet</BoutonEspace> : null}
         </div>
       ) : null}
 
-      <Carte className="space-y-3">
+      <div className="space-y-2.5">
         <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" id="prise-photo" onChange={(e) => void ajouter(e.target.files)} />
         <input ref={galerie} type="file" accept="image/*" multiple className="sr-only" id="choix-photos" onChange={(e) => void ajouter(e.target.files)} />
         {recues > 0 ? (
-          <BoutonSecondaire onClick={() => (apercu ? setAperculu(true) : camera.current?.click())}>
+          <BoutonEspace variante="clair" onClick={() => (apercu ? setAperculu(true) : camera.current?.click())}>
             <IconeAppareil /> Prendre une autre photo
-          </BoutonSecondaire>
+          </BoutonEspace>
         ) : (
-          <BoutonPrincipal onClick={() => (apercu ? setAperculu(true) : camera.current?.click())}>
+          <BoutonEspace onClick={() => (apercu ? setAperculu(true) : camera.current?.click())}>
             <IconeAppareil /> Prendre une photo
-          </BoutonPrincipal>
+          </BoutonEspace>
         )}
-        <BoutonSecondaire onClick={() => (apercu ? setAperculu(true) : galerie.current?.click())}>
+        <BoutonEspace variante="clair" onClick={() => (apercu ? setAperculu(true) : galerie.current?.click())}>
           <IconeGalerie /> Choisir dans mes photos
-        </BoutonSecondaire>
+        </BoutonEspace>
         {aperculu ? <Annonce>{MESSAGE_APERCU}</Annonce> : null}
-        <p className="text-center text-[14px] text-encre-2">Plusieurs d&apos;un coup, c&apos;est possible. Formats iPhone acceptés.</p>
-      </Carte>
+        <p className="text-[15px] text-encre-2">Plusieurs d&apos;un coup, c&apos;est possible. Formats iPhone acceptés.</p>
+      </div>
 
       {recues > 0 || attente.length > 0 ? (
         <section aria-label="Photos déposées">
-          <Surtitre>
+          <TitreBloc>
             {recues > 0 ? `${recues} photo${recues > 1 ? "s" : ""} reçue${recues > 1 ? "s" : ""}` : "Envoi en cours"}
             {attente.length > 0 ? ` · ${attente.length} en cours` : ""}
-          </Surtitre>
-          <ul className="mt-3 grid grid-cols-3 gap-2">
+          </TitreBloc>
+          <ul className="mt-3 grid grid-cols-3 gap-2.5">
             {attente.map((e) => (
-              <li key={e.cle} className="relative aspect-square overflow-hidden rounded-xl bg-fond-2">
+              <li key={e.cle} className="relative aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                 {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, pas encore envoyé */}
                 <img src={e.apercu} alt="" className={cx("h-full w-full object-cover", e.etat !== "echec" && "opacity-70")} />
-                <div className="absolute inset-x-0 bottom-0 bg-sombre/55 px-2 py-1.5 text-[12px] font-medium text-blanc" aria-live="polite">
+                <div className="absolute inset-x-0 bottom-0 bg-encre/72 px-2 py-1.5 text-[13px] font-semibold text-blanc" aria-live="polite">
                   {e.etat === "echec" ? (e.message ? "Refusée" : "En attente") : e.etat === "envoi" ? `Envoi… ${Math.round(e.part * 100)}\u00a0%` : "En file"}
                   <span className="mt-1 block h-1 overflow-hidden rounded-full bg-blanc/30">
                     <span className="block h-full bg-blanc transition-[width]" style={{ width: `${Math.round(e.part * 100)}%` }} />
@@ -190,7 +190,7 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
             ))}
             {etat.photos.map((p) => (
               <li key={p.id} className="flex flex-col gap-1">
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-fond-2">
+                <div className="relative aspect-square overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par le CRM */}
                   <img src={client.url(`/photos/${p.id}`)} alt="Photo déposée" className={cx("h-full w-full object-cover", aRetirer === p.id && "opacity-40")} loading="lazy" referrerPolicy="no-referrer" />
                   <span className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-succes text-blanc" aria-label="Reçue">
@@ -198,16 +198,16 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
                   </span>
                 </div>
                 {aRetirer === p.id ? (
-                  <div className="grid grid-cols-2 gap-1" role="group" aria-label="Retirer cette photo ?">
-                    <button type="button" onClick={() => setARetirer(null)} className="min-h-[44px] rounded-lg border border-trait bg-blanc text-[14px] font-medium text-encre active:bg-fond-2">
+                  <div className="grid gap-1" role="group" aria-label="Retirer cette photo ?">
+                    <button type="button" onClick={() => setARetirer(null)} className="min-h-[44px] rounded-[var(--rayon-sm)] bg-pose text-[15px] font-semibold text-encre hover:bg-trait">
                       Non
                     </button>
-                    <button type="button" disabled={retrait} onClick={() => void retirer(p.id)} className="min-h-[44px] rounded-lg bg-encre text-[14px] font-semibold text-blanc disabled:opacity-50">
+                    <button type="button" disabled={retrait} onClick={() => void retirer(p.id)} className="min-h-[44px] rounded-[var(--rayon-sm)] bg-encre text-[15px] font-semibold text-blanc hover:bg-encre-survol disabled:bg-trait disabled:text-encre-2">
                       {retrait ? "…" : "Retirer"}
                     </button>
                   </div>
                 ) : (
-                  <button type="button" onClick={() => (apercu ? setAperculu(true) : setARetirer(p.id))} aria-label="Retirer cette photo" className="min-h-[44px] rounded-lg text-[14px] font-medium text-encre-2 underline decoration-trait underline-offset-4 active:bg-fond-2">
+                  <button type="button" onClick={() => (apercu ? setAperculu(true) : setARetirer(p.id))} aria-label="Retirer cette photo" className="min-h-[44px] rounded-[var(--rayon-sm)] text-[15px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2">
                     Retirer
                   </button>
                 )}
@@ -218,7 +218,9 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
           {enAttenteDeReseau.length > 0 ? (
             <div className="mt-3 space-y-2">
               <Annonce>Pas de réseau pour l&apos;instant. Vos photos sont gardées dans votre téléphone&nbsp;: elles partiront toutes seules, même si vous fermez cette page.</Annonce>
-              <BoutonSecondaire onClick={() => void vider()}>Réessayer maintenant</BoutonSecondaire>
+              <BoutonEspace variante="clair" onClick={() => void vider()}>
+                Réessayer maintenant
+              </BoutonEspace>
             </div>
           ) : null}
           {refusees.map((e) => (
@@ -229,17 +231,17 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
         </section>
       ) : null}
 
-      <Carte>
-        <Surtitre>Quelles photos prendre</Surtitre>
+      <section className="pt-2">
+        <TitreBloc>Quelles photos prendre</TitreBloc>
         {cuisineSeule ? (
           <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4">
             {familles[0].photos.map((prise) => (
               <li key={prise.titre} className="flex flex-col gap-1.5">
-                <span className="flex aspect-[120/92] w-full items-center justify-center rounded-xl bg-fond p-1.5">
+                <span className="flex aspect-[120/92] w-full items-center justify-center rounded-[var(--rayon-sm)] bg-fond-2 p-1.5">
                   <Picto nom={pictoDeLaPrise(prise.cadre)} className="h-24 w-24" />
                 </span>
-                <span className="text-[15px] leading-tight font-semibold text-encre">{prise.titre}</span>
-                <span className="text-[13.5px] leading-snug text-encre-2">{prise.aide}</span>
+                <span className="text-[16px] leading-tight font-semibold text-encre">{prise.titre}</span>
+                <span className="text-[14.5px] leading-snug text-encre-2">{prise.aide}</span>
               </li>
             ))}
           </ul>
@@ -248,7 +250,7 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
           <div className="mt-3 space-y-4">
             {(familles.length ? familles : [null]).map((f) => (
               <div key={f?.id ?? "general"}>
-                {familles.length > 1 && f ? <p className="mb-2 text-[15px] font-semibold text-encre">{f.libelle}</p> : null}
+                {familles.length > 1 && f ? <p className="intertitre mb-2">{f.libelle}</p> : null}
                 <ul className="space-y-3">
                   {(f?.photos ?? PRISES_GENERALES).map((prise) => (
                     <li key={prise.titre} className="flex items-start gap-3">
@@ -266,27 +268,27 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
             ))}
           </div>
         )}
-      </Carte>
+      </section>
 
-      <Carte>
-        <Surtitre>Pour une belle simulation</Surtitre>
+      <section className="pt-2">
+        <TitreBloc>Pour une belle simulation</TitreBloc>
         {cuisineSeule ? (
-          <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <ul className="mt-3 grid grid-cols-3 gap-2.5">
             {[
               { bon: true, titre: "De loin, en plein jour", style: {} },
               { bon: false, titre: "Pas de trop près", style: { transform: "scale(3.2)", transformOrigin: "22% 74%" } },
               { bon: false, titre: "Pas à contre-jour", style: { filter: "brightness(0.42) contrast(1.35)" } },
             ].map((exemple) => (
               <li key={exemple.titre} className="flex flex-col gap-1.5">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-fond-2">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--rayon-sm)] bg-fond-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- illustration du site */}
                   <img src="/images/fonds/photo-1639405069836-f82aa6dcb900-800.jpg" alt="" className="h-full w-full object-cover" style={exemple.style} />
-                  {!exemple.bon && exemple.titre.includes("contre-jour") ? <span className="absolute inset-0 bg-[radial-gradient(circle_at_18%_40%,rgba(255,255,255,0.95),rgba(255,255,255,0)_45%)]" aria-hidden /> : null}
+                  {!exemple.bon && exemple.titre.includes("contre-jour") ? <span className="absolute inset-0 bg-[radial-gradient(circle_at_18%_40%,var(--color-blanc),transparent_45%)]" aria-hidden /> : null}
                   <span className={cx("absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full text-[15px] font-bold text-blanc", exemple.bon ? "bg-succes" : "bg-alerte-texte")} aria-hidden>
                     {exemple.bon ? "✓" : "✕"}
                   </span>
                 </div>
-                <span className="text-[13.5px] leading-tight font-medium text-encre">{exemple.titre}</span>
+                <span className="text-[14.5px] leading-tight font-semibold text-encre">{exemple.titre}</span>
               </li>
             ))}
           </ul>
@@ -297,7 +299,7 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
               { bon: false, texte: "Pas de trop près : on doit tout voir" },
               { bon: false, texte: "Pas à contre-jour, face à une fenêtre" },
             ].map((conseil) => (
-              <li key={conseil.texte} className="flex items-center gap-3 text-[15.5px] text-encre">
+              <li key={conseil.texte} className="flex items-center gap-3 text-[16px] text-encre">
                 <span className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-blanc", conseil.bon ? "bg-succes" : "bg-alerte-texte")} aria-hidden>
                   {conseil.bon ? "✓" : "✕"}
                 </span>
@@ -306,11 +308,11 @@ export function EtapePhotos({ etat, client, jeton, prestations, onEtat, onSuite 
             ))}
           </ul>
         )}
-        <p className="mt-3 text-[14.5px] leading-relaxed text-encre-2">Allumez les lumières, ouvrez les volets, et gardez les portes fermées. Le désordre n&apos;est pas un problème&nbsp;: seuls les meubles comptent.</p>
-      </Carte>
+        <p className="texte-2 mt-3">Allumez les lumières, ouvrez les volets, et gardez les portes fermées. Le désordre n&apos;est pas un problème&nbsp;: seuls les meubles comptent.</p>
+      </section>
 
-      {recues > 0 && !recu ? <BoutonPrincipal onClick={onSuite}>Continuer&nbsp;: mon projet</BoutonPrincipal> : null}
-      <p className="px-1 text-[13.5px] leading-relaxed text-encre-2">Vos photos restent privées&nbsp;: elles servent uniquement à préparer votre projet et ne sont jamais publiées sans votre accord.</p>
+      {recues > 0 && !recu ? <BoutonEspace onClick={onSuite}>Continuer&nbsp;: mon projet</BoutonEspace> : null}
+      <p className="text-[14.5px] leading-relaxed text-encre-2">Vos photos restent privées&nbsp;: elles servent uniquement à préparer votre projet et ne sont jamais publiées sans votre accord.</p>
     </div>
   );
 }

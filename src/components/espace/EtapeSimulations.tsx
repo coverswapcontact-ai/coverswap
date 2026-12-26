@@ -2,6 +2,8 @@
 
 import { RappelCoordonnees } from "./Coordonnees";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Carte } from "@/components/base/Carte";
+import { CLASSES_CHAMP } from "@/components/base/Champ";
 import { FonduRendu } from "@/components/simulation/FonduRendu";
 import EcranAttente from "@/components/simulation/EcranAttente";
 import { fichierDuRendu, partagerOuTelecharger, telechargerFichier } from "@/components/simulation/fichiers";
@@ -12,7 +14,7 @@ import { dateCourte, ErreurEspace, vignette, type Client, type Etat, type Simula
 import { CreationSimulation } from "./CreationSimulation";
 import { IconePlus } from "./Illustrations";
 import { cleFavoris, cleSuivi, cleZone, ecrireLocal, lireLocal, nommer, ORIGINE } from "./simulations-outils";
-import { Annonce, BoutonAConfirmer, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Feuille, FOCUS, Surtitre, cx } from "./ui";
+import { Annonce, BoutonAConfirmer, BoutonEspace, Coche, EnteteEtape, Feuille, TitreBloc, classesChoix, cx } from "./ui";
 import { useSuiviCreation } from "./useSuiviCreation";
 
 /**
@@ -280,17 +282,17 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
   const bloc =
     creation && creation.disponible && suivies.length === 0 ? (
       <div className="space-y-2">
-        <BoutonSecondaire onClick={() => ouvrirCreation()}>
+        <BoutonEspace variante="clair" onClick={() => ouvrirCreation()}>
           <IconePlus /> {creation.restantes > 0 ? "Créer une autre simulation" : "Demander d'autres simulations"}
-        </BoutonSecondaire>
-        <p className="text-center text-[14px] text-encre-2">
+        </BoutonEspace>
+        <p className="text-[15px] text-encre-2">
           {creation.restantes > 0 ? `Il vous en reste ${creation.restantes} sur ${creation.gratuites + creation.accordees}.` : `Vous avez utilisé vos ${creation.gratuites + creation.accordees} simulations.`}
         </p>
       </div>
     ) : null;
 
   const sousOnglets = (
-    <div role="tablist" aria-label="Simulations" className="grid grid-cols-2 gap-1 rounded-2xl bg-fond-2 p-1">
+    <div role="tablist" aria-label="Simulations" className="grid grid-cols-2 gap-1 rounded-[var(--rayon-md)] bg-fond-2 p-1">
       {(
         [
           { cle: "mes", libelle: sims.length > 0 ? `Mes simulations (${sims.length})` : "Mes simulations" },
@@ -303,7 +305,7 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
           role="tab"
           aria-selected={sousOnglet === o.cle}
           onClick={() => (o.cle === "creer" ? (sousOnglet === "creer" ? undefined : ouvrirCreation()) : setSousOnglet("mes"))}
-          className={cx("min-h-[48px] rounded-xl px-2 text-[15px] leading-tight font-semibold transition-colors", sousOnglet === o.cle ? "bg-blanc text-encre shadow-[0_1px_3px_rgba(26,26,26,0.12)]" : "text-encre-2 active:bg-trait", FOCUS)}
+          className={cx("min-h-[48px] rounded-[var(--rayon-sm)] px-2 text-[15px] leading-tight font-semibold transition-colors duration-[var(--duree-courte)]", sousOnglet === o.cle ? "bg-encre text-blanc" : "text-encre hover:bg-trait")}
         >
           {o.libelle}
         </button>
@@ -313,7 +315,7 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
 
   if (sousOnglet === "creer") {
     return (
-      <div className="space-y-5" data-theme="simulation">
+      <div className="space-y-6">
         <EnteteEtape titre="Créer une simulation" phrase="Votre photo, vos matières : CoverSwap les applique sur votre pièce, avec le même moteur que sur coverswap.fr." />
         {sousOnglets}
         {suivies.length > 0 ? (
@@ -346,7 +348,7 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
   }
 
   return (
-    <div className="space-y-5" data-theme="simulation">
+    <div className="space-y-6">
       <EnteteEtape titre="Mes simulations" phrase={phrase} />
       {sousOnglets}
       {message ? <Annonce ton={message.ton}>{message.texte}</Annonce> : null}
@@ -362,29 +364,26 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
           etape={suivi?.etape ?? null}
           attenteEstimeeS={suivi?.attenteEstimeeS ?? attenteLancee ?? ATTENTE_PAR_DEFAUT_S}
           horsLigne={suivi?.horsLigne ?? false}
-          echec={null}
-          peutReessayer={false}
-          onReessayer={() => undefined}
           phraseQuitter={PHRASE_QUITTER_ESPACE}
         />
       ) : null}
       {enRelecture ? <Annonce>{relecture ?? "Votre simulation demande une relecture : vous la recevrez dès qu'elle est prête."}</Annonce> : null}
 
       {triees.length > 0 ? (
-        <ul className={cx("grid gap-3", triees.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+        <ul className={cx("grid gap-x-3 gap-y-5", triees.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
           {triees.map((s) => {
             const validee = choixUne === s.id || (etat.choix?.mode === "COMPOSITE" && etat.choix.zones.some((z) => z.simulationId === s.id));
             return (
               <li key={s.id}>
-                <button type="button" onClick={() => setOuverte(s.id)} className={cx("block w-full overflow-hidden rounded-2xl border bg-blanc text-left shadow-[0_1px_2px_rgba(26,26,26,0.05)] active:bg-fond", validee ? "border-2 border-succes" : "border-trait", FOCUS)}>
-                  <span className={cx("relative block bg-fond-2", triees.length > 1 ? "aspect-[4/3]" : "aspect-[3/2]")}>
+                <button type="button" onClick={() => setOuverte(s.id)} className="group block w-full rounded-[var(--rayon-md)] text-left">
+                  <span className={cx("relative block overflow-hidden rounded-[var(--rayon-md)] bg-fond-2", triees.length > 1 ? "aspect-[4/3]" : "aspect-[3/2]")}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par le CRM */}
                     <img src={client.url(`/simulations/${s.id}`)} alt="" className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
-                    {validee ? <span className="absolute top-2 left-2 rounded-full bg-succes px-2.5 py-1 text-[12.5px] font-semibold text-blanc">✓ Validée</span> : s.nouvelle ? <span className="absolute top-2 left-2 rounded-full bg-encre px-2.5 py-1 text-[12.5px] font-semibold text-blanc">Nouveau</span> : null}
+                    {validee ? <span className="absolute top-2 left-2 rounded-full bg-succes px-2.5 py-1 text-[13px] font-semibold text-blanc">✓ Validée</span> : s.nouvelle ? <span className="absolute top-2 left-2 rounded-full bg-encre px-2.5 py-1 text-[13px] font-semibold text-blanc">Nouveau</span> : null}
                   </span>
-                  <span className="block px-3 py-2.5">
-                    <span className="block truncate text-[15.5px] font-semibold text-encre">{noms.get(s.id)}</span>
-                    <span className="block truncate text-[13px] text-encre-2">
+                  <span className="block pt-2">
+                    <span className="block truncate text-[16px] font-semibold text-encre group-hover:underline group-hover:underline-offset-4">{noms.get(s.id)}</span>
+                    <span className="block truncate text-[14px] text-encre-2">
                       {ORIGINE[s.source]} · {dateCourte(s.le)}
                     </span>
                   </span>
@@ -396,11 +395,11 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
       ) : suivies.length === 0 && !enRelecture && (etat.simulationsEnPreparation || etat.propositionDemandeeLe) ? (
         <Annonce>CoverSwap prépare une proposition pour vous&nbsp;: elle apparaîtra ici, et vous serez prévenu par e-mail.</Annonce>
       ) : suivies.length === 0 ? (
-        <Carte className="space-y-3 text-center">
-          <p className="text-[17px] leading-relaxed text-encre">Vous n&apos;avez pas encore de simulation.</p>
-          <BoutonPrincipal onClick={() => ouvrirCreation()}>
+        <Carte className="space-y-4 p-5 md:p-6">
+          <p className="titre-3">Vous n&apos;avez pas encore de simulation.</p>
+          <BoutonEspace onClick={() => ouvrirCreation()}>
             <IconePlus /> Créer ma simulation
-          </BoutonPrincipal>
+          </BoutonEspace>
         </Carte>
       ) : null}
 
@@ -413,13 +412,13 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
 
       {composable && modifiable ? (
         <Carte>
-          <Surtitre>Composer mon mélange</Surtitre>
-          <p className="mt-1 text-[15px] leading-relaxed text-encre-2">Une teinte vous plaît sur une simulation, une autre ailleurs&nbsp;? Choisissez zone par zone, puis validez le mélange.</p>
+          <TitreBloc>Composer mon mélange</TitreBloc>
+          <p className="texte-2 mt-1.5">Une teinte vous plaît sur une simulation, une autre ailleurs&nbsp;? Choisissez zone par zone, puis validez le mélange.</p>
           {composer ? (
-            <div className="mt-3 space-y-4">
+            <div className="mt-4 space-y-5">
               {[...options.entries()].map(([cle, liste]) => (
                 <fieldset key={cle}>
-                  <legend className="text-[15.5px] font-semibold text-encre">{liste[0].libelle}</legend>
+                  <legend className="intertitre">{liste[0].libelle}</legend>
                   <div className="mt-2 grid gap-2" role="radiogroup" aria-label={liste[0].libelle}>
                     {liste.map((o) => {
                       const actif = (composition[cle] ?? liste[0].simulationId) === o.simulationId;
@@ -430,17 +429,15 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
                           role="radio"
                           aria-checked={actif}
                           onClick={() => setComposition((c) => ({ ...c, [cle]: o.simulationId }))}
-                          className={cx("flex min-h-[64px] w-full items-center gap-3 rounded-2xl border-2 p-2.5 text-left", actif ? "border-encre bg-fond" : "border-trait bg-blanc")}
+                          className={cx("flex min-h-[64px] w-full items-center gap-3 p-2.5", classesChoix(actif))}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM */}
-                          <img src={vignette(client, o.ref)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-encre/10" loading="lazy" referrerPolicy="no-referrer" />
+                          <img src={vignette(client, o.ref)} alt="" className="h-12 w-12 shrink-0 rounded-[var(--rayon-sm)] bg-fond-2 object-cover" loading="lazy" referrerPolicy="no-referrer" />
                           <span className="min-w-0 flex-1">
                             <span className="block text-[16px] leading-snug font-semibold text-encre">{o.nomTeinte}</span>
-                            <span className="block text-[13.5px] text-encre-2">{o.nom}</span>
+                            <span className="block text-[14px] text-encre-2">{o.nom}</span>
                           </span>
-                          <span aria-hidden className={cx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2", actif ? "border-encre bg-encre text-blanc" : "border-trait")}>
-                            {actif ? "✓" : null}
-                          </span>
+                          <Coche coche={actif} />
                         </button>
                       );
                     })}
@@ -448,7 +445,7 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
                 </fieldset>
               ))}
               {erreurVue && !simOuverte ? <Annonce ton="erreur">{erreurVue}</Annonce> : null}
-              <BoutonPrincipal
+              <BoutonEspace
                 disabled={occupe !== null}
                 onClick={() =>
                   void valider(
@@ -459,41 +456,42 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
                 }
               >
                 {occupe === "composition" ? "Un instant…" : "Valider mon mélange"}
-              </BoutonPrincipal>
+              </BoutonEspace>
             </div>
           ) : (
-            <BoutonSecondaire className="mt-3" onClick={() => setComposer(true)}>
+            <BoutonEspace variante="clair" className="mt-4" onClick={() => setComposer(true)}>
               Choisir zone par zone
-            </BoutonSecondaire>
+            </BoutonEspace>
           )}
         </Carte>
       ) : null}
 
       {sims.length > 0 ? (
         <Carte>
-          <Surtitre>Besoin d&apos;un avis&nbsp;?</Surtitre>
+          <TitreBloc>Besoin d&apos;un avis&nbsp;?</TitreBloc>
           {etat.propositionDemandeeLe ? null : demande === null ? (
-            <BoutonSecondaire className="mt-3" onClick={() => setDemande("")}>
+            <BoutonEspace variante="clair" className="mt-4" onClick={() => setDemande("")}>
               Demander une proposition à CoverSwap
-            </BoutonSecondaire>
+            </BoutonEspace>
           ) : (
-            <div className="mt-3 space-y-2.5">
-              <label htmlFor="autre" className="block text-[15px] text-encre">
+            <div className="mt-2 space-y-3">
+              <label htmlFor="autre" className="block text-[16px] text-encre">
                 Dites-nous ce que vous aimeriez (plus clair, un bois plus chaud, garder les portes blanches…)
               </label>
-              <textarea id="autre" rows={3} maxLength={1000} value={demande} onChange={(e) => setDemande(e.target.value)} className="w-full rounded-2xl border border-trait bg-blanc px-4 py-3 text-[17px] focus:border-encre focus:outline-none" />
-              <BoutonPrincipal disabled={occupe !== null} onClick={() => void demanderProposition()}>
+              <textarea id="autre" rows={3} maxLength={1000} value={demande} onChange={(e) => setDemande(e.target.value)} className={CLASSES_CHAMP} />
+              {/* Le noir : le rouge de cet écran est « Valider mon mélange », qui peut être ouvert en même temps. */}
+              <BoutonEspace variante="fort" disabled={occupe !== null} onClick={() => void demanderProposition()}>
                 {occupe === "proposition" ? "Envoi…" : "Envoyer ma demande"}
-              </BoutonPrincipal>
+              </BoutonEspace>
             </div>
           )}
           {etat.propositionDemandeeLe ? (
-            <div className="mt-3 space-y-2 rounded-2xl bg-fond-2 p-3">
-              <p className="text-[15px] leading-snug text-encre">
+            <div className="mt-2">
+              <p className="text-[16px] leading-snug text-encre">
                 Demande envoyée le {dateCourte(etat.propositionDemandeeLe)}&nbsp;: CoverSwap s&apos;en occupe.
                 {etat.propositionMessage ? <span className="mt-1 block whitespace-pre-wrap text-encre">« {etat.propositionMessage} »</span> : null}
               </p>
-              <BoutonAConfirmer libelle="Retirer ma demande" question="Retirer votre demande ?" confirmer="Oui, retirer" occupe={occupe === "retrait-proposition"} onConfirme={() => void retirerDemande()} className="bg-transparent" />
+              <BoutonAConfirmer libelle="Retirer ma demande" question="Retirer votre demande ?" confirmer="Oui, retirer" occupe={occupe === "retrait-proposition"} onConfirme={() => void retirerDemande()} className="mt-2" />
             </div>
           ) : null}
         </Carte>
@@ -513,15 +511,15 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
           simOuverte ? (
             choixUne === simOuverte.id ? (
               etat.devis ? (
-                <BoutonPrincipal onClick={() => aller("devis")}>Voir mon devis</BoutonPrincipal>
+                <BoutonEspace onClick={() => aller("devis")}>Voir mon devis</BoutonEspace>
               ) : (
-                <div className="space-y-1.5">
-                  <p className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-succes-fond px-4 text-center text-[16px] font-semibold text-succes">✓ Validée&nbsp;: CoverSwap prépare votre devis</p>
+                <div>
+                  <p className="flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--rayon-md)] bg-succes-fond px-4 text-center text-[16px] font-semibold text-succes">✓ Validée&nbsp;: CoverSwap prépare votre devis</p>
                   <BoutonAConfirmer libelle="Annuler ma validation" question="Annuler votre validation ?" confirmer="Oui, annuler" occupe={occupe === "devalidation"} onConfirme={() => void annulerValidation()} />
                 </div>
               )
             ) : modifiable ? (
-              <BoutonPrincipal
+              <BoutonEspace
                 disabled={occupe !== null}
                 onClick={() =>
                   void valider({ simulationId: simOuverte.id }, `choix-${simOuverte.id}`, "C'est noté\u00a0! Votre devis arrivera dans l'onglet Devis.").then((ok) => {
@@ -533,7 +531,7 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
                 }
               >
                 {occupe === `choix-${simOuverte.id}` ? "Un instant…" : valideeNom ? "Valider celle-ci à la place" : "Valider cette simulation"}
-              </BoutonPrincipal>
+              </BoutonEspace>
             ) : null
           ) : null
         }
@@ -542,36 +540,36 @@ export function EtapeSimulations({ etat, client, jeton, onEtat, recharger, aller
           <div className="space-y-4 pt-1">
             {erreurVue ? <Annonce ton="erreur">{erreurVue}</Annonce> : null}
             <FonduRendu cle={simOuverte.id} actif={arrivee === simOuverte.id} apres={client.url(`/simulations/${simOuverte.id}`)} avant={simOuverte.avant ? client.url(`/simulations/${simOuverte.id}/avant`) : null} alt={noms.get(simOuverte.id) ?? "Simulation"} />
-            {simOuverte.avant ? <p className="-mt-2 text-center text-[14px] text-encre-2">Glissez sur l&apos;image pour comparer avant et après.</p> : null}
+            {simOuverte.avant ? <p className="-mt-2 text-[15px] text-encre-2">Glissez sur l&apos;image pour comparer avant et après.</p> : null}
             <div className="flex flex-wrap gap-2">
-              <BoutonSecondaire className="w-auto flex-1" disabled={partage === "envoi"} onClick={() => void telecharger(simOuverte, noms.get(simOuverte.id) ?? "simulation", false)}>
+              <BoutonEspace variante="clair" plein={false} className="flex-1" disabled={partage === "envoi"} onClick={() => void telecharger(simOuverte, noms.get(simOuverte.id) ?? "simulation", false)}>
                 {partage === "envoi" ? "Préparation…" : "Télécharger"}
-              </BoutonSecondaire>
-              <BoutonSecondaire className="w-auto flex-1" disabled={partage === "envoi"} onClick={() => void telecharger(simOuverte, noms.get(simOuverte.id) ?? "simulation", true)}>
+              </BoutonEspace>
+              <BoutonEspace variante="clair" plein={false} className="flex-1" disabled={partage === "envoi"} onClick={() => void telecharger(simOuverte, noms.get(simOuverte.id) ?? "simulation", true)}>
                 Partager
-              </BoutonSecondaire>
+              </BoutonEspace>
               {creation && creation.disponible && creation.restantes > 0 && suivies.length === 0 ? (
-                <BoutonSecondaire className="w-auto flex-1" onClick={() => ouvrirCreation(simOuverte.zones)}>
+                <BoutonEspace variante="clair" plein={false} className="flex-1" onClick={() => ouvrirCreation(simOuverte.zones)}>
                   Essayer d&apos;autres matières
-                </BoutonSecondaire>
+                </BoutonEspace>
               ) : null}
             </div>
             {partage === "erreur" ? <Annonce ton="erreur">Le rendu n&apos;a pas pu être récupéré : réessayez dans un instant.</Annonce> : null}
             {simOuverte.zones.length > 0 ? (
-              <ul className="divide-y divide-trait rounded-2xl border border-trait bg-blanc">
+              <ul className="divide-y divide-trait">
                 {simOuverte.zones.map((z) => (
-                  <li key={`${cleZone(z)}-${z.ref}`} className="flex items-center gap-3 px-3 py-2.5">
+                  <li key={`${cleZone(z)}-${z.ref}`} className="flex items-center gap-3 py-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element -- vignette servie par le CRM */}
-                    <img src={vignette(client, z.ref)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-encre/10" loading="lazy" referrerPolicy="no-referrer" />
-                    <span className="min-w-0 text-[15.5px] leading-snug">
-                      <span className="block text-[13.5px] text-encre-2">{z.libelle || z.zone}</span>
+                    <img src={vignette(client, z.ref)} alt="" className="h-12 w-12 shrink-0 rounded-[var(--rayon-sm)] bg-fond-2 object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                    <span className="min-w-0 text-[16px] leading-snug">
+                      <span className="block text-[14px] text-encre-2">{z.libelle || z.zone}</span>
                       <span className="block font-semibold text-encre">{z.nom || z.ref}</span>
                     </span>
                   </li>
                 ))}
               </ul>
             ) : null}
-            {simOuverte.description ? <p className="px-1 text-[15px] leading-relaxed text-encre-2">{simOuverte.description}</p> : null}
+            {simOuverte.description ? <p className="texte-2">{simOuverte.description}</p> : null}
             {!modifiable && choixUne !== simOuverte.id ? (
               <Annonce>Votre devis est établi sur la simulation validée. Pour en changer, appelez CoverSwap&nbsp;: nous le refaisons avec vous.</Annonce>
             ) : null}

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Carte } from "@/components/base/Carte";
+import { CLASSES_CHAMP } from "@/components/base/Champ";
 import { dateCourte, dateLongue, euros, type Client, type Etat, type LignePaiement, type Paiement } from "./api";
 import { IconeCoche } from "./Illustrations";
-import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitre, cx, useCopie } from "./ui";
+import { Annonce, BoutonEspace, Coche, EnteteEtape, TitreBloc, cx, useCopie } from "./ui";
 
 /**
  * Onglet Paiement : ce qui est dû, ce qui est payé, quand et comment — lu sur
@@ -18,13 +20,13 @@ import { Annonce, BoutonPrincipal, BoutonSecondaire, Carte, EnteteEtape, Surtitr
  */
 const MOYENS: Record<string, string> = { VIREMENT: "virement", CHEQUE: "chèque", ESPECES: "espèces", CARTE: "carte bancaire", AUTRE: "" };
 
-function etatLigne(ligne: LignePaiement, plusTard: string): { texte: string; ton: "vert" | "rouge" | "gris" } {
+function etatLigne(ligne: LignePaiement, plusTard: string): { texte: string; ton: "vert" | "alerte" | "gris" } {
   if (ligne.statut === "PAYE") {
     const moyen = ligne.moyen ? MOYENS[ligne.moyen] : "";
     return { texte: `Payé${ligne.payeLe ? ` le ${dateCourte(ligne.payeLe)}` : ""}${moyen ? ` par ${moyen}` : ""} ✓`, ton: "vert" };
   }
-  if (ligne.statut === "PARTIEL") return { texte: `${euros(ligne.recu)} reçus, reste ${euros(ligne.montant - ligne.recu)}`, ton: "rouge" };
-  return plusTard ? { texte: plusTard, ton: "gris" } : { texte: "À régler", ton: "rouge" };
+  if (ligne.statut === "PARTIEL") return { texte: `${euros(ligne.recu)} reçus, reste ${euros(ligne.montant - ligne.recu)}`, ton: "alerte" };
+  return plusTard ? { texte: plusTard, ton: "gris" } : { texte: "À régler", ton: "alerte" };
 }
 
 export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: Client; onApres?: () => void }) {
@@ -50,7 +52,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
 
   const rib = etat.virement ? (
     <>
-      <dl className="divide-y divide-trait rounded-2xl border border-trait">
+      <dl className="divide-y divide-trait rounded-[var(--rayon-sm)] bg-fond">
         {(
           [
             ["Titulaire", etat.virement.titulaire, "titulaire"],
@@ -61,8 +63,8 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
         ).map(([libelle, valeur, cle]) => (
           <div key={cle} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
-              <dt className="text-[13px] text-encre-2">{libelle}</dt>
-              <dd className="text-[16px] font-medium text-encre select-all">
+              <dt className="text-[14px] text-encre-2">{libelle}</dt>
+              <dd className="text-[16px] font-semibold text-encre select-all">
                 {/* Un groupe de l'IBAN ne se coupe jamais en deux : la ligne passe entre les groupes. */}
                 {valeur.split(" ").map((groupe, i) => (
                   <span key={i} className="inline-block whitespace-nowrap">
@@ -75,7 +77,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
             <button
               type="button"
               onClick={() => void copier(cle, cle === "iban" ? valeur.replace(/\s/g, "") : valeur)}
-              className={cx("min-h-[44px] shrink-0 rounded-xl px-3 text-[15px] font-semibold", copie === cle ? "text-succes" : echecCopie === cle ? "text-alerte-texte" : "text-encre underline underline-offset-4")}
+              className={cx("min-h-[44px] shrink-0 rounded-[var(--rayon-sm)] px-1 text-[15px] font-semibold", copie === cle ? "text-succes" : echecCopie === cle ? "text-alerte-texte" : "text-encre underline underline-offset-4")}
             >
               {copie === cle ? "Copié ✓" : echecCopie === cle ? "Impossible" : "Copier"}
             </button>
@@ -88,49 +90,48 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape
         titre="Paiement"
         phrase={p?.regle ? "Tout est réglé. Merci de votre confiance\u00a0!" : acompteDu > 0 ? `Merci${etat.prenom ? ` ${etat.prenom}` : ""}, c'est signé\u00a0! Il reste l'acompte, qui réserve votre date.` : "Tout est en ordre de votre côté. Voici où vous en êtes."}
       />
 
       {p ? (
-        <Carte className="p-0">
-          <div className="px-5 pt-4 pb-3">
-            <Surtitre>Devis n° {p.devisNumero}</Surtitre>
-            <p className="mt-1 flex items-end justify-between gap-3">
-              <span className="text-[15.5px] text-encre">{p.signeLe ? `Signé le ${dateLongue(p.signeLe)}` : "Signé"}</span>
-              <span className="font-sans text-[26px] leading-none font-semibold text-encre">{euros(p.total)}</span>
-            </p>
-          </div>
-          <ul className="divide-y divide-trait border-t border-trait">
+        <section>
+          <TitreBloc>Devis n° {p.devisNumero}</TitreBloc>
+          <p className="mt-1 mb-3 flex items-end justify-between gap-3">
+            <span className="text-[16px] text-encre-2">{p.signeLe ? `Signé le ${dateLongue(p.signeLe)}` : "Signé"}</span>
+            <span className="text-[24px] leading-none font-bold tracking-tight text-encre">{euros(p.total)}</span>
+          </p>
+          <ul className="divide-y divide-trait border-y border-trait">
             {p.acompte ? <LigneDePaiement titre="Acompte" aide={`${p.acompte.pct ? `${p.acompte.pct}\u00a0% du devis, ` : ""}à la commande`} ligne={p.acompte} etat={etatLigne(p.acompte, "")} /> : null}
             <LigneDePaiement titre={p.acompte ? "Solde" : "Montant"} aide="le reste du devis" ligne={p.solde} etat={etatLigne(p.solde, chantierFait ? "" : "Dû à la fin des travaux")} />
           </ul>
-        </Carte>
+        </section>
       ) : null}
 
       {p?.regle ? (
-        <Carte className="border-succes bg-succes-fond text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-succes text-blanc" aria-hidden>
+        <div className="rounded-[var(--rayon-md)] bg-succes-fond p-5 md:p-6">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-succes text-blanc" aria-hidden>
             <IconeCoche taille={20} />
           </span>
-          <p className="mt-3 text-[24px] leading-tight font-bold text-succes">Réglé, merci&nbsp;!</p>
-          <p className="mt-1 text-[15.5px] text-succes">Nous avons bien reçu {euros(p.recu)}. Il ne reste rien à payer.</p>
-        </Carte>
+          <p className="titre-2 mt-3 text-succes">Réglé, merci&nbsp;!</p>
+          <p className="mt-1 text-[16px] text-succes">Nous avons bien reçu {euros(p.recu)}. Il ne reste rien à payer.</p>
+        </div>
       ) : aRegler ? (
-        <Carte className="space-y-4">
+        <Carte className="space-y-4 p-5 md:p-6">
           <div>
-            <Surtitre ton="fort">{aRegler.quoi} à régler</Surtitre>
-            <p className="mt-1 font-sans text-[36px] leading-none font-semibold text-encre">{euros(aRegler.montant)}</p>
-            <p className="mt-1.5 text-[15px] text-encre-2">{aRegler.phrase}</p>
+            <TitreBloc>{aRegler.quoi} à régler</TitreBloc>
+            <p className="mt-1 text-[30px] leading-tight font-bold tracking-tight text-encre">{euros(aRegler.montant)}</p>
+            <p className="texte-2 mt-1">{aRegler.phrase}</p>
           </div>
-          {etat.virement ? <BoutonPrincipal onClick={() => void copier("iban", etat.virement!.iban.replace(/\s/g, ""))}>{copie === "iban" ? "IBAN copié ✓" : "Copier l'IBAN"}</BoutonPrincipal> : null}
+          {etat.virement ? <BoutonEspace onClick={() => void copier("iban", etat.virement!.iban.replace(/\s/g, ""))}>{copie === "iban" ? "IBAN copié ✓" : "Copier l'IBAN"}</BoutonEspace> : null}
           {echecCopie ? <Annonce ton="erreur">Votre téléphone n&apos;a pas voulu copier. Recopiez-le depuis la liste ci-dessous, ou appelez-nous.</Annonce> : null}
           {rib}
           {etat.paiementCarte ? (
             <div className="space-y-2">
-              <BoutonSecondaire
+              <BoutonEspace
+                variante="clair"
                 onClick={() =>
                   void client
                     .envoyerJson<{ url?: string }>("/paiement-carte", "POST", {})
@@ -139,7 +140,7 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
                 }
               >
                 Payer par carte
-              </BoutonSecondaire>
+              </BoutonEspace>
               {carte ? <Annonce>{carte}</Annonce> : null}
             </div>
           ) : null}
@@ -152,11 +153,11 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
             </Annonce>
           ) : null}
           {p.solde.statut !== "PAYE" ? (
-            <Carte className="space-y-3">
+            <Carte className="space-y-4 p-5 md:p-6">
               <div>
-                <Surtitre>Le solde, à la fin des travaux</Surtitre>
-                <p className="mt-1 font-sans text-[28px] leading-none font-semibold text-encre">{euros(p.solde.montant - p.solde.recu)}</p>
-                <p className="mt-1.5 text-[15px] text-encre-2">Rien à payer pour l&apos;instant. Le moment venu, par virement avec ces coordonnées&nbsp;:</p>
+                <TitreBloc>Le solde, à la fin des travaux</TitreBloc>
+                <p className="mt-1 text-[30px] leading-tight font-bold tracking-tight text-encre">{euros(p.solde.montant - p.solde.recu)}</p>
+                <p className="texte-2 mt-1">Rien à payer pour l&apos;instant. Le moment venu, par virement avec ces coordonnées&nbsp;:</p>
               </div>
               {rib}
             </Carte>
@@ -164,9 +165,9 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
         </>
       ) : null}
 
-      <Carte>
-        <Surtitre>Et ensuite&nbsp;?</Surtitre>
-        <ol className="mt-3 space-y-4">
+      <section className="pt-2">
+        <TitreBloc>Et ensuite&nbsp;?</TitreBloc>
+        <ol className="mt-4 space-y-5">
           {[
             { titre: date ? `Rendez-vous le ${dateLongue(date)}` : "CoverSwap vous appelle pour fixer la date", texte: date ? "C'est noté de notre côté. Une question d'ici là\u00a0: appelez-nous." : "Dans les jours qui viennent, pour choisir ensemble un jour qui vous arrange.", fait: Boolean(date) },
             { titre: "Avant notre passage", texte: "Videz les meubles que l'on recouvre et dégagez le plan de travail. Pas besoin de démonter quoi que ce soit\u00a0: nous nous en occupons.", fait: false },
@@ -176,33 +177,38 @@ export function EtapePaiement({ etat, client, onApres }: { etat: Etat; client: C
             <li key={etape.titre} className="flex gap-3">
               <span className={cx("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold", etape.fait ? "bg-succes text-blanc" : "bg-fond-2 text-encre")}>{etape.fait ? <IconeCoche /> : i + 1}</span>
               <span>
-                <span className="block text-[16.5px] font-semibold text-encre">{etape.titre}</span>
-                <span className="mt-0.5 block text-[15.5px] leading-relaxed text-encre-2">{etape.texte}</span>
+                <span className="block text-[17px] font-semibold text-encre">{etape.titre}</span>
+                <span className="texte-2 mt-0.5 block">{etape.texte}</span>
               </span>
             </li>
           ))}
         </ol>
-      </Carte>
-      {onApres ? <BoutonPrincipal onClick={onApres}>Voir les photos du résultat</BoutonPrincipal> : null}
+      </section>
+      {/* Un seul rouge par écran : tant qu'il reste à régler, c'est « Copier l'IBAN ». */}
+      {onApres ? (
+        <BoutonEspace variante={aRegler ? "fort" : "principal"} onClick={onApres}>
+          Voir les photos du résultat
+        </BoutonEspace>
+      ) : null}
     </div>
   );
 }
 
-function LigneDePaiement({ titre, aide, ligne, etat }: { titre: string; aide: string; ligne: LignePaiement; etat: { texte: string; ton: "vert" | "rouge" | "gris" } }) {
+function LigneDePaiement({ titre, aide, ligne, etat }: { titre: string; aide: string; ligne: LignePaiement; etat: { texte: string; ton: "vert" | "alerte" | "gris" } }) {
   // Deux lignes : le titre et le montant, puis l'état en toutes lettres (« Payé le 18 septembre par virement ») sur toute la largeur.
   return (
-    <li className="px-5 py-3.5">
+    <li className="py-3.5">
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full", ligne.statut === "PAYE" ? "bg-succes text-blanc" : "border-2 border-trait")}>
+          <span aria-hidden className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full", ligne.statut === "PAYE" ? "bg-succes text-blanc" : "border-2 border-encre-2")}>
             {ligne.statut === "PAYE" ? <IconeCoche taille={12} /> : null}
           </span>
-          <span className="text-[16.5px] font-semibold text-encre">{titre}</span>
+          <span className="text-[17px] font-semibold text-encre">{titre}</span>
         </span>
-        <span className="shrink-0 font-sans text-[20px] font-semibold text-encre">{euros(ligne.montant)}</span>
+        <span className="shrink-0 text-[19px] font-semibold text-encre">{euros(ligne.montant)}</span>
       </div>
-      <p className="mt-1 pl-10 text-[14.5px] leading-snug">
-        <span className={cx("font-semibold", etat.ton === "vert" ? "text-succes" : etat.ton === "rouge" ? "text-alerte-texte" : "text-encre")}>{etat.texte}</span>
+      <p className="mt-1 pl-10 text-[15px] leading-snug">
+        <span className={cx("font-semibold", etat.ton === "vert" ? "text-succes" : etat.ton === "alerte" ? "text-alerte-texte" : "text-encre")}>{etat.texte}</span>
         <span className="text-encre-2"> · {aide}</span>
       </p>
     </li>
@@ -234,42 +240,40 @@ export function ApresChantier({ etat, client, onEtat }: { etat: Etat; client: Cl
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape titre={etat.familles?.length === 1 && etat.familles[0] === "CUISINE" ? "Votre nouvelle cuisine" : etat.familles?.length === 1 && etat.familles[0] === "SDB" ? "Votre nouvelle salle de bain" : "Le résultat"} phrase="Merci de nous avoir fait confiance. Voici les photos du résultat." />
       {photos.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid grid-cols-2 gap-2.5">
           {photos.map((p) => (
-            <li key={p.id} className="overflow-hidden rounded-2xl bg-fond-2">
+            <li key={p.id} className="overflow-hidden rounded-[var(--rayon-md)] bg-fond-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par le CRM */}
               <img src={client.url(`/photos/${p.id}`)} alt="Après le chantier" className="aspect-square w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
             </li>
           ))}
         </ul>
       ) : null}
-      <Carte className="space-y-4">
-        <Surtitre>Votre avis compte</Surtitre>
+      <Carte className="space-y-4 p-5 md:p-6">
+        <TitreBloc>Votre avis compte</TitreBloc>
         {avis ? (
           <Annonce ton="succes">Merci pour votre avis ({avis.note}/5)&nbsp;!</Annonce>
         ) : (
           <>
             <div className="flex justify-between" role="radiogroup" aria-label="Votre note">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={note === n} aria-label={`${n} sur 5`} onClick={() => setNote(n)} className="flex h-14 w-14 items-center justify-center text-[38px] leading-none">
-                  <span className={n <= note ? "text-encre" : "text-trait"}>★</span>
+                <button key={n} type="button" role="radio" aria-checked={note === n} aria-label={`${n} sur 5`} onClick={() => setNote(n)} className="flex h-14 w-12 items-center justify-center rounded-[var(--rayon-sm)] text-[38px] leading-none">
+                  <span className={n <= note ? "text-encre" : "text-sur-encre-2"}>★</span>
                 </button>
               ))}
             </div>
-            <textarea rows={4} maxLength={2000} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Ce que vous avez aimé, ce que nous pouvons améliorer…" className="w-full rounded-2xl border border-trait px-4 py-3 text-[17px] focus:border-encre focus:outline-none" aria-label="Votre avis" />
-            <button type="button" role="checkbox" aria-checked={publication} aria-label="J'accepte que mon avis soit publié sur coverswap.fr, avec mon prénom et ma ville" onClick={() => setPublication(!publication)} className="flex w-full items-start gap-3 text-left">
-              <span aria-hidden className={cx("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] font-bold", publication ? "border-encre bg-encre text-blanc" : "border-encre-2")}>
-                {publication ? "✓" : ""}
-              </span>
-              <span className="text-[15px] leading-snug text-encre">J&apos;accepte que mon avis soit publié sur coverswap.fr, avec mon prénom et ma ville.</span>
+            <textarea rows={4} maxLength={2000} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Ce que vous avez aimé, ce que nous pouvons améliorer…" className={CLASSES_CHAMP} aria-label="Votre avis" />
+            <button type="button" role="checkbox" aria-checked={publication} aria-label="J'accepte que mon avis soit publié sur coverswap.fr, avec mon prénom et ma ville" onClick={() => setPublication(!publication)} className="flex min-h-[44px] w-full items-start gap-3 rounded-[var(--rayon-sm)] text-left">
+              <Coche coche={publication} />
+              <span className="text-[16px] leading-snug text-encre">J&apos;accepte que mon avis soit publié sur coverswap.fr, avec mon prénom et ma ville.</span>
             </button>
             {probleme ? <Annonce ton="erreur">{probleme}</Annonce> : null}
-            <BoutonPrincipal disabled={note === 0 || occupe} onClick={() => void envoyer()}>
+            <BoutonEspace disabled={note === 0 || occupe} onClick={() => void envoyer()}>
               {occupe ? "Envoi…" : "Envoyer mon avis"}
-            </BoutonPrincipal>
+            </BoutonEspace>
           </>
         )}
       </Carte>

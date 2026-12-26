@@ -206,9 +206,9 @@ describe("aucun octet de vidéo au premier affichage", () => {
       // Site 4.0 : l'accueil ne montre plus de film (ni affiche, ni bouton, ni balise).
       const accueil = await page("@/app/page");
       for (const trace of ["<video", ".mp4", "/images/prep/affiche-", "VideoObject", "Voir en 15 s", "Voir en 30 s"]) assert.ok(!accueil.includes(trace), `accueil : ${trace}`);
-      // /matieres : la boucle à droite du titre, « Lire » ; /simulateur : la démo en lien, sous les tuiles.
+      // /matieres : la boucle à côté de « Choisir sans se tromper », « Lire » ; /simulateur : la démo en lien, sous les tuiles.
       const matieres = await page("@/app/matieres/page");
-      assert.match(matieres, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-center/);
+      assert.match(matieres, /<h2 [^>]*>Choisir sans se tromper<\/h2>[\s\S]*lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-start/);
       assert.match(matieres, /aria-label="Lire : Le présentoir des matières"/);
       const simulateur = await page("@/app/simulateur/page");
       assert.equal(compter(simulateur, 'aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"'), 1);

@@ -7,6 +7,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import { CarteRealisation } from "@/components/CarteRealisation";
 import { LiensAmbiance } from "@/components/ambiances/LiensAmbiance";
 import { Prechargements } from "@/components/Prechargements";
+import { Bandeau } from "@/components/base/Bandeau";
 import { Echantillon } from "@/components/base/Echantillon";
 import { classesPuce } from "@/components/base/Puce";
 import { Lien } from "@/components/simulation/Lien";
@@ -14,19 +15,19 @@ import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
 import { GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes-matieres";
 import { lienInspiration } from "@/lib/ambiances";
-import { familleDuCartel, libelleFinition } from "@/lib/cartel";
+import { libelleFinition, ligneCartel } from "@/lib/cartel";
 import { versEtudeReelle } from "@/lib/etude-de-cas";
 import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
-import { ambiancesDeLaFiche, descriptionFiche, ecartLisible, estFicheIndexee, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, resumeFiche, titreFiche } from "@/lib/fiches-matieres";
+import { ambiancesDeLaFiche, descriptionFiche, estFicheIndexee, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, resumeFiche, titreFiche } from "@/lib/fiches-matieres";
 import { prestationsDeFamille } from "@/lib/indexation-matieres";
 import { avecDepuis } from "@/lib/liens-simulateur";
-import { lienEssayer, tiroirs, type Matiere } from "@/lib/matieres";
+import { choixFamilles, lienEssayer, type Matiere } from "@/lib/matieres";
 import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { imagePartage, realisationPartagee } from "@/lib/partage";
-import { NB_REFERENCES } from "@/lib/offre";
 import { chargerPublications } from "@/lib/publications";
 import { baseCrm, urlEchantillon } from "@/lib/simulateur/generation-client";
+import { FAMILLES_TEINTES } from "@/lib/simulateur/teintes-proposees";
 import { teinteDe } from "@/lib/teintes";
 import { lienVisiteMatiere } from "@/lib/visite";
 import revetements from "@/data/revetements.json";
@@ -34,22 +35,15 @@ import revetements from "@/data/revetements.json";
 type Props = { params: Promise<{ famille: string; ref: string }> };
 
 /**
- * `/matieres/<famille>/<REF>` (site 3.0, lot D4 ; énoncé, phase D) : la fiche d'une matière, 497 pages statiques
- * (`generateStaticParams`, `dynamicParams = false` ; une référence d'une autre famille, une autre casse ou une
- * référence inconnue : 404, et `notFound()` par sûreté). Dans l'ordre :
- *  1. l'ouverture : fil d'Ariane (visible et `BreadcrumbList`), le nom en `h1`, la GRANDE vignette (l'échantillon
- *     entier du CRM, 595 × 790, la seule image prioritaire, `preconnect` vers le CRM), « Essayer chez moi » (le
- *     simulateur avec la matière posée, `?ref=<REF>&depuis=matiere-fiche`, mécanisme `matiere-demandee`) et « La voir
- *     en vrai chez moi » (`/contact?ref=<REF>&visite=1`, message prérempli), la teinte, la finition ;
- *  2. la note (les 52 fiches indexées : `data/notes-matieres`, écrite à la main), et sous elle `resumeFiche` (teinte,
- *     finition, ambiance, voisines : ses données à elle) ;
- *  3. les repères : où la poser (ses prestations), l'entretien, à savoir, en voir en vrai ;
- *  4. « Vue dans » : une réalisation publiée qui la porte d'abord (si le CRM le dit), puis toutes les ambiances des
- *     séries 1 et 2 où elle est posée (« Ambiance »), puis les photos de pose où on la voit (`photosUtilesDeLaFiche`,
- *     « Ambiance », vers /comment-ca-marche) — section omise s'il n'y en a aucune ;
- *  5. ses six voisines de teinte (ΔE), en échantillons ;
- *  6. sa famille, les autres familles, le présentoir ;
- *  7. le dernier appel, en encre.
+ * `/matieres/<famille>/<REF>` (site 4.0, lot 5) : la fiche d'une matière, 497 pages statiques (`dynamicParams = false` ;
+ * une référence d'une autre famille, une autre casse ou une référence inconnue : 404). Dans l'ordre :
+ *  1. l'échantillon entier du fabricant (595 × 790, la seule image prioritaire ; bord à bord au téléphone), le nom,
+ *     « Essayer sur ma photo » (le simulateur, la matière posée) et « La voir en vrai chez moi » (`/contact`, message
+ *     prérempli), puis la teinte, la finition, la famille ;
+ *  2. « Vue dans » : une réalisation publiée qui la porte d'abord, puis les ambiances où elle est posée, puis nos photos
+ *     de pose, dans un bandeau — section omise s'il n'y en a aucune ;
+ *  3. la note des 52 fiches indexées (`data/notes-matieres`, écrite à la main) et `resumeFiche` (ses données à elle) ;
+ *  4. les repères ; ses six voisines de teinte ; les familles ; le dernier appel.
  * Indexée (52 fiches) ou `noindex, follow` (les 445 autres) : `estFicheIndexee`. Revalidée comme /realisations
  * (300 s) pour les réalisations publiées ; tout le reste est statique.
  */
@@ -62,7 +56,8 @@ export const DEPUIS_FICHE = "matiere-fiche";
 /** Les dimensions de l'échantillon entier servi par le CRM. */
 export const LARGEUR_ECHANTILLON = 595;
 export const HAUTEUR_ECHANTILLON = 790;
-const TAILLES_AMBIANCE = "(min-width: 1024px) 360px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)";
+const TAILLES_AMBIANCE = "(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw";
+const LIEN_DE_TEXTE = "inline-flex min-h-[44px] items-center text-[15px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2";
 
 export function generateStaticParams() {
   return parametresDesFiches();
@@ -96,16 +91,68 @@ export default async function PageFiche({ params }: Props) {
   const chantiers = realisationsDeLaMatiere(m.id, realisations);
   const proches = prochesDeLaFiche(m.id);
   const prestations = prestationsDeFamille(m.famille);
-  const familleDuTiroir = tiroirs(CATALOGUE).find((t) => t.id === m.famille)!;
-  const autres = tiroirs(CATALOGUE).filter((t) => t.id !== "tout" && t.id !== m.famille);
+  const nombreDeSaFamille = choixFamilles(CATALOGUE).find((f) => f.id === m.famille)?.nombre;
   const lienEssai = lienEssayer(m.id, DEPUIS_FICHE);
   const lienVisite = lienVisiteMatiere(m.id);
-  const teinte = teinteDe(m.famille, m.hex);
   const nomComplet = `${m.nom} ${m.id}`;
+
+  const vuesDeLaMatiere = [
+    ...chantiers.map((p) => <CarteRealisation key={p.id} etude={versEtudeReelle(p)} />),
+    ...vues.map(({ ambiance, ici, avec }) => (
+      <article key={ambiance.id}>
+        <h3 data-ambiance={ambiance.id} className="titre-3 text-encre">
+          {ambiance.titre}
+        </h3>
+        <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
+        <p className="mt-3 text-[15px] text-encre">
+          <span className="text-encre-2">Ici : </span>
+          {ici}
+        </p>
+        {avec.length ? (
+          <p className="mt-1 text-[15px] text-encre">
+            <span className="text-encre-2">Avec : </span>
+            {avec.map((a, i) => (
+              <span key={a.ref}>
+                {i > 0 ? ", " : ""}
+                <Link href={lienMatiere(a.ref)} className="underline underline-offset-4 hover:text-encre-2">
+                  {a.nom} {a.ref}
+                </Link>
+              </span>
+            ))}
+          </p>
+        ) : null}
+        <LiensAmbiance piece={ambiance.piece} className="mt-1" />
+        <div className="flex flex-wrap gap-x-5">
+          <Link href={avecDepuis(ambiance.lienComposition, DEPUIS_FICHE)} className={LIEN_DE_TEXTE}>
+            Essayer cette composition chez moi
+          </Link>
+          {/* Un lien de page, pas le routeur : l'ancre montre l'ambiance même dans la suite masquée de /inspirations. */}
+          <a href={lienInspiration(ambiance.id)} className={LIEN_DE_TEXTE}>
+            Voir l&apos;ambiance
+          </a>
+        </div>
+      </article>
+    )),
+    ...photosDePose.map(({ ambiance, ici }) => (
+      <article key={ambiance.id}>
+        <h3 data-photo-pose={ambiance.id} className="titre-3 text-encre">
+          {ambiance.titre}
+        </h3>
+        <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
+        <p className="mt-3 text-[15px] text-encre">
+          <span className="text-encre-2">Sur cette photo de pose : </span>
+          {ici}
+        </p>
+        <Link href="/comment-ca-marche" className={LIEN_DE_TEXTE}>
+          Voir comment on pose
+        </Link>
+      </article>
+    )),
+  ];
 
   const boutons = (surEncre: boolean) => (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <Lien href={lienEssai}>Essayer chez moi</Lien>
+      <Lien href={lienEssai}>Essayer sur ma photo</Lien>
       <Lien href={lienVisite} variante={surEncre ? "sur-encre" : "clair"}>
         La voir en vrai chez moi
       </Lien>
@@ -114,60 +161,64 @@ export default async function PageFiche({ params }: Props) {
 
   return (
     <div>
-      {/* ── 1. Ouverture : le nom, la grande vignette, les deux actions ── */}
-      <section aria-labelledby="titre-fiche" className="px-5 pt-6 pb-6 md:px-6 md:pt-10 md:pb-10">
-        <div className="mx-auto grid max-w-6xl gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
-          <div className="min-w-0 lg:col-start-2">
-            <Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Matières", href: "/matieres" }, { label: nomFamille, href: cheminFamille(m.famille) }, { label: nomComplet, href: lienMatiere(m.id) }]} />
+      {/* ── 1. L'échantillon, le nom, les deux actions ── */}
+      <section aria-labelledby="titre-fiche" className="px-5 pb-4 md:px-6 md:pt-10 md:pb-8">
+        <div className="mx-auto grid max-w-6xl gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+          <div className="relative -mx-5 aspect-[4/3] overflow-hidden md:mx-0 md:rounded-[var(--rayon-md)] lg:aspect-[595/790]" style={{ backgroundColor: m.hex }}>
+            {/* Lot F6 : l'échantillon (le LCP) est préchargé par `Prechargements` et posé dans un `<picture>` : un `<img>`
+                non différé d'un composant serveur devient un indice de préchargement de la charge RSC, et chaque page
+                qui montre un lien vers la fiche téléchargeait l'échantillon en priorité haute en la préchargeant. */}
+            <Prechargements liste={[{ href: urlEchantillon(m.id), options: { as: "image", fetchPriority: "high", referrerPolicy: "no-referrer" } }]} />
+            <picture>
+              <img src={urlEchantillon(m.id)} alt={`Échantillon ${m.nom}, référence ${m.id}`} width={LARGEUR_ECHANTILLON} height={HAUTEUR_ECHANTILLON} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
+            </picture>
+          </div>
+          <div className="mt-2 min-w-0 md:mt-6 lg:mt-0">
+            <Breadcrumb className="mb-1" items={[{ label: "Accueil", href: "/" }, { label: "Matières", href: "/matieres" }, { label: nomFamille, href: cheminFamille(m.famille) }, { label: nomComplet, href: lienMatiere(m.id) }]} />
             <h1 id="titre-fiche" className="titre-1 text-encre">
               {m.nom}
             </h1>
-            <p className="texte mt-1 text-encre-2">
-              {familleDuCartel(m.famille)} · {m.id}
-            </p>
-          </div>
-          <figure className="m-0 mt-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <div className={`relative aspect-[4/3] overflow-hidden rounded-[var(--rayon-md)] md:aspect-[595/790]`} style={{ backgroundColor: m.hex }}>
-              {/* Lot F6 : l'échantillon (le LCP) est préchargé par `Prechargements` et posé dans un `<picture>` : un `<img>`
-                  non différé d'un composant serveur devient un indice de préchargement de la charge RSC, et chaque page
-                  qui montre un lien vers la fiche téléchargeait l'échantillon en priorité haute en la préchargeant. */}
-              <Prechargements liste={[{ href: urlEchantillon(m.id), options: { as: "image", fetchPriority: "high", referrerPolicy: "no-referrer" } }]} />
-              <picture>
-                <img src={urlEchantillon(m.id)} alt={`Échantillon ${m.nom}, référence ${m.id}`} width={LARGEUR_ECHANTILLON} height={HAUTEUR_ECHANTILLON} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
-              </picture>
-            </div>
-            <figcaption className="mt-2 text-[14px] text-encre-2">L&apos;échantillon du fabricant, en grand. Un écran ne rend pas fidèlement une matière : on l&apos;apporte chez vous.</figcaption>
-          </figure>
-          <div className="mt-6 lg:col-start-2 lg:mt-8">
-            {boutons(false)}
-            <dl className="mt-8 grid gap-x-6 gap-y-4 text-[15px] sm:grid-cols-[auto_1fr]" data-fiche={m.id}>
+            <p className="texte mt-1 text-encre-2">{ligneCartel(m)}</p>
+            <div className="mt-5 md:mt-8">{boutons(false)}</div>
+            <p className="mt-3 text-[15px] text-encre-2">Un écran ne rend pas fidèlement une matière : on vous apporte l&apos;échantillon.</p>
+            <dl className="mt-6 grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2 text-[16px] md:mt-8" data-fiche={m.id}>
               <dt className="intertitre">Teinte</dt>
-              <dd className="m-0 flex items-center gap-3 text-encre">
-                <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full ring-1 ring-encre/15 ring-inset" style={{ backgroundColor: m.hex }} />
-                <span>
-                  {teinte}, couleur moyenne {m.hex.toUpperCase()}
-                </span>
-              </dd>
-              <dt className="intertitre">Finition</dt>
-              <dd className="m-0 text-encre">
-                {libelleFinition(m.finition)}. <span className="text-encre-2">{GLOSES_FINITIONS[m.finition]}</span>
-              </dd>
+              <dd className="m-0 text-encre">{teinteDe(m.famille, m.hex)}</dd>
+              {m.finition !== "Soft" ? (
+                <>
+                  <dt className="intertitre">Finition</dt>
+                  <dd className="m-0 text-encre">
+                    {libelleFinition(m.finition)}. <span className="text-encre-2">{GLOSES_FINITIONS[m.finition]}</span>
+                  </dd>
+                </>
+              ) : null}
               <dt className="intertitre">Famille</dt>
               <dd className="m-0">
                 <Link href={cheminFamille(m.famille)} className="inline-flex min-h-[44px] items-center text-encre underline underline-offset-4 hover:text-encre-2">
-                  {nomFamille}, {familleDuTiroir.nombre} références
+                  {nomFamille}, {nombreDeSaFamille} références
                 </Link>
               </dd>
               <dt className="intertitre">Référence</dt>
-              <dd className="m-0 text-encre">
-                {m.id}, catalogue Cover Styl&apos;
-              </dd>
+              <dd className="m-0 text-encre">{m.id}, catalogue Cover Styl&apos;</dd>
             </dl>
           </div>
         </div>
       </section>
 
-      {/* ── 2. La note (fiches indexées) ── */}
+      {/* ── 2. Vue dans (aucune : section omise) ── */}
+      {vuesDeLaMatiere.length > 0 ? (
+        <Section
+          id="vue-dans"
+          large
+          differee
+          titre="Vue dans"
+          intro={vues.length + photosDePose.length > 0 ? "Les images d'ambiance ne sont pas des chantiers : les matières sont celles du catalogue." : undefined}
+        >
+          {vuesDeLaMatiere.length === 1 ? <div className="max-w-2xl">{vuesDeLaMatiere}</div> : <Bandeau nom={`${m.nom}, vue dans ${vuesDeLaMatiere.length} images`}>{vuesDeLaMatiere}</Bandeau>}
+        </Section>
+      ) : null}
+
+      {/* ── 3. La note (fiches indexées) ── */}
       {note ? (
         <Section id="note" titre="Ce qu'on en dit">
           <p className="texte text-encre" data-note={m.id}>
@@ -180,7 +231,7 @@ export default async function PageFiche({ params }: Props) {
         </Section>
       ) : null}
 
-      {/* ── 3. Les repères : où la poser, l'entretien, à savoir, en vrai ── */}
+      {/* ── 4. Les repères : où la poser, l'entretien, à savoir, en vrai ── */}
       <Section id="reperes" large titre={`${m.nom} chez vous`}>
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           <div>
@@ -213,153 +264,35 @@ export default async function PageFiche({ params }: Props) {
         </div>
       </Section>
 
-      {/* ── 4. Vue dans : les réalisations qui la portent, puis ses ambiances (aucune : section omise) ── */}
-      {chantiers.length + vues.length + photosDePose.length > 0 ? (
-        <Section
-          id="vue-dans"
-          large
-          differee
-          titre="Vue dans"
-          intro={vues.length ? `${vues.length === 1 ? "L'ambiance" : `Les ${vues.length} ambiances`} où on l'a posée. Ce sont des images d'ambiance, pas des chantiers : les matières sont celles du catalogue.` : photosDePose.length && !chantiers.length ? "Nos photos de pose où on la voit. Ce sont des images d'ambiance, pas des chantiers : la matière est celle du catalogue." : undefined}
-        >
-          {chantiers.length ? (
-            <ul className="mb-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Nos réalisations avec cette matière">
-              {chantiers.map((p) => (
-                <li key={p.id}>
-                  <CarteRealisation etude={versEtudeReelle(p)} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {vues.length ? (
-            <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {vues.map(({ ambiance, ici, avec }) => (
-                <li key={ambiance.id} className="flex flex-col">
-                  <h3 data-ambiance={ambiance.id} className="titre-3 text-encre">
-                    {ambiance.titre}
-                  </h3>
-                  <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
-                  <p className="mt-3 text-[15px] text-encre">
-                    <span className="text-encre-2">Ici : </span>
-                    {ici}
-                  </p>
-                  {avec.length ? (
-                    <p className="mt-1 text-[15px] text-encre">
-                      <span className="text-encre-2">Avec : </span>
-                      {avec.map((a, i) => (
-                        <span key={a.ref}>
-                          {i > 0 ? ", " : ""}
-                          <Link href={lienMatiere(a.ref)} className="underline underline-offset-4 hover:text-encre-2">
-                            {a.nom} {a.ref}
-                          </Link>
-                        </span>
-                      ))}
-                    </p>
-                  ) : null}
-                  <LiensAmbiance piece={ambiance.piece} className="mt-1" />
-                  <div className="mt-auto flex flex-wrap gap-x-5 pt-2">
-                    {/* Un lien de page, pas le routeur : l'ancre montre l'ambiance même dans la suite masquée de /inspirations. */}
-                    <a href={lienInspiration(ambiance.id)} className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-                      Voir l&apos;ambiance
-                    </a>
-                    <Link href={avecDepuis(ambiance.lienComposition, DEPUIS_FICHE)} className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-                      Essayer cette composition chez moi
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {photosDePose.length ? (
-            <div className={vues.length + chantiers.length > 0 ? "mt-12" : undefined}>
-              {vues.length + chantiers.length > 0 ? <h3 className="intertitre">Sur nos photos de pose</h3> : null}
-              <ul className="mt-4 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" aria-label="Nos photos de pose avec cette matière">
-                {photosDePose.map(({ ambiance, ici }) => (
-                  <li key={ambiance.id} className="flex flex-col">
-                    <p data-photo-pose={ambiance.id} className="titre-3 text-encre">
-                      {ambiance.titre}
-                    </p>
-                    <Photo nom={ambiance.image} alt={ambiance.alt} ratio="4 / 3" tailles={TAILLES_AMBIANCE} etiquette="Ambiance" className="mt-3 rounded-[var(--rayon-md)]" />
-                    <p className="mt-3 text-[15px] text-encre">
-                      <span className="text-encre-2">Ici : </span>
-                      {ici}
-                    </p>
-                    <Link href="/comment-ca-marche" className="mt-auto inline-flex min-h-[44px] items-center pt-2 text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-                      Voir comment on pose
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Section>
-      ) : null}
-
       {/* ── 5. Ses voisines de teinte ── */}
-      <Section id="proches" large differee titre="Les teintes voisines" intro="Les six références du catalogue dont la couleur est la plus proche, toutes familles confondues. Le nombre dit l'écart de teinte mesuré sur la couleur moyenne de chaque échantillon : plus il est petit, plus elles se ressemblent.">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-6">
+      <Section id="proches" large differee titre="Les teintes voisines" intro="Les six références les plus proches de couleur, toutes familles confondues.">
+        <Bandeau nom={`Les teintes voisines de ${m.nom}`} largeur="w-[42%] md:w-[calc(25%-18px)] lg:w-[calc(20%-20px)]">
           {proches.map((p) => {
             const c = matiereCartel(p.id);
-            return c ? (
-              <li key={p.id}>
-                <Echantillon matiere={c} href={lienMatiere(p.id)} />
-                <p className="mt-2 text-[13px] text-encre-2">Écart {ecartLisible(p.deltaE)}</p>
-              </li>
-            ) : null;
+            return c ? <Echantillon key={p.id} matiere={c} href={lienMatiere(p.id)} /> : null;
           })}
+        </Bandeau>
+        <h2 className="titre-3 mt-10 text-encre">Voir d&apos;autres matières</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          <li>
+            <Link href="/matieres" className={classesPuce()}>
+              Tout
+            </Link>
+          </li>
+          {FAMILLES_TEINTES.map((f) => (
+            <li key={f.id}>
+              <Link href={cheminFamille(f.id)} className={classesPuce()}>
+                {f.libelle}
+              </Link>
+            </li>
+          ))}
         </ul>
       </Section>
 
-      {/* ── 6. Sa famille, les autres ── */}
-      <Section id="plus-loin" large differee>
-        <div className="grid gap-10 md:grid-cols-2">
-          <div>
-            <h2 className="titre-3 text-encre">Sa famille</h2>
-            <p className="mt-3">
-              <Link href={cheminFamille(m.famille)} className={classesPuce()}>
-                <PastillesFamille teintes={familleDuTiroir.teintes} />
-                <span>{nomFamille}</span>
-                <span className="text-[13px] text-encre-2">{familleDuTiroir.nombre}</span>
-              </Link>
-            </p>
-          </div>
-          <div>
-            <h2 className="titre-3 text-encre">Les autres familles</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {autres.map((t) => (
-                <li key={t.id}>
-                  <Link href={cheminFamille(t.id)} className={classesPuce()}>
-                    <PastillesFamille teintes={t.teintes} />
-                    <span>{t.libelle}</span>
-                    <span className="text-[13px] text-encre-2">{t.nombre}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="mt-10">
-          <Lien href="/matieres" variante="discret">
-            Tout le présentoir : {NB_REFERENCES} matières
-          </Lien>
-        </div>
-      </Section>
-
-      {/* ── 7. Dernier appel, en encre ── */}
+      {/* ── 6. Dernier appel, en encre ── */}
       <Section id="dernier-appel" large differee ton="encre" titre={`Voir ${m.nom} sur votre photo`} intro="Envoyez une photo de votre pièce : on y pose cette matière. Ou demandez-nous de passer avec l'échantillon.">
         {boutons(true)}
       </Section>
     </div>
-  );
-}
-
-/** Quatre teintes d'une famille en disques CSS (comme les tiroirs du présentoir). */
-function PastillesFamille({ teintes }: { teintes: readonly string[] }) {
-  return (
-    <span aria-hidden="true" className="flex -space-x-1.5">
-      {teintes.map((hex, i) => (
-        <span key={i} className="h-4 w-4 rounded-full ring-2 ring-pose" style={{ backgroundColor: hex }} />
-      ))}
-    </span>
   );
 }

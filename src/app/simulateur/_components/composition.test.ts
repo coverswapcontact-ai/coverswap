@@ -52,7 +52,7 @@ describe("lot E4 : le cartel de la composition", () => {
       assert.ok(html.includes(`/api/site/echantillons/${r.ref}?l=320`), `vignette ${r.ref}`);
     }
     assert.match(html, /href="\/matieres\/couleur\/NF13"/, "famille connue : la fiche");
-    assert.match(html, /Couleur · Standard/);
+    assert.match(html, /Uni · Standard/);
     // AG13 rendu alors que la zone porte K1 aujourd'hui : rien n'est deviné, le présentoir s'ouvre sur la référence.
     assert.match(html, /href="\/matieres\?ref=AG13"/);
     assert.equal((html.match(/>Voir la fiche</g) ?? []).length, 2);

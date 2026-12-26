@@ -22,7 +22,8 @@ Avant d'écrire une page, prendre ces briques ; ne pas en dessiner d'autres. Les
 | Une feuille qui monte du bas | `simulation/Feuille` (`titre`, `sousTitre`, `pied`) | Vrai dialogue : focus tenu et rendu, Échap, retour arrière, glisser vers le bas ; centrée sur ordinateur |
 | Plusieurs photos | `base/Bandeau` (`nom`, un enfant par vue) | On glisse au doigt, la vue suivante dépasse ; « Précédent » / « Suivant » dès 768 px. Dans une `Section large` |
 | Un avant / après | `simulation/AvantApres` (`ratio` obligatoire) | Voir plus bas |
-| Une matière | `base/Echantillon`, `base/Cartel`, `ambiances/MatieresPosees` | La vraie vignette du CRM, son nom, « Couleur · RM20 » |
+| Une matière | `base/Echantillon`, `base/Cartel`, `ambiances/MatieresPosees` | La vraie vignette du CRM, son nom, « Uni · RM20 » |
+| Choisir une teinte | `simulation/ElementsCatalogue` (`RechercheTeinte`, `PucesFamilles`, `ChoixClarte`, `ListeTeintes`) | Les mêmes pièces dans le simulateur et sur les pages Matières. Voir « Les matières » |
 | L'honnêteté d'une image | `simulation/Etiquette` | Voir plus bas. Jamais retirée |
 
 - **Sur une surface** (`Carte`, ou la classe `sur-surface`), boutons clairs, puces et champs deviennent blancs tout seuls
@@ -162,7 +163,7 @@ composant serveur, `Video`, par `id` et par `mode` ; il pose le `VideoObject` de
 
 ## Le gabarit
 
-Site 4.0, lot 2. Ce qui entoure toutes les pages (le simulateur garde son en-tête `compact` ; l'espace client et la
+Site 4.0, lot 2. Ce qui entoure toutes les pages (le simulateur a son propre en-tête, dans `Cadre.tsx` ; l'espace client et la
 désinscription n'ont rien de tout cela). Testé par `src/components/gabarit.test.ts`.
 
 **Un seul rouge par écran** : le bouton rouge de la page, ou celui de la barre du bas. L'en-tête n'en a pas (hors logo).
@@ -309,144 +310,97 @@ cartels, à sa prestation : « La prestation : Covering cuisine » (`LiensAmbian
 `/pro` ; les murs n'ont pas de page de prestation : rien, relecture D, E, F), omis sur la page de cette prestation. Même ligne sous les ambiances « Vue dans »
 d'une fiche. Les cartels des ouvertures (prestations, `/pro`, comptoir de l'accueil, guide) sont aussi des liens.
 
-## Le présentoir — `/matieres`
+## Les matières (site 4.0, lot 5)
 
-Lot D2, `src/app/matieres/page.tsx` (serveur) et `_components/Matieres.tsx` (client) ; règles pures dans `lib/matieres`
-(`tiroirs`, `choixFinitions`, `filtrerMatieres`, `etatListeMatieres`) et `lib/teintes` (énoncé, phase D). Un meuble
-d'échantillons, pas une grille de produits.
+On choisit une teinte sur le site comme dans le simulateur : mêmes puces, même recherche, mêmes carrés. Captures :
+`docs/captures/site-4-0/matieres-*.jpg`, `matieres-bois-*.jpg`, `matiere-fiche-nf13-*.jpg`, `matieres-recherche-390.jpg`,
+`matieres-en-grand-390.jpg`.
 
-- **Les tiroirs** : « Tout », les sept familles de la plus fournie à la moins fournie (bois 267, couleurs 89, textiles
-  41, pierres 36, métaux 31, bétons et stucs 17, paillettes 16), « Favoris ». Une pastille chacun : quatre teintes de
-  son nuancier en disques CSS (le `hex` du catalogue, aucune image), son nom au pluriel, son nombre. Le tiroir ouvert
-  est à l'encre pleine ; la barre est collée sous l'en-tête, elle défile au téléphone et passe sur deux rangées dès
-  1 024 px.
-- **Les filtres** : teinte (les neuf de /inspirations, `teinteDe`), finition (seulement Structurée, Rustique,
-  Pailletée : 474 matières sur 497 sont « Standard »), « Vue dans une ambiance » (49), combinables avec le tiroir et
-  la recherche par nom ou référence ; « Effacer les filtres » quand l'un est choisi. Le compte les dit (« 7 matières
-  dans Bois (Bois clair, vues dans une ambiance) »).
-- **L'échantillon** : `VignetteEchantillon` (la vraie vignette du CRM en `?l=320`, carrée, coin arrondi, ombre légère,
-  posée sur la couleur de la matière, qui reste si la vignette ne répond pas) et son `Cartel` « Nom · RÉF · famille ·
-  finition » (balise `span` : il est dans le bouton). 2 colonnes au téléphone, 3 dès 640 px, 5 dès 1 024 px
-  (`GRILLE_ECHANTILLONS`) ; le cœur des favoris dans le coin.
-- **Rangé par teinte, comme un nuancier** (`trierParTeinte`, hors du filtre) : les couleurs case de teinte après case
-  (15°), du clair au foncé, puis les neutres du blanc au noir. Le serveur rend les 30 premières (la première rangée en
-  chargement immédiat, le reste à la demande), puis 30 par 30.
-- **La matière en grand** : l'échantillon entier, son cartel, « Vue dans » (liens de page vers `/inspirations#<id>` :
-  une ambiance de la suite masquée s'ouvre), « Essayer sur ma photo » (le seul bouton principal, `depuis=matieres`),
-  les favoris.
-- Une **bande de matière** (chêne Original Oak AA14) ferme le présentoir, avant le pied de page : en tête, elle aurait
-  repoussé la première rangée d'échantillons hors du premier écran du téléphone.
+### Les pièces partagées — `simulation/ElementsCatalogue.tsx`, `lib/simulateur/teintes-proposees.ts`
 
-## Les pages de famille — `/matieres/<famille>`
+Assemblées par « Tout voir » du simulateur (`FeuilleTeintes`), par `/matieres` et par les pages de famille (`Matieres`).
 
-Lot D3, `src/app/matieres/[famille]/page.tsx` (serveur, statique), textes dans `src/data/textes-familles.ts`, règles
-pures dans `src/lib/pages-familles.ts` (énoncé, phase D). Sept pages : `bois`, `couleur`, `textile`, `pierre`, `metal`,
-`beton`, `paillettes` (les identifiants du catalogue, stables). Captures de référence :
-`docs/captures/site-3-0/matieres-bois-390.jpg` et `matieres-bois-1440.jpg`.
+- **`RechercheTeinte`** : par nom, référence ou mot français (« chêne », « vert », « bois clair », « pailleté » :
+  `lib/recherche-finitions`). Une recherche qui commence ouvre « Tout » ; la famille touchée ensuite la resserre.
+- **`PucesFamilles`** : « Tout », « Favoris » s'il y en a, puis Unis, Bois, Pierre, Béton, Métal, Textile, Paillettes.
+  Une rangée qui défile ; la puce ouverte y reste visible. Des boutons quand elles filtrent, des liens sur les pages de
+  famille. « Unis » partout où on choisit ; « Couleurs » reste le titre, l'adresse et le fil d'Ariane de sa page
+  (référencement).
+- **`ChoixClarte`** : clair, moyen, foncé (`clarteDe`, la clarté de la couleur moyenne). Blanc cerclé, noir quand il est
+  choisi, pour ne pas se confondre avec les familles.
+- **`ListeTeintes`** : le **vrai échantillon**, carré, son nom, « Bois · AG14 », le cœur. Deux par ligne au téléphone,
+  quatre dès 768 px sur les pages. Nos choix d'abord (« Les plus choisies », `TEINTES_PROPOSEES`), puis le nuancier
+  (`trierParTeinte`). Jamais un aplat à la place d'un échantillon : la couleur du catalogue n'est que le fond, le temps
+  que l'image arrive.
+- La finition ne se dit que si elle sort de l'ordinaire (`lib/cartel`).
 
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Ouverture | papier | fil d'Ariane, « Matières · N références », le nom du tiroir en `h1`, l'accroche, le principal (« Essayer un bois sur ma photo », `depuis=matiere-famille`) et « Les voir en vrai chez moi » (secondaire), puis la **bande de toutes ses teintes** |
-| 2. Le texte | papier | quatre `h2` : ce que c'est, où ça se pose, l'entretien, les limites ; 300 mots au moins, largeur de lecture |
-| — bande | sa première vedette | `BandeMatiere` |
-| 3. Où on les voit | papier-2 | trois `CarteAmbiance` (« Ambiance », cartels vers leur matière), une pièce chacune tant que possible ; **omise** sans ambiance (textiles, métaux, paillettes) ; deux pour les bétons |
-| 4. Nos vedettes | papier | `Echantillon` (vignette du CRM), huit au plus ; « Pour commencer » quand aucune vedette n'existe (quatre teintes prises dans le nuancier) |
-| 5. Les N références | papier-2 | toutes, dans l'ordre du nuancier : pastille de couleur, nom, référence ; repliées (`<details>`) au-delà de 41 (bois, couleurs) |
-| 6. Plus loin | papier | où on les pose (pages de prestation), les six autres familles en pastilles, « Tout le présentoir » |
-| 7. Dernier appel | encre | le même principal, « Les voir en vrai chez moi » en `sur-encre` |
+### `/matieres` — `src/app/matieres/page.tsx`, `_components/Matieres.tsx`
 
-- **La bande des teintes** : un seul `linear-gradient` à arrêts francs (`degradeDeTeintes`), une bande égale par
-  teinte, dans l'ordre du présentoir ; aucune image (rien à charger, jamais le LCP), 64 px de haut, 96 px dès 768 px,
-  `role="img"` nommé « Les N teintes, rangées comme un nuancier, de … à … ».
-- **Aucune image prioritaire** : le titre est le LCP ; toutes les sections après le texte sont `differee`.
-- Les pastilles de famille (quatre teintes en disques CSS, comme les tiroirs) servent aussi à la section « Les
-  familles, une par une » de `/matieres`, entre le présentoir et la bande AA14 ; un tiroir ouvert y ajoute « Tout
-  savoir sur les bois ».
+1. Le titre, la recherche, les familles (collées sous l'en-tête), clair / moyen / foncé, le compte, puis les carrés. Le
+   serveur rend les 20 premiers ; « Voir plus de teintes » en ajoute 32. Une famille ouverte donne « Tout savoir sur les
+   bois ».
+2. **La matière en grand** (`PleinEcran`) : l'échantillon entier, le cœur, « Vue dans » (liens de page vers
+   `/inspirations#<id>`), « Essayer sur ma photo » (`depuis=matieres`), « La voir en vrai chez moi », sa fiche.
+   `?ref=NF13` l'ouvre, `?famille=bois` ouvre une famille.
+3. « Les familles, une par une », « Choisir sans se tromper » et son film, le dernier appel.
 
-## La fiche d'une matière — `/matieres/<famille>/<REF>`
+Aucune section `differee` au-dessus ni autour de la liste : `content-visibility` casserait la barre collée.
 
-Lot D4, `src/app/matieres/[famille]/[ref]/page.tsx` (serveur, 497 pages statiques revalidées à 300 s pour les
-réalisations publiées), règles pures dans `src/lib/fiches-matieres.ts`, notes et repères dans
-`src/data/notes-matieres.ts` (énoncé, phase D). Une matière comme un échantillon qu'on vous tend : son nom, la matière
-en grand, et deux gestes, l'essayer sur sa photo ou la voir chez soi. Captures de référence :
-`docs/captures/site-3-0/matiere-fiche-390.jpg` et `matiere-fiche-1440.jpg` (Deep Green NF13).
+### `/matieres/<famille>` — `[famille]/page.tsx`, textes dans `data/textes-familles.ts`
 
-| Section | Ton | Ce qui la porte |
-|---|---|---|
-| 1. Ouverture | papier | fil d'Ariane (Accueil › Matières › famille › « Nom RÉF »), « Couleur · NF13 » en surtitre, le nom du fabricant en `h1` ; la **grande vignette** ; « Essayer chez moi » (principal) et « La voir en vrai chez moi » (secondaire) ; le cartel ; Teinte, Finition, Famille, Référence |
-| 2. Ce qu'on en dit | papier | la note (les 52 fiches indexées seulement), largeur de lecture ; dessous, en gris, la phrase propre à la fiche (`resumeFiche` : teinte, finition, ambiance, deux voisines) |
-| 3. « Nom » chez vous | papier-2 | quatre blocs aux filets : où la poser (ses pages de prestation), l'entretien, à savoir, la voir en vrai |
-| 4. Vue dans | papier | les réalisations publiées qui la portent d'abord (`CarteRealisation`), puis **toutes** ses ambiances : la photo « Ambiance », le titre, « Ici : » (ses surfaces), « Avec : » (les autres matières, vers leur fiche), « Voir l'ambiance », « Essayer cette composition chez moi » ; puis ses **photos de pose** (`photosUtilesDeLaFiche` : « Sur nos photos de pose », photo « Ambiance », « Ici : », « Voir comment on pose » → `/comment-ca-marche`) ; **omise** sans ambiance, photo de pose ni réalisation |
-| 5. Les teintes voisines | papier-2 (papier sans « Vue dans ») | six `Echantillon`, « Écart 1,1 » sous chacun (ΔE CIEDE2000 sur la couleur moyenne) |
-| 6. Plus loin | papier | sa famille (pastilles, nombre), les six autres, « Tout le présentoir » |
-| 7. Dernier appel | encre | « Voir Nom sur votre photo », les deux mêmes actions (`sur-encre`) |
+Sept pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`, `paillettes`.
 
-- **La grande vignette** : l'échantillon entier du CRM (`/api/site/echantillons/<REF>`, 595 × 790), la seule image
-  prioritaire (`fetchPriority="high"`, `preconnect` vers le CRM) ; coin arrondi, ombre de l'échantillon, posée sur la
-  couleur de la matière tant qu'elle charge. Recadrée en 4/3 au téléphone (le premier écran garde le titre et les
-  actions), entière (595/790) dès 768 px. À 1 024 px et plus : deux colonnes, la vignette à gauche, le titre, les
-  actions et le cartel à droite.
-- **Le titre est le nom du fabricant** (« Deep Green ») : c'est lui qu'on lit sur l'échantillon. La famille et la
-  finition sont dites en français (`lib/cartel`).
-- **Teinte** : une pastille de sa couleur, la teinte du filtre (`teinteDe`) et la couleur moyenne en hexadécimal ;
-  **Finition** : le mot du cartel et ce qu'il veut dire (`GLOSES_FINITIONS`).
-- Une fiche non indexée a tout le reste, sans la note (`noindex, follow`) ; aucune n'est vide : repères de sa famille,
-  voisines, liens.
+1. Le nom, l'accroche, « Les voir en vrai chez moi ». Le bouton rouge (« Essayer un bois sur ma photo »,
+   `depuis=matiere-famille`) n'est en haut qu'à partir de 768 px : au téléphone, la barre du bas le porte et les teintes
+   montent d'autant.
+2. Les teintes de la famille, avec les mêmes pièces. Une recherche vide ici propose « Chercher dans toutes les matières ».
+3. « Où on les voit » : trois ambiances au plus dans un `Bandeau`, **omise** sans ambiance (textiles, métaux, paillettes).
+4. Le texte (ce que c'est, où ça se pose et ses prestations, l'entretien, les limites ; 300 mots au moins), puis toutes les
+   références en liste repliée : 497 liens vers les fiches, présents dans la page.
+5. Le dernier appel.
+
+### `/matieres/<famille>/<REF>` — `[ref]/page.tsx`, règles dans `lib/fiches-matieres.ts`
+
+497 pages statiques (300 s) ; 52 indexées, avec une note écrite (`data/notes-matieres.ts`). Les autres : `noindex, follow`.
+
+1. **L'échantillon du CRM**, d'un bord à l'autre et en premier au téléphone (4/3), entier (595/790) à gauche dès
+   1 024 px : la seule image prioritaire. Le nom du fabricant en titre, « Uni · NF13 », « Essayer sur ma photo »
+   (`depuis=matiere-fiche`), « La voir en vrai chez moi », la phrase sur la fidélité de l'écran, puis teinte, finition,
+   famille, référence.
+2. « Vue dans » : réalisations publiées, puis ambiances, puis photos de pose, chacune avec son étiquette ; **omise** sans
+   image.
+3. La note et son résumé (fiches indexées), puis les quatre repères de la famille.
+4. « Les teintes voisines » : six échantillons (écart CIEDE2000, non affiché), et les familles en puces.
+5. Le dernier appel.
 
 ## L'espace client
 
-Lot C6, `src/components/espace/` (énoncé, § C.2) : **les écrans prennent les jetons, rien d'autre ne change** (formes,
-tailles, textes et logique de la mission 18 intacts : étapes, `devisASigner`, `prochainPas`, paiement). Testé par
-`theme.test.ts` (« lot C6 ») : aucune valeur hexadécimale ni couleur de la palette Tailwind dans le dossier (aucune
-exception à ce jour), le rouge sur les boutons principaux seulement.
+Site 4.0, lot 7, `src/components/espace/` : **le style du site, le fonctionnement d'avant**. Mêmes textes, mêmes étapes, mêmes
+boutons, mêmes appels au CRM ; seuls le dessin, les tailles et les espacements ont changé. C'est une application d'une
+colonne (`max-w-xl`), au téléphone d'abord : le même écran, au centre, sur ordinateur.
 
-### La table de correspondance
+| Besoin | Dans l'espace |
+|---|---|
+| Une action | `BoutonEspace` (`ui.tsx`) : `classesBouton` du site, avec `disabled` (l'écran dit déjà ce qui manque). Pleine largeur ; `variante` comme `Bouton`. Un lien prend `classesBouton()` |
+| Le titre d'un écran, d'un bloc | `EnteteEtape` (`titre-2` et une phrase), `TitreBloc` (`titre-3`, `vert` pour ce qui est fait) |
+| Un choix à cocher | `classesChoix(choisi)` et `Coche` : surface grise, trait d'encre et pastille noire une fois choisi. `CaseCarte` quand il y a une aide |
+| Une famille (cuisine, salle de bain…) | `CadreFamille` : cadre blanc de 72 × 80, pictogramme de 64 |
+| Un champ | `Champ`, ou `CLASSES_CHAMP` quand le champ garde un exemple dedans ; `ListeAdresses` sous une adresse |
+| Défaire un geste | `BoutonAConfirmer` : un lien souligné, puis « Non » clair et « Oui » noir, sur place |
+| Un message | `Annonce` : gris, vert ou brun |
 
-| Valeur d'avant | Jeton | Où |
-|---|---|---|
-| `#1A1A1A` | `encre` | texte, contours, boutons et pastilles pleins à l'encre, focus |
-| `#333` (appui sur l'encre) | `encre-survol` | |
-| `#111` | `sombre` | le plein écran d'une simulation |
-| `#3F3B36` | `encre` | texte des annonces, quasi noir |
-| `#4F4A44`, `#5F5A53`, `#6B665F` | `encre-2` | texte secondaire (6,14:1 sur le blanc, 4,78 sur fond-2) |
-| `#8A857E` | `encre-2` | texte, placeholder, contour des cases à cocher, pastille du cadenas (blanc dessus : 6,14:1) — l'ancien gris tenait 3,6:1 |
-| `#9A958E` | `encre-2/70` | libellé d'un onglet pas encore ouvert (3,16:1 au lieu de 2,9) |
-| `#BDB8B0` | `trait` (soulignés, contours des pastilles de coche), `encre-2` (placeholder) | |
-| `#C9C4BC`, `#CFCAC2`, `#D3CFC8`, `#E2DFD9`, `#E3DFD8`, `#E6E3DD`, `#ECE9E3`, `#EEEBE6` | `trait` | bordures, séparateurs, étoiles vides |
-| `#DDD9D2`, `#D9D6D0` | `trait` | appui sur fond-2, bouton principal désactivé (comme `Bouton`) |
-| `#F5F4F1`, `#F6F5F2`, `#F7F6F3`, `#FAF9F7` | `fond` | le fond de l'espace, cadres des pictogrammes, appuis légers |
-| `#ECEAE5`, `#F1EFEA`, `#F2F0EC`, `#E9E6E0`, `#EEEBE6` (fond) | `fond-2` | pastilles, bulles, appuis |
-| `#FFFFFF`, `white` | `blanc` | les cartes, le texte sur l'encre ou le vert |
-| `#1F7A4D`, `#17563A`, `#1F6B45`, `#2F5E46`, `#3F5F4E` | `succes` | validé, payé, signé (blanc dessus : 6,70:1) |
-| `#E7F3EC`, `#F3FAF6` ; `#BFDCCB` | `succes-fond` ; `border-succes/30` | |
-| `#FFF1C7`, `#FFF4DB`, `#FFF4E0`, `#FFF8EC`, `#FBEFD9`, `#F2EADB` | `alerte-fond` | avertissements (coordonnées à compléter, aperçu, en cours) |
-| `#5C4200`, `#6B4A00`, `#8A4B00`, `#E08A00` ; `#F0C98A` | `alerte-texte` ; `border-alerte-texte/40` | |
-| `#FBE9E7` ; `#8F1D12`, `#A5281B`, `#8A2A00`, `#C0392B` | `alerte-fond` ; `alerte-texte` | erreurs : le brun, jamais le rouge |
-| `#CC0000`, `#A80000` sur un **bouton principal** | `TEINTE_PRINCIPALE` (`accent`, `accent-survol`) | `BoutonPrincipal`, `LienPrincipal`, « Réessayer » |
-| `#CC0000`, `#B00000` ailleurs | `encre` | icône du téléphone, trait de l'onglet actif, point « prochaine étape », puces, étoiles, « Ouvrir », lien du PDF, pastilles « Nouveau », surtitres (ton `fort`), « Copier » |
-| `#CC0000` sur le « à éviter » des conseils photo | `alerte-texte` | la croix d'un mauvais exemple (blanc dessus : 8,60:1) |
-| `#FDECEC` / `#9E1A1A` (« À vous », « Nouveau ») | `bg-encre text-blanc` | |
-| `#EEF0F7` / `#2F3D6B` (« CoverSwap ») | `bg-fond-2 text-encre` | |
-| `black/10`, `black/55` | `encre/10`, `sombre/55` | liserés des vignettes, bandeau d'envoi sur une photo |
-
-Restent en `rgba()` : les ombres portées (`rgba(26,26,26,…)`) et le reflet blanc du « contre-jour » d'un conseil photo,
-des effets, pas des couleurs d'interface. La signature trace à la couleur calculée de sa toile (`text-encre`).
-
-### Ce qui a bougé avec la règle du rouge
-
-- Une action principale rouge par écran : sur « Contact », « Envoyer mon message » reste rouge et « Appeler » passe à
-  l'encre pleine (les deux étaient rouges).
-- Le surtitre `ton="rouge"` devient `ton="fort"` (l'encre) : « Donner mon accord », « Acompte à régler »…
-- Les montants (devis, lignes, acompte, solde, paiement) passent en `font-sans tabular-nums`, les
-  totaux gardent leur taille ; dans une phrase, le montant est en `tabular-nums`.
-
-### Les pictogrammes
-
-- Les cartes de pièce sans photo (`CartesPieces`, l'espace) montrent le pictogramme de la famille (`DessinFamille
-  enSvg`) au lieu du dessin au trait ; « Quelles photos prendre » (cuisine) montre le pictogramme de la cuisine, celui du
-  plan de travail pour la prise du plan, à 96 px dans le cadre d'avant.
-- Les dessins de la salle de bain, du mobilier, du local professionnel et des murs sont supprimés ; `CuisineDeFace`
-  aussi depuis le lot E2 (voir « Les pictos du simulateur »).
+- **Carte grise** pour ce qui va ensemble (l'accord, l'acompte et son RIB, un formulaire). **Liste séparée d'un trait** pour ce qui
+  se suit : documents, lignes du devis, zones à habiller, et « Catalogue, Documents, Contact » en bas de « Mes projets »
+  (trois tuiles serrées avant). Les photos et les simulations sont posées sur le blanc, sans carte autour.
+- **La barre du bas** (cinq onglets, 64 px) : l'onglet ouvert a son icône dans une pilule noire ; pastille verte, c'est fait ; cadenas,
+  pas encore ouvert ; point noir, la prochaine étape. « Valider mon projet » et « Lancer ma simulation » sont collés juste au-dessus.
+- **Un seul rouge** : « Envoyer ma demande » est noir, parce que « Valider mon mélange » peut être ouvert en même temps ; « Voir les photos
+  du résultat » est noir tant qu'il reste un paiement (« Copier l'IBAN » est rouge). Dans une feuille, le rouge est celui de la feuille.
+- **Les messages** : CoverSwap à gauche sur la surface, le client à droite sur l'encre.
+- **Seules images sans étiquette « Ambiance »** : les photos du client et ses simulations. Un exemple du site garde la sienne
+  (`LIBELLE_AMBIANCE`).
+- Vérifié par `theme.test.ts` (« site 4.0, lot 7 ») : aucune couleur écrite à la main, aucun ancien rayon, aucune ombre, rien à
+  toucher sous 44 px de haut. Captures : `docs/captures/site-4-0/espace-*.jpg`.
 
 ## Le simulateur (site 4.0, lot 4)
 

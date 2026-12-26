@@ -50,10 +50,10 @@ export function Signature({ ref, onChange }: { ref?: Ref<SignatureRef>; onChange
 
   return (
     <div>
-      <div className="relative rounded-2xl border-2 border-dashed border-trait bg-blanc">
+      <div className="relative rounded-[var(--rayon-sm)] bg-pose">
         <canvas
           ref={toile}
-          className="block h-40 w-full touch-none rounded-2xl text-encre"
+          className="block h-40 w-full touch-none rounded-[var(--rayon-sm)] text-encre"
           aria-label="Zone de signature&nbsp;: signez avec le doigt"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -84,7 +84,7 @@ export function Signature({ ref, onChange }: { ref?: Ref<SignatureRef>; onChange
         <span className="pointer-events-none absolute right-6 bottom-9 left-6 border-b border-trait" aria-hidden />
       </div>
       {signe ? (
-        <button type="button" onClick={effacer} className="mt-1.5 min-h-[40px] px-1 text-[15px] font-medium text-encre-2 underline underline-offset-4">
+        <button type="button" onClick={effacer} className="mt-1 min-h-[44px] text-[15px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2">
           Effacer et recommencer
         </button>
       ) : null}

@@ -240,7 +240,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       assert.match(html, /<ul aria-label="Matières posées" class="grid /, slug);
     }
     const cuisine = await page("cuisine");
-    assert.ok(cuisine.includes(">Deep Green</span>") && cuisine.includes("Couleur · NF13"), "cuisine : la bordeaux passée en Deep Green NF13");
+    assert.ok(cuisine.includes(">Deep Green</span>") && cuisine.includes("Uni · NF13"), "cuisine : la bordeaux passée en Deep Green NF13");
   });
 
   test("les cas : un bandeau, chacun étiqueté, son avant / après en deux moitiés (paire) ou sa photo seule, ses matières et « Essayer cette composition chez moi » (depuis=prestation-<slug>) ; aucun doublon avec l'ouverture", async () => {

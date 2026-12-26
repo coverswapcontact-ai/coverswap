@@ -3,8 +3,7 @@
  * `simulation/FeuilleCatalogue.tsx` par la mission 16) : UNE liste pour le
  * simulateur, l'espace client et la page Matières. Module sans « use client »
  * ni dépendance : une page ou un composant serveur peut la lire sans tirer
- * le catalogue en feuille dans son JavaScript. `FeuilleCatalogue` la
- * réexporte (ses importeurs ne changent pas).
+ * le catalogue en feuille dans son JavaScript.
  */
 export const FAMILLES = [
   { id: "bois", libelle: "Bois" },
@@ -28,9 +27,8 @@ export const estFamille = (id: string | null | undefined): id is string => !!id 
 export const cheminFamille = (id: string) => `/matieres/${id}`;
 
 /**
- * Le nom d'un tiroir du présentoir (site 3.0, lot D2 ; énoncé, phase D) : la famille au pluriel, comme sur un meuble
- * d'échantillons. Les filtres du simulateur gardent leurs libellés (`FAMILLES`). Lot D4 : déplacé ici (module léger,
- * lu par le formulaire de contact) ; `lib/matieres` le réexporte.
+ * Le nom d'une famille sur sa page et dans les textes : au pluriel (« Bétons et stucs »). Les filtres du simulateur
+ * gardent leurs libellés (`FAMILLES`, `FAMILLES_TEINTES`). Module léger, lu par le formulaire de contact.
  */
 export const TIROIRS: Readonly<Record<string, string>> = { bois: "Bois", couleur: "Couleurs", textile: "Textiles", pierre: "Pierres", metal: "Métaux", beton: "Bétons et stucs", paillettes: "Paillettes" };
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Carte } from "@/components/base/Carte";
+import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
 import { ErreurEspace, MESSAGE_APERCU, type Client, type Etat } from "./api";
 import { IconeCoche, IconePersonne } from "./Illustrations";
-import { Annonce, BoutonPrincipal, Carte, EnteteEtape, FOCUS, cx } from "./ui";
+import { Annonce, BoutonEspace, EnteteEtape, ListeAdresses, TitreBloc, cx } from "./ui";
 
 /**
  * « Vérifiez vos coordonnées » (mission 6) : prénom, nom, e-mail, téléphone
@@ -41,9 +43,8 @@ export function PastilleCoordonnees({ etat, onOuvrir, actif }: { etat: Etat; onO
       aria-label={complet ? "Mes coordonnées : complètes" : "Mes coordonnées : à compléter"}
       title="Mes coordonnées"
       className={cx(
-        "ml-auto flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[13.5px] font-semibold whitespace-nowrap",
-        complet ? "border-succes/30 bg-succes-fond text-succes" : "border-alerte-texte/40 bg-alerte-fond text-alerte-texte",
-        FOCUS
+        "ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold whitespace-nowrap",
+        complet ? "bg-succes-fond text-succes" : "bg-alerte-fond text-alerte-texte"
       )}
     >
       <IconePersonne taille={16} />
@@ -78,14 +79,14 @@ export function RappelCoordonnees({ etat, onOuvrir, moment }: { etat: Etat; onOu
   if (etat.coordonnees.completes || ecarte) return null;
   const manque = manqueCoordonnees(etat.coordonnees);
   return (
-    <div role="note" className="flex items-start gap-3 rounded-2xl border border-alerte-texte/40 bg-alerte-fond px-4 py-3">
+    <div role="note" className="flex items-start gap-3 rounded-[var(--rayon-md)] bg-alerte-fond px-4 py-3">
       <span aria-hidden className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-alerte-texte" />
       <div className="min-w-0 flex-1">
-        <p className="text-[15.5px] leading-snug text-encre">
+        <p className="text-[16px] leading-snug text-encre">
           {moment === "devis" ? "Pour que votre devis soit à votre nom et à la bonne adresse" : "Pour préparer votre devis à votre nom et à la bonne adresse"}, vérifiez vos coordonnées
           {manque.length ? ` (il manque ${manque.join(", ")})` : ""}.
         </p>
-        <button type="button" onClick={onOuvrir} className={cx("mt-1.5 min-h-[40px] text-[15.5px] font-semibold text-encre underline decoration-trait underline-offset-4", FOCUS)}>
+        <button type="button" onClick={onOuvrir} className="min-h-[44px] text-[16px] font-semibold text-encre underline underline-offset-4">
           Vérifier mes coordonnées
         </button>
       </div>
@@ -100,7 +101,7 @@ export function RappelCoordonnees({ etat, onOuvrir, moment }: { etat: Etat; onOu
             // navigation privée : le rappel reviendra, sans gêner
           }
         }}
-        className={cx("-mt-1 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[20px] text-encre-2 active:bg-alerte-fond", FOCUS)}
+        className="-mt-1.5 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[22px] text-encre-2 hover:text-encre"
       >
         ×
       </button>
@@ -172,90 +173,78 @@ export function MesCoordonnees({ etat, client, onEtat, onRetour }: { etat: Etat;
     }
   }
 
-  const champ = (erreur: string | null) =>
-    cx("min-h-[54px] w-full rounded-2xl border bg-blanc px-4 text-[17px] text-encre placeholder:text-encre-2 focus:outline-none", erreur ? "border-alerte-texte focus:border-alerte-texte" : "border-trait focus:border-encre");
-  const etiquette = "mb-1.5 block text-[15px] font-semibold text-encre";
   const manque = manqueCoordonnees(c);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <EnteteEtape
         titre="Vos coordonnées"
         phrase={c.completes ? "Tout est complet. Elles figureront sur votre devis et votre facture." : `Vérifiez-les : elles figureront sur votre devis et votre facture.${manque.length ? ` Il manque ${manque.join(", ")}.` : ""} Rien ne presse : vous pouvez continuer votre projet sans.`}
       />
 
-      <Carte className="space-y-4">
-        <p className="text-[15px] font-semibold text-encre-2">Vous</p>
+      <Carte className="space-y-4 p-5 md:p-6">
+        <TitreBloc>Vous</TitreBloc>
         <div className="grid grid-cols-2 gap-2.5">
           <label className="block min-w-0">
-            <span className={etiquette}>Prénom</span>
-            <input className={champ(null)} autoComplete="given-name" value={saisie.prenom} onChange={(e) => setSaisie({ ...saisie, prenom: e.target.value })} />
+            <span className={CLASSES_ETIQUETTE}>Prénom</span>
+            <input className={CLASSES_CHAMP} autoComplete="given-name" value={saisie.prenom} onChange={(e) => setSaisie({ ...saisie, prenom: e.target.value })} />
           </label>
           <label className="block min-w-0">
-            <span className={etiquette}>Nom</span>
-            <input className={champ(null)} autoComplete="family-name" value={saisie.nomFamille} onChange={(e) => setSaisie({ ...saisie, nomFamille: e.target.value })} />
+            <span className={CLASSES_ETIQUETTE}>Nom</span>
+            <input className={CLASSES_CHAMP} autoComplete="family-name" value={saisie.nomFamille} onChange={(e) => setSaisie({ ...saisie, nomFamille: e.target.value })} />
           </label>
         </div>
         <label className="block">
-          <span className={etiquette}>E-mail</span>
-          <input className={champ(vu.email ? erreurs.email : null)} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="prenom.nom@gmail.com" value={saisie.email} onChange={(e) => setSaisie({ ...saisie, email: e.target.value })} onBlur={() => setVu({ ...vu, email: true })} aria-invalid={Boolean(vu.email && erreurs.email)} />
-          {vu.email && erreurs.email ? <span className="mt-1 block px-1 text-[14px] text-alerte-texte">{erreurs.email}</span> : null}
+          <span className={CLASSES_ETIQUETTE}>E-mail</span>
+          <input className={CLASSES_CHAMP} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="prenom.nom@gmail.com" value={saisie.email} onChange={(e) => setSaisie({ ...saisie, email: e.target.value })} onBlur={() => setVu({ ...vu, email: true })} aria-invalid={Boolean(vu.email && erreurs.email)} />
+          {vu.email && erreurs.email ? <span className="mt-1.5 block text-[14.5px] text-alerte-texte">{erreurs.email}</span> : null}
         </label>
         <label className="block">
-          <span className={etiquette}>Téléphone</span>
-          <input className={champ(vu.telephone ? erreurs.telephone : null)} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={saisie.telephone} onChange={(e) => setSaisie({ ...saisie, telephone: e.target.value })} onBlur={() => setVu({ ...vu, telephone: true })} aria-invalid={Boolean(vu.telephone && erreurs.telephone)} />
-          {vu.telephone && erreurs.telephone ? <span className="mt-1 block px-1 text-[14px] text-alerte-texte">{erreurs.telephone}</span> : <span className="mt-1 block px-1 text-[14px] leading-snug text-encre-2">C&apos;est lui qui protège votre espace.</span>}
+          <span className={CLASSES_ETIQUETTE}>Téléphone</span>
+          <input className={CLASSES_CHAMP} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={saisie.telephone} onChange={(e) => setSaisie({ ...saisie, telephone: e.target.value })} onBlur={() => setVu({ ...vu, telephone: true })} aria-invalid={Boolean(vu.telephone && erreurs.telephone)} />
+          {vu.telephone && erreurs.telephone ? <span className="mt-1.5 block text-[14.5px] text-alerte-texte">{erreurs.telephone}</span> : <span className="mt-1.5 block text-[14.5px] leading-snug text-encre-2">C&apos;est lui qui protège votre espace.</span>}
         </label>
       </Carte>
 
-      <Carte className="space-y-4">
-        <p className="text-[15px] font-semibold text-encre-2">L&apos;adresse de ce projet</p>
+      <Carte className="space-y-4 p-5 md:p-6">
+        <TitreBloc>L&apos;adresse de ce projet</TitreBloc>
         <div className="relative">
           <label className="block">
-            <span className={etiquette}>Numéro et rue</span>
-            <input className={champ(null)} autoComplete="street-address" placeholder="12 rue des Lilas" value={saisie.adresse} onChange={(e) => chercherAdresse(e.target.value)} aria-autocomplete="list" />
+            <span className={CLASSES_ETIQUETTE}>Numéro et rue</span>
+            <input className={CLASSES_CHAMP} autoComplete="street-address" placeholder="12 rue des Lilas" value={saisie.adresse} onChange={(e) => chercherAdresse(e.target.value)} aria-autocomplete="list" />
           </label>
           {suggestions.length > 0 ? (
-            <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-2xl border border-trait bg-blanc shadow-lg" role="listbox" aria-label="Adresses proposées">
-              {suggestions.map((s) => (
-                <li key={s.libelle}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={false}
-                    onClick={() => {
-                      setSaisie((x) => ({ ...x, adresse: s.adresse, codePostal: s.codePostal, ville: s.ville }));
-                      setSuggestions([]);
-                    }}
-                    className="block min-h-[52px] w-full px-4 py-2 text-left text-[16px] text-encre active:bg-fond-2"
-                  >
-                    {s.libelle}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <ListeAdresses
+              adresses={suggestions}
+              onChoisir={(s) => {
+                setSaisie((x) => ({ ...x, adresse: s.adresse, codePostal: s.codePostal, ville: s.ville }));
+                setSuggestions([]);
+              }}
+            />
           ) : null}
         </div>
         <div className="grid grid-cols-[7.5rem_1fr] gap-2.5">
           <label className="block min-w-0">
-            <span className={etiquette}>Code postal</span>
-            <input className={champ(vu.codePostal ? erreurs.codePostal : null)} inputMode="numeric" autoComplete="postal-code" maxLength={5} value={saisie.codePostal} onChange={(e) => setSaisie({ ...saisie, codePostal: chiffres(e.target.value) })} onBlur={() => setVu({ ...vu, codePostal: true })} />
+            <span className={CLASSES_ETIQUETTE}>Code postal</span>
+            <input className={CLASSES_CHAMP} inputMode="numeric" autoComplete="postal-code" maxLength={5} value={saisie.codePostal} onChange={(e) => setSaisie({ ...saisie, codePostal: chiffres(e.target.value) })} onBlur={() => setVu({ ...vu, codePostal: true })} aria-invalid={Boolean(vu.codePostal && erreurs.codePostal)} />
           </label>
           <label className="block min-w-0">
-            <span className={etiquette}>Ville</span>
-            <input className={champ(null)} autoComplete="address-level2" value={saisie.ville} onChange={(e) => setSaisie({ ...saisie, ville: e.target.value })} />
+            <span className={CLASSES_ETIQUETTE}>Ville</span>
+            <input className={CLASSES_CHAMP} autoComplete="address-level2" value={saisie.ville} onChange={(e) => setSaisie({ ...saisie, ville: e.target.value })} />
           </label>
         </div>
-        {vu.codePostal && erreurs.codePostal ? <p className="-mt-2 px-1 text-[14px] text-alerte-texte">Code postal : {erreurs.codePostal.toLowerCase()}</p> : null}
+        {vu.codePostal && erreurs.codePostal ? <p className="-mt-2 text-[14.5px] text-alerte-texte">Code postal : {erreurs.codePostal.toLowerCase()}</p> : null}
       </Carte>
 
       {message ? <Annonce ton={message.ton}>{message.texte}</Annonce> : null}
-      <BoutonPrincipal onClick={() => void enregistrer()} disabled={occupe || !changement}>
-        {occupe ? "Enregistrement…" : "Enregistrer"}
-      </BoutonPrincipal>
-      <button type="button" onClick={onRetour} className={cx("mx-auto block min-h-[44px] px-2 text-[15.5px] font-medium text-encre-2 underline decoration-trait underline-offset-4", FOCUS)}>
-        Revenir à mon projet
-      </button>
+      <div className="space-y-1">
+        <BoutonEspace onClick={() => void enregistrer()} disabled={occupe || !changement}>
+          {occupe ? "Enregistrement…" : "Enregistrer"}
+        </BoutonEspace>
+        <BoutonEspace variante="discret" onClick={onRetour}>
+          Revenir à mon projet
+        </BoutonEspace>
+      </div>
     </div>
   );
 }

@@ -117,7 +117,7 @@ describe("1. Ouverture", () => {
     assert.deepEqual(IMAGE_OUVERTURE, { avant: "cuisine-bordeaux-brillante-avant", apres: "cuisine-bordeaux-brillante-apres-couleur" });
     // Ces textes servent encore aux pages qui montrent la paire (prestations) et au balisage de l'image.
     assert.equal(choix.etiquette, "Ambiance · avant / après", "« Simulation » est réservé aux rendus du moteur");
-    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Posé en une journée.");
+    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.");
     assert.equal(TITRE_ACCUEIL, "Voyez votre cuisine refaite avant de décider.");
     assert.equal(DUREE_POSE, "1 journée");
     assert.equal(DUREE_POSE_TEXTE, "une journée", "même durée que DUREE_POSE, en lettres");

@@ -18,7 +18,7 @@ export function FilEtapes<E extends number>({ courant, atteignable, onAller, ver
   const idVerrou = useId();
   return (
     <nav aria-label="Étapes de la simulation" className="min-h-[64px]">
-      <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[14px]">
+      <ol className="-ml-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[15px]">
         {etapes.map((e, i) => {
           const courante = e.numero === courant;
           const faite = e.numero < courant;
@@ -36,7 +36,7 @@ export function FilEtapes<E extends number>({ courant, atteignable, onAller, ver
                 aria-describedby={!cliquable && verrou && faite ? idVerrou : undefined}
                 aria-current={courante ? "step" : undefined}
                 onClick={() => onAller(e.numero)}
-                className={`min-h-[44px] rounded-[var(--rayon-sm)] px-1.5 transition-colors duration-[var(--duree-courte)] disabled:cursor-default ${courante ? "font-medium text-encre underline decoration-2 underline-offset-[6px]" : faite ? "font-medium text-encre-2 hover:text-encre" : "font-normal text-encre-2"}`}
+                className={`min-h-[44px] rounded-[var(--rayon-sm)] px-1.5 transition-colors duration-[var(--duree-courte)] disabled:cursor-default ${courante ? "font-semibold text-encre underline decoration-2 underline-offset-[6px]" : faite ? "font-semibold text-encre-2 hover:text-encre" : "font-normal text-encre-2"}`}
               >
                 {e.libelle}
                 {faite ? <span className="sr-only"> (fait)</span> : null}
@@ -45,7 +45,7 @@ export function FilEtapes<E extends number>({ courant, atteignable, onAller, ver
           );
         })}
       </ol>
-      <p id={idVerrou} role="status" className="min-h-[20px] text-[13px] leading-[20px] text-encre-2">
+      <p id={idVerrou} role="status" className="min-h-[20px] text-[14px] leading-[20px] text-encre-2">
         {verrou ?? ""}
       </p>
     </nav>

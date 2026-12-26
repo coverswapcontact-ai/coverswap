@@ -48,7 +48,7 @@ export default async function PageSimulateur() {
   const exemples = exemplesSimulateur({ pieces: zones.pieces.map((p) => p.id) });
   const demo = { video: VIDEOS.demoSimulateur, affiche: sourcesPhoto(VIDEOS.demoSimulateur.affiche), libelle: LIBELLES_VIDEO.demoSimulateur };
   return (
-    <div data-theme="simulation" data-page="simulateur" className="group/page min-h-[100dvh] bg-fond text-encre">
+    <div data-page="simulateur" className="group/page min-h-[100dvh] bg-fond text-encre">
       <HowToSchema name="Simuler un covering sur sa propre photo" description="Quatre étapes, gratuites : votre prénom et votre téléphone servent à préparer votre devis et à vous rappeler." etapes={ETAPES} dureeTotale="PT3M" />
       <FAQSchema faqs={FAQ_SIMULATEUR} />
       <VideoSchema video={VIDEOS.demoSimulateur} />

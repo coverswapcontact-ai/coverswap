@@ -66,11 +66,10 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/simulation/PleinEcran.tsx": "le plein écran",
   "src/components/simulation/ZoomImage.tsx": "le zoom du plein écran",
   "src/components/simulation/Feuille.tsx": "les feuilles",
-  "src/components/simulation/FeuilleCatalogue.tsx": "la feuille du catalogue (simulateur, espace)",
+  "src/components/simulation/FeuilleCatalogue.tsx": "la feuille du catalogue (espace client)",
   "src/components/BarreDuBas.tsx": "la barre du bas du téléphone : s'efface devant un bouton rouge, un champ, une saisie (site 4.0, lot 2)",
-  "src/components/simulation/EcranAttente.tsx": "l'attente du rendu (simulateur, espace)",
-  "src/components/simulation/FilEtapes.tsx": "le fil des étapes (simulateur, espace)",
-  "src/components/simulation/FonduRendu.tsx": "l'arrivée du rendu (simulateur, espace)",
+  "src/components/simulation/FilEtapes.tsx": "le fil des étapes (espace client)",
+  "src/components/simulation/FonduRendu.tsx": "l'arrivée du rendu (espace client)",
   "src/components/simulation/TuileFilm.tsx": "un état : la vignette qui ne répond pas",
   "src/components/DevisForm.tsx": "formulaire (/contact)",
   "src/components/ChampPhotos.tsx": "formulaire : les photos",
@@ -385,20 +384,19 @@ describe("INP : la recherche des matières est différée, les vignettes en lazy
     }
   });
 
-  test("/matieres : le champ suit la frappe, le filtre attend ; les vignettes des échantillons sont en lazy, sauf la première rangée", () => {
+  test("/matieres : le champ suit la frappe, le filtre attend ; les vignettes sont en lazy, sauf le premier écran", () => {
     const page = lire("src/app/matieres/_components/Matieres.tsx");
     assert.match(page, /useState\(\(\) => differer\(setRecherche, DELAI_RECHERCHE_MS\)\)/);
-    assert.match(page, /value=\{saisie\} onChange=\{\(e\) => saisir\(e\.target\.value\)\}/);
-    assert.match(page, /onClick=\{effacer\}/);
+    assert.match(page, /<RechercheTeinte valeur=\{saisie\} onSaisir=\{saisir\}/);
+    // Le tri de 497 matières se fait une fois par changement, pas à chaque rendu.
+    assert.match(page, /useMemo\(\(\) => \{\n    if \(!catalogue\) return null;\n    const \{ choisies, autres \} = rangerTeintes\(filtrerMatieres\(catalogue, \{ filtre, recherche, favoris, clarte \}\), rang\);/);
+    const partages = lire("src/components/simulation/ElementsCatalogue.tsx");
     // « Effacer » disparaît avec la saisie : le focus revient dans le champ (sinon il tombe sur <body>).
-    assert.match(page, /<input ref=\{champRecherche\} id="recherche-matieres"/);
-    assert.match(page, /const effacer = \(\) => \{[^}]*champRecherche\.current\?\.focus\(\);\n  \};/);
-    // Site 3.0, lot D2 : l'affinage (teinte, finition, ambiance) passe par le même filtre ; le tri par teinte, hors du filtre, se fait une fois par changement (`useMemo`).
-    assert.match(page, /useMemo\(\(\) => \(catalogue \? trierParTeinte\(filtrerMatieres\(catalogue, \{ filtre, recherche, favoris, teinte, finition, ambiance \}\)\) : null\)/);
-    assert.match(page, /const PREMIERE_RANGEE = 5;/);
-    assert.match(page, /<VignetteEchantillon matiere=\{m\} priorite=\{rang < PREMIERE_RANGEE\}/);
+    assert.match(partages, /onSaisir\(""\);\n\s+e\.currentTarget\.parentElement\?\.querySelector\("input"\)\?\.focus\(\);/);
+    assert.match(partages, /const PREMIERS_CARRES = 4;/);
+    assert.match(partages, /priorite=\{rangDepart \+ i < PREMIERS_CARRES\}/);
     assert.match(lire("src/components/base/Echantillon.tsx"), /width=\{320\} height=\{320\} loading=\{priorite \? "eager" : "lazy"\}/);
-    assert.match(lire("src/components/simulation/TuileFilm.tsx"), /width=\{320\} height=\{320\} loading="lazy"/);
+    assert.match(lire("src/components/simulation/TuileFilm.tsx"), /<img src=\{vignette\} alt="" loading="lazy"/);
   });
 });
 

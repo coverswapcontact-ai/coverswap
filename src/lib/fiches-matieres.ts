@@ -104,7 +104,7 @@ export function photosUtilesDeLaFiche(ref: string, liste = AMBIANCES): Omit<Ambi
 export function resumeFiche(m: Pick<Matiere, "nom" | "famille" | "hex" | "finition">, vues: readonly Pick<AmbianceDeLaFiche, "ambiance" | "ici">[], proches: readonly Pick<Matiere, "id" | "nom">[]): string {
   const phrases = [`${m.nom} se range dans les teintes « ${teinteDe(m.famille, m.hex).toLowerCase()} » du catalogue, en finition ${libelleFinition(m.finition).toLowerCase()}.`];
   const [premiere] = vues;
-  if (premiere) phrases.push(vues.length === 1 ? `On l'a posée en ${premiere.ici.toLowerCase()} dans « ${premiere.ambiance.titre} ».` : `On l'a posée dans ${vues.length} ambiances, dont « ${premiere.ambiance.titre} » (${premiere.ici.toLowerCase()}).`);
+  if (premiere) phrases.push(vues.length === 1 ? `On l'a posée en ${premiere.ici.toLowerCase()} dans l'ambiance « ${premiere.ambiance.titre} ».` : `On l'a posée dans ${vues.length} ambiances, dont « ${premiere.ambiance.titre} » (${premiere.ici.toLowerCase()}).`);
   if (proches.length >= 2) phrases.push(`Ses deux plus proches voisines de teinte : ${proches[0].nom} (${proches[0].id}) et ${proches[1].nom} (${proches[1].id}).`);
   return phrases.join(" ");
 }
@@ -120,8 +120,5 @@ export const NB_PROCHES = 6;
 export function prochesDeLaFiche(ref: string, catalogue: readonly Matiere[] = CATALOGUE) {
   return matieresProches(ref, catalogue, NB_PROCHES);
 }
-
-/** L'écart de teinte lisible : « 1,1 ». */
-export const ecartLisible = (deltaE: number) => deltaE.toFixed(1).replace(".", ",");
 
 export { estFicheIndexee };

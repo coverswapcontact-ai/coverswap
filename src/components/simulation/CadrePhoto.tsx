@@ -22,6 +22,8 @@ export type ProprietesCommunes = {
   className?: string;
   /** « Démonstration » (mission 22) : l'affiche de la démo du simulateur. */
   etiquette?: "Ambiance" | "Simulation" | "Démonstration";
+  /** L'étiquette en bas à gauche, quand le haut de l'image porte déjà un texte. */
+  etiquetteEnBas?: boolean;
   /** Mission 19 : un calque posé sur l'image, dans son cadre (les étiquettes matière, `ambiances/CalqueMatieres`). */
   calque?: ReactNode;
   /** Cadre en `span` (bloc) au lieu d'un `div` : pour une photo posée dans un bouton ou un lien, qui n'admettent pas de `div`. */
@@ -40,7 +42,7 @@ const RATIO_DE_REPLI = "4 / 3";
 
 const TAILLES_PAR_DEFAUT = "(min-width: 1024px) 50vw, 100vw";
 
-export function CadrePhoto({ sources = null, src, largeur, hauteur, alt, ratio, priorite = false, immediat = false, tailles = TAILLES_PAR_DEFAUT, className, etiquette, enLigne = false, calque }: ProprietesCadrePhoto) {
+export function CadrePhoto({ sources = null, src, largeur, hauteur, alt, ratio, priorite = false, immediat = false, tailles = TAILLES_PAR_DEFAUT, className, etiquette, etiquetteEnBas = false, enLigne = false, calque }: ProprietesCadrePhoto) {
   const l = sources?.largeur ?? largeur;
   const h = sources?.hauteur ?? hauteur;
   const rapport = ratio ?? (l && h ? `${l} / ${h}` : sources || src ? undefined : RATIO_DE_REPLI);
@@ -62,7 +64,7 @@ export function CadrePhoto({ sources = null, src, largeur, hauteur, alt, ratio, 
       {calque}
       {/* Image décorative (`alt=""`) : son étiquette non plus n'est pas lue, sinon il resterait un mot isolé (« Ambiance »). */}
       {etiquette ? (
-        <Etiquette className="absolute top-3 left-3" muette={!alt}>
+        <Etiquette className={`absolute ${etiquetteEnBas ? "bottom-3" : "top-3"} left-3`} muette={!alt}>
           {etiquette}
         </Etiquette>
       ) : null}

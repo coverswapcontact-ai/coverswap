@@ -10,7 +10,7 @@ import { GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes
 import { inspirations } from "@/lib/ambiances";
 import { FINITIONS } from "@/lib/cartel";
 import { cheminMatiere } from "@/lib/familles-matieres";
-import { ambiancesDeLaFiche, descriptionFiche, ecartLisible, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, titreFiche } from "@/lib/fiches-matieres";
+import { ambiancesDeLaFiche, descriptionFiche, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, titreFiche } from "@/lib/fiches-matieres";
 import { fichesIndexees, vueDans } from "@/lib/indexation-matieres";
 import { lienEssayer, type Matiere } from "@/lib/matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
@@ -166,6 +166,8 @@ describe("/matieres/<famille>/<REF> : les notes", () => {
     for (const [ref, note] of Object.entries(NOTES_MATIERES)) {
       assert.doesNotMatch(note, /€|%|°|\bans\b|\bnorme|\bclass[ée]|\bgaranti|\bimperméable\b|\bignifug|\bM1\b|\bmm\b/i, ref);
       assert.doesNotMatch(note, /\b(Simulation|Réalisation)\b/, `${ref} : ces étiquettes ont un sens réservé`);
+      // Une image d'ambiance n'est pas un chantier : « on l'a posé » ne va jamais sans « ambiance » dans la même phrase.
+      for (const phrase of note.split(/(?<=[.!?])\s+/)) if (/on l'a (posé|mis)|qu'on a posé/i.test(phrase)) assert.match(phrase, /ambiance/i, `${ref} : « ${phrase} »`);
       assert.doesNotMatch(note, /\\u[0-9a-f]{4}/i);
       // Toute référence citée (lettres puis chiffres) est au catalogue, avec son vrai nom juste avant.
       for (const [, nom, cite] of note.matchAll(/([A-Z][\p{L}' -]+?) ([A-Z]{1,2}\d{1,3})\b/gu)) {
@@ -184,7 +186,7 @@ describe("/matieres/<famille>/<REF> : les notes", () => {
 });
 
 describe("/matieres/<famille>/<REF> : la page rendue", () => {
-  test("NF13 (indexée) : fil d'Ariane, grande vignette prioritaire, actions, cartel, teinte, finition, note, Vue dans, voisines", async () => {
+  test("NF13 (indexée) : fil d'Ariane, grande vignette prioritaire, actions, cartel, teinte, finition, Vue dans, note, voisines", async () => {
     const html = await rendre("couleur", "NF13");
     assert.equal(compter(html, "<h1 "), 1);
     assert.ok(html.includes(">Deep Green</h1>"));
@@ -207,13 +209,13 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.match(html, /<img src="[^"]*\/api\/site\/echantillons\/NF13" alt="Échantillon Deep Green, référence NF13" width="595" height="790" loading="eager" fetchPriority="high"/);
     assert.equal([LARGEUR_ECHANTILLON, HAUTEUR_ECHANTILLON].join("×"), "595×790");
     assert.equal((html.match(/<img [^>]*fetchPriority="high"/g) ?? []).length, 1, "une seule image prioritaire");
-    assert.ok(html.includes("md:aspect-[595/790]"), "l'image entière dès 768 px");
+    assert.ok(html.includes("lg:aspect-[595/790]"), "l'image entière dès 1 024 px");
 
-    // Une action principale (« Essayer chez moi », en haut et au dernier appel), « La voir en vrai chez moi » à côté.
+    // Une action principale (« Essayer sur ma photo », en haut et au dernier appel), « La voir en vrai chez moi » à côté.
     const principaux = [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
     assert.deepEqual(principaux, [
-      [lienEssayer("NF13", DEPUIS_FICHE), "Essayer chez moi"],
-      [lienEssayer("NF13", DEPUIS_FICHE), "Essayer chez moi"],
+      [lienEssayer("NF13", DEPUIS_FICHE), "Essayer sur ma photo"],
+      [lienEssayer("NF13", DEPUIS_FICHE), "Essayer sur ma photo"],
     ]);
     assert.equal(lienEssayer("NF13", DEPUIS_FICHE), "/simulateur?ref=NF13&depuis=matiere-fiche");
     assert.equal(lireRefDemandee("NF13"), "NF13", "le simulateur pose la matière (matiere-demandee)");
@@ -223,9 +225,12 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.ok(html.includes(">La voir en vrai chez moi</a>"));
 
     // Nom, référence, teinte, finition, famille.
-    assert.ok(html.includes("Deep Green") && html.includes("Couleur · NF13"));
+    assert.ok(html.includes("Deep Green") && html.includes("Uni · NF13"));
     const fiche = bloc(html, '<dl class="', "dl");
-    assert.ok(fiche.includes("Vert, couleur moyenne #23342E") && fiche.includes(`Standard. <span class="text-encre-2">${GLOSES_FINITIONS.Soft}`));
+    assert.ok(fiche.includes(">Vert</dd>"));
+    assert.doesNotMatch(fiche, /#[0-9A-F]{6}|background|Finition/i, "ni pastille ni code couleur ; « Standard » ne se dit pas");
+    const structuree = bloc(await rendre("bois", "AA01"), '<dl class="', "dl");
+    assert.ok(structuree.includes(`Structurée. <span class="text-encre-2">${GLOSES_FINITIONS.Structured}`), "la finition se dit quand elle sort de l'ordinaire");
     assert.ok(fiche.includes('href="/matieres/couleur"'));
 
     // La note, rendue telle quelle.
@@ -240,13 +245,14 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.ok(!/>(Simulation|Réalisation)</.test(vue));
     assert.equal(compter(vue, "depuis=matiere-fiche"), 4);
 
-    // Les six voisines de teinte, vers leur fiche, avec leur écart.
+    // Les six voisines de teinte, vers leur fiche, la plus proche d'abord.
     const proches = bloc(html, '<section id="proches"');
     const attendues = prochesDeLaFiche("NF13");
     assert.equal(attendues.length, 6);
     assert.ok(!attendues.some((p) => p.id === "NF13"));
-    for (const p of attendues) assert.ok(proches.includes(`href="${lienMatiere(p.id)}"`) && proches.includes(`Écart ${ecartLisible(p.deltaE)}`), p.id);
+    for (const p of attendues) assert.ok(proches.includes(`href="${lienMatiere(p.id)}"`), p.id);
     assert.equal(attendues[0].id, "NE83");
+    assert.ok(!proches.includes("Écart"));
   });
 
   test("les 52 fiches indexées : au moins 300 mots rendus, dont la note ; une seule image prioritaire", async () => {
@@ -259,7 +265,7 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
       const vue = bloc(html, '<section id="vue-dans"');
       assert.equal(compter(vue, "data-ambiance="), vueDans()[ref]?.length ?? 0, `${ref} : toutes ses ambiances`);
       // Relecture D, E, F : puis ses photos de pose (RM20 : pose-sauge et detail-chant), une carte chacune.
-      assert.equal(compter(vue, '<li class="flex flex-col">'), (vueDans()[ref]?.length ?? 0) + photosUtilesDeLaFiche(ref).length, `${ref} : ses ambiances et ses photos de pose`);
+      assert.equal(compter(vue, "<article"), (vueDans()[ref]?.length ?? 0) + photosUtilesDeLaFiche(ref).length, `${ref} : ses ambiances et ses photos de pose`);
     }
   });
 

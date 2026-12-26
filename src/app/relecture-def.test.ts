@@ -60,13 +60,12 @@ describe("relecture D, E, F, mineur 3 : les photos de pose sur la fiche de leurs
     const af02 = await fiche("bois", "AF02");
     assert.match(af02, /id="vue-dans"/);
     assert.match(af02, /data-photo-pose="pose-mains"/);
-    assert.match(af02, /Nos photos de pose où on la voit/);
     const bloc = af02.slice(af02.indexOf('data-photo-pose="pose-mains"'));
     assert.match(bloc, />Ambiance</);
+    assert.match(bloc, /Sur cette photo de pose : /);
     assert.match(bloc, /<a [^>]*href="\/comment-ca-marche"[^>]*>Voir comment on pose<\/a>/);
     assert.doesNotMatch(bloc.slice(0, 3000), /Réalisation|>Simulation</);
     const rm20 = await fiche("couleur", "RM20");
-    assert.match(rm20, /Sur nos photos de pose/);
     assert.equal((rm20.match(/data-photo-pose="/g) ?? []).length, 2);
     // Les ambiances d'inspiration de RM20 restent avant les photos de pose.
     assert.ok(rm20.indexOf("data-ambiance=") < rm20.indexOf("data-photo-pose="));
@@ -104,10 +103,12 @@ describe("relecture D, E, F, mineur 5 : la description par défaut du gabarit", 
 
 describe("relecture D, E, F, mineur 7 : les pictos de l'espace à 64 px utiles", () => {
   test("le cadre porte la marge (72 × 80), le picto fait 64 px ; plus de « h-16 … p-1 » sur l'image", () => {
+    // Site 4.0, lot 7 : le cadre est un composant (`CadreFamille`), posé par les trois écrans qui montrent une famille.
+    assert.match(lire("src/components/espace/ui.tsx"), /<span className="flex h-\[72px\] w-20 shrink-0 items-center justify-center rounded-\[var\(--rayon-sm\)\] bg-fond p-1">\s+<DessinFamille famille=\{famille\} className="h-16 w-16" \/>/);
     for (const f of ["src/components/espace/EtapeProjet.tsx", "src/components/espace/EspaceClient.tsx", "src/components/espace/EspaceCompte.tsx"]) {
       const s = lire(f);
       assert.doesNotMatch(s, /<DessinFamille [^>]*h-16 w-20[^>]*p-1/, f);
-      assert.match(s, /<span className="flex h-\[72px\] w-20 shrink-0 items-center justify-center rounded-xl bg-fond p-1">\s+<DessinFamille famille=\{[^}]+\} className="h-16 w-16" \/>/, f);
+      assert.match(s, /<CadreFamille famille=\{[^}]+\} \/>/, f);
     }
   });
 });

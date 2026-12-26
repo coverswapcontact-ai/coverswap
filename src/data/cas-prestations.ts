@@ -40,7 +40,7 @@ export const CAS_PRESTATIONS: Readonly<Record<"cuisine" | "salle-de-bain" | "meu
     ouverture: {
       avant: "cuisine-bordeaux-brillante-avant",
       apres: "cuisine-bordeaux-brillante-apres-couleur",
-      legende: "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Posé en une journée.",
+      legende: "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.",
     },
     titreCas: "D'autres cuisines, transformées",
     pourVotre: "votre cuisine",

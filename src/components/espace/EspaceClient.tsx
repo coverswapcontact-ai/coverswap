@@ -9,9 +9,11 @@ import { EtapeProjet } from "./EtapeProjet";
 import { EtapeSimulations } from "./EtapeSimulations";
 import { MesCoordonnees, PastilleCoordonnees } from "./Coordonnees";
 import { CataloguePage, Contact, EcranConfirmation, MesDocuments, MesProjets, NouveauProjet, ProjetConsultation } from "./EspaceCompte";
-import { DessinFamille, IconeAppareil, IconeCadenas, IconeCoche, IconeDevis, IconePaiement, IconeProjet, IconeSimulation, IconeTelephone, Logo } from "./Illustrations";
-import { TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
-import { Annonce, BoutonPrincipal, FOCUS, Verrou, cx } from "./ui";
+import { IconeAppareil, IconeCadenas, IconeCoche, IconeDevis, IconePaiement, IconeProjet, IconeSuite, IconeSimulation, IconeTelephone, Logo } from "./Illustrations";
+import { classesPuce } from "@/components/base/Puce";
+import { classesBouton } from "@/components/simulation/Bouton";
+import { insecables } from "@/lib/typographie";
+import { Annonce, BoutonEspace, CadreFamille, Verrou, classesChoix, cx } from "./ui";
 
 /**
  * L'espace du client, sur son téléphone (mission 5 : permanent, multi-projets).
@@ -257,28 +259,22 @@ export default function EspaceClient({ jeton, baseApi, apercu, projetInitial }: 
 
   return (
     <div className="min-h-[100dvh] bg-fond text-encre [color-scheme:light]">
-      <header className="sticky top-0 z-30 bg-fond/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-2">
-          <button type="button" onClick={() => (confirmation ? undefined : aller(etat ? "accueil" : "projets"))} aria-label="Accueil de votre espace CoverSwap" className={cx("-ml-1 rounded-xl p-1", FOCUS)}>
+      <header className="sticky top-0 z-30 border-b border-trait bg-fond pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-[60px] max-w-xl items-center justify-between gap-3 px-5">
+          <button type="button" onClick={() => (confirmation ? undefined : aller(etat ? "accueil" : "projets"))} aria-label="Accueil de votre espace CoverSwap" className="inline-flex min-h-[44px] items-center rounded-[var(--rayon-sm)]">
             <Logo />
           </button>
-          <a
-            href={`tel:${marque.telephoneLien}`}
-            aria-label={`Appeler CoverSwap au ${marque.telephone}`}
-            className={cx("flex min-h-[44px] items-center gap-2 rounded-full border border-trait bg-blanc px-4 text-[15.5px] font-semibold text-encre shadow-[0_1px_2px_rgba(26,26,26,0.06)] active:bg-fond-2", FOCUS)}
-          >
-            <span className="text-encre">
-              <IconeTelephone />
-            </span>
+          <a href={`tel:${marque.telephoneLien}`} aria-label={`Appeler CoverSwap au ${marque.telephone}`} className={classesPuce()}>
+            <IconeTelephone />
             Appeler
           </a>
         </div>
-        {client.apercu ? <p className="bg-alerte-fond px-4 py-2 text-center text-[14px] font-medium text-alerte-texte">Aperçu&nbsp;: l&apos;espace tel que votre client le voit. Rien n&apos;est enregistré, vos visites ne comptent pas.</p> : null}
-        {!enLigne ? <p className="bg-encre px-4 py-2 text-center text-[14px] text-blanc">Pas de réseau&nbsp;: vous voyez la dernière version. Rien n&apos;est perdu.</p> : null}
+        {client.apercu ? <p className="bg-alerte-fond px-5 py-2 text-center text-[14px] font-semibold text-alerte-texte">Aperçu&nbsp;: l&apos;espace tel que votre client le voit. Rien n&apos;est enregistré, vos visites ne comptent pas.</p> : null}
+        {!enLigne ? <p className="bg-encre px-5 py-2 text-center text-[14px] font-semibold text-blanc">Pas de réseau&nbsp;: vous voyez la dernière version. Rien n&apos;est perdu.</p> : null}
         {/* Dans un projet : son nom, et le chemin discret vers tous ses projets. */}
         {!confirmation && etat && vue !== "projets" ? (
-          <div className="mx-auto flex max-w-xl items-center gap-2 px-4 pb-1.5">
-            <button type="button" onClick={allerMesProjets} className={cx("-ml-1 flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg px-1 text-[15px] font-medium whitespace-nowrap text-encre-2 active:bg-fond-2", FOCUS)}>
+          <div className="mx-auto flex max-w-xl items-center gap-2 px-5 pb-2">
+            <button type="button" onClick={allerMesProjets} className={RETOUR_PROJETS}>
               <span aria-hidden className="text-[19px] leading-none">‹</span> Mes projets
             </button>
             {(VUES_COMPTE as string[]).includes(vue) ? null : <span className="min-w-0 truncate text-[15px] font-semibold text-encre">· {etat.nomProjet ?? etat.projet}</span>}
@@ -287,19 +283,19 @@ export default function EspaceClient({ jeton, baseApi, apercu, projetInitial }: 
           </div>
         ) : null}
         {!confirmation && !etat && vue !== "projets" && (VUES_COMPTE as string[]).includes(vue) ? (
-          <div className="mx-auto flex max-w-xl items-center px-4 pb-1.5">
-            <button type="button" onClick={allerMesProjets} className={cx("-ml-1 flex min-h-[40px] items-center gap-1 rounded-lg px-1 text-[15px] font-medium text-encre-2 active:bg-fond-2", FOCUS)}>
+          <div className="mx-auto flex max-w-xl items-center px-5 pb-2">
+            <button type="button" onClick={allerMesProjets} className={RETOUR_PROJETS}>
               <span aria-hidden className="text-[19px] leading-none">‹</span> Mes projets
             </button>
           </div>
         ) : null}
       </header>
 
-      <main className={cx("mx-auto max-w-xl px-4 pt-1", avecOnglets ? "pb-[calc(6.25rem+env(safe-area-inset-bottom))]" : "pb-[calc(2rem+env(safe-area-inset-bottom))]")}>
+      <main className={cx("mx-auto max-w-xl px-5 pt-5", avecOnglets ? "pb-[calc(6.25rem+env(safe-area-inset-bottom))]" : "pb-[calc(2rem+env(safe-area-inset-bottom))]")}>
         {contenu}
-        <footer className="px-2 pt-10 pb-2 text-center text-[13px] leading-relaxed text-encre-2">
+        <footer className="pt-12 pb-2 text-[14px] leading-relaxed text-encre-2">
           Une question&nbsp;? CoverSwap vous répond au{" "}
-          <a href={`tel:${marque.telephoneLien}`} className="font-semibold whitespace-nowrap text-encre underline decoration-trait underline-offset-2">
+          <a href={`tel:${marque.telephoneLien}`} className="font-semibold whitespace-nowrap text-encre underline underline-offset-4">
             {marque.telephone}
           </a>
           .
@@ -313,20 +309,22 @@ export default function EspaceClient({ jeton, baseApi, apercu, projetInitial }: 
   );
 }
 
+const RETOUR_PROJETS = "flex min-h-[44px] shrink-0 items-center gap-1 rounded-[var(--rayon-sm)] pr-1 text-[15px] font-semibold whitespace-nowrap text-encre-2 hover:text-encre";
+
 /* ── La barre d'onglets d'un projet ───────────────────────────────── */
 
 function BarreOnglets({ etat, vue, aller }: { etat: Etat; vue: Vue; aller: (vue: Vue) => void }) {
   const parCle = new Map(etat.etapes.map((e) => [e.cle, e]));
   const suivante = pasDuProjet(etat).vue;
   return (
-    <nav aria-label="Les étapes de votre projet" className="fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-blanc/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+    <nav aria-label="Les étapes de votre projet" className="fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-fond pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {ONGLETS.map(({ vue: cible, cle, libelle, Icone }) => {
           const e = parCle.get(cle);
           const actif = vue === cible || (cible === "paiement" && vue === "apres");
           const verrou = Boolean(e?.verrouillee);
           const fait = Boolean(e?.fait) && !verrou;
-          // Le point rouge : là où l'attend la prochaine étape (sauf s'il y est déjà).
+          // Le point : là où l'attend la prochaine étape (sauf s'il y est déjà).
           const aFaire = !actif && !fait && suivante === cible;
           const etatDit = fait ? " : fait" : verrou ? " : pas encore ouvert" : aFaire ? " : prochaine étape" : "";
           return (
@@ -337,25 +335,24 @@ function BarreOnglets({ etat, vue, aller }: { etat: Etat; vue: Vue; aller: (vue:
                 aria-current={actif ? "page" : undefined}
                 aria-label={`${libelle}${etatDit}`}
                 className={cx(
-                  "relative flex h-[62px] w-full flex-col items-center justify-center gap-[5px] text-[12.5px] leading-none font-semibold tracking-[-0.02em] transition-colors active:bg-fond-2",
-                  // Verrouillé : le libellé reste lisible (encre-2, ≥ 4,5:1 ; il était à 2,91:1), le cadenas dit l'état.
+                  "flex h-[64px] w-full flex-col items-center justify-center gap-1 text-[13px] leading-none font-semibold tracking-[-0.02em] transition-colors hover:text-encre",
+                  // Verrouillé : le libellé reste lisible (encre-2, ≥ 4,5:1), le cadenas dit l'état.
                   actif ? "text-encre" : "text-encre-2",
-                  FOCUS
                 )}
               >
-                {actif ? <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-encre" /> : null}
-                <span className="relative" aria-hidden>
-                  <Icone taille={24} />
+                {/* L'onglet ouvert : une pilule noire, comme une puce choisie. */}
+                <span className={cx("relative flex h-8 w-12 items-center justify-center rounded-full", actif && "bg-encre text-blanc")} aria-hidden>
+                  <Icone taille={22} />
                   {fait ? (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-[17px] w-[17px] items-center justify-center rounded-full bg-succes text-blanc ring-2 ring-blanc">
+                    <span className="absolute -top-0.5 right-0.5 flex h-[17px] w-[17px] items-center justify-center rounded-full bg-succes text-blanc ring-2 ring-fond">
                       <IconeCoche taille={10} />
                     </span>
                   ) : verrou ? (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-[17px] w-[17px] items-center justify-center rounded-full bg-encre-2 text-blanc ring-2 ring-blanc">
+                    <span className="absolute -top-0.5 right-0.5 flex h-[17px] w-[17px] items-center justify-center rounded-full bg-encre-2 text-blanc ring-2 ring-fond">
                       <IconeCadenas taille={10} />
                     </span>
                   ) : aFaire ? (
-                    <span className="absolute -top-0.5 -right-1.5 h-[11px] w-[11px] rounded-full bg-encre ring-2 ring-blanc" />
+                    <span className="absolute top-0.5 right-1.5 h-[11px] w-[11px] rounded-full bg-encre ring-2 ring-fond" />
                   ) : null}
                 </span>
                 <span>{libelle}</span>
@@ -390,27 +387,24 @@ function ChoixFamille({ etat, client, prestations, onEtat, onSuite }: { etat: Et
   }
 
   return (
-    <section aria-labelledby="titre-choix-famille" className="space-y-5 py-4">
+    <section aria-labelledby="titre-choix-famille" className="space-y-6">
       <div>
-        <p className="text-[17px] text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
-        <h1 id="titre-choix-famille" className="mt-1.5 text-[30px] leading-[1.13] font-bold tracking-tight text-balance text-encre">
+        <p className="texte text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
+        <h1 id="titre-choix-famille" className="titre-2 mt-1">
           Qu&apos;est-ce que vous voulez rénover&nbsp;?
         </h1>
-        <p className="mt-2 text-[16.5px] text-encre-2">Touchez votre pièce. Vous pourrez en ajouter une autre ensuite.</p>
+        <p className="texte mt-2 text-encre-2">Touchez votre pièce. Vous pourrez en ajouter une autre ensuite.</p>
       </div>
       <ul className="space-y-2.5">
         {prestations.familles.map((f) => (
           <li key={f.id}>
-            <button type="button" onClick={() => void choisir(f.id)} disabled={occupe !== null} className={cx("flex w-full items-center gap-3 rounded-2xl border-2 border-trait bg-blanc p-3 text-left active:bg-fond disabled:opacity-60", FOCUS)}>
-              {/* Relecture D, E, F : la marge est sur le cadre, le picto garde ses 64 px utiles. */}
-              <span className="flex h-[72px] w-20 shrink-0 items-center justify-center rounded-xl bg-fond p-1">
-                <DessinFamille famille={f.id} className="h-16 w-16" />
-              </span>
+            <button type="button" onClick={() => void choisir(f.id)} disabled={occupe !== null} className={cx("flex w-full items-center gap-3 p-2.5 disabled:opacity-60", classesChoix(false))}>
+              <CadreFamille famille={f.id} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[18px] leading-snug font-semibold text-encre">{occupe === f.id ? "Un instant…" : f.libelle}</span>
                 <span className="mt-0.5 block text-[14.5px] leading-snug text-encre-2">{f.aide}</span>
               </span>
-              <span aria-hidden className="text-[22px] text-encre-2">›</span>
+              <IconeSuite />
             </button>
           </li>
         ))}
@@ -428,29 +422,29 @@ function AccueilProjet({ etat, aller, plusieurs, onNouveau }: { etat: Etat; alle
   // Tout tient entre l'en-tête et la barre d'onglets, même sur un petit iPhone avec les barres de Safari.
   return (
     <section aria-label="Votre prochaine étape" className="flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-12.5rem)] flex-col justify-center py-5">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blanc text-encre shadow-[0_6px_20px_rgba(26,26,26,0.08)] ring-1 ring-trait" aria-hidden>
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-fond-2 text-encre" aria-hidden>
         <Icone taille={26} />
       </span>
-      <p className="mt-6 text-[17px] text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
-      <h1 className="mt-1.5 text-[30px] leading-[1.13] font-bold tracking-tight text-balance text-encre [@media(max-height:620px)]:text-[26px]">{pas.phrase}</h1>
-      <BoutonPrincipal className="mt-7" onClick={() => aller(pas.vue)}>
+      <p className="texte mt-6 text-encre-2">{etat.prenom ? `Bonjour ${etat.prenom},` : "Bonjour,"}</p>
+      <h1 className="titre-2 mt-1">{insecables(pas.phrase)}</h1>
+      <BoutonEspace className="mt-7" onClick={() => aller(pas.vue)}>
         {pas.bouton}
-      </BoutonPrincipal>
+      </BoutonEspace>
       {/* « Vérifiez vos coordonnées » : bien visible, jamais sur le chemin (il continue sans). */}
       {!etat.coordonnees.completes ? (
-        <button type="button" onClick={() => aller("coordonnees")} className={cx("mt-4 flex w-full items-center gap-3 rounded-2xl border border-alerte-texte/40 bg-alerte-fond px-4 py-3 text-left active:bg-alerte-fond", FOCUS)}>
+        <button type="button" onClick={() => aller("coordonnees")} className="mt-4 flex w-full items-center gap-3 rounded-[var(--rayon-md)] bg-alerte-fond px-4 py-3 text-left">
           <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-alerte-texte" />
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-semibold text-encre">Vérifiez vos coordonnées</span>
             <span className="block text-[14.5px] leading-snug text-encre-2">{(etat.coordonnees.manque ?? []).length ? `Il manque ${(etat.coordonnees.manque ?? []).join(", ")}.` : "Pour votre devis et votre facture."}</span>
           </span>
-          <span aria-hidden className="text-[22px] text-encre-2">›</span>
+          <IconeSuite />
         </button>
       ) : null}
       {!plusieurs ? (
-        <button type="button" onClick={onNouveau} className={cx("mt-4 min-h-[44px] self-center px-2 text-[15px] font-medium text-encre-2 underline decoration-trait underline-offset-4", FOCUS)}>
+        <BoutonEspace variante="discret" plein={false} onClick={onNouveau} className="mt-2 self-start">
           Un autre projet&nbsp;? Nouveau projet
-        </button>
+        </BoutonEspace>
       ) : null}
     </section>
   );
@@ -504,17 +498,17 @@ function prochainPas(etat: Etat): Pas {
 
 function Chargement({ horsLigne, onReessayer }: { horsLigne: boolean; onReessayer: () => void }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-fond px-6 text-center">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-fond px-5 text-center">
       <Logo />
       {horsLigne ? (
         <>
-          <p className="text-[17px] text-encre">Pas de réseau pour ouvrir votre espace. Rien n&apos;est perdu.</p>
-          <button type="button" onClick={onReessayer} className="min-h-[52px] rounded-2xl bg-encre px-6 text-[16px] font-semibold text-blanc">
+          <p className="texte">Pas de réseau pour ouvrir votre espace. Rien n&apos;est perdu.</p>
+          <BoutonEspace variante="fort" plein={false} onClick={onReessayer}>
             Réessayer
-          </button>
+          </BoutonEspace>
         </>
       ) : (
-        <p className="animate-pulse text-[16px] text-encre-2 motion-reduce:animate-none">Ouverture de votre espace…</p>
+        <p className="texte-2 animate-pulse motion-reduce:animate-none">Ouverture de votre espace…</p>
       )}
     </div>
   );
@@ -524,10 +518,10 @@ function LienInvalide({ erreur, onReessayer }: { erreur: ErreurEspace; onReessay
   const desactive = erreur.raison === "expire" || erreur.raison === "revoque";
   const reseau = erreur.status === 0 || erreur.status >= 500 || erreur.status === 429;
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-fond px-6 text-center text-encre">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-fond px-5 text-center">
       <Logo />
-      <h1 className="mt-8 text-[26px] leading-tight font-bold text-balance">{reseau ? "Impossible d'ouvrir votre espace" : desactive ? "Ce lien n'est plus actif" : "Ce lien n'est pas valide"}</h1>
-      <p className="mt-3 max-w-sm text-[16.5px] leading-relaxed text-encre-2">
+      <h1 className="titre-2 mt-8">{reseau ? "Impossible d'ouvrir votre espace" : desactive ? "Ce lien n'est plus actif" : "Ce lien n'est pas valide"}</h1>
+      <p className="texte mt-3 max-w-sm text-encre-2">
         {reseau
           ? erreur.message
           : desactive
@@ -535,12 +529,15 @@ function LienInvalide({ erreur, onReessayer }: { erreur: ErreurEspace; onReessay
             : "Vérifiez que vous avez ouvert le lien en entier, tel que vous l'avez reçu. Sinon, appelez-nous : nous vous en envoyons un nouveau."}
       </p>
       {reseau ? (
-        <button type="button" onClick={onReessayer} className={`mt-6 min-h-[56px] w-full max-w-xs rounded-2xl text-[17px] font-semibold ${TEINTE_PRINCIPALE}`}>
+        <BoutonEspace onClick={onReessayer} className="mt-6 max-w-sm">
           Réessayer
-        </button>
+        </BoutonEspace>
       ) : null}
-      <a href="tel:+33670352869" className={cx("flex min-h-[56px] w-full max-w-xs items-center justify-center gap-2 rounded-2xl text-[16.5px] font-semibold", reseau ? "mt-3 border border-trait bg-blanc text-encre" : "mt-6 bg-encre text-blanc")}>
-        <IconeTelephone /> Appeler CoverSwap · 06 70 35 28 69
+      <a href="tel:+33670352869" className={cx(classesBouton(reseau ? "clair" : "fort", true), "max-w-sm", reseau ? "mt-3" : "mt-6")}>
+        <IconeTelephone />
+        <span>
+          Appeler CoverSwap · <span className="whitespace-nowrap">06 70 35 28 69</span>
+        </span>
       </a>
     </div>
   );
