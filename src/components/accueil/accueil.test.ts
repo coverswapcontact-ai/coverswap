@@ -383,7 +383,7 @@ describe("4. La preuve : un seul bandeau", () => {
     const etude = (p: Partial<Publication>) => versEtudeReelle(publication({ id: "e", photoApres: "/a", ...p }));
     assert.equal(lignePrixDuree(etude({ prix: 2400, duree: "2 jours" })), `${euros(2400)} · 2 jours`);
     assert.equal(lignePrixDuree(etude({ prix: 2400 })), `${euros(2400)} · pose en ${DUREE_POSE_TEXTE} en général`);
-    assert.equal(lignePrixDuree(etude({ typeProjet: "SDB" })), `pose en ${DUREE_POSE_TEXTE} en général`, "le CRM met la salle de bain « Sur devis » : aucune fourchette inventée");
+    assert.equal(lignePrixDuree(etude({ typeProjet: "SDB" })), `Pose en ${DUREE_POSE_TEXTE} en général`, "le CRM met la salle de bain « Sur devis » : aucune fourchette inventée");
     assert.equal(lignePrixDuree(etude({ typeProjet: "MEUBLES" })), null, "aucune durée habituelle annoncée pour un meuble, aucun prix habituel");
     assert.equal(lignePrixDuree(etude({ typeProjet: "MEUBLES", prix: 480 })), euros(480));
     for (const typeProjet of ["PRO", "AUTRE", null]) assert.equal(lignePrixDuree(etude({ typeProjet })), null, String(typeProjet));

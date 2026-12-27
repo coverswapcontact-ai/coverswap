@@ -167,7 +167,7 @@ describe("maillage (site 3.0, lot F5)", () => {
       const ici = liens(html);
       for (const p of prestations) assert.ok(ici.has(p), `${z.ville} : ${p}`);
       assert.ok(ici.has("/realisations"), `${z.ville} : /realisations`);
-      assert.ok(html.includes(">Nos réalisations</h3>") && html.includes("Les photos de nos chantiers paraissent sur la page Réalisations"), z.ville);
+      assert.ok(html.includes(">Nos réalisations</h3>") && html.includes("Les photos de nos chantiers paraissent sur la page Réalisations") && html.includes("en ambiance, étiquetés comme tels"), z.ville);
       assert.ok(!/>Réalisation/.test(html.replace(">Nos réalisations</h3>", "")), `${z.ville} : aucune image présentée comme un chantier`);
     }
     // Un chantier publié à Lattes (graphie du CRM, accents et casse indifférents) : sur la page de Lattes, pas ailleurs.

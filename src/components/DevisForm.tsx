@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "@/components/LienSite";
 import { Bouton } from "@/components/simulation/Bouton";
 import { CLASSES_CHAMP, CLASSES_ETIQUETTE } from "@/components/base/Champ";
+import { montrerConfirmation } from "@/components/base/montrer-confirmation";
+import { TELEPHONE_INVALIDE, telephonePlausible } from "@/lib/telephone";
 import { consentementPourEnvoi } from "@/lib/consentement";
 import CaseConsentement from "./CaseConsentement";
 import { ChampPhotos } from "./ChampPhotos";
@@ -50,11 +52,16 @@ export default function DevisForm({
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    if (!telephonePlausible(String(data.get("telephone") ?? ""))) {
+      setError(TELEPHONE_INVALIDE);
+      form.querySelector<HTMLInputElement>("[name=telephone]")?.focus();
+      return;
+    }
     setSending(true);
     setError("");
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
     const payload: Record<string, string> = {};
     data.forEach((value, key) => {
       if (typeof value === "string") payload[key] = value;
@@ -107,7 +114,7 @@ export default function DevisForm({
 
   if (sent) {
     return (
-      <div className={CARTE} role="status">
+      <div ref={montrerConfirmation} tabIndex={-1} className={`${CARTE} outline-none`} role="status">
         <div className="py-8 text-center">
           <h2 className="titre-2 mb-2 text-encre">Message envoyé</h2>
           <p className="texte-2 mb-6">Nous vous répondons {DELAI_REPONSE}.</p>

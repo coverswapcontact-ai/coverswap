@@ -1,3 +1,4 @@
+import Link from "@/components/LienSite";
 import { imageObjetCas, resoudreCas, type CasAmbiance } from "@/components/ambiances/cas";
 import { VueBandeau } from "@/components/ambiances/VueBandeau";
 import { Bandeau } from "@/components/base/Bandeau";
@@ -80,7 +81,7 @@ export function Preuve({ reelles, ouvertureReelle = false, avis = null, cuisines
           )),
         ]}
       </Bandeau>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
         {publiees ? (
           <Lien href="/realisations" variante="clair">
             Voir les réalisations
@@ -90,6 +91,9 @@ export function Preuve({ reelles, ouvertureReelle = false, avis = null, cuisines
             Voir toutes les ambiances
           </Lien>
         )}
+        <Link href="/prestations/cuisine" className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-encre underline underline-offset-4">
+          La rénovation de cuisine
+        </Link>
       </div>
       {avis ? <AvisGoogle avis={avis} /> : null}
     </Section>

@@ -73,7 +73,7 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
         action={{ href: "/simulateur?projet=cuisine", libelle: "Simuler ma cuisine", depuis }}
       />
 
-      <BandeauCuisines />
+      <BandeauCuisines immediat />
 
       <Section titre={`La cuisine à ${v.ville}`} differee>
         <p className="texte text-encre-2">{texteOffre(v.habitat)}</p>

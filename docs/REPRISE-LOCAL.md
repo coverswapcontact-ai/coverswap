@@ -297,3 +297,26 @@ qui est vérifiée à son tour), `videos`, `tunnel`, `accueil`. Honnêteté, pri
 **Reste**
 - L'intérieur du film `comment-ca-marche.mp4` est à l'ancien style.
 - Non vérifiable ici : un vrai iPhone (clavier, bandeaux au doigt), l'anti-robot, un envoi réel de formulaire.
+
+## Site 4.0, vérification finale (27/12/2026)
+
+Relu par un agent qui n'avait rien codé, sur le site construit, avec un faux CRM : 574 adresses, 145 pages à 360, 390 et 1 440 px, les
+boutons de 26 gabarits, le simulateur, les quatre formulaires, l'espace client (72 situations). Aucun défaut bloquant.
+
+**Corrigé**
+- « Favoris » s'affichait sur les pages de famille et menait à une page introuvable : la puce ne reste que sur `/matieres`.
+- Après un envoi depuis `/contact` ou `/pro`, « Message envoyé » était hors de l'écran : il y revient, avec le focus.
+- Un numéro trop court est signalé avant l'envoi sur ces deux pages, comme dans « Être rappelé ».
+- Pages de ville : la première image se charge tout de suite (82 → 89 à l'essai, `BandeauCuisines` `immediat`).
+- Pages de ville : la phrase sur les photos de chantiers redit que des ambiances y figurent aussi, étiquetées.
+- L'accueil a de nouveau un lien vers `/prestations/cuisine`.
+- Neuf notes de matières disaient « posé sur… » sans préciser « en ambiance ».
+- En-tête sur deux lignes quand le texte du navigateur est très agrandi : « Menu » sortait de l'écran.
+
+**Mesures** (téléphone, médiane de 3, avant → après, poste chargé : lire les écarts) : accueil 74 → 93, simulateur 81 → 87, matières
+71 → 81, fiche NF13 83 → 92, guide du prix 82 → 89, contact 82 → 84, prestation cuisine 82 → 77, Montpellier 83 → 81 avant la correction
+ci-dessus. Accessibilité, bonnes pratiques, SEO : 100 partout. Les trois points perdus par `/realisations` au lot 6 ne se confirment pas
+(87 → 88 en alternance).
+
+**À arbitrer par Lucas** : le titre de l'accueil ne dit plus « transformée en une journée », sa FAQ passe de six à trois questions et son texte
+de 1 366 à 506 mots. C'est voulu par la maquette, mais Google lit moins de choses : à regarder dans la Search Console d'ici un mois.

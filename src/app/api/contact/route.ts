@@ -3,7 +3,7 @@ import { MESSAGE_ECHEC_TOTAL, sendLeadToCRM, splitName, mapTypeProjet, resolveSo
 import { MESSAGE_CAPTCHA, verifierTurnstile } from "@/lib/turnstile";
 import { parcoursIdValide } from "@/lib/parcours";
 import { estCreneauRappel } from "@/lib/rappel";
-import { telephonePlausible } from "@/lib/telephone";
+import { TELEPHONE_INVALIDE, telephonePlausible } from "@/lib/telephone";
 
 // L'envoi au CRM est attendu (photos comprises) : au-delà des 10 s par défaut de Vercel.
 export const maxDuration = 30;
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
 
   if (!telephonePlausible(phone)) {
     return NextResponse.json(
-      { error: "Numéro de téléphone invalide. Vérifiez votre saisie (au moins 9 chiffres)." },
+      { error: TELEPHONE_INVALIDE },
       { status: 400 }
     );
   }

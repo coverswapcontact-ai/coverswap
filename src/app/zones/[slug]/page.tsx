@@ -148,11 +148,11 @@ export default async function ZonePage({
           <div className="mt-8">{VERS_REALISATIONS}</div>
         </Section>
       ) : null}
-      <BandeauCuisines>
+      <BandeauCuisines immediat={chantiers.length === 0}>
         {chantiers.length > 0 ? null : (
           <div id="realisations" className="mt-10">
             <h3 className="titre-3 text-encre">Nos réalisations</h3>
-            <p className="texte-2 mt-1 mb-4 max-w-2xl">Les photos de nos chantiers paraissent sur la page Réalisations, avec l&apos;accord des clients.</p>
+            <p className="texte-2 mt-1 mb-4 max-w-2xl">Les photos de nos chantiers paraissent sur la page Réalisations, avec l&apos;accord des clients. Vous y trouverez aussi des avant / après en ambiance, étiquetés comme tels.</p>
             {VERS_REALISATIONS}
           </div>
         )}

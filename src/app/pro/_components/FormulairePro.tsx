@@ -7,6 +7,8 @@ import CaseConsentement from "@/components/CaseConsentement";
 import { ChampPhotos } from "@/components/ChampPhotos";
 import { Bouton } from "@/components/simulation/Bouton";
 import Turnstile, { reinitialiserTurnstile } from "@/components/Turnstile";
+import { montrerConfirmation } from "@/components/base/montrer-confirmation";
+import { TELEPHONE_INVALIDE, telephonePlausible } from "@/lib/telephone";
 import { consentementPourEnvoi } from "@/lib/consentement";
 import { envoyerEvenement } from "@/lib/evenements-site";
 import { DELAI_REPONSE } from "@/lib/offre-legere";
@@ -37,10 +39,15 @@ export function FormulairePro() {
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setEnvoi(true);
-    setErreur("");
     const formulaire = e.currentTarget;
     const champ = (nom: string) => String(new FormData(formulaire).get(nom) ?? "").trim();
+    if (!telephonePlausible(champ("telephone"))) {
+      setErreur(TELEPHONE_INVALIDE);
+      formulaire.querySelector<HTMLInputElement>("[name=telephone]")?.focus();
+      return;
+    }
+    setEnvoi(true);
+    setErreur("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -88,7 +95,7 @@ export function FormulairePro() {
 
   if (envoye) {
     return (
-      <div role="status" className="sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-6">
+      <div ref={montrerConfirmation} tabIndex={-1} role="status" className="sur-surface rounded-[var(--rayon-md)] bg-fond-2 p-6 outline-none">
         <h3 className="titre-2 text-encre">Demande envoyée</h3>
         <p className="texte-2 mt-2">Nous vous rappelons {DELAI_REPONSE} pour fixer la visite ou chiffrer sur vos photos.</p>
         <div className="mt-5">

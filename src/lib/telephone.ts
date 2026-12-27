@@ -3,3 +3,5 @@ export function telephonePlausible(saisie: string): boolean {
   const chiffres = saisie.replace(/\D/g, "").length;
   return chiffres >= 9 && chiffres <= 15;
 }
+
+export const TELEPHONE_INVALIDE = "Numéro de téléphone invalide. Vérifiez votre saisie (au moins 9 chiffres).";

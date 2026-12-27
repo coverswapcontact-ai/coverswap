@@ -10,7 +10,7 @@ import MenuMobile from "./MenuMobile";
  * (visible au clavier seulement, premier arrêt de la page) ; le logo ; « Appeler » (lien `tel:`) et « Menu », deux
  * pilules grises de 44 px. À partir de 1 024 px, les entrées remplacent « Menu » ; à partir de 1 280 px, le numéro
  * s'écrit en entier. Rien de rouge ici hors du logo : le seul rouge de l'écran est celui de la page ou de la barre du
- * bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px ; sur l'accueil du téléphone, il est posé sur la
+ * bas (`BarreDuBas`). Collé en haut (`sticky`), 60 px (deux lignes si le texte du navigateur est très agrandi) ; sur l'accueil du téléphone, il est posé sur la
  * photo et défile avec elle (`entete-site`, globals.css).
  * Composant serveur : seul le menu du téléphone est client.
  */
@@ -34,7 +34,7 @@ export default function EnteteSite() {
         Aller au contenu
       </a>
       <header className="entete-site sticky top-0 z-50 border-b border-trait bg-fond px-5 md:px-6">
-        <div className="mx-auto flex h-[60px] w-full max-w-6xl items-center justify-between gap-2">
+        <div className="mx-auto flex min-h-[60px] w-full max-w-6xl flex-wrap items-center justify-between gap-2">
           <LienLogo />
           <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-4">
             <nav aria-label="Menu principal" className="hidden lg:block">

@@ -139,7 +139,7 @@ export function Matieres({ premieres, familles, famille, vueDans = {} }: { premi
       </div>
       {/* Collée sous l'en-tête, d'un bord à l'autre. */}
       <div className="sticky top-[60px] z-30 -mx-5 bg-fond px-5 py-3 md:-mx-6 md:px-6">
-        <PucesFamilles ouverte={filtre} favoris={favoris.length > 0} onOuvrir={famille ? undefined : ouvrirFamille} />
+        <PucesFamilles ouverte={filtre} favoris={!famille && favoris.length > 0} onOuvrir={famille ? undefined : ouvrirFamille} />
       </div>
       <div ref={debut} className="scroll-mt-[132px] md:flex md:flex-row-reverse md:items-center md:justify-between md:gap-6">
         <ChoixClarte clarte={clarte} onChoisir={setClarte} className="md:w-96" />

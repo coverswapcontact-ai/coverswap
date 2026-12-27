@@ -58,5 +58,6 @@ export function lignePrixDuree(e: EtudeReelle): string | null {
   const prix = e.prix !== null ? euros(e.prix) : null;
   const duree = e.duree ?? (e.dureeHabituelle ? `pose en ${e.dureeHabituelle} en général` : null);
   const morceaux = [prix, duree].filter((m): m is string => !!m);
-  return morceaux.length > 0 ? morceaux.join(" · ") : null;
+  const ligne = morceaux.join(" · ");
+  return ligne ? ligne.charAt(0).toUpperCase() + ligne.slice(1) : null;
 }

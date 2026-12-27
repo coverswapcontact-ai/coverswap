@@ -32,7 +32,7 @@ describe("gabarit : l'en-tête", () => {
 
   test("60 px gardés, collé en haut, blanc, un trait fin dessous", () => {
     assert.match(entete, /<header className="entete-site sticky top-0 z-50 border-b border-trait bg-fond /);
-    assert.match(entete, /flex h-\[60px\]/);
+    assert.match(entete, /flex min-h-\[60px\]/);
     assert.doesNotMatch(entete, /bg-fond-2|shadow|backdrop-blur/, "ni cadre fond-2, ni ombre, ni verre");
   });
 

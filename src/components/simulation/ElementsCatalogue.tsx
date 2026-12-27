@@ -85,7 +85,7 @@ function amenerDansLaRangee(puce: HTMLElement | null) {
   if (debut < rangee.scrollLeft || debut + largeur > rangee.scrollLeft + rangee.clientWidth) rangee.scrollLeft = debut - (rangee.clientWidth - largeur) / 2;
 }
 
-/** Les familles en puces. `onOuvrir` : elles filtrent la liste ; sans lui, ce sont des liens vers les pages de famille. « Favoris » : s'il y en a, ou s'ils sont ouverts. */
+/** Les familles en puces. `onOuvrir` : elles filtrent la liste ; sans lui, ce sont des liens vers les pages de famille (« Favoris » n'en a pas : ne pas le demander alors). « Favoris » : s'il y en a, ou s'ils sont ouverts. */
 export function PucesFamilles({ ouverte, favoris = false, onOuvrir }: { ouverte: string; favoris?: boolean; onOuvrir?: (famille: string) => void }) {
   const familles = [{ id: "tout", libelle: "Tout" }, ...(favoris || ouverte === "favoris" ? [{ id: "favoris", libelle: "Favoris" }] : []), ...FAMILLES_TEINTES];
   if (!onOuvrir) {

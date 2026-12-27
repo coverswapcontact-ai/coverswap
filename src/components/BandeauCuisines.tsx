@@ -7,13 +7,14 @@ import { lienInspiration } from "@/lib/ambiances";
 
 /**
  * Le bandeau d'avant / après des pages de ville (site 4.0) : les six cuisines d'ambiance de l'accueil. Étiquetées, et
- * dites comme telles : aucune n'est un chantier de la ville. `children` : ce qui suit sous le bandeau. Composant serveur.
+ * dites comme telles : aucune n'est un chantier de la ville. `immediat` : le bandeau est au premier écran, sa première vue se
+ * charge tout de suite. `children` : ce qui suit sous le bandeau. Composant serveur.
  */
-export function BandeauCuisines({ id, children }: { id?: string; children?: ReactNode }) {
+export function BandeauCuisines({ id, immediat = false, children }: { id?: string; immediat?: boolean; children?: ReactNode }) {
   return (
     <Section id={id} large titre="La même cuisine, avant et après" intro="Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue.">
       <Bandeau nom="Avant et après">
-        {cuisinesAccueil().map((c) => (
+        {cuisinesAccueil().map((c, i) => (
           <VueBandeau
             key={c.ambiance.id}
             href={lienInspiration(c.ambiance.id)}
@@ -24,6 +25,7 @@ export function BandeauCuisines({ id, children }: { id?: string; children?: Reac
             avant={c.preparees.avant}
             apres={c.preparees.apres}
             etiquette="Ambiance"
+            immediat={immediat && i === 0}
           />
         ))}
       </Bandeau>
