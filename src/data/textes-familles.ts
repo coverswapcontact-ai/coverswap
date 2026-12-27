@@ -6,9 +6,11 @@
  * Rien d'inventé sur les performances techniques : pas de norme, pas d'épaisseur, pas de durée de vie, pas de tenue
  * chiffrée à la chaleur ou aux produits. On dit ce qu'on fait (on vient avec les échantillons, on valide au cas par
  * cas près des plaques), ce qu'on déconseille, et ce que le film n'est pas. L'entretien reprend celui de
- * `/comment-ca-marche` (`ENTRETIEN`). Aucun montant : les prix viennent du CRM. Les nombres de références sont ceux du
- * catalogue (vérifiés par le test).
+ * `/comment-ca-marche` (`ENTRETIEN`). Aucun montant : les prix viennent du CRM. Les nombres de références sont comptés
+ * dans le catalogue (`NB`), jamais écrits.
  */
+import revetements from "@/data/revetements.json";
+import { PRODUIT_ENTRETIEN } from "@/lib/offre-legere";
 
 export type SectionTexteFamille = { titre: string; paragraphes: readonly string[] };
 
@@ -35,19 +37,23 @@ const sections = (ceQueCEst: string[], ouCaSePose: string[], entretien: string[]
   [ceQueCEst, ouCaSePose, entretien, limites].map((paragraphes, i) => ({ titre: TITRES_SECTIONS[i], paragraphes }));
 
 /** L'entretien commun à tout le catalogue (`/comment-ca-marche`), dit une fois par page. */
-const ENTRETIEN_COURANT = "Un chiffon ou une éponge douce, de l'eau tiède, un nettoyant ménager sans solvant : c'est tout.";
+const ENTRETIEN_COURANT = `Un chiffon ou une éponge douce, de l'eau tiède, ${PRODUIT_ENTRETIEN} : c'est tout.`;
+
+const compter = (famille: string) => (revetements as { famille: string }[]).filter((r) => r.famille === famille).length;
+/** Le nombre de références de chaque famille. */
+const NB = { bois: compter("bois"), couleur: compter("couleur"), textile: compter("textile"), pierre: compter("pierre"), metal: compter("metal"), beton: compter("beton"), paillettes: compter("paillettes") };
 
 export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
   bois: {
     titre: "Bois",
-    titreSeo: "Adhésif imitation bois : 267 références | CoverSwap",
-    descriptionSeo: "Chêne, noyer, frêne, pin : 267 films adhésifs bois Cover Styl' posés sur vos meubles. Où les poser, l'entretien, les limites, et l'essai sur votre photo.",
-    accroche: "Du chêne presque blanc au wengé, 267 bois à poser sur vos meubles sans les changer. On vient avec les échantillons.",
+    titreSeo: `Adhésif imitation bois : ${NB.bois} références | CoverSwap`,
+    descriptionSeo: `Chêne, noyer, frêne, pin : ${NB.bois} films adhésifs bois Cover Styl' posés sur vos meubles. Où les poser, l'entretien, les limites, et l'essai sur votre photo.`,
+    accroche: `Du chêne presque blanc au wengé, ${NB.bois} bois à poser sur vos meubles sans les changer. On vient avec les échantillons.`,
     essayer: "Essayer un bois sur ma photo",
     dansUnePhrase: "les bois",
     sections: sections(
       [
-        "Un film adhésif imprimé d'un veinage de bois : chêne, noyer, frêne, pin, teck, érable, cerisier, des bois blanchis, grisés, fumés, et quelques bois peints. C'est la famille la plus fournie du catalogue Cover Styl' : 267 références, du chêne presque blanc au wengé le plus sombre.",
+        `Un film adhésif imprimé d'un veinage de bois : chêne, noyer, frêne, pin, teck, érable, cerisier, des bois blanchis, grisés, fumés, et quelques bois peints. C'est la famille la plus fournie du catalogue Cover Styl' : ${NB.bois} références, du chêne presque blanc au wengé le plus sombre.`,
         "La plupart sont lisses au toucher. Six chênes sont structurés, avec un relief qui suit le fil du bois, et un septième est rustique, plus marqué encore. Le nom reste celui du fabricant (Original Oak, Canyon Walnut) : c'est lui qu'on retrouve sur l'échantillon.",
       ],
       [
@@ -67,14 +73,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   couleur: {
     titre: "Couleurs",
-    titreSeo: "Couleurs unies adhésives : 89 teintes | CoverSwap",
-    descriptionSeo: "89 couleurs unies Cover Styl', du blanc au noir mat, du vert sauge au bleu nuit, posées sur vos façades et vos murs. Où, comment entretenir, les limites.",
-    accroche: "Du blanc au noir mat, du vert sauge au bleu nuit : 89 unis pour changer une pièce sans la charger.",
+    titreSeo: `Couleurs unies adhésives : ${NB.couleur} teintes | CoverSwap`,
+    descriptionSeo: `${NB.couleur} couleurs unies Cover Styl', du blanc au noir mat, du vert sauge au bleu nuit, posées sur vos façades et vos murs. Où, comment entretenir, les limites.`,
+    accroche: `Du blanc au noir mat, du vert sauge au bleu nuit : ${NB.couleur} unis pour changer une pièce sans la charger.`,
     essayer: "Essayer une couleur sur ma photo",
     dansUnePhrase: "les couleurs",
     sections: sections(
       [
-        "Des unis, sans motif : 89 teintes, du blanc pur au noir mat, en passant par les beiges, les gris, les verts sauge et olive, les bleus, les roses, un bordeaux, un jaune moutarde. Trois références, deux gris et un blanc cassé, portent de fines rayures.",
+        `Des unis, sans motif : ${NB.couleur} teintes, du blanc pur au noir mat, en passant par les beiges, les gris, les verts sauge et olive, les bleus, les roses, un bordeaux, un jaune moutarde. Trois références, deux gris et un blanc cassé, portent de fines rayures.`,
         "Deux sont laquées, un blanc et un noir, pour qui veut du brillant ; les autres ont un aspect plus doux, et le reflet change d'une teinte à l'autre : on vous montre l'échantillon pour en juger. Un uni change une pièce sans la charger, et il s'accorde avec un plan de travail ou un sol qu'on garde.",
       ],
       [
@@ -94,14 +100,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   textile: {
     titre: "Textiles",
-    titreSeo: "Textiles et cuirs adhésifs : 41 références | CoverSwap",
-    descriptionSeo: "Lin, tissage, chevrons, cuirs : 41 films adhésifs Cover Styl' à l'aspect textile pour vos meubles et vos murs. Où les poser, l'entretien, les limites.",
-    accroche: "Du lin, des tissages, des cuirs : 41 films pour la douceur d'un tissu, sans son entretien.",
+    titreSeo: `Textiles et cuirs adhésifs : ${NB.textile} références | CoverSwap`,
+    descriptionSeo: `Lin, tissage, chevrons, cuirs : ${NB.textile} films adhésifs Cover Styl' à l'aspect textile pour vos meubles et vos murs. Où les poser, l'entretien, les limites.`,
+    accroche: `Du lin, des tissages, des cuirs : ${NB.textile} films pour la douceur d'un tissu, sans son entretien.`,
     essayer: "Essayer un textile sur ma photo",
     dansUnePhrase: "les textiles",
     sections: sections(
       [
-        "Des films qui reprennent le dessin d'un tissu ou d'un cuir : lins naturels, tissages, petits chevrons, losanges, mailles, toiles à fils dorés ou argentés, et une série de cuirs, cognac, caramel, ivoire, gris perle, indigo. 41 références en tout.",
+        `Des films qui reprennent le dessin d'un tissu ou d'un cuir : lins naturels, tissages, petits chevrons, losanges, mailles, toiles à fils dorés ou argentés, et une série de cuirs, cognac, caramel, ivoire, gris perle, indigo. ${NB.textile} références en tout.`,
         "Ce n'est pas du tissu : c'est un film, qui se nettoie comme le reste du catalogue. Le toucher varie d'une référence à l'autre ; c'est pour ça qu'on apporte l'échantillon, pour que vous jugiez du bout des doigts. Le nom du fabricant (Natural Linen, Cognac) est celui qu'on retrouve dessus.",
       ],
       [
@@ -121,14 +127,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   pierre: {
     titre: "Pierres",
-    titreSeo: "Adhésif effet marbre et pierre : 36 références | CoverSwap",
-    descriptionSeo: "Marbres, travertin, granit, terrazzo : 36 films adhésifs Cover Styl' pour plan de travail, crédence, salle de bain. Où les poser, l'entretien, les limites.",
-    accroche: "Marbres blancs et noirs, travertin, granits, terrazzos : 36 pierres pour un plan de travail ou une salle de bain, sans le poids.",
+    titreSeo: `Adhésif effet marbre et pierre : ${NB.pierre} références | CoverSwap`,
+    descriptionSeo: `Marbres, travertin, granit, terrazzo : ${NB.pierre} films adhésifs Cover Styl' pour plan de travail, crédence, salle de bain. Où les poser, l'entretien, les limites.`,
+    accroche: `Marbres blancs et noirs, travertin, granits, terrazzos : ${NB.pierre} pierres pour un plan de travail ou une salle de bain, sans le poids.`,
     essayer: "Essayer une pierre sur ma photo",
     dansUnePhrase: "les pierres",
     sections: sections(
       [
-        "Des films imprimés d'un dessin de pierre : marbres blancs veinés de gris ou d'or, marbres noirs veinés de blanc, les Lombarda gris, noir et blanc, travertin, granits bruts, basaltes, terrazzos, un onyx doré. 36 références, du blanc presque uni au noir profond.",
+        `Des films imprimés d'un dessin de pierre : marbres blancs veinés de gris ou d'or, marbres noirs veinés de blanc, les Lombarda gris, noir et blanc, travertin, granits bruts, basaltes, terrazzos, un onyx doré. ${NB.pierre} références, du blanc presque uni au noir profond.`,
         "Le film reprend les veines et les nuances de la pierre. Au toucher, c'est un film : il n'a ni le froid ni le poids d'une dalle, et c'est justement ce qui permet de le poser sur un meuble existant.",
       ],
       [
@@ -148,14 +154,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   metal: {
     titre: "Métaux",
-    titreSeo: "Métaux adhésifs Cover Styl' : 31 références | CoverSwap",
-    descriptionSeo: "Aluminium brossé, or, cuivre, bronze, corten : 31 films adhésifs Cover Styl' pour meubles et commerces. Où les poser, l'entretien, les limites.",
-    accroche: "Aluminium brossé, or, cuivre, bronze patiné, corten : 31 métaux pour souligner un meuble ou un comptoir.",
+    titreSeo: `Métaux adhésifs Cover Styl' : ${NB.metal} références | CoverSwap`,
+    descriptionSeo: `Aluminium brossé, or, cuivre, bronze, corten : ${NB.metal} films adhésifs Cover Styl' pour meubles et commerces. Où les poser, l'entretien, les limites.`,
+    accroche: `Aluminium brossé, or, cuivre, bronze patiné, corten : ${NB.metal} métaux pour souligner un meuble ou un comptoir.`,
     essayer: "Essayer un métal sur ma photo",
     dansUnePhrase: "les métaux",
     sections: sections(
       [
-        "Des films à l'aspect du métal : aluminium brossé, argent, chrome, or, champagne, cuivre, bronze et anthracite patinés, fer noir, acier corten, et des versions rayées ou pointillées. 31 références.",
+        `Des films à l'aspect du métal : aluminium brossé, argent, chrome, or, champagne, cuivre, bronze et anthracite patinés, fer noir, acier corten, et des versions rayées ou pointillées. ${NB.metal} références.`,
         "Ils prennent la lumière comme le métal, mais restent un film qu'on pose sur un meuble ou un mur, sans soudure, sans découpe de tôle, sans poids. Le nom du fabricant (Mat Aluminium, Corten, Bronze Patina) est celui qu'on retrouve sur l'échantillon.",
       ],
       [
@@ -175,14 +181,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   beton: {
     titre: "Bétons et stucs",
-    titreSeo: "Bétons et stucs adhésifs : 17 références | CoverSwap",
-    descriptionSeo: "Béton brut, ciment, stuc, brique : 17 films adhésifs Cover Styl' pour cuisine, salle de bain et commerce. Où les poser, l'entretien, les limites.",
-    accroche: "Béton brut, ciment, stucs, une brique : 17 matières d'atelier, sans chantier et sans poussière.",
+    titreSeo: `Bétons et stucs adhésifs : ${NB.beton} références | CoverSwap`,
+    descriptionSeo: `Béton brut, ciment, stuc, brique : ${NB.beton} films adhésifs Cover Styl' pour cuisine, salle de bain et commerce. Où les poser, l'entretien, les limites.`,
+    accroche: `Béton brut, ciment, stucs, une brique : ${NB.beton} matières d'atelier, sans chantier et sans poussière.`,
     essayer: "Essayer un béton sur ma photo",
     dansUnePhrase: "les bétons et stucs",
     sections: sections(
       [
-        "Des films à l'aspect du béton brut, du ciment, du stuc (un enduit lissé) et, pour une référence, de la brique rouge. Gris clair, gris anthracite, taupe, blanc cassé, terracotta : 17 références, plutôt sobres.",
+        `Des films à l'aspect du béton brut, du ciment, du stuc (un enduit lissé) et, pour une référence, de la brique rouge. Gris clair, gris anthracite, taupe, blanc cassé, terracotta : ${NB.beton} références, plutôt sobres.`,
         "Ils donnent l'allure d'un mur enduit ou d'un béton coulé sans les travaux qui vont avec : pas de coffrage, pas de séchage, pas de poids sur le meuble. Le film se pose sur l'existant, en une journée en général. Le nom du fabricant (Raw Grey, Terracotta Stucco) est celui qu'on retrouve sur l'échantillon.",
       ],
       [
@@ -202,14 +208,14 @@ export const TEXTES_FAMILLES: Readonly<Record<string, TexteFamille>> = {
 
   paillettes: {
     titre: "Paillettes",
-    titreSeo: "Films pailletés adhésifs : 16 références | CoverSwap",
-    descriptionSeo: "Or, argent, cuivre, rose, bleu nuit : 16 films pailletés Cover Styl' pour un bar, une niche ou une porte d'enfant. Où les poser, l'entretien, les limites.",
-    accroche: "Or, argent, cuivre, rose, bleu nuit : 16 films pailletés, à poser par touches, là où l'on veut que ça brille.",
+    titreSeo: `Films pailletés adhésifs : ${NB.paillettes} références | CoverSwap`,
+    descriptionSeo: `Or, argent, cuivre, rose, bleu nuit : ${NB.paillettes} films pailletés Cover Styl' pour un bar, une niche ou une porte d'enfant. Où les poser, l'entretien, les limites.`,
+    accroche: `Or, argent, cuivre, rose, bleu nuit : ${NB.paillettes} films pailletés, à poser par touches, là où l'on veut que ça brille.`,
     essayer: "Essayer des paillettes sur ma photo",
     dansUnePhrase: "les paillettes",
     sections: sections(
       [
-        "Des films pailletés : 16 références, de l'argent et de l'or façon boule à facettes aux paillettes rouges, roses, vertes, bleu nuit, cuivre, champagne, beurre ou noires. C'est la seule famille du catalogue à la finition pailletée. Le nom du fabricant (Gold Disco, Silver Disco) est celui qu'on retrouve sur l'échantillon.",
+        `Des films pailletés : ${NB.paillettes} références, de l'argent et de l'or façon boule à facettes aux paillettes rouges, roses, vertes, bleu nuit, cuivre, champagne, beurre ou noires. C'est la seule famille du catalogue à la finition pailletée. Le nom du fabricant (Gold Disco, Silver Disco) est celui qu'on retrouve sur l'échantillon.`,
         "Elle accroche la lumière et scintille dès qu'on bouge autour : c'est tout son intérêt, et sa limite. Pour le reste, c'est un film adhésif comme les autres, qu'on pose sur un support lisse et sain, sans démonter le meuble.",
       ],
       [

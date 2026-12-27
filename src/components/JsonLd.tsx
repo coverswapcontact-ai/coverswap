@@ -1,6 +1,6 @@
 import { ENTREPRISE } from "@/lib/entreprise";
 import { ZONES } from "@/data/zones";
-import { GARANTIE_ANS } from "@/lib/offre";
+import { GARANTIE } from "@/lib/offre";
 import { Script } from "./ScriptJsonLd";
 import { IMAGE_PARTAGE } from "@/lib/partage";
 import { adresseImage } from "@/lib/donnees-images";
@@ -39,7 +39,7 @@ export const LOCAL_BUSINESS = {
   name: ENTREPRISE.nom,
   legalName: `${ENTREPRISE.dirigeant} — ${ENTREPRISE.nom}`,
   founder: { "@type": "Person", name: ENTREPRISE.dirigeant },
-  description: `Rénovation intérieure par covering adhésif Cover Styl' : cuisines, salles de bain, meubles, locaux professionnels et vitrages. Pose en une journée, film réversible, garanti ${GARANTIE_ANS} ans, simulation sur photo. Montpellier, Hérault et France métropolitaine sur devis.`,
+  description: `Rénovation intérieure par covering adhésif Cover Styl' : cuisines, salles de bain, meubles, locaux professionnels et vitrages. Pose en une journée, revêtement garanti ${GARANTIE} par Cover Styl', simulation sur photo. Montpellier, Hérault et France métropolitaine sur devis.`,
   url: ENTREPRISE.site,
   telephone: ENTREPRISE.telephoneInternational,
   email: ENTREPRISE.email,

@@ -11,11 +11,23 @@
 export const DELAI_REPONSE = "sous 48 h";
 export const DELAI_REPONSE_COURT = "48 h";
 
-/** Garantie sur la pose et les films Cover Styl' (décollement, décoloration). */
+/**
+ * La garantie est celle du FILM, donnée par son fabricant, la même pour toutes les références. CoverSwap n'annonce aucune
+ * durée pour sa pose (testé : `app/affirmations.test.ts`).
+ */
 export const GARANTIE_ANS = 10;
 export const GARANTIE = `${GARANTIE_ANS} ans`;
-/** Références haute température : garantie étendue du fabricant. */
-export const GARANTIE_ETENDUE_ANS = 15;
+/** La phrase courte, et celle des endroits où l'on détaille (FAQ, fiches, CGV). */
+export const GARANTIE_PHRASE = `Revêtement garanti ${GARANTIE} par Cover Styl'.`;
+export const GARANTIE_DETAIL = `Revêtement garanti ${GARANTIE} par Cover Styl', son fabricant, hors sol et extérieur.`;
+
+/** Près des plaques de cuisson : aucune référence n'est prévue pour la chaleur, on ne le laisse pas entendre. */
+export const PRES_DES_PLAQUES = "Près des plaques, nous regardons au cas par cas et posons une référence renforcée (gamme High Resistant, plus épaisse). Un dessous-de-plat reste nécessaire.";
+/** Le retrait dépend du support : jamais « sans abîmer » tout court. */
+export const RETRAIT_SELON_SUPPORT = "Sur un stratifié, un mélaminé ou une laque d'usine en bon état, le film se retire à chaud sans abîmer le support. Sur une peinture ou un papier peint, le retrait peut arracher la finition : nous vous le disons au devis.";
+export const RAYURES = "Les bois à relief marquent peu ; un uni se raye plus facilement.";
+/** Ce qui nettoie un film, sans rien d'autre (fiche du fabricant). */
+export const PRODUIT_ENTRETIEN = "un savon doux ou un nettoyant au pH neutre";
 
 /**
  * Le prix (site 4.0) : le site n'annonce plus de tarif au mètre, ni plage, ni ligne par surface. Il dit ce qui fait
@@ -53,8 +65,8 @@ export const DUREE_POSE_TEXTE = "une journée";
 export const DELAI_RENDU = "environ 1 min 30"; // va avec `lib/simulateur/reprise.ts › ATTENTE_PAR_DEFAUT_S` (90 s)
 export const DUREE_SIMULATION = DELAI_RENDU;
 
-/** Acompte à la signature du devis, validité du devis. */
-export const ACOMPTE_POURCENT = 30;
+/** Acompte à la signature du devis (le minimum : le devis porte le montant exact), validité du devis. */
+export const ACOMPTE_POURCENT = 40;
 export const VALIDITE_DEVIS_JOURS = 30;
 
 /** « 1 200 » : l'espace fine de `toLocaleString` se voit à peine dans la police du site, une espace insécable la remplace. */

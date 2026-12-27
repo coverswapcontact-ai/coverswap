@@ -128,7 +128,7 @@ describe("1. Ouverture", () => {
     const html = rendre(createElement(Ouverture, { choix }));
     assert.match(html, /<h1 id="titre-accueil" class="titre-1[^"]*">Nouvelle cuisine, mêmes meubles\.<\/h1>/);
     assert.ok(html.includes(enHtml(LIGNE_ACCUEIL)));
-    for (const r of REPERES_ACCUEIL) assert.ok(html.includes(`>${r.valeur}</strong>`) && html.includes(`>${r.texte}</span>`), r.valeur);
+    for (const r of REPERES_ACCUEIL) assert.ok(html.includes(`>${r.valeur}</strong>`) && html.includes(`>${enHtml(r.texte)}</span>`), r.valeur);
     assert.ok(html.includes(PHRASE_MEUBLES));
     assert.doesNotMatch(html, /€/, "pas de prix en haut de l'accueil");
     // Une image générée le dit, sur l'image.
@@ -493,7 +493,7 @@ describe("6 et 7. Trois questions, puis le dernier appel", () => {
   });
 
   test("le covering n'est expliqué qu'une fois sur l'accueil : dans la première question, ouverte", () => {
-    assert.ok(QUESTIONS_ACCUEIL[0].a.startsWith("Un film adhésif épais et texturé"));
+    assert.ok(QUESTIONS_ACCUEIL[0].a.startsWith("Un film vinyle texturé"));
     assert.match(rendre(createElement(QuestionsAccueil)), /<details open=""[^>]*><summary[^>]*>Qu&#x27;est-ce que le covering adhésif \?/);
     assert.deepEqual(SOURCES_ACCUEIL.filter((f) => /film adhésif|c'est un film/i.test(lire(f))), []);
   });

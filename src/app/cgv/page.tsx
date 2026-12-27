@@ -3,7 +3,7 @@ import Link from "@/components/LienSite";
 import { SITE } from "@/lib/constants";
 import Breadcrumb from "@/components/Breadcrumb";
 import { metadonneesPage } from "@/lib/metadonnees";
-import { ACOMPTE_POURCENT, DELAI_REPONSE, GARANTIE_ANS, GARANTIE_ETENDUE_ANS } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_REPONSE, GARANTIE } from "@/lib/offre";
 
 export const metadata: Metadata = {
   ...metadonneesPage({
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const MISE_A_JOUR = "17 septembre 2026";
+const MISE_A_JOUR = "27 décembre 2026";
 
 function Article({ numero, titre, children }: { numero: number; titre: string; children: React.ReactNode }) {
   return (
@@ -60,8 +60,8 @@ export default function CGV() {
 
           <Article numero={3} titre="Commande">
             <p>
-              La commande est ferme à réception du devis daté et signé «&nbsp;bon pour accord&nbsp;» et du versement de l&apos;acompte de{" "}
-              <strong className="text-encre">{ACOMPTE_POURCENT} %</strong> du montant total. Les films sont commandés auprès du fabricant après
+              La commande est ferme à réception du devis daté et signé «&nbsp;bon pour accord&nbsp;» et du versement de l&apos;acompte écrit au devis, de{" "}
+              <strong className="text-encre">{ACOMPTE_POURCENT} %</strong> au minimum du montant total. Les films sont commandés auprès du fabricant après
               cet acompte ; toute modification de référence après commande peut entraîner un surcoût et un nouveau délai.
             </p>
           </Article>
@@ -122,16 +122,13 @@ export default function CGV() {
 
           <Article numero={8} titre="Garanties">
             <p>
-              Les films Cover Styl&apos; et leur pose sont garantis <strong className="text-encre">{GARANTIE_ANS} ans</strong> contre le
-              décollement et la décoloration en usage normal ; certaines références haute température bénéficient d&apos;une garantie fabricant
-              étendue à {GARANTIE_ETENDUE_ANS} ans, précisée au devis. Sont exclus : les dommages mécaniques (coupures, chocs, objets brûlants
-              posés directement), l&apos;usage de produits abrasifs ou solvants, les défauts du support signalés au devis, et toute intervention
+              Le revêtement est garanti <strong className="text-encre">{GARANTIE}</strong> par Cover Styl&apos;, son fabricant. Sont exclus : la pose
+              au sol et en extérieur, les dommages mécaniques (coupures, chocs, objets brûlants posés directement), l&apos;usage de produits abrasifs ou solvants, les défauts du support signalés au devis, et toute intervention
               d&apos;un tiers sur le revêtement.
             </p>
             <p>
-              Ces garanties s&apos;ajoutent aux garanties légales : garantie des vices cachés (art. 1641 et suivants du Code civil) et
-              responsabilité du prestataire pour les dommages causés par son intervention, couverte par son assurance professionnelle dont les
-              références figurent au devis et à la facture.
+              Cette garantie s&apos;ajoute aux garanties légales : garantie des vices cachés (art. 1641 et suivants du Code civil) et
+              responsabilité du prestataire pour les dommages causés par son intervention.
             </p>
           </Article>
 
@@ -156,11 +153,11 @@ export default function CGV() {
           <Article numero={11} titre="Médiation et litiges">
             <p>
               En cas de réclamation, écrivez d&apos;abord à {SITE.email}. Sans réponse satisfaisante sous deux mois, un consommateur peut saisir
-              gratuitement le médiateur de la consommation indiqué dans nos{" "}
+              gratuitement un médiateur de la consommation (voir nos{" "}
               <Link href="/mentions-legales" className="text-encre underline underline-offset-4 hover:text-encre-2">
                 mentions légales
               </Link>
-              , ou la plateforme européenne de règlement en ligne des litiges. À défaut d&apos;accord amiable, le litige relève des tribunaux
+              ). À défaut d&apos;accord amiable, le litige relève des tribunaux
               français compétents selon les règles de droit commun ; pour un client professionnel, le tribunal de commerce de Montpellier est
               seul compétent.
             </p>

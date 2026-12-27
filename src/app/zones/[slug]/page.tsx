@@ -127,7 +127,7 @@ export default async function ZonePage({
         }
         intro={
           <>
-            Nous intervenons à {zone.ville} et {nancy ? "dans tout le Grand Nancy" : "dans toute la métropole"} avec le covering adhésif Cover Styl&apos;&nbsp;: pose en {DUREE_POSE}, {NB_REFERENCES} références au catalogue, garanti {GARANTIE}.
+            Nous intervenons à {zone.ville} et {nancy ? "dans tout le Grand Nancy" : "dans toute la métropole"} avec le covering adhésif Cover Styl&apos;&nbsp;: pose en {DUREE_POSE}, {NB_REFERENCES} références au catalogue, revêtement garanti {GARANTIE} par son fabricant.
           </>
         }
         action={{ href: "/simulateur?projet=cuisine", libelle: "Simuler ma cuisine", depuis }}

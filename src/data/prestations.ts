@@ -1,4 +1,4 @@
-import { DELAI_REPONSE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
+import { DELAI_REPONSE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE, GARANTIE_DETAIL, PRES_DES_PLAQUES, PRIX_EXPLICATION, PRODUIT_ENTRETIEN, RAYURES } from "@/lib/offre";
 import type { QuestionReponse } from "./faq";
 
 /**
@@ -68,8 +68,8 @@ export const PRESTATIONS: Prestation[] = [
     ],
     atouts: [
       { titre: "Pas de travaux", texte: "Aucun démontage, aucune poussière, aucun délai de séchage." },
-      { titre: "Réversible", texte: "Le film se retire à chaud sans abîmer les meubles : adapté aux locataires." },
-      { titre: `Garanti ${GARANTIE_ANS} ans`, texte: "Décollement et décoloration en usage normal, films et pose." },
+      { titre: "Réversible", texte: "Sur un stratifié ou un mélaminé en bon état, le film se retire à chaud sans abîmer les meubles." },
+      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur." },
       { titre: "Une seule journée", texte: "Pour une cuisine courante, pose et finitions dans la journée." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,
@@ -79,10 +79,10 @@ export const PRESTATIONS: Prestation[] = [
     },
     faq: [
       { q: "Peut-on recouvrir des façades en mélaminé ou en stratifié ?", a: "Oui, ce sont les supports les plus courants et les mieux adaptés : lisses et stables. Les façades d'une cuisine en kit (mélaminé blanc ou gris) se recouvrent très bien." },
-      { q: "Le film résiste-t-il aux projections et au nettoyage ?", a: "Oui. Les films Cover Styl' sont prévus pour les cuisines : humidité, projections d'eau et de graisse, nettoyage à l'éponge et au produit vaisselle. Évitez les éponges abrasives et les solvants." },
-      { q: "Et la chaleur des plaques de cuisson ?", a: "Le film supporte la chaleur d'un usage courant. Pour la bande de plan de travail et de crédence située au contact direct des plaques, nous vérifions sur place ce qui est possible et utilisons les références prévues pour les hautes températures ; un dessous-de-plat reste conseillé pour les casseroles sortant du feu." },
+      { q: "Le film résiste-t-il aux projections et au nettoyage ?", a: "Oui. Les films Cover Styl' sont prévus pour les cuisines : humidité, projections d'eau et de graisse, nettoyage à l'éponge douce et au savon doux. Évitez les éponges abrasives et les solvants." },
+      { q: "Et la chaleur des plaques de cuisson ?", a: PRES_DES_PLAQUES },
       { q: "Peut-on ne recouvrir que les façades ?", a: "Oui. Beaucoup de projets ne concernent que les façades, ou seulement le plan de travail et la crédence. Le devis détaille chaque surface séparément." },
-      { q: "Combien de temps dure un covering de cuisine ?", a: `Films et pose sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration. Passé ce délai, le film peut être retiré ou recouvert à nouveau.` },
+      { q: "Combien de temps dure un covering de cuisine ?", a: `Cela dépend de l'usage et de l'entretien. ${GARANTIE_DETAIL} Le jour où vous voulez changer, le film peut être retiré ou recouvert à nouveau.` },
       { q: "Combien ça coûte ?", a: `${ESTIMATION_CUISINE} ${PRIX_EXPLICATION} Le devis, gratuit, arrive ${DELAI_REPONSE} et détaille chaque surface.` },
     ],
     guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Prix d'un covering de cuisine : l'estimation et ce qui la fait varier" },
@@ -113,7 +113,7 @@ export const PRESTATIONS: Prestation[] = [
     atouts: [
       { titre: "Sans casse", texte: "Le carrelage reste : pas de dépose, pas de gravats, pas de ragréage." },
       { titre: "Prévu pour l'humidité", texte: "Films Cover Styl' adaptés aux salles de bain, joints traités." },
-      { titre: `Garanti ${GARANTIE_ANS} ans`, texte: "Décollement et décoloration en usage normal." },
+      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur." },
       { titre: "Une journée", texte: "Salle de bain utilisable le soir même." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,
@@ -124,7 +124,7 @@ export const PRESTATIONS: Prestation[] = [
     faq: [
       { q: "Le film tient-il sur du carrelage ?", a: "Oui, sur un carrelage sain et propre. Les joints creux sont lissés au préalable pour que le film reste plan ; un carrelage très en relief est étudié au cas par cas." },
       { q: "Peut-on recouvrir l'intérieur d'une douche ?", a: "Nous ne recouvrons pas les zones d'immersion permanente (bac et parois intérieures d'une douche à l'italienne). Les murs autour de la baignoire, le tablier et le meuble vasque, oui." },
-      { q: "Comment l'entretenir ?", a: "Éponge douce et produit ménager courant. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints." },
+      { q: "Comment l'entretenir ?", a: `Une éponge douce et ${PRODUIT_ENTRETIEN}. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints.` },
       { q: "Combien de temps dure la pose ?", a: "Une journée pour une salle de bain courante. La pièce est utilisable le soir même ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités." },
       { q: "Combien ça coûte ?", a: `Cela dépend des surfaces retenues et de la pose : découpes autour de la robinetterie, accès, état du carrelage. Le devis, gratuit, arrive ${DELAI_REPONSE} et chiffre chaque surface.` },
     ],
@@ -155,8 +155,8 @@ export const PRESTATIONS: Prestation[] = [
     ],
     atouts: [
       { titre: "Sans ponçage ni sous-couche", texte: "Le film adhère sur mélaminé, stratifié, bois verni, métal." },
-      { titre: "Sans odeur", texte: "Pas de solvant, pose en pièce habitée." },
-      { titre: "Réversible", texte: "Retrait à chaud, sans trace." },
+      { titre: "Sans peinture", texte: "Ni peinture ni odeur de séchage, pose en pièce habitée." },
+      { titre: "Réversible", texte: "Sur un stratifié ou un mélaminé en bon état, le film se retire à chaud." },
       { titre: "En une journée", texte: "Le meuble reste chez vous et se recouvre dans la journée." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,
@@ -173,8 +173,8 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Peut-on recouvrir un dressing ?", a: "Oui : portes battantes ou coulissantes, recouvertes porte par porte, ainsi que les côtés visibles. Vous gardez l'aménagement intérieur." },
       { q: "Et un meuble fait sur mesure ?", a: "Oui. Un meuble sur mesure en mélaminé, stratifié ou bois verni se recouvre comme un meuble standard ; le devis suit ses dimensions réelles." },
       { q: "Combien de temps dure la pose ?", a: "Le meuble est recouvert en une journée, chez vous, sans travaux ni poussière." },
-      { q: "Quelle garantie ?", a: "La pose est garantie 10 ans." },
-      { q: "Comment l'entretenir ?", a: "Avec un produit ménager habituel et une éponge douce, comme une surface ordinaire." },
+      { q: "Quelle garantie ?", a: GARANTIE_DETAIL },
+      { q: "Comment l'entretenir ?", a: `Avec une éponge douce et ${PRODUIT_ENTRETIEN}.` },
       { q: "Peut-on faire un covering de meuble de cuisine sans démontage ?", a: "Nous démontons les façades pour un meilleur résultat : le film couvre aussi les chants et les bords. Vous n'avez pas à vider les placards, et la cuisine est nettoyée à la fin." },
     ],
     guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Le prix d'un covering, cuisine et meubles" },
@@ -220,9 +220,9 @@ export const PRESTATIONS: Prestation[] = [
     },
     faq: [
       { q: "Pouvez-vous intervenir de nuit ou le week-end ?", a: "Oui, le planning est fixé avec vous au devis : soirée, nuit ou jour de fermeture." },
-      { q: "Le film supporte-t-il un usage intensif ?", a: "Les films Cover Styl' sont conçus pour les locaux recevant du public : résistance à l'usure, aux rayures et au nettoyage fréquent. Nous choisissons la gamme selon la sollicitation de la surface." },
+      { q: "Le film supporte-t-il un usage intensif ?", a: `Les films Cover Styl' sont conçus aussi pour les locaux recevant du public et un nettoyage fréquent. ${RAYURES} Nous choisissons la gamme selon la sollicitation de la surface.` },
       { q: "Avez-vous les documents pour un dossier ERP ?", a: "Les fiches techniques de chaque référence, avec leur classement au feu, sont disponibles sur demande et jointes au devis si vous le souhaitez." },
-      { q: "Travaillez-vous en sous-traitance ?", a: "Oui, pour les cuisinistes, agenceurs et entreprises générales. Vous gardez la relation client ; nous assurons la pose et sa garantie." },
+      { q: "Travaillez-vous en sous-traitance ?", a: "Oui, pour les cuisinistes, agenceurs et entreprises générales. Vous gardez la relation client ; nous assurons la pose." },
       { q: "Quel délai pour un projet professionnel ?", a: `Devis ${DELAI_REPONSE} après visite ou réception des plans, puis pose à la date convenue, selon la disponibilité des films chez le fabricant.` },
     ],
     simulateur: "professionnel",
@@ -250,7 +250,7 @@ export const PRESTATIONS: Prestation[] = [
       { titre: "Salles de bain et chambres", texte: "Intimité sans store ni rideau." },
     ],
     atouts: [
-      { titre: "Verre inchangé", texte: "Le film se retire proprement ; le vitrage reste d'origine." },
+      { titre: "Verre inchangé", texte: "Le film se pose sur la vitre et peut se retirer ; le vitrage n'est pas changé." },
       { titre: "Lumière conservée", texte: "Un dépoli laisse passer la lumière tout en masquant la vue." },
       { titre: "Pose côté intérieur", texte: "À l'abri des intempéries, entretien simple." },
       { titre: "Fiche technique jointe", texte: "Les performances (lumière, chaleur, UV) sont celles de la fiche du film choisi." },
@@ -269,7 +269,7 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Voit-on à travers un film dépoli ?", a: "Non : il floute complètement la vue, dans les deux sens, tout en laissant passer la lumière. Pour garder une vue vers l'extérieur, un film solaire teinté est plus adapté ; il ne masque pas la vue la nuit, lumière allumée." },
       { q: "Le film solaire assombrit-il la pièce ?", a: "Un peu, selon le film : la transmission lumineuse est indiquée sur sa fiche technique, que nous joignons au devis pour que vous choisissiez en connaissance de cause." },
       { q: "Le film se pose-t-il à l'intérieur ou à l'extérieur ?", a: "À l'intérieur dans la quasi-totalité des cas : il est protégé des intempéries et s'entretient comme une vitre." },
-      { q: "Peut-on le retirer ?", a: "Oui, proprement, sans résidu ni trace sur le verre." },
+      { q: "Peut-on le retirer ?", a: "Oui : le film se décolle du verre, sans changer le vitrage." },
     ],
     simulateur: null,
     crmTypeProjet: "AUTRE",

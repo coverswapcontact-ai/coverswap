@@ -23,7 +23,7 @@ import type { ManifesteImages } from "@/lib/images-preparees";
 import { MANIFESTE_IMAGES } from "@/lib/images-manifeste";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import { matiereCartel } from "@/lib/matieres-vedettes";
-import { DELAI_REPONSE, GARANTIE_ANS, NB_REFERENCES } from "@/lib/offre";
+import { DELAI_REPONSE, GARANTIE, NB_REFERENCES } from "@/lib/offre";
 import type { Publication } from "@/lib/publications";
 
 /**
@@ -139,7 +139,8 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
                 <FormulaireRappel depuis={depuis} />
               </div>
               <p className="mt-6 text-[14px] text-encre-2 max-sm:order-2">
-                Devis gratuit {DELAI_REPONSE} · pose garantie {GARANTIE_ANS} ans · {ENTREPRISE.zone.principale}, France entière sur devis
+                {/* La garantie connue est celle des revêtements : rien n'en est dit pour les films de vitrage. */}
+                Devis gratuit {DELAI_REPONSE}{p.slug === "vitrages" ? null : ` · revêtement garanti ${GARANTIE} par Cover Styl'`} · {ENTREPRISE.zone.principale}, France entière sur devis
               </p>
             </div>
             {ouverture ? (
@@ -197,7 +198,7 @@ export default function ContenuPrestation({ p, url, fil, lienDevis = "/contact",
           <BandeauMatieres matieres={vedettes} />
           <div className="mt-6">
             <Lien href="/matieres" variante="clair">
-              Voir les {NB_REFERENCES} matières
+              Voir toutes les matières
             </Lien>
           </div>
         </Section>

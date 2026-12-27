@@ -27,7 +27,7 @@ export const LIGNE_SIMULER = `Une photo suffit. Le résultat arrive en ${DELAI_R
 export const REPERES_ACCUEIL: readonly { valeur: string; texte: string }[] = [
   { valeur: "1 jour", texte: "de pose" },
   { valeur: "0 travaux", texte: "meubles gardés" },
-  { valeur: GARANTIE, texte: "de garantie" },
+  { valeur: GARANTIE, texte: "garantie Cover Styl'" },
 ];
 /** Sous les repères, près de « 0 travaux ». */
 export const PHRASE_MEUBLES = "Vos meubles restent : rien ne part à la benne.";
@@ -39,7 +39,7 @@ export const TITRE_DERNIER_APPEL = `Votre cuisine, transformée en ${DUREE_POSE_
 
 /** Métadonnées de l'accueil (titre : 60 caractères au plus ; description : 155 ; testé ; `docs/SEO.md`). */
 export const TITRE_META_ACCUEIL = `Rénover sa cuisine sans travaux, en ${DUREE_POSE_TEXTE} | CoverSwap`;
-export const DESCRIPTION_META_ACCUEIL = `Covering adhésif à Montpellier : votre cuisine rénovée en ${DUREE_POSE_TEXTE}, sans travaux. Simulation gratuite sur votre photo, devis gratuit, garantie ${GARANTIE}.`;
+export const DESCRIPTION_META_ACCUEIL = `Covering adhésif à Montpellier : votre cuisine rénovée en ${DUREE_POSE_TEXTE}, sans travaux. Simulation sur votre photo et devis gratuits, film garanti ${GARANTIE}.`;
 
 /**
  * D'où vient un clic vers le simulateur depuis l'accueil (la barre du bas du téléphone dit `barre`, `BarreDuBas`).

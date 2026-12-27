@@ -1,4 +1,4 @@
-import { DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE, GARANTIE_DETAIL, GARANTIE_PHRASE, NB_REFERENCES, PRES_DES_PLAQUES, PRIX_EXPLICATION, PRODUIT_ENTRETIEN, RAYURES, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import { ARTICLES_DECEMBRE } from "./articles-decembre";
 
@@ -73,8 +73,8 @@ export type BlogArticle = IllustrationArticle & {
   relatedSlugs: string[];
 };
 
-const MAJ = "2026-09-17";
-const MAJ_TEXTE = "17 septembre 2026";
+const MAJ = "2026-12-27";
+const MAJ_TEXTE = "27 décembre 2026";
 
 const C7 = "2026-10-06";
 const C7_TEXTE = "6 octobre 2026";
@@ -116,7 +116,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Le plan de travail et la crédence",
-          text: "Le plan gris moucheté vieillit lui aussi la cuisine. Il s'habille sans dépose, en bois, en pierre ou en béton, chants finis. Près des plaques de cuisson, on vérifie sur place ce qui est possible et on pose les références prévues pour la chaleur. La crédence carrelée peut rester telle quelle, comme sur ces images, ou se recouvrir sans casser un carreau.",
+          text: `Le plan gris moucheté vieillit lui aussi la cuisine. Il s'habille sans dépose, en bois, en pierre ou en béton, chants finis. ${PRES_DES_PLAQUES} La crédence carrelée peut rester telle quelle, comme sur ces images, ou se recouvrir sans casser un carreau.`,
         },
         {
           title: "Comment se fait le prix",
@@ -175,7 +175,7 @@ export const articles: BlogArticle[] = [
         },
       ],
       tip: "Photographiez une façade près de la fenêtre, une autre loin d'elle, et l'intérieur du meuble sous l'évier : on voit tout de suite si c'est la surface ou le panneau qui a vieilli.",
-      conclusion: `Un blanc jauni n'est pas une raison de changer une cuisine dont les caissons tiennent. Nettoyez d'abord ; si la teinte reste, regardez les chants et le dessous de l'évier ; si le meuble est sain, un covering lui rend une surface neuve en ${DUREE_POSE_TEXTE}, garantie ${GARANTIE_ANS} ans.`,
+      conclusion: `Un blanc jauni n'est pas une raison de changer une cuisine dont les caissons tiennent. Nettoyez d'abord ; si la teinte reste, regardez les chants et le dessous de l'évier ; si le meuble est sain, un covering lui rend une surface neuve en ${DUREE_POSE_TEXTE}. ${GARANTIE_PHRASE}`,
     },
     liens: [
       { href: "/comment-ca-marche#quand-renover", libelle: "Quand rénover, et quand le film ne suffit pas" },
@@ -210,11 +210,11 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "La réversibilité",
-          text: "Covering : le film se retire à chaud et le support retrouve son état d'origine ; on peut aussi le recouvrir à nouveau le jour où l'on veut changer. C'est ce qui le rend possible en location. Peinture : une façade peinte reste peinte, et revenir en arrière demande de décaper. Remplacement : par définition, rien ne revient.",
+          text: `Covering : tout dépend du support. ${RETRAIT_SELON_SUPPORT} On peut aussi le recouvrir à nouveau le jour où l'on veut changer. Peinture : une façade peinte reste peinte, et revenir en arrière demande de décaper. Remplacement : par définition, rien ne revient.`,
         },
         {
           title: "La durée",
-          text: `Covering : films et pose garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration, en usage normal ; il craint la lame d'un couteau et les éponges abrasives, comme un stratifié. Peinture : sa tenue dépend de la préparation et de l'usage ; sur des façades de cuisine, elle s'use d'abord aux poignées et aux arêtes. Remplacement : des meubles neufs, la durée la plus longue, au prix du neuf.`,
+          text: `Covering : un revêtement garanti ${GARANTIE} par Cover Styl', hors sol et extérieur ; il craint la lame d'un couteau et les éponges abrasives, comme un stratifié. Peinture : sa tenue dépend de la préparation et de l'usage ; sur des façades de cuisine, elle s'use d'abord aux poignées et aux arêtes. Remplacement : des meubles neufs, la durée la plus longue, au prix du neuf.`,
         },
         {
           title: "Le prix",
@@ -226,7 +226,7 @@ export const articles: BlogArticle[] = [
         },
       ],
       tip: "Pour comparer deux devis, regardez trois lignes : ce qui est démonté, combien de jours la cuisine reste inutilisable, et ce que couvre la garantie.",
-      conclusion: `Sur une cuisine saine, le covering l'emporte : ${DUREE_POSE_TEXTE}, sans poussière, réversible, garanti ${GARANTIE_ANS} ans. La peinture garde l'avantage du petit budget quand on la fait soi-même ; le remplacement, celui de tout changer, y compris ce qui est cassé. Pour le face-à-face détaillé avec la peinture, et pour lire un devis de covering ligne par ligne, deux guides vont plus loin.`,
+      conclusion: `Sur une cuisine saine, le covering l'emporte : ${DUREE_POSE_TEXTE}, sans poussière, avec un revêtement garanti ${GARANTIE} par Cover Styl'. La peinture garde l'avantage du petit budget quand on la fait soi-même ; le remplacement, celui de tout changer, y compris ce qui est cassé. Pour le face-à-face détaillé avec la peinture, et pour lire un devis de covering ligne par ligne, deux guides vont plus loin.`,
     },
     liens: [
       { href: "/blog/covering-adhesif-vs-peinture-cuisine", libelle: "Covering adhésif ou peinture : le face-à-face détaillé" },
@@ -242,9 +242,9 @@ export const articles: BlogArticle[] = [
     titreSeo: "Prix d'un covering de cuisine : estimation",
     excerpt: `Covering de cuisine : estimation ${ESTIMATIONS.cuisine} pour une cuisine complète. Ce qui fait varier le prix, face au neuf et à la peinture.`,
     category: "Prix",
-    date: "20 décembre 2026",
+    date: MAJ_TEXTE,
     dateIso: MAJ,
-    dateModifiedIso: "2026-12-20",
+    dateModifiedIso: MAJ,
     readTime: "5 min",
     image: "/images/fonds/photo-1758315417321-83eb30a39710",
     content: {
@@ -264,11 +264,11 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Face à la peinture",
-          text: "La peinture demande ponçage, sous-couche, plusieurs couches et des jours de séchage, avec l'odeur. Le film se pose à chaud, sans solvant : la cuisine est utilisable le soir même. Il est réversible, garanti 10 ans, et s'entretient avec un produit habituel ; près de 500 textures, bois, pierre, unis, sont possibles.",
+          text: `La peinture demande ponçage, sous-couche, plusieurs couches et des jours de séchage, avec l'odeur. Le film se pose à chaud, sans peinture ni odeur de séchage : la cuisine est utilisable le soir même. Il est garanti ${GARANTIE} par Cover Styl' et s'entretient avec ${PRODUIT_ENTRETIEN}. Le choix est large : ${NB_REFERENCES} références, bois, pierre, unis.`,
         },
         {
           title: "Ce que comprend le devis",
-          text: "Le film Cover Styl' de la référence choisie, le démontage des façades, la préparation des surfaces, la pose, les finitions des chants et arêtes, et le nettoyage de la cuisine à la fin. Vous n'avez pas à vider les placards. Le devis est valable 30 jours ; l'acompte est de 30 % à la signature, le solde à la fin du chantier.",
+          text: `Le film Cover Styl' de la référence choisie, le démontage des façades, la préparation des surfaces, la pose, les finitions des chants et arêtes, et le nettoyage de la cuisine à la fin. Vous n'avez pas à vider les placards. Le devis est valable 30 jours ; l'acompte est de ${ACOMPTE_POURCENT} % minimum à la signature, le solde à la fin du chantier.`,
         },
       ],
       tip: "Avant de demander un devis, essayez le simulateur gratuit : une photo de votre cuisine, et vous voyez la matière choisie sur vos propres façades.",
@@ -285,7 +285,7 @@ export const articles: BlogArticle[] = [
       { q: "Quel est le prix au mètre carré ?", a: "Il dit peu de chose : une crédence pleine de prises demande plus de travail qu'un grand panneau lisse de la même surface. Le devis, gratuit, donne un prix à chaque surface." },
       { q: "Combien coûte le covering des meubles de cuisine ?", a: `Il est compris dans l'estimation d'une cuisine complète, ${ESTIMATIONS.cuisine}. Pour un meuble seul, notre estimation : ${ESTIMATIONS.meuble}.` },
       { q: "Est-ce moins cher qu'une cuisine neuve ?", a: "Oui : le covering coûte jusqu'à cinq fois moins cher qu'une rénovation classique, et se fait en une journée, sans travaux ni poussière." },
-      { q: "Le devis est-il gratuit ?", a: "Oui. Il est valable 30 jours ; l'acompte est de 30 % à la signature, le solde à la fin du chantier." },
+      { q: "Le devis est-il gratuit ?", a: `Oui. Il est valable 30 jours ; l'acompte est de ${ACOMPTE_POURCENT} % minimum à la signature, le solde à la fin du chantier.` },
     ],
     relatedSlugs: ["covering-peinture-remplacement-comparatif", "covering-adhesif-vs-peinture-cuisine", "comment-se-passe-une-pose-de-covering", "covering-adhesif-durabilite"],
   },
@@ -313,11 +313,11 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "3. Les échantillons et la commande",
-          text: "Les teintes se valident sur de vrais échantillons, chez vous, dans votre lumière : un chêne clair n'a pas le même rendu sous une fenêtre plein sud ou dans une pièce sombre. Une fois la référence arrêtée et le devis signé avec l'acompte de 30 %, le film est commandé au fabricant.",
+          text: `Les teintes se valident sur de vrais échantillons, chez vous, dans votre lumière : un chêne clair n'a pas le même rendu sous une fenêtre plein sud ou dans une pièce sombre. Une fois la référence arrêtée et le devis signé avec l'acompte (${ACOMPTE_POURCENT} % minimum), le film est commandé au fabricant.`,
         },
         {
           title: "4. Le jour de la pose",
-          text: "Nous protégeons la pièce, puis nettoyons et dégraissons chaque surface : c'est l'étape qui garantit l'adhérence. Le film se pose à chaud, panneau par panneau, avec les chants et les arêtes finis un à un ; les poignées et charnières restent en place. Une cuisine courante prend une journée, un meuble quelques heures, une salle de bain une journée.",
+          text: "Nous protégeons la pièce, puis nettoyons et dégraissons chaque surface : c'est de là que vient l'adhérence. Le film se pose à chaud, panneau par panneau, avec les chants et les arêtes finis un à un ; les poignées et charnières restent en place. Une cuisine courante prend une journée, un meuble quelques heures, une salle de bain une journée.",
         },
         {
           title: "5. La vérification avec vous",
@@ -356,11 +356,11 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "La tenue",
-          text: `Une peinture sur façades de cuisine s'use aux points de contact (poignées, arêtes) et s'écaille si l'accroche n'était pas parfaite. Le film Cover Styl' est prévu pour les cuisines : projections, nettoyage courant, chaleur d'usage. Films et pose sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration.`,
+          text: `Une peinture sur façades de cuisine s'use aux points de contact (poignées, arêtes) et s'écaille si l'accroche n'était pas parfaite. Le film Cover Styl' est prévu pour les cuisines : projections et nettoyage courant. ${GARANTIE_PHRASE}`,
         },
         {
           title: "La réversibilité",
-          text: "Une façade peinte reste peinte : pour revenir en arrière, il faut décaper. Le film se retire à chaud, sans abîmer le support d'origine : un point décisif pour un locataire ou pour une cuisine que l'on veut pouvoir changer encore.",
+          text: `Une façade peinte reste peinte : pour revenir en arrière, il faut décaper. ${RETRAIT_SELON_SUPPORT} C'est un point décisif pour un locataire, ou pour une cuisine que l'on veut pouvoir changer encore.`,
         },
         {
           title: "Le prix",
@@ -371,7 +371,7 @@ export const articles: BlogArticle[] = [
           text: "Sur du bois massif brut que l'on veut garder visible, sur des surfaces très irrégulières, ou pour un mur : là, la peinture est plus adaptée. Le covering excelle sur les surfaces lisses et planes : mélaminé, stratifié, laqué, métal, carrelage sain.",
         },
       ],
-      conclusion: "Peinture : bon marché en matériel, long, résultat uni, définitif. Covering : une journée, textures réalistes, garanti, réversible. Pour des façades de cuisine en mélaminé, le covering est presque toujours le choix le plus durable.",
+      conclusion: "Peinture : bon marché en matériel, long, résultat uni, définitif. Covering : une journée, textures réalistes, retrait possible à chaud sur un stratifié ou un mélaminé en bon état. Pour des façades de cuisine en mélaminé, le covering est presque toujours le choix le plus durable.",
     },
     relatedSlugs: ["covering-peinture-remplacement-comparatif", "prix-renovation-cuisine-covering", "covering-adhesif-durabilite", "quelle-finition-choisir"],
   },
@@ -379,7 +379,7 @@ export const articles: BlogArticle[] = [
     slug: "covering-adhesif-durabilite",
     title: "Covering adhésif : combien de temps ça tient, et à quoi ça résiste ?",
     titreSeo: "Covering adhésif : combien de temps ça tient ?",
-    excerpt: `Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et ce que couvre la garantie de ${GARANTIE_ANS} ans.`,
+    excerpt: `Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et la garantie de ${GARANTIE} de son fabricant.`,
     category: "Durabilité",
     date: MAJ_TEXTE,
     dateIso: "2025-02-14",
@@ -395,15 +395,15 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "La chaleur",
-          text: "Un film supporte la chaleur d'un usage courant de cuisine. Au contact direct des plaques de cuisson ou d'un plat sortant du four posé sans dessous-de-plat, il peut marquer : nous étudions cette bande au cas par cas et utilisons les références prévues pour les hautes températures. Un dessous-de-plat reste la bonne habitude, comme sur un stratifié.",
+          text: `Au contact d'une casserole ou d'un plat sortant du four posé à même le plan, un film peut marquer, comme un stratifié. ${PRES_DES_PLAQUES}`,
         },
         {
           title: "Les rayures et les chocs",
-          text: "Le film résiste à l'usage quotidien : frottements, ongles, objets déplacés. Il n'est pas incassable : une coupure au couteau directement sur le plan de travail ou un choc violent sur une arête peuvent l'entailler. On découpe sur une planche, comme sur n'importe quel plan de travail.",
+          text: `${RAYURES} Aucun film n'est incassable : une coupure au couteau directement sur le plan de travail ou un choc violent sur une arête peuvent l'entailler. On découpe sur une planche, comme sur n'importe quel plan de travail.`,
         },
         {
           title: "Le soleil",
-          text: "Les films sont traités contre la décoloration ; une façade exposée plein sud garde sa teinte. Cette tenue fait partie de la garantie.",
+          text: "Les films sont traités contre la décoloration ; une façade exposée plein sud garde sa teinte.",
         },
         {
           title: "Ce qui l'abîme vraiment",
@@ -411,10 +411,10 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "La garantie",
-          text: `Films et pose sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration en usage normal ; certaines références haute température ont une garantie fabricant étendue. Les exclusions (chocs, coupures, produits abrasifs, défaut du support signalé) sont écrites dans nos conditions générales.`,
+          text: `${GARANTIE_DETAIL} Les autres exclusions (chocs, coupures, produits abrasifs, défaut du support signalé) sont écrites dans nos conditions générales.`,
         },
       ],
-      conclusion: `Posé correctement sur une surface saine, un covering tient au moins la durée de sa garantie de ${GARANTIE_ANS} ans, et peut être retiré ou recouvert à nouveau le jour où l'on veut changer.`,
+      conclusion: "Sa tenue dépend de trois choses : un support sain, une pose soignée, un entretien doux. Et le jour où l'on veut changer, un covering peut être retiré ou recouvert à nouveau.",
     },
     relatedSlugs: ["entretenir-revetement-adhesif", "covering-salle-de-bain-carrelage", "covering-adhesif-vs-peinture-cuisine"],
   },
@@ -450,7 +450,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "L'entretien",
-          text: "Éponge douce et produit ménager courant. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints.",
+          text: `Une éponge douce et ${PRODUIT_ENTRETIEN}. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints.`,
         },
       ],
       conclusion: "Murs carrelés, meuble vasque, tablier de baignoire : tout ce qui est hors immersion se recouvre, en une journée, sans casser. Une photo suffit pour savoir ce qui est possible chez vous.",
@@ -469,7 +469,7 @@ export const articles: BlogArticle[] = [
     readTime: "5 min",
     image: "/images/fonds/photo-1704383014623-a6630096ff8c",
     content: {
-      intro: "Le catalogue compte près de cinq cents références. Le bon choix dépend de trois choses : la pièce, la lumière et ce que la surface va vivre. Voici comment trancher.",
+      intro: `Le catalogue compte ${NB_REFERENCES} références. Le bon choix dépend de trois choses : la pièce, la lumière et ce que la surface va vivre. Voici comment trancher.`,
       sections: [
         {
           title: "Bois",
@@ -485,7 +485,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Couleurs unies",
-          text: "Mat, satiné ou brillant, du blanc cassé au noir profond en passant par le vert sauge ou le terracotta. C'est la famille la plus économique et la plus facile à marier ; un mat foncé montre davantage les traces de doigts qu'un satiné.",
+          text: "Mat, satiné ou brillant, du blanc cassé au noir profond en passant par le vert sauge ou le terracotta. C'est la famille la plus économique et la plus facile à marier ; un mat foncé montre davantage les traces de doigts qu'un satiné, et un uni se raye plus facilement qu'un bois à relief.",
         },
         {
           title: "Métal, textile, paillettes",
@@ -517,7 +517,7 @@ export const articles: BlogArticle[] = [
       sections: [
         {
           title: "Cuisine",
-          text: "Façades : bois, couleur unie mate ou satinée. Plan de travail et crédence : pierre, béton, ou couleur unie foncée, dans une gamme résistante au nettoyage fréquent. Autour des plaques : références hautes températures, validées au devis.",
+          text: "Façades : bois, couleur unie mate ou satinée. Plan de travail et crédence : pierre, béton, ou couleur unie foncée, dans une gamme résistante au nettoyage fréquent. Près des plaques : une référence renforcée (gamme High Resistant, plus épaisse), au cas par cas, et un dessous-de-plat.",
         },
         {
           title: "Salle de bain",
@@ -556,7 +556,7 @@ export const articles: BlogArticle[] = [
       sections: [
         {
           title: "Le nettoyage courant",
-          text: "Un chiffon ou une éponge douce, de l'eau tiède et un produit ménager courant (liquide vaisselle, nettoyant multi-surfaces sans solvant). Rincer à l'eau claire sur un plan de travail, essuyer.",
+          text: `Un chiffon ou une éponge douce, de l'eau tiède, ${PRODUIT_ENTRETIEN}. Rincer à l'eau claire sur un plan de travail, essuyer.`,
         },
         {
           title: "Ce qu'il faut éviter",
@@ -576,15 +576,15 @@ export const articles: BlogArticle[] = [
         },
       ],
       tip: "Un chiffon microfibre légèrement humide chaque semaine évite l'accumulation de graisse en cuisine, la seule chose qui ternit vraiment un film mat.",
-      conclusion: "Doux, sans solvant, sans abrasif : avec ces gestes, le covering garde son aspect pendant toute la durée de sa garantie et au-delà.",
+      conclusion: `Une éponge douce, ${PRODUIT_ENTRETIEN}, rien qui gratte ni qui attaque : ce sont ces gestes qui gardent au covering son aspect.`,
     },
     relatedSlugs: ["covering-adhesif-durabilite", "covering-salle-de-bain-carrelage", "quelle-finition-choisir"],
   },
   {
     slug: "renovation-locataire-covering",
-    title: "Rénover en location : le covering, réversible et sans autorisation lourde",
+    title: "Rénover en location : le covering, sans autorisation lourde",
     titreSeo: "Rénover en location avec un film adhésif",
-    excerpt: "Pourquoi le film adhésif convient aux locataires et aux propriétaires bailleurs : retrait sans trace, pose en une journée, logement remis en l'état.",
+    excerpt: "Pourquoi le film adhésif convient aux locataires et aux bailleurs : pose en une journée, sans gravats, et les supports d'où il se retire sans dégât.",
     category: "Location",
     date: MAJ_TEXTE,
     dateIso: "2025-02-05",
@@ -596,7 +596,7 @@ export const articles: BlogArticle[] = [
       sections: [
         {
           title: "Pour le locataire",
-          text: "Le film se pose sur les façades, le plan de travail ou le carrelage existants, sans démontage. Au départ, il se retire à chaud sans abîmer le support : le logement retrouve son état d'origine. Prévenez votre propriétaire par écrit avant de recouvrir des éléments qui lui appartiennent : c'est une question de bonne foi plus que d'autorisation formelle, et le caractère réversible rassure.",
+          text: `Le film se pose sur les façades, le plan de travail ou le carrelage existants, sans démontage. ${RETRAIT_SELON_SUPPORT} Prévenez votre propriétaire par écrit avant de recouvrir des éléments qui lui appartiennent : c'est une question de bonne foi plus que d'autorisation formelle.`,
         },
         {
           title: "Pour le bailleur",
@@ -611,7 +611,7 @@ export const articles: BlogArticle[] = [
           text: `${ESTIMATION_CUISINE} Pour un meuble seul, notre estimation : ${ESTIMATIONS.meuble}. Devis gratuit ${DELAI_REPONSE} sur photos.`,
         },
       ],
-      conclusion: "Réversible, rapide, sans gravats : le covering est la rénovation qui ne pose pas de problème à l'état des lieux de sortie.",
+      conclusion: "Rapide, sans gravats, et réversible sur un stratifié ou un mélaminé en bon état. Avant de vous décider, montrez-nous vos façades en photo : nous vous disons ce qui se retirera sans dégât avant l'état des lieux de sortie.",
     },
     relatedSlugs: ["prix-renovation-cuisine-covering", "covering-adhesif-durabilite", "comment-se-passe-une-pose-de-covering"],
   },

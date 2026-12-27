@@ -151,7 +151,7 @@ describe("/realisations", () => {
     }
     assert.equal(compter(html, 'aria-pressed="'), 0, "des liens, pas des boutons de choix");
     for (const nom of ["piece-cuisine", "piece-salle-de-bain", "piece-meubles", "piece-murs", "piece-pro"]) assert.ok(html.includes(`/images/prep/${nom}-`), nom);
-    for (const texte of ["Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats, et le film se retire sans trace.", "Le prix se lit sur votre devis, gratuit, sous 48 h.", "Un doute sur ce qui est possible chez vous ? Envoyez des photos : nous vous disons ce qui se recouvre, ce qui ne se recouvre pas, et à quel prix"]) assert.ok(html.includes(texte), texte.slice(0, 40));
+    for (const texte of ["Un film adhésif Cover Styl' posé à chaud sur vos surfaces existantes : la pièce change de style en une journée, sans démontage ni gravats.", "Le prix se lit sur votre devis, gratuit, sous 48 h.", "Un doute sur ce qui est possible chez vous ? Envoyez des photos : nous vous disons ce qui se recouvre, ce qui ne se recouvre pas, et à quel prix"]) assert.ok(html.includes(texte), texte.slice(0, 40));
     assert.ok(html.includes('href="/contact"') && html.includes('href="/prestations/vitrages"'));
   });
 
@@ -477,19 +477,20 @@ describe("/comment-ca-marche", () => {
     const html = await rendre();
     const prix = html.slice(html.indexOf('id="prix"'), html.indexOf('id="objections"'));
     assert.match(prix, />Quel budget \?<\/h2>/);
-    for (const texte of [PRIX_EXPLICATION, "Estimation pour une cuisine complète", ESTIMATIONS.cuisine, `Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % à la commande.`, "Compris : le film"]) assert.ok(prix.includes(texte), texte.slice(0, 40));
+    for (const texte of [PRIX_EXPLICATION, "Estimation pour une cuisine complète", ESTIMATIONS.cuisine, `Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % minimum à la commande.`, "Compris : le film"]) assert.ok(prix.includes(texte), texte.slice(0, 40));
     assert.equal(compter(html, "<table"), 0, "pas de tableau de prix");
     assert.ok(boutons(html, "clair").some(([href, libelle]) => href === "/simulateur?depuis=comment-ca-marche" && libelle === "Estimer sur ma photo"));
   });
 
-  test("les objections (repliées) : une ligne, deux phrases au plus ; la FAQ générale fondue dedans, sans doublon (un seul FAQPage)", async () => {
+  test("les objections (repliées) : une ligne, trois phrases au plus ; la FAQ générale fondue dedans, sans doublon (un seul FAQPage)", async () => {
     assert.deepEqual(OBJECTIONS.map((o) => o.sujet), ["durabilité", "entretien", "garantie", "chaleur et eau", "cuisine neuve", "location"]);
     const phrasesDe = (texte: string) => texte.split(/(?<=[.!?])\s+/).filter(Boolean);
     for (const o of OBJECTIONS) {
       assert.ok(o.q.length <= 45, o.q);
-      assert.ok(phrasesDe(o.a).length <= 2, `${o.sujet} : ${phrasesDe(o.a).length} phrases`);
+      // Trois pour la chaleur : la limite près des plaques se dit en entier (affirmations.test.ts).
+      assert.ok(phrasesDe(o.a).length <= (o.sujet === "chaleur et eau" ? 3 : 2), `${o.sujet} : ${phrasesDe(o.a).length} phrases`);
     }
-    assert.ok(OBJECTIONS.find((o) => o.sujet === "garantie")!.a.includes(`garantis ${GARANTIE_ANS} ans`));
+    assert.ok(OBJECTIONS.find((o) => o.sujet === "garantie")!.a.includes(`garanti ${GARANTIE_ANS} ans par Cover Styl'`));
     // Une seule source : les objections qui reprennent la FAQ générale lisent SA réponse ; la FAQ repliée ne les répète pas.
     assert.deepEqual(OBJECTIONS.filter((o) => o.reprend).map((o) => [o.sujet, o.reprend]), [["garantie", FAQ_GARANTIE], ["chaleur et eau", FAQ_EAU_CHALEUR], ["location", FAQ_RETRAIT]]);
     for (const o of OBJECTIONS.filter((x) => x.reprend)) assert.equal(o.a, o.reprend!.a, o.sujet);

@@ -467,3 +467,21 @@ rejoue aussi les huit parcours (toute requête autre que GET est interceptée, r
 magazine du site 3.0 : un numéro de revue, une saison, « la revue », « sommaire », « ce numéro » / « du numéro », « à la une »,
 « en couverture », « faisait la couverture », « grand format », un code-barres. « Dossier » reste permis : l'espace client
 l'emploie au sens propre (le dossier d'un client).
+
+## Ce qu'on affirme
+
+Une seule source : `src/lib/offre-legere.ts`. `src/app/affirmations.test.ts` relit les sources et toutes les pages rendues, données
+structurées comprises, et échoue sur les phrases de la dernière colonne.
+
+| Sujet | On écrit | On n'écrit plus |
+|---|---|---|
+| Garantie | « Revêtement garanti 10 ans par Cover Styl'. » (`GARANTIE_PHRASE`) ; là où l'on détaille, « hors sol et extérieur » (`GARANTIE_DETAIL`). Jamais ce que la garantie couvre : le fabricant ne le publie pas | la pose garantie, quinze ans, une garantie étendue |
+| Chaleur | `PRES_DES_PLAQUES` : au cas par cas, référence renforcée, dessous-de-plat | une référence prévue pour les hautes températures |
+| Retrait | `RETRAIT_SELON_SUPPORT` ; en plus court, toujours avec le support « en bon état » | « sans trace », « état d'origine », « sans abîmer » tout seul |
+| Rayures | `RAYURES` | un film qui résiste aux rayures |
+| Entretien | `PRODUIT_ENTRETIEN` | « produit ménager », « sans solvant » |
+| Acompte | `ACOMPTE_POURCENT` %, « minimum », à la signature | un pourcentage écrit à la main |
+| Nombres du catalogue | lus dans les données (`NB_REFERENCES`, `NB` des familles), sinon « Voir toutes les matières » | un nombre écrit à la main, même dans une image |
+| Adresse mail | `ENTREPRISE.email` | l'ancienne adresse du domaine |
+
+Les vitrages sont d'autres films : aucune garantie n'est annoncée sur leur page.

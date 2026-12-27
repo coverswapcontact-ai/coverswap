@@ -1,4 +1,4 @@
-import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_DETAIL, PRES_DES_PLAQUES, PRIX_EXPLICATION, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
 
 export type QuestionReponse = { q: string; a: string };
@@ -11,15 +11,15 @@ export type QuestionReponse = { q: string; a: string };
  */
 export const FAQ_EAU_CHALEUR: QuestionReponse = {
   q: "Le covering résiste-t-il à l'eau et à la chaleur ?",
-  a: "Les films Cover Styl' sont conçus pour les cuisines et les salles de bain : ils résistent à l'humidité, aux projections et au nettoyage courant. Pour la chaleur, ils supportent l'usage quotidien d'une cuisine ; à proximité immédiate des plaques de cuisson, nous validons la faisabilité au cas par cas et posons les références prévues pour les hautes températures.",
+  a: `Les films Cover Styl' sont conçus pour les cuisines et les salles de bain : ils résistent à l'humidité, aux projections et au nettoyage courant. ${PRES_DES_PLAQUES}`,
 };
 export const FAQ_RETRAIT: QuestionReponse = {
   q: "Peut-on retirer le film sans abîmer le support ?",
-  a: "Oui : le film se retire à chaud, proprement, et le support retrouve son état d'origine. C'est ce qui rend le covering adapté aux locataires et aux logements en gestion locative.",
+  a: RETRAIT_SELON_SUPPORT,
 };
 export const FAQ_GARANTIE: QuestionReponse = {
   q: "Quelle garantie ?",
-  a: `La pose et les films sont garantis ${GARANTIE_ANS} ans contre le décollement et la décoloration en usage normal. Les exclusions (chocs, coupures, produits abrasifs) sont écrites dans nos conditions générales de vente.`,
+  a: `${GARANTIE_DETAIL} Les autres exclusions (chocs, coupures, produits abrasifs) sont écrites dans nos conditions générales de vente.`,
 };
 
 /**
@@ -33,7 +33,7 @@ export const FAQ_GARANTIE: QuestionReponse = {
 export const FAQ_GENERALE: QuestionReponse[] = [
   {
     q: "Qu'est-ce que le covering adhésif ?",
-    a: "Un film adhésif épais et texturé, posé à chaud sur une surface existante (façades de meubles, plan de travail, crédence, carrelage mural, porte). Il imite le bois, la pierre, le béton, le métal ou une couleur unie, et se retire sans abîmer le support. Nous posons les films Cover Styl'.",
+    a: "Un film vinyle texturé, posé à chaud sur une surface existante (façades de meubles, plan de travail, crédence, carrelage mural, porte). Il imite le bois, la pierre, le béton, le métal ou une couleur unie. Nous posons les films Cover Styl'.",
   },
   {
     q: "Combien coûte une rénovation par covering ?",

@@ -12,6 +12,8 @@
  * propres ; le sitemap, llms.txt et la page /zones la reprennent seuls. Vingt villes au départ.
  */
 
+import { GARANTIE_DETAIL, PRODUIT_ENTRETIEN } from "@/lib/offre-legere";
+
 export type VilleFrance = {
   slug: string;
   ville: string;
@@ -143,7 +145,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine d'échoppe ouverte sur le jardin", "Cuisine d'appartement en pierre", "Plan de travail aspect bois ou béton"],
     faq: [
       { q: "Le covering convient-il à une cuisine ouverte sur le séjour ?", a: "Oui : on peut accorder la cuisine aux autres meubles de la pièce, avec la même finition sur les portes ou un buffet." },
-      { q: "Quel entretien ensuite ?", a: "Le même qu'une façade classique : un chiffon et un produit ménager habituel." },
+      { q: "Quel entretien ensuite ?", a: `Le même qu'une façade classique : un chiffon doux et ${PRODUIT_ENTRETIEN}.` },
       { q: "Intervenez-vous à Bordeaux ?", a: "Nous traitons les demandes de toute la France ; le devis, gratuit, précise les conditions d'intervention à Bordeaux." },
     ],
   },
@@ -172,7 +174,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
       "Rennes a un centre historique de maisons à pans de bois, beaucoup d'appartements étudiants et des quartiers récents. Les propriétaires bailleurs y rénovent souvent des cuisines de studio entre deux locations : il faut aller vite et sans gros budget. Le covering refait une kitchenette en quelques heures.",
     renovations: ["Kitchenette de studio entre deux locations", "Cuisine de maison de ville", "Salle d'eau et meuble vasque"],
     faq: [
-      { q: "Le covering est-il adapté à un logement loué ?", a: "Oui : il rafraîchit une cuisine rapidement, et il est aussi la solution des locataires qui veulent personnaliser sans abîmer (avec l'accord du propriétaire)." },
+      { q: "Le covering est-il adapté à un logement loué ?", a: "Oui : il rafraîchit une cuisine rapidement, et il est aussi la solution des locataires, avec l'accord du propriétaire, quand les façades sont en stratifié ou en mélaminé en bon état." },
       { q: "Combien de temps pour une kitchenette ?", a: "Quelques heures pour une kitchenette de studio ; une journée pour une cuisine courante." },
       { q: "Intervenez-vous à Rennes ?", a: "Nous traitons les demandes de toute la France ; le devis précise les conditions d'intervention à Rennes." },
     ],
@@ -263,7 +265,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine d'appartement ancien", "Façades en bois à moderniser", "Crédence et plan de travail"],
     faq: [
       { q: "Peut-on recouvrir une crédence carrelée ?", a: "Oui, si le carrelage est bien fixé : les joints sont lissés, puis le film donne une crédence pleine, sans joints à nettoyer." },
-      { q: "Quelle durée de vie pour le revêtement ?", a: "Le revêtement Cover Styl' est garanti ; sa tenue dépend surtout d'un usage normal et d'un entretien simple." },
+      { q: "Quelle durée de vie pour le revêtement ?", a: `Sa tenue dépend surtout d'un usage normal et d'un entretien simple. ${GARANTIE_DETAIL}` },
       { q: "Intervenez-vous à Dijon ?", a: "Nous traitons les demandes de toute la France ; le devis précise les conditions d'intervention à Dijon." },
     ],
   },
