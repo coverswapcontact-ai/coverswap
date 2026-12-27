@@ -16,7 +16,7 @@ import { ficheDe } from "@/lib/fiches-matieres";
 import { MATIERES_VEDETTES, lienMatiere, matiereCartel, matieresVedettes, referenceDeLAdresse } from "@/lib/matieres-vedettes";
 import { DUREE_POSE, DUREE_POSE_TEXTE, GARANTIE, NB_REFERENCES, NOTE_REPERE_PRIX, REPERE_PRIX, euros } from "@/lib/offre";
 import { LARGEURS_PHOTO_CRM, sourcesPhotoCrm, type Publication } from "@/lib/publications";
-import { creneauxProposes } from "@/lib/rappel";
+import { creneauxProposes, joursProposes } from "@/lib/rappel";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
 import { MESSAGE_WHATSAPP_DEVIS, lienWhatsApp } from "@/lib/whatsapp";
 import { classesBouton } from "@/components/simulation/Bouton";
@@ -262,6 +262,17 @@ describe("2. « Pas votre cuisine sous les yeux ? »", () => {
       assert.equal(compter(html, 'aria-pressed="true"'), 1);
       assert.match(html, /^<div role="group" aria-label="Quand vous appeler \?" class="flex [^"]*flex-wrap/);
     }
+  });
+
+  test("« Choisir un autre moment » : une puce de plus ; ouverte, le jour puis le moment, un seul de chaque choisi", () => {
+    const maintenant = new Date("2026-12-28T09:00:00Z");
+    const options = creneauxProposes(maintenant);
+    const jours = joursProposes(maintenant);
+    const ferme = rendre(createElement(ChoixCreneau, { options, jours, choisi: options[0].code, onChoisir: () => {} }));
+    assert.match(ferme, /aria-pressed="false"[^>]*>Choisir un autre moment</);
+    assert.doesNotMatch(ferme, /Quel jour/);
+    const ouvert = rendre(createElement(ChoixCreneau, { options, jours, choisi: jours[1].moments[2].code, onChoisir: () => {} }));
+    assert.deepEqual([...ouvert.matchAll(/aria-pressed="true"[^>]*>([^<]+)</g)].map((m) => m[1]), ["Choisir un autre moment", "Demain", "Fin de journée"]);
   });
 
   test("les demandes gardent leur nom au CRM", () => {

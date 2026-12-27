@@ -215,11 +215,15 @@ describe("écrans du tunnel (rendus)", () => {
     assert.doesNotMatch(confirme, /Lucas vous rappelle quand/);
   });
 
-  test("la feuille du devis : e-mail, ville et code postal demandés là seulement ; prénom et téléphone repris ; la taille si elle change le chiffre", () => {
+  test("la feuille du devis : ville et code postal seulement ; le contact repris, l'e-mail s'il manque ; le reste dépliable ; la taille si elle change le chiffre", () => {
     // Un portail ne se rend pas côté serveur : la source ici, les gestes et l'envoi dans `scripts/parcours-simulateur.mjs`.
     const f = lire("app/simulateur/_components/FeuilleDevis.tsx");
     assert.match(f, /const \[modifie, setModifie\] = useState\(!contact\);/, "contact connu : rien n'est redemandé");
     for (const champ of ["email", "codePostal", "ville"]) assert.match(f, new RegExp(`<Champ etiquette="[^"]+"[^>]*\\{\\.\\.\\.champ\\("${champ}"\\)\\}`), champ);
+    assert.match(f, /\{modifie \|\| sansEmail \? <Champ etiquette="E-mail"/, "l'e-mail donné avant le rendu n'est pas redemandé");
+    // Moins de texte (mission 2027) : la taille et les mentions sont repliées, comme dans « Être rappelé » ; la case reste, telle quelle.
+    assert.deepEqual([...f.matchAll(/<summary className="[^"]+">([^<]+)</g)].map((m) => m[1]), ["Préciser la taille (facultatif)", "Vos données et nos e-mails"]);
+    assert.match(f, /<details onToggle=\{montrer\}>\s*<summary[^>]*>Vos données et nos e-mails<\/summary>\s*<div[^>]*>\s*<CaseConsentement /);
     assert.match(f, /estimationCalculable\(\{ famille, tarifs, zonesChoisies: zones \}\) \? formatsDeLaFamille\(famille, tarifs\) : \[\]/);
     assert.match(f, /Gratuit, \$\{DELAI_REPONSE\}, sans engagement\./);
     const s = lire("app/simulateur/_components/Simulateur.tsx");
@@ -400,6 +404,6 @@ describe("/pro et /contact", () => {
     assert.match(String(simulateur.description), /devis covering en ligne, gratuit et sans engagement/);
     // Partie 5 : description de 160 caractères au plus (`metadonneesPage`) ; la promesse sur les coordonnées reste dans la page (HowTo).
     assert.ok(String(simulateur.description).length <= 160);
-    assert.match(lire("app/simulateur/page.tsx"), /Laissez votre prénom et votre téléphone\s: le résultat s'affiche en avant \/ après/);
+    assert.match(lire("app/simulateur/page.tsx"), /Laissez votre prénom, votre téléphone et votre e-mail\s: le résultat s'affiche en avant \/ après/);
   });
 });

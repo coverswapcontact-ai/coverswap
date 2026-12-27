@@ -42,7 +42,7 @@ export function GET() {
     `- Garantie : ${GARANTIE_DETAIL}`,
     `- Matériaux : films Cover Styl', ${NB_REFERENCES} références — ${familles} —, résistants à l'humidité et au nettoyage courant. ${PRES_DES_PLAQUES}`,
     `- Retrait : ${RETRAIT_SELON_SUPPORT}`,
-    `- Simulateur : rendu sur la photo du visiteur en ${DELAI_RENDU}, gratuit (prénom et téléphone demandés avant le rendu), avec une estimation du prix, puis un devis : ${s}/simulateur`,
+    `- Simulateur : rendu sur la photo du visiteur en ${DELAI_RENDU}, gratuit (prénom, téléphone et e-mail demandés avant le rendu), avec une estimation du prix, puis un devis : ${s}/simulateur`,
     `- Contact : ${ENTREPRISE.telephone}, ${ENTREPRISE.email}, ${ENTREPRISE.horaires.jours} ${ENTREPRISE.horaires.heures}.`,
     "",
     "## Le parcours",

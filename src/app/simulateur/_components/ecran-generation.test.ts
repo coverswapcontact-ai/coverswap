@@ -6,9 +6,10 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TEINTE_PRINCIPALE } from "@/components/simulation/Bouton";
 import { EcranGeneration, RenduEnPreparation } from "./EcranGeneration";
+import { FormulaireContact } from "./FenetreContact";
 
 /**
- * Site 4.0, lot 4 : l'écran 3. Le contact d'abord (« Où vous joindre ? »), sans faire semblant de travailler ; puis l'attente,
+ * Site 4.0, lot 4 : l'écran 3. Le contact d'abord, dans une petite fenêtre posée sur la photo, sans faire semblant de travailler ; puis l'attente,
  * qui n'anime que la photo de la personne ; puis, s'il le faut, l'échec et la simulation faite à la main. `Simulateur.tsx`
  * garde l'état et l'ordre des écrans ; les appels sont dans leurs hooks.
  */
@@ -24,7 +25,7 @@ const BASE: Props = {
   exemple: false,
   choix: [{ zone: "facades-cuisine", libelle: "Façades (toutes)", ref: "NF13", nom: "Deep Green", hex: "#2f4538" }],
   contact: null,
-  saisie: { name: "", phone: "" },
+  saisie: { name: "", phone: "", email: "" },
   onSaisie: rien,
   erreur: null,
   onValider: rien,
@@ -62,24 +63,39 @@ describe("Simulateur.tsx : l'état et l'ordre des écrans, rien d'autre", () => 
 });
 
 describe("l'écran 3, avant le contact", () => {
-  test("« Où vous joindre ? » : prénom et téléphone seulement, la photo nette, les teintes demandées, ni compte à rebours ni progression", () => {
-    const html = rendre();
-    assert.equal(titre(html), "Où vous joindre ?");
-    assert.deepEqual([...html.matchAll(/<input[^>]*name="([a-z]+)"/gi)].map((m) => m[1]), ["name", "phone"], "ni e-mail, ni ville, ni code postal");
-    assert.match(html, /autoComplete="given-name"/);
-    assert.match(html, /type="tel"[^>]*inputMode="tel"|inputMode="tel"[^>]*type="tel"/);
-    assert.match(html, />Recevoir mon résultat<\/button>/);
-    assert.match(html, /Deep Green/);
-    assert.match(html, /politique-confidentialite/);
-    assert.doesNotMatch(html, /blur-lg|role="progressbar"|Encore |se prépare|prennent leur teinte/, "rien n'est lancé, l'écran ne dit pas le contraire");
-    assert.match(html, /CAPTCHA/);
-    assert.equal((html.match(/<form/g) ?? []).length, 1);
+  test("derrière la fenêtre : la photo nette et les teintes demandées ; rien ne laisse croire qu'un rendu est parti", () => {
+    for (const maj of [{}, { phase: "lancement" as const }]) {
+      const html = rendre(maj);
+      assert.equal(titre(html), "Tout est prêt");
+      assert.match(html, /Votre image se lance dès que vous avez laissé vos coordonnées\./);
+      assert.match(html, /Deep Green/);
+      assert.doesNotMatch(html, /blur-lg|role="progressbar"|Encore |se prépare|prennent leur teinte|\d ?%/, "rien n'est lancé, l'écran ne dit pas le contraire");
+      // Page recouverte : le formulaire et l'anti-robot sont dans la fenêtre, seule à répondre.
+      assert.doesNotMatch(html, /<form|CAPTCHA/);
+    }
   });
 
-  test("une erreur du serveur se lit sous les champs, la saisie reste", () => {
-    const html = rendre({ saisie: { name: "Camille", phone: "06 00 00 00 00" }, erreur: "Envoi impossible pour le moment." });
-    assert.match(html, /role="alert"[^>]*>Envoi impossible pour le moment\.</);
-    assert.match(html, /value="Camille"/);
+  test("la petite fenêtre : prénom, téléphone, e-mail, une seule fois, l'usage des données visible ; ni ville, ni code postal", () => {
+    const html = renderToStaticMarkup(createElement(FormulaireContact, { id: "c", saisie: { name: "Camille", phone: "", email: "" }, onSaisie: rien, onValider: rien, captcha: "CAPTCHA" }));
+    assert.deepEqual([...html.matchAll(/<input[^>]*name="([a-z]+)"/gi)].map((m) => m[1]), ["name", "phone", "email"]);
+    assert.match(html, /autoComplete="given-name"/);
+    assert.match(html, /type="tel"[^>]*inputMode="tel"|inputMode="tel"[^>]*type="tel"/);
+    assert.match(html, /type="email"[^>]*inputMode="email"|inputMode="email"[^>]*type="email"/);
+    assert.match(html, /value="Camille"/, "la saisie reste");
+    assert.match(html, /politique-confidentialite/);
+    assert.match(html, /CAPTCHA/);
+    const f = lire("FenetreContact.tsx");
+    assert.match(f, /titre="Où vous joindre \?"/);
+    assert.match(f, />\s*Recevoir mon résultat\s*<\/Bouton>/);
+    assert.match(f, /role="alert" className="[^"]*\bbg-alerte-fond\b/, "le refus du serveur se lit au-dessus du bouton");
+    assert.match(f, /querySelector\("input"\)\?\.focus\(\{ preventScroll: true \}\)/, "la première case est prête à remplir");
+  });
+
+  test("fermer la fenêtre ramène aux teintes et rend le focus au bouton qui l'avait ouverte", () => {
+    const s = lire("Simulateur.tsx");
+    assert.match(s, /onRetour=\{fenetre \? fermerLaFenetre : reculer\}/);
+    assert.match(s, /fenetreFermee\.current && etapeVue === "2" \? "\[data-voir\]"/);
+    assert.match(lire("EcranTeinte.tsx"), /<Bouton plein data-voir="" /);
   });
 });
 
