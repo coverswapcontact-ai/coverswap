@@ -101,7 +101,7 @@ export const FAQ_RESTANTE: QuestionReponse[] = FAQ_GENERALE.filter((entree) => !
 export const QUESTIONS_BALISEES: QuestionReponse[] = [...OBJECTIONS.map(({ q, a }) => ({ q, a })), ...FAQ_RESTANTE].filter((x, i, liste) => liste.findIndex((y) => y.q === x.q) === i);
 
 /** L'intro des guides (titre et phrase de l'ancien index /blog). */
-export const INTRO_GUIDES = "Les vraies questions, les vraies réponses : ce que coûte un covering, combien de temps il tient, comment se passe la pose, quelle finition choisir, comment l'entretenir.";
+export const INTRO_GUIDES = "Les vraies questions, les vraies réponses : ce que coûte un covering, combien de temps il tient, comment se passe la pose, quelle finition choisir, comment l'entretenir, ce qu'on peut poser soi-même.";
 
 /** Les mots-clés de l'ancien index /blog, ajoutés à ceux du devis en ligne. */
 export const MOTS_CLES_GUIDES = "blog covering adhésif, conseils rénovation, tendances décoration, covering cuisine, covering salle de bain";

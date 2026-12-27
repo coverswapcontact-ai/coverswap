@@ -68,7 +68,7 @@ restent (sans effet sur Google, lus par d'autres moteurs), sans ajout.
 | `/zones/<ville>` (8) | locale (ville) | « covering adhésif <ville> », « rénovation cuisine sans travaux <ville> » | Covering adhésif à <ville> — Cuisine, salle de bain, meubles : rénovés en 1 journée | « Covering adhésif à <ville>, sans travaux \| CoverSwap » (49 à 56) ; Castelnau-le-Lez, trop long : « Covering adhésif à Castelnau-le-Lez \| CoverSwap » (47) | Covering adhésif à <ville> (<code postal>) : cuisine, salle de bain et meubles rénovés en une journée, sans travaux. Simulation et devis gratuits sous 48 h. (152 au plus ; Castelnau-le-Lez : « Devis gratuit sous 48 h », 142) | `/zones`, les 4 prestations, les 7 autres villes | 4 prestations, `/pro`, `/matieres`, simulateur, contact, `/zones`, les autres villes |
 | `/contact` | navigationnelle | « CoverSwap contact », « devis covering » | Écrivez-nous | Contact — Devis gratuit covering adhésif \| CoverSwap (52) | Contactez CoverSwap pour un devis gratuit de covering adhésif. Rénovation cuisine, salle de bain, meubles et locaux pro. Réponse sous 48 h. (139) | pied, familles, fiches, prestations, villes, `/zones`, `/realisations`, `/comment-ca-marche` | `/matieres`, confidentialité |
 
-Les 12 guides (intention informationnelle, sauf mention ; « y mènent » : `/comment-ca-marche#guides` et les guides
+Les 12 premiers guides (intention informationnelle, sauf mention ; « y mènent » : `/comment-ca-marche#guides` et les guides
 voisins ; « mène à » : accueil, `/comment-ca-marche`, simulateur, `/matieres`, ses guides voisins, et
 `/prestations/cuisine` pour les trois guides cuisine du lot C7) :
 
@@ -80,15 +80,60 @@ voisins ; « mène à » : accueil, `/comment-ca-marche`, simulateur, `/matieres
 | `/blog/covering-adhesif-vs-peinture-cuisine` (commerciale) | « covering ou peinture cuisine » | Covering adhésif ou peinture : quel choix pour votre cuisine ? | Covering adhésif ou peinture en cuisine ? \| CoverSwap (53) | Deux façons de changer une cuisine sans la remplacer. Durée du chantier, tenue dans le temps, rendu, prix, réversibilité : la comparaison honnête. (146) |
 | `/blog/prix-renovation-cuisine-covering` (commerciale) | « prix covering cuisine » | Prix d'un covering de cuisine : notre estimation, de 1 200 à 3 500 € | Prix d'un covering de cuisine : estimation \| CoverSwap (54) | Covering de cuisine : estimation de 1 200 à 3 500 € pour une cuisine complète. Ce qui fait varier le prix, face au neuf et à la peinture. (137) |
 | `/blog/comment-se-passe-une-pose-de-covering` | « pose covering déroulement » | Comment se passe une pose de covering, concrètement | Comment se passe une pose de covering \| CoverSwap (49) | De la première photo à la vérification finale : les étapes d'un chantier de covering, ce que vous préparez, ce que nous faisons, combien de temps ça prend. (155) |
-| `/blog/covering-adhesif-durabilite` | « covering adhésif durée de vie » | Covering adhésif : combien de temps ça tient, et à quoi ça résiste ? | Covering adhésif : combien de temps ça tient ? \| CoverSwap (58) | Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et la garantie de 10 ans de son fabricant. (148) |
+| `/blog/covering-adhesif-durabilite` | « covering adhésif durée de vie » | Covering adhésif : combien de temps ça tient, et à quoi ça résiste ? | Covering adhésif : combien de temps ça tient ? \| CoverSwap (58) | Eau, chaleur, rayures : ce que supporte un film Cover Styl', ce qui l'abîme, la garantie du fabricant, et comment reposer un film sur un ancien. (144) |
 | `/blog/covering-salle-de-bain-carrelage` | « recouvrir carrelage salle de bain sans casser » | Recouvrir un carrelage de salle de bain sans le casser | Recouvrir un carrelage de salle de bain \| CoverSwap (51) | Ce qui se recouvre dans une salle de bain (murs carrelés, meuble vasque, tablier de baignoire), ce qui ne se recouvre pas, et la tenue à l'humidité. (148) |
 | `/blog/quelle-finition-choisir` | « quelle finition film adhésif » | Quelle finition choisir : bois, pierre, béton, couleur unie ? | Quelle finition de film adhésif choisir ? \| CoverSwap (53) | Choisir parmi les familles du catalogue Cover Styl' selon la pièce, la lumière et l'usage, et pourquoi la teinte se valide toujours sur échantillon. (148) |
-| `/blog/marbre-bois-beton-quel-covering` | « quel revêtement adhésif pour quelle pièce » | Quel revêtement pour quelle pièce ? | Quel revêtement adhésif pour quelle pièce ? \| CoverSwap (55) | Cuisine, salle de bain, chambre, bureau, local professionnel : les finitions qui conviennent à chaque usage, et celles à éviter. (128) |
-| `/blog/entretenir-revetement-adhesif` | « entretien film adhésif cuisine » | Entretenir un revêtement adhésif : les bons gestes | Entretenir un revêtement adhésif \| CoverSwap (44) | Ce qu'il faut faire, et surtout ne pas faire, pour qu'un covering garde son aspect : produits, éponges, chaleur, chocs. (119) |
+| `/blog/marbre-bois-beton-quel-covering` | « quel revêtement adhésif pour quelle pièce » | Quel revêtement pour quelle pièce ? | Quel revêtement adhésif pour quelle pièce ? \| CoverSwap (55) | Cuisine, plan de travail, salle de bain, chambre, local professionnel : les finitions qui conviennent à chaque usage, et quand prendre la gamme renforcée. (154) |
+| `/blog/entretenir-revetement-adhesif` | « entretien film adhésif cuisine » | Entretenir un revêtement adhésif : les bons gestes | Entretenir un revêtement adhésif \| CoverSwap (44) | Nettoyage courant, tache qui résiste, produits à éviter, matières à part : les bons gestes pour qu'un revêtement adhésif garde son aspect. (138) |
 | `/blog/renovation-locataire-covering` | « rénover en location sans travaux » | Rénover en location : le covering, sans autorisation lourde | Rénover en location avec un film adhésif \| CoverSwap (52) | Pourquoi le film adhésif convient aux locataires et aux bailleurs : pose en une journée, sans gravats, et les supports d'où il se retire sans dégât. (148) |
 
 Hors carte, indexées sans requête visée : `/cgv`, `/mentions-legales`, `/politique-confidentialite` (titles de 28 à
 41 caractères, descriptions ≤ 155, inchangés). Jamais indexées : `/e/<jeton>`, `/desinscription` (`noindex`), la 404.
+
+### Les guides de décembre 2026, et qui répond à quoi (27/12/2026)
+
+Six guides de plus que la carte ci-dessus : quatre cas de cuisine (14/12), puis deux intentions qu'aucune page ne portait (27/12).
+
+| Guide | Requête cible | Title (car.) |
+|---|---|---|
+| `/blog/cuisine-en-chene-moderniser-sans-changer` | « moderniser cuisine en chêne » | Moderniser une cuisine en chêne sans la changer (59) |
+| `/blog/cuisine-en-formica-que-faire` | « cuisine en formica que faire » | Cuisine en formica : la rénover sans la changer (59) |
+| `/blog/cuisine-chapeau-de-gendarme-moderniser` | « cuisine chapeau de gendarme moderniser » | Moderniser une cuisine chapeau de gendarme (54) |
+| `/blog/cuisine-ikea-faktum-renover` | « rénover cuisine Ikea Faktum » | Rénover une cuisine Ikea Faktum sans la changer (59) |
+| `/blog/poser-adhesif-soi-meme-ou-faire-poser` | « poser adhésif meuble soi-même » | Poser un adhésif soi-même ou faire poser ? (54) |
+| `/blog/garder-ses-meubles-sans-les-jeter` | « rénover meubles sans jeter », « film adhésif sans PVC » | Garder ses meubles avec un film, même sans PVC (58) |
+
+**Une question, une page.** Un sujet voisin a UNE page qui le traite ; les autres le citent en une phrase et y mènent. Avant d'écrire
+un guide, chercher ici : s'il y est, on enrichit la page.
+
+| Sujet | La page qui le porte | Rappel court ailleurs |
+|---|---|---|
+| Retirer le film selon le support, état des lieux, rénover entre deux locataires | `renovation-locataire-covering` | FAQ (retrait), « À savoir » des fiches |
+| Reposer un film sur un film | `covering-adhesif-durabilite` | FAQ |
+| Carrelage, joints, silicone, matières à éviter dans une salle de bain | `covering-salle-de-bain-carrelage` | FAQ de `/prestations/salle-de-bain` |
+| Uni ou bois face aux rayures | `quelle-finition-choisir` | `RAYURES` |
+| Plan de travail, gamme renforcée High Resistant | `marbre-bois-beton-quel-covering` | FAQ de `/prestations/cuisine`, fiches HR |
+| Tache qui résiste, produits interdits, matières à part | `entretenir-revetement-adhesif` | « L'entretien » des fiches |
+| Délais, stock ou commande, renouvellement de la gamme | `comment-se-passe-une-pose-de-covering` | FAQ, « Disponibilité » des fiches |
+| Poser soi-même | `poser-adhesif-soi-meme-ou-faire-poser` | FAQ |
+| Garder ses meubles, films sans PVC | `garder-ses-meubles-sans-les-jeter` | FAQ, fiches PF |
+
+Aucune adresse n'a changé : aucune redirection à ajouter. Une question n'a qu'une réponse sur tout le site (`affirmations.test.ts`) :
+une question propre à une pièce ou à une ville le dit dans son libellé.
+
+### Les faits du fabricant, et leurs sources (relus le 27/12/2026)
+
+| Fait | Source | Où il est dit |
+|---|---|---|
+| Air intérieur A+ (393 références ; 61 sans mesure publiée), classement au feu, marquage CE | la fiche de chaque référence, `https://coverstyl.com/fr/collection/<famille>/<code>/` | `src/data/air-et-feu.json` → fiches |
+| 40 ans, certifié B Corp depuis 2025 | https://coverstyl.com/fr/ | `src/data/faits-fabricant.ts` |
+| Retrait par support, trois couches au plus, joints, silicone, 15 à 25 °C, 20 % de chutes, gamme renouvelée | https://coverstyl.com/fr/faq/ | guides, FAQ |
+| Film sur film : première couche lisse, collée, propre, sèche | https://coverstyl.com/fr/blog/post/can-you-put-vinyl-wrap-on-top-of-vinyl-wrap/ | `covering-adhesif-durabilite` |
+
+**Les mentions officielles** (A+, CE, B Corp, 40 ans, classement au feu) ne vont qu'à trois endroits, en petit : tout en bas des fiches,
+au bas du guide « garder ses meubles », dans la FAQ de `/comment-ca-marche`. Jamais sur l'accueil, ni une prestation, une famille, une
+ville ou `/pro` (testé sur toutes les pages du plan du site). Pas écrits, faute de source sûre : une température maximale, un lieu de
+fabrication, « sans odeur » pour une référence, un gain de CO₂ chiffré.
 
 ### 300 mots utiles par page indexée
 
@@ -270,6 +315,9 @@ pages ont changé : gabarit, textes, images) ; les sept familles et les 52 fiche
 jour ; le 27/12/2026 depuis le relevé du catalogue : huit familles, 47 fiches) ;
 les guides gardent leur `dateModifiedIso`. 125 adresses au 27/12/2026, aucune redirigée (`sitemap.test.ts`). À la prochaine
 modification réelle d'une page, on avance sa date, pas celle de tout le site.
+
+Le 27/12/2026 : deux guides de plus, 127 adresses ; `/comment-ca-marche` et les prestations cuisine, salle de bain et meubles (FAQ)
+portent cette date (`MODIFIEES`).
 
 Relecture du ton (lot G2) : la description par défaut du gabarit et les textes de partage par défaut perdent
 « premium » et « Simulation IA » (« par covering adhésif, posé sur place », « Simulation gratuite sur votre photo ») ;

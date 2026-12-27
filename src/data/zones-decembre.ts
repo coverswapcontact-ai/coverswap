@@ -145,7 +145,7 @@ export const ZONES_HERAULT_AJOUTS: Zone[] = [
         a: "Oui, Lunel et ses environs font partie de notre secteur. Les frais de déplacement, s'il y en a, sont indiqués dans le devis.",
       },
       {
-        q: "Combien de temps dure la pose ?",
+        q: "Combien de temps dure la pose à Lunel ?",
         a: "Une journée pour une cuisine courante ; davantage pour une grande cuisine avec îlot ou une salle de bain entière, ce que le devis précise.",
       },
     ],

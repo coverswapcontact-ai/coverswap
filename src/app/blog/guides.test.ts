@@ -204,6 +204,17 @@ describe("les trois guides du lot C7 : la page rendue", () => {
     assert.deepEqual(actionDuGuide({}), { href: "/simulateur?depuis=blog", libelle: "Simuler ma pièce" });
   });
 
+  test("27/12/2026 : une ligne vide sépare deux paragraphes, courts ; les deux guides ajoutés tiennent en 800 mots", async () => {
+    const html = await rendreGuide("renovation-locataire-covering");
+    const section = guide("renovation-locataire-covering").content.sections.find((s) => s.text.includes("\n\n"))!;
+    for (const p of section.text.split("\n\n")) assert.ok(html.includes(`<p>${insecables(p)}</p>`), p);
+    for (const a of articles) for (const s of a.content.sections) for (const p of s.text.split("\n\n")) assert.ok(p.trim() === p && p.length > 0 && mots(p) <= 100, `${a.slug} › ${s.title} : ${mots(p)} mots`);
+    for (const slug of ["poser-adhesif-soi-meme-ou-faire-poser", "garder-ses-meubles-sans-les-jeter"]) {
+      const n = mots(texteGuide(guide(slug)));
+      assert.ok(n >= 400 && n <= 800, `${slug} : ${n} mots`);
+    }
+  });
+
   test("aucun guide n'appelle le CRM pour un prix", async () => {
     appels = [];
     for (const slug of [BORDEAUX, COMPARATIF, "entretenir-revetement-adhesif"]) await rendreGuide(slug);
@@ -232,7 +243,7 @@ describe("les trois guides du lot C7 : la page rendue", () => {
   test("la page du guide : sur la page, sans carte ; trois guides de plus listés à « Comment ça marche »", () => {
     const page = lire("app/blog/[slug]/page.tsx");
     assert.doesNotMatch(page, /bg-white|bg-fond"/);
-    assert.equal(articles.length, 16, "mission de décembre : quatre guides de plus (chêne, formica, chapeau de gendarme, Faktum)");
+    assert.equal(articles.length, 18, "décembre : quatre guides de cuisine, puis deux (poser soi-même, garder ses meubles)");
     // Jamais un « : » en début de ligne : l'espace qui le précède est insécable dans le titre et le texte affichés.
     const insecable = String.fromCharCode(160);
     assert.equal(insecables("Cuisine bordeaux brillante : la rénover ? Oui ; vite !"), `Cuisine bordeaux brillante${insecable}: la rénover${insecable}? Oui${insecable}; vite${insecable}!`);

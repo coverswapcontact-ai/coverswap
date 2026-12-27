@@ -203,6 +203,10 @@ sa place dans les listes et sa note reviennent, la redirection tombe d'elle-mêm
 **Un nom ou une famille qui change** : l'ancien nom dans `ancienNom` (la recherche le trouve), l'ancienne famille dans
 `ancienneFamille` (l'ancienne adresse redirige). Cinq noms servent à deux références : le code s'affiche toujours.
 
+**L'air et le feu** : `src/data/air-et-feu.json`, à part du catalogue (serveur seulement, `src/lib/air-et-feu.ts`). Une référence ajoutée ou
+rétablie s'y inscrit d'après l'onglet « Certifications » de sa fiche : dans `airAPlus` si la mesure est « Conforme », sous sa classe de feu.
+Absente, elle n'affirme rien, et l'essai le signale.
+
 **Contrôles** : `node scripts/verifier-catalogue.mjs` (chaque lundi par `catalogue.yml`) télécharge chaque photo ; une photo
 disparue d'une référence arrêtée est signalée sans faire échouer. `--reparer` retrouve la nouvelle adresse.
 `scripts/mesurer-couleurs.mjs` remplit `hex` d'une référence ajoutée.

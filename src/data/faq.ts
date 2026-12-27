@@ -1,5 +1,6 @@
-import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_DETAIL, PRES_DES_PLAQUES, PRIX_EXPLICATION, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, DELAI_SUR_COMMANDE, ESTIMATION_CUISINE, GARANTIE_DETAIL, PRES_DES_PLAQUES, PRIX_EXPLICATION, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
 import { ENTREPRISE } from "@/lib/entreprise";
+import { FABRICANT_EN_PETIT } from "./faits-fabricant";
 
 export type QuestionReponse = { q: string; a: string };
 
@@ -29,6 +30,9 @@ export const FAQ_GARANTIE: QuestionReponse = {
  * balisage FAQPage porte chaque question une fois (mission 16, partie 5).
  * Site 4.0 : l'accueil en reprend trois (`QUESTIONS_ACCUEIL`), avec son
  * propre balisage FAQPage.
+ * 27/12/2026 : les questions du fabricant et du film (sources : `data/faits-fabricant`). Les mentions officielles y ont
+ * leur place ; elles ne vont jamais dans une question reprise par l'accueil. Une question n'a qu'une réponse sur tout le
+ * site (testé : `app/affirmations.test.ts`).
  */
 export const FAQ_GENERALE: QuestionReponse[] = [
   {
@@ -54,6 +58,34 @@ export const FAQ_GENERALE: QuestionReponse[] = [
   {
     q: "Covering, peinture ou changement de façades : que choisir ?",
     a: "La peinture demande un ponçage, une sous-couche et plusieurs jours de séchage, et s'use vite aux poignées sur un stratifié ou un bois verni. Changer les façades garde les caissons mais impose des portes aux bonnes dimensions, livrées et posées. Le covering recouvre les façades existantes saines, sans démontage, en une journée, avec le choix de la matière (bois, pierre, béton, uni) ; il ne répare pas un panneau gonflé à l'eau, qui doit être changé.",
+  },
+  {
+    q: "Puis-je poser le film moi-même ?",
+    a: "Sur une petite surface plate, une étagère ou une façade de tiroir, oui. Pour une cuisine, un plan de travail ou une salle de bain, faites poser : les angles, les découpes et les raccords demandent de l'habitude, et la colle perd de sa force à chaque fois qu'on décolle.",
+  },
+  {
+    q: "Peut-on recouvrir un film déjà posé ?",
+    a: "Oui, s'il est lisse, bien collé et propre, sans dépasser trois couches. S'il se relève, s'il cloque ou s'il a beaucoup de relief, on le retire d'abord.",
+  },
+  {
+    q: "Et si ma teinte n'est pas en stock ?",
+    a: `Sa fiche le dit : en stock chez le fabricant, ou sur commande, et il faut alors compter ${DELAI_SUR_COMMANDE} avant de poser. Si votre date est serrée, nous vous montrons les teintes voisines en stock.`,
+  },
+  {
+    q: "Existe-t-il des films sans PVC ?",
+    a: "Oui, une quinzaine de teintes : des bois, des unis, deux marbres et deux bétons. Elles sont garanties 5 ans par le fabricant, et un peu de colle peut rester sur le support si on les retire.",
+  },
+  {
+    q: "Le film dégage-t-il quelque chose dans l'air de la maison ?",
+    a: "Très peu : la plupart des références ont été mesurées et classées A+, la meilleure note pour l'air intérieur. Les autres n'ont pas de mesure publiée, et leur fiche le dit. Il n'y a ni peinture ni séchage.",
+  },
+  {
+    q: "Comment le film réagit-il au feu ?",
+    a: "La plupart des références alimentent peu le feu et ne font pas de gouttes enflammées (classement C-s2,d0, norme EN 13501-1). Certaines font mieux, d'autres brûlent comme un panneau de bois : le classement exact est au bas de chaque fiche.",
+  },
+  {
+    q: "Qui fabrique les films ?",
+    a: `${FABRICANT_EN_PETIT} Ses films portent le marquage CE. Nous, nous les choisissons avec vous et nous les posons.`,
   },
   {
     q: "Comment fonctionne le simulateur ?",

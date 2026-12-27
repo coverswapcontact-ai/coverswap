@@ -115,7 +115,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine en chêne des années 90", "Crédence et plan de travail", "Placards et portes intérieures"],
     faq: [
       { q: "Une cuisine en chêne peut-elle devenir claire ou colorée ?", a: "Oui : le film recouvre le chêne d'un bois clair, d'un uni mat ou d'un vert, au choix. Les moulures marquées se recouvrent aussi, avec un rendu un peu différent." },
-      { q: "Combien de temps dure la pose ?", a: "Une journée pour une cuisine courante, sans poussière ni gravats." },
+      { q: "Combien de temps dure la pose d'une cuisine à Nantes ?", a: "Une journée pour une cuisine courante, sans poussière ni gravats." },
       { q: "Intervenez-vous à Nantes ?", a: "Nous traitons les demandes de toute la France ; le devis, gratuit, vous répond {DELAI} et précise les conditions d'intervention à Nantes." },
     ],
   },
@@ -250,7 +250,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine de copropriété des années 70", "Kitchenette de studio", "Salle de bain"],
     faq: [
       { q: "Combien de temps la pose immobilise-t-elle la cuisine ?", a: "Une journée pour une cuisine courante ; la cuisine sert le soir même." },
-      { q: "Faut-il l'accord de la copropriété ?", a: "Non : rien ne touche aux parties communes ni aux réseaux." },
+      { q: "Faut-il l'accord de la copropriété à Grenoble ?", a: "Non : rien ne touche aux parties communes ni aux réseaux." },
       { q: "Intervenez-vous à Grenoble ?", a: "Oui, Grenoble est dans notre secteur d'intervention. Le devis vous répond {DELAI}." },
     ],
   },
