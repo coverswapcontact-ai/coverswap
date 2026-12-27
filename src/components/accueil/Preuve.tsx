@@ -61,7 +61,7 @@ export function Preuve({ reelles, ouvertureReelle = false, avis = null, cuisines
       large
       differee
       titre={reelles.length > 0 ? "Nos réalisations" : "La même cuisine, avant et après"}
-      intro={reelles.length > 0 ? "Nos chantiers d'abord, puis des images d'ambiance aux teintes du catalogue." : "Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue."}
+      intro={reelles.length > 0 ? "Nos chantiers d'abord, puis des images d'ambiance aux teintes Cover Styl'." : "Des images d'ambiance, pas des chantiers. Les teintes sont celles de Cover Styl'."}
     >
       <Bandeau nom="Avant et après">
         {[
