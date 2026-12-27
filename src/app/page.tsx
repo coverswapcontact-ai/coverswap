@@ -4,12 +4,14 @@ import { Decouvrir } from "@/components/accueil/Decouvrir";
 import { DernierAppel } from "@/components/accueil/DernierAppel";
 import { choisirOuverture, imageObjetOuverture, prechargementsAccueil } from "@/components/accueil/etudes";
 import { Ouverture } from "@/components/accueil/Ouverture";
+import { Presentation } from "@/components/accueil/Presentation";
 import { Preuve, realisationsAccueil } from "@/components/accueil/Preuve";
 import { QuestionsAccueil } from "@/components/accueil/QuestionsAccueil";
 import { RappelAccueil } from "@/components/accueil/RappelAccueil";
-import { DESCRIPTION_META_ACCUEIL, SECTIONS_ACCUEIL, TITRE_META_ACCUEIL, type IdSectionAccueil } from "@/components/accueil/sections";
+import { DESCRIPTION_META_ACCUEIL, LIGNE_SIMULER, SECTIONS_ACCUEIL, TITRE_META_ACCUEIL, TITRE_SIMULER, lienSimulerAccueil, type IdSectionAccueil } from "@/components/accueil/sections";
 import { DonneesStructurees, ServiceSchema, refImage } from "@/components/JsonLd";
 import { Prechargements } from "@/components/Prechargements";
+import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
 import { blocAvis, chargerAvisGoogle } from "@/lib/avis-google";
 import { ENTREPRISE } from "@/lib/entreprise";
@@ -17,7 +19,7 @@ import { metadonneesPage } from "@/lib/metadonnees";
 import { chargerPublications } from "@/lib/publications";
 
 /**
- * L'accueil du site 4.0 : six sections, dans l'ordre de `SECTIONS_ACCUEIL`, rien d'autre. Relu toutes les cinq minutes
+ * L'accueil du site 4.0 : sept sections, dans l'ordre de `SECTIONS_ACCUEIL`, rien d'autre. Relu toutes les cinq minutes
  * (publications du CRM ; avis Google : une heure).
  */
 export const revalidate = 300;
@@ -32,11 +34,15 @@ export default async function PageAccueil() {
 
   const sections: Record<IdSectionAccueil, ReactNode> = {
     ouverture: <Ouverture choix={ouverture} />,
+    presentation: <Presentation />,
     rappel: (
-      <Section id="rappel" large>
-        <div className="grid gap-4 md:grid-cols-2 md:items-center md:gap-12">
+      <Section id="rappel" large titre={TITRE_SIMULER} intro={LIGNE_SIMULER}>
+        <Lien href={lienSimulerAccueil("accueil-simuler")} className="max-md:w-full">
+          Simuler ma cuisine
+        </Lien>
+        <div className="mt-10 grid gap-4 md:mt-14 md:grid-cols-2 md:items-center md:gap-12">
           <div>
-            <h2 className="titre-2 text-encre">Pas votre cuisine sous les yeux&nbsp;?</h2>
+            <h3 className="titre-3 text-encre">Pas votre cuisine sous les yeux&nbsp;?</h3>
             <p className="texte-2 mt-2">Laissez votre numéro. Lucas vous rappelle et s&apos;occupe de tout avec vous.</p>
           </div>
           <div>

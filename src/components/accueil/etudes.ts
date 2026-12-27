@@ -186,24 +186,28 @@ function prechargementsImage(sources: SourcesImage, tailles: string): Prechargem
   ];
 }
 
-/* ── L'accueil (site 4.0) : l'« après » seul, bord à bord ── */
+/* ── L'accueil : l'avant / après, bord à bord ── */
 
-/** La photo de l'ouverture de l'accueil recadrée en hauteur (sharp, dans l'original de 1 536 px, sans génération). */
+/** La paire de l'ouverture au téléphone : la cuisine entière, sans les montants de porte (même cadre dans les deux originaux). */
 export const IMAGE_ACCUEIL_TELEPHONE = "ouverture-accueil-telephone";
+export const IMAGE_ACCUEIL_TELEPHONE_AVANT = "ouverture-accueil-telephone-avant";
 /** Dès 768 px, la photo déborde de son cadre (`object-cover`) : la plus grande. Au téléphone, une photo du CRM, en largeur, aussi. */
 export const TAILLES_ACCUEIL = "(min-width: 768px) 1536px, 170vw";
 
 /** Le cadrage du téléphone : seulement pour notre image d'ambiance ; une photo publiée par le CRM n'en a pas. */
-export function cadrageTelephone(choix: ChoixOuverture, manifeste: ManifesteImages = MANIFESTE_IMAGES): { sources: SourcesPhoto; tailles: string } | null {
-  const sources = choix.type === "ambiance" ? sourcesPhoto(IMAGE_ACCUEIL_TELEPHONE, manifeste) : null;
+export function cadrageTelephone(choix: ChoixOuverture, cote: "avant" | "apres" = "apres", manifeste: ManifesteImages = MANIFESTE_IMAGES): { sources: SourcesPhoto; tailles: string } | null {
+  const sources = choix.type === "ambiance" ? sourcesPhoto(cote === "avant" ? IMAGE_ACCUEIL_TELEPHONE_AVANT : IMAGE_ACCUEIL_TELEPHONE, manifeste) : null;
   return sources ? { sources, tailles: "100vw" } : null;
 }
 
 /** Les préchargements de l'ouverture de l'accueil : exactement ce que son `<picture>` choisit (le LCP). */
 export function prechargementsAccueil(choix: ChoixOuverture | null): PrechargementImage[] {
-  if (!choix) return [];
-  const large = prechargementsImage(choix.preparees.apres, TAILLES_ACCUEIL);
-  const telephone = cadrageTelephone(choix);
+  return choix ? [...prechargementsCote(choix, "apres"), ...prechargementsCote(choix, "avant")] : [];
+}
+
+function prechargementsCote(choix: ChoixOuverture, cote: "avant" | "apres"): PrechargementImage[] {
+  const large = prechargementsImage(choix.preparees[cote], TAILLES_ACCUEIL);
+  const telephone = cadrageTelephone(choix, cote);
   if (!telephone) return large;
   const [petit] = prechargementsImage(telephone.sources, telephone.tailles);
   const grand = large[large.length - 1];

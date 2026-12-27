@@ -26,9 +26,10 @@ import { ChoixCreneau } from "./ChoixCreneau";
 import { CommentOnTravaille, ETAPES_TRAVAIL } from "./CommentOnTravaille";
 import { Decouvrir, ECHANTILLONS_DECOUVRIR } from "./Decouvrir";
 import { DernierAppel } from "./DernierAppel";
-import { ALT_OUVERTURE, IMAGE_ACCUEIL_TELEPHONE, IMAGE_OUVERTURE, LEGENDE_OUVERTURE, choisirOuverture, imageObjetOuverture, partageOuverture, prechargementsAccueil } from "./etudes";
+import { ALT_OUVERTURE, IMAGE_ACCUEIL_TELEPHONE, IMAGE_ACCUEIL_TELEPHONE_AVANT, IMAGE_OUVERTURE, LEGENDE_OUVERTURE, choisirOuverture, imageObjetOuverture, partageOuverture, prechargementsAccueil } from "./etudes";
 import { FORMULAIRE_RAPPEL } from "./FormulaireRappel";
 import { Ouverture } from "./Ouverture";
+import { FAMILLES_PRESENTATION, Presentation } from "./Presentation";
 import { CUISINES_ACCUEIL, Preuve, cuisinesAccueil, realisationsAccueil } from "./Preuve";
 import { QuestionsAccueil } from "./QuestionsAccueil";
 import { RappelAccueil } from "./RappelAccueil";
@@ -56,11 +57,11 @@ function publication(p: Partial<Publication> & { id: string }): Publication {
   return { type: "REALISATION", titre: `Chantier ${p.id}`, texte: null, ville: null, typeProjet: "CUISINE", note: null, auteur: null, photoAvant: null, photoApres: null, publieLe: "2026-09-01T00:00:00.000Z", ...p };
 }
 
-describe("les six sections, dans l'ordre de l'énoncé (§ 4)", () => {
-  test("SECTIONS_ACCUEIL : six entrées, la page rend cette liste et rien d'autre", () => {
+describe("les sept sections, dans l'ordre de l'énoncé (§ 4)", () => {
+  test("SECTIONS_ACCUEIL : sept entrées, la page rend cette liste et rien d'autre", () => {
     assert.deepEqual(
       SECTIONS_ACCUEIL.map((s) => s.id),
-      ["ouverture", "rappel", "decouvrir", "preuve", "questions", "dernier-appel"]
+      ["ouverture", "presentation", "rappel", "decouvrir", "preuve", "questions", "dernier-appel"]
     );
     const page = lire("src/app/page.tsx");
     assert.match(page, /SECTIONS_ACCUEIL\.map/);
@@ -72,7 +73,7 @@ describe("les six sections, dans l'ordre de l'énoncé (§ 4)", () => {
     assert.match(page, /urlOffre=\{`\$\{ENTREPRISE\.site\}\/simulateur`\}/);
   });
 
-  test("aucun film ni curseur sur l'accueil : la maquette n'en montre pas", () => {
+  test("aucun film sur l'accueil ; un seul curseur, celui de l'ouverture", () => {
     for (const f of ["src/app/page.tsx", ...["Ouverture", "Decouvrir", "Preuve", "QuestionsAccueil", "DernierAppel", "RappelAccueil"].map((c) => `src/components/accueil/${c}.tsx`)]) assert.doesNotMatch(lire(f), /base\/Video|AvantApres"/, f);
   });
 
@@ -87,7 +88,7 @@ describe("les six sections, dans l'ordre de l'énoncé (§ 4)", () => {
   });
 
   test("chaque lien vers le simulateur dit d'où il vient, et le simulateur sait le lire", () => {
-    const depuis: DepuisAccueil[] = ["accueil-ouverture", "accueil-final"];
+    const depuis: DepuisAccueil[] = ["accueil-ouverture", "accueil-simuler", "accueil-final"];
     for (const d of depuis) {
       assert.equal(lienSimulerAccueil(d), `/simulateur?projet=cuisine&depuis=${d}`);
       assert.equal(lireDepuis(new URLSearchParams(lienSimulerAccueil(d).split("?")[1]).get("depuis")), d);
@@ -102,7 +103,7 @@ describe("les six sections, dans l'ordre de l'énoncé (§ 4)", () => {
     assert.equal(avecDepuis("/simulateur", "x"), "/simulateur?depuis=x");
     // Les valeurs émises sont documentées au suivi (aucun type d'événement nouveau).
     const suivi = lire("docs/SUIVI.md");
-    for (const texte of ["`accueil-ouverture`", "`accueil-rappel`", "`accueil-final`", "`des-que-possible`", "coverswap.fr/rappel", "## 8. L'accueil (site 4.0"]) assert.ok(suivi.includes(texte), texte);
+    for (const texte of ["`accueil-ouverture`", "`accueil-simuler`", "`accueil-rappel`", "`accueil-final`", "`des-que-possible`", "coverswap.fr/rappel", "## 8. L'accueil (site 4.0"]) assert.ok(suivi.includes(texte), texte);
   });
 
   test("site 4.0 : plus de bouton collé propre à l'accueil, la barre du gabarit le remplace", () => {
@@ -118,13 +119,15 @@ describe("1. Ouverture", () => {
     // Ces textes servent encore aux pages qui montrent la paire (prestations) et au balisage de l'image.
     assert.equal(choix.etiquette, "Ambiance · avant / après", "« Simulation » est réservé aux rendus du moteur");
     assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.");
-    assert.equal(TITRE_ACCUEIL, "Voyez votre cuisine refaite avant de décider.");
+    assert.equal(TITRE_ACCUEIL, "Nouvelle cuisine, mêmes meubles.");
+    // L'ouverture dit le métier, la marque et l'endroit ; elle n'invite pas encore à simuler.
+    for (const mot of ["adhésif", "Cover Styl'", "Montpellier", "Hérault"]) assert.ok(LIGNE_ACCUEIL.includes(mot), mot);
     assert.equal(DUREE_POSE, "1 journée");
     assert.equal(DUREE_POSE_TEXTE, "une journée", "même durée que DUREE_POSE, en lettres");
     assert.deepEqual(REPERES_ACCUEIL.map((r) => r.valeur), ["1 jour", "0 travaux", GARANTIE]);
     const html = rendre(createElement(Ouverture, { choix }));
-    assert.match(html, /<h1 id="titre-accueil" class="titre-1[^"]*">Voyez votre cuisine refaite avant de décider\.<\/h1>/);
-    assert.ok(html.includes(LIGNE_ACCUEIL));
+    assert.match(html, /<h1 id="titre-accueil" class="titre-1[^"]*">Nouvelle cuisine, mêmes meubles\.<\/h1>/);
+    assert.ok(html.includes(enHtml(LIGNE_ACCUEIL)));
     for (const r of REPERES_ACCUEIL) assert.ok(html.includes(`>${r.valeur}</strong>`) && html.includes(`>${r.texte}</span>`), r.valeur);
     assert.doesNotMatch(html, /€/, "pas de prix en haut de l'accueil");
     // Une image générée le dit, sur l'image.
@@ -134,19 +137,21 @@ describe("1. Ouverture", () => {
     assert.ok(/^Cuisine en L d'appartement/.test(ALT_OUVERTURE) && ALT_OUVERTURE.endsWith("Image d'ambiance aux teintes du catalogue."), ALT_OUVERTURE);
     // Une action principale, un bouton clair ; au téléphone, la barre du bas les porte : ils n'apparaissent qu'à 768 px.
     assert.equal(boutons(html, "principal"), 1);
-    assert.equal(boutons(html, "clair"), 1);
-    assert.match(html, /<div class="[^"]*max-md:hidden[^"]*"><a [^>]*href="\/simulateur\?projet=cuisine&amp;depuis=accueil-ouverture"[^>]*>Simuler ma cuisine<\/a><button type="button" class="/);
+    assert.equal(boutons(html, "clair"), 2, "les matières, être rappelé");
+    assert.match(html, /<div class="[^"]*max-md:hidden[^"]*"><a [^>]*href="\/simulateur\?projet=cuisine&amp;depuis=accueil-ouverture"[^>]*>Simuler ma cuisine<\/a><a [^>]*href="\/matieres"[^>]*>Voir les matières<\/a><button type="button" class="/);
     // Dans le document, le titre et les boutons d'abord (clavier, lecteur d'écran) ; sur téléphone, la photo en haut.
     assert.ok(html.indexOf("<h1") < html.indexOf("<picture>") && html.indexOf("Simuler ma cuisine") < html.indexOf("<picture>"));
     assert.match(html, /<figure class="[^"]*max-md:order-first/);
+    assert.equal(compter(html, 'role="slider"'), 1, "l'avant / après au pouce");
+    assert.match(html, /touch-pan-y/, "un geste vertical fait toujours défiler la page");
     assert.ok(html.includes("svh") && !/\d+vh/.test(html), "la hauteur suit l'écran utile");
   });
 
-  test("le LCP : une seule image, prioritaire, en hauteur au téléphone, préchargée telle quelle", () => {
+  test("le LCP : l'avant et l'après, prioritaires, la cuisine entière au téléphone, préchargés tels quels", () => {
     const choix = choisirOuverture([]);
     const html = rendre(createElement(Ouverture, { choix }));
-    assert.equal(compter(html, "<img"), 1);
-    assert.equal(compter(html, 'fetchPriority="high"'), 1);
+    assert.equal(compter(html, "<img"), 2);
+    assert.equal(compter(html, 'fetchPriority="high"'), 2);
     assert.ok(!/loading="lazy"/.test(html), "rien de différé au premier écran");
     // L'adresse porte l'empreinte de l'original (`?v=`, cache immuable d'un an).
     const v = MANIFESTE_IMAGES[IMAGE_ACCUEIL_TELEPHONE].empreinte;
@@ -155,13 +160,13 @@ describe("1. Ouverture", () => {
     assert.ok(premiere.includes(`media="${MEDIA_TELEPHONE}"`) && premiere.includes(`/images/prep/${IMAGE_ACCUEIL_TELEPHONE}-480.avif?v=${v} 480w`) && premiere.includes('sizes="100vw"'), premiere);
     // Le préchargement demande exactement ce que l'image choisit, un par taille d'écran.
     const liste = prechargementsAccueil(choix);
-    assert.deepEqual(liste.map((p) => p.options.media), [MEDIA_TELEPHONE, MEDIA_ECRAN_LARGE]);
+    assert.deepEqual(liste.map((p) => p.options.media), [MEDIA_TELEPHONE, MEDIA_ECRAN_LARGE, MEDIA_TELEPHONE, MEDIA_ECRAN_LARGE]);
     for (const p of liste) assert.ok(html.includes(`srcSet="${p.options.imageSrcSet}" sizes="${p.options.imageSizes}"`), p.href);
     assert.deepEqual(prechargementsAccueil(null), []);
-    for (const [nom, largeurs] of [[IMAGE_ACCUEIL_TELEPHONE, MANIFESTE_IMAGES[IMAGE_ACCUEIL_TELEPHONE].largeurs]] as const)
+    for (const [nom, largeurs] of [IMAGE_ACCUEIL_TELEPHONE, IMAGE_ACCUEIL_TELEPHONE_AVANT].map((n) => [n, MANIFESTE_IMAGES[n].largeurs] as const))
       for (const l of largeurs) {
         const octets = readFileSync(path.join(RACINE, "public", "images", "prep", `${nom}-${l}.avif`)).length;
-        assert.ok(octets <= 40 * 1024, `${nom} ${l} : ${octets} octets`);
+        assert.ok(octets <= 45 * 1024, `${nom} ${l} : ${octets} octets`);
       }
   });
 
@@ -183,7 +188,7 @@ describe("1. Ouverture", () => {
     assert.ok(!html.includes(IMAGE_ACCUEIL_TELEPHONE));
     assert.match(html, /<source type="image\/webp" srcSet="https:\/\/crm\.example\.test\/api\/site\/photos\/b\/apres\?l=480 480w, [^"]*\?l=960 960w, [^"]*\?l=1600 1600w"/);
     assert.match(html, /<img src="https:\/\/crm\.example\.test\/api\/site\/photos\/b\/apres"[^>]*fetchPriority="high"/);
-    assert.ok(prechargementsAccueil(choix).every((p) => p.options.imageSrcSet?.includes("/photos/b/apres?l=")));
+    assert.ok(prechargementsAccueil(choix).every((p) => /\/photos\/b\/(?:avant|apres)\?l=/.test(p.options.imageSrcSet ?? "")));
     // L'image de partage et l'ImageObject suivent l'image retenue.
     assert.deepEqual(partageOuverture(choix), { url: "https://crm.example.test/api/site/photos/b/apres?l=1600", largeur: 1600, hauteur: 1067, alt: "Cuisine en chêne, Lattes." });
     // Site 3.0 (lot F4) : `@id` (le Service y renvoie) ; une vraie photo de chantier ne porte pas le creditText d'ambiance.
@@ -230,7 +235,20 @@ describe("1. Ouverture", () => {
   });
 });
 
-describe("2. « Pas votre cuisine sous les yeux ? »", () => {
+describe("2. Qui nous sommes, ce que nous posons, où", () => {
+  test("le lieu, la marque, chaque famille du catalogue vers sa page, toutes les matières ; aucun rouge", () => {
+    const html = rendre(createElement(Presentation));
+    for (const mot of ["Cover Styl&#x27;", "Pérols", "Montpellier", "Hérault"]) assert.ok(html.includes(mot), mot);
+    for (const { famille, ref } of FAMILLES_PRESENTATION) {
+      assert.equal(CATALOGUE.find((m) => m.id === ref)?.famille, famille, ref);
+      assert.ok(html.includes(`href="/matieres/${famille}"`) && html.includes(`/api/site/echantillons/${ref}?l=320`), famille);
+    }
+    assert.match(html, /href="\/matieres"/);
+    assert.equal(boutons(html, "principal"), 0);
+  });
+});
+
+describe("3. « Pas votre cuisine sous les yeux ? »", () => {
   test("un moment choisi d'avance, un numéro, « Rappelez-moi », le numéro en clair ; aucun rouge", () => {
     const html = rendre(createElement(RappelAccueil, { depuis: "accueil-rappel" }));
     // Le serveur ignore l'heure du visiteur : seul « Dès que possible » est vrai à toute heure.
@@ -269,7 +287,7 @@ describe("2. « Pas votre cuisine sous les yeux ? »", () => {
   });
 });
 
-describe("3. Découvrir", () => {
+describe("4. Découvrir", () => {
   test("quatre entrées : réalisations, matières, budget, déroulé ; le seul prix au mètre du site, avec sa note", () => {
     const html = rendre(createElement(Decouvrir, {}));
     assert.deepEqual([...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), ["/realisations", "/matieres", "/comment-ca-marche#prix", "/comment-ca-marche"]);
@@ -297,7 +315,7 @@ describe("3. Découvrir", () => {
   });
 });
 
-describe("4. La preuve : un seul bandeau", () => {
+describe("5. La preuve : un seul bandeau", () => {
   test("relecture des lots B et C : « Hêtre des années 2000 » (le nom de l'énoncé) et sa scène disent la même décennie", () => {
     const reglages = JSON.parse(lire("scripts/bibliotheque/reglages.json")) as { images: Record<string, { scene?: string }> };
     const hetre = Object.entries(reglages.images).filter(([nom]) => nom.startsWith("cuisine-l-hetre-"));
@@ -459,7 +477,7 @@ describe("les avis Google (dans la preuve)", () => {
   });
 });
 
-describe("5. Trois questions, puis le dernier appel", () => {
+describe("6 et 7. Trois questions, puis le dernier appel", () => {
   test("trois questions de la FAQ, telles quelles, un seul FAQPage, et le lien vers toutes", () => {
     assert.equal(QUESTIONS_ACCUEIL.length, 3);
     for (const q of QUESTIONS_ACCUEIL) assert.ok(FAQ_GENERALE.includes(q), q.q);

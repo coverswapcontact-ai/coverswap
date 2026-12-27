@@ -62,6 +62,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/SuiviParcours.tsx": "les pages vues, sans cookie",
   "src/components/OppositionMesure.tsx": "« Ne pas compter mes visites » : lit et écrit le refus dans le stockage local (mission 17)",
   "src/components/simulation/AvantApres.tsx": "le curseur avant / après",
+  "src/components/accueil/CurseurOuverture.tsx": "le curseur avant / après de l'ouverture, au pouce sur toute la photo",
   "src/components/base/Bandeau.tsx": "le bandeau qui défile : « Précédent » et « Suivant » (site 4.0, lot 1)",
   "src/components/simulation/PleinEcran.tsx": "le plein écran",
   "src/components/simulation/ZoomImage.tsx": "le zoom du plein écran",
@@ -317,7 +318,7 @@ describe("CSS et rendu différé", () => {
       ["5. trois questions", createElement(QuestionsAccueil)],
       ["6. le dernier appel", createElement(DernierAppel)],
     ] as const) assert.match(racine(renderToStaticMarkup(element)), /sous-la-ligne/, nom);
-    assert.match(lire("src/app/page.tsx"), /<Section id="rappel" large>/);
+    assert.match(lire("src/app/page.tsx"), /<Section id="rappel" large titre=/);
     assert.doesNotMatch(renderToStaticMarkup(createElement(Ouverture, { choix: choisirOuverture([]) })), /sous-la-ligne/);
     // Jamais sur une section qui porte un élément fixe ou collant (la barre des familles de /matieres).
     assert.doesNotMatch(lire("src/app/matieres/page.tsx"), /differee/);

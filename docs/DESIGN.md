@@ -221,26 +221,25 @@ sur deux lignes, le bouton principal reste au premier écran.
 
 ## L'accueil
 
-Site 4.0, lot 3 : `src/app/page.tsx`, `src/components/accueil/`, écrans 1 et 1 bis des maquettes. Six sections, dans
-l'ordre de `SECTIONS_ACCUEIL` ; la moitié de ce qu'il y avait. Captures : `docs/captures/site-4-0/accueil-390.jpg`, `-1440.jpg`.
+Site 4.0, lot 3 : `src/app/page.tsx`, `src/components/accueil/`, écrans 1 et 1 bis des maquettes. Sept sections, dans
+l'ordre de `SECTIONS_ACCUEIL`. Captures : `docs/captures/site-4-0/accueil-390.jpg`, `-1440.jpg`.
 
 | Section | Ce qu'on voit |
 |---|---|
-| 1. Ouverture (`Ouverture.tsx`) | une cuisine refaite, bord à bord ; « Voyez votre cuisine refaite avant de décider. », une phrase, trois repères sans prix |
-| 2. « Pas votre cuisine sous les yeux ? » (`RappelAccueil.tsx`) | trois créneaux, le numéro, « Rappelez-moi » en noir, le téléphone en clair |
-| 3. Découvrir (`Decouvrir.tsx`) | deux images (réalisations ; matières en vraies vignettes : un uni, un bois, un marbre), deux cartes grises (« Quel budget ? », « Comment ça marche »), la note de l'astérisque |
-| 4. La preuve (`Preuve.tsx`) | un seul bandeau d'avant / après : les réalisations publiées d'abord, puis six cuisines « Ambiance » ; la note Google si le CRM en lit une |
-| 5. Trois questions (`QuestionsAccueil.tsx`) | une liste séparée de traits, « Toutes les questions » |
-| 6. Dernier appel (`DernierAppel.tsx`) | le seul bloc noir : « Simuler ma cuisine », « Être rappelé », WhatsApp |
+| 1. Ouverture (`Ouverture.tsx`) | l'avant / après d'une cuisine, bord à bord, au pouce ; « Nouvelle cuisine, mêmes meubles. », une phrase (le métier, la marque, l'endroit), trois repères sans prix |
+| 2. Présentation (`Presentation.tsx`) | qui nous sommes et où, le catalogue par famille en vrais échantillons, « Voir les 497 matières » |
+| 3. Simuler, ou être rappelé (`RappelAccueil.tsx`) | « Voyez votre cuisine refaite avant de décider. », « Simuler ma cuisine », puis trois créneaux, le numéro, « Rappelez-moi » en noir, le téléphone en clair |
+| 4. Découvrir (`Decouvrir.tsx`) | deux images (réalisations ; matières en vraies vignettes : un uni, un bois, un marbre), deux cartes grises (« Quel budget ? », « Comment ça marche »), la note de l'astérisque |
+| 5. La preuve (`Preuve.tsx`) | un seul bandeau d'avant / après : les réalisations publiées d'abord, puis six cuisines « Ambiance » ; la note Google si le CRM en lit une |
+| 6. Trois questions (`QuestionsAccueil.tsx`) | une liste séparée de traits, « Toutes les questions » |
+| 7. Dernier appel (`DernierAppel.tsx`) | le seul bloc noir : « Simuler ma cuisine », « Être rappelé », WhatsApp |
 
-- **Au téléphone, le premier écran se tient en entier** : la photo prend la hauteur que laissent le titre, la phrase, les
-  repères et la barre du bas (`min-height: 100svh - 108px`, la photo en `flex-1`, 240 px au moins). Vu de 360 × 640 à
-  430 × 932. L'en-tête est posé sur la photo, logo blanc sur un voile d'encre (`data-photo-en-tete`, `globals.css`) ;
+- **Au téléphone, la cuisine se voit en entier** : la photo garde le rapport de l'image (960 / 736). L'en-tête est posé sur la photo, logo blanc sur un voile d'encre (`data-photo-en-tete`, `globals.css`) ;
   dès qu'on défile, il redevient blanc.
 - **Dès 768 px**, la photo remplit l'écran sous l'en-tête et le texte est sur une feuille blanche posée dessus.
 - **Un voile d'encre** (dégradé) n'existe que là où du texte blanc est posé sur une photo : l'en-tête de l'ouverture et les
   deux images de « Découvrir ». `theme.test.ts` refuse tout autre dégradé.
-- **Deux cadrages** de la même photo : en hauteur au téléphone (`ouverture-accueil-telephone`, pris dans l'original), en
+- **Deux cadrages** de la même photo : resserré sur la cuisine au téléphone (`ouverture-accueil-telephone` et `-avant`), en
   largeur ailleurs. C'est le LCP : AVIF, `fetchpriority="high"`, préchargé ; aucune autre image prioritaire.
 - **L'avant / après de la preuve n'a pas de curseur** : deux moitiés d'une même image. Le doigt sert à faire défiler.
 - **Un seul repère au mètre dans tout le site**, « Dès 60 € le mètre* », avec sa note, dans « Découvrir ». Ailleurs, un
