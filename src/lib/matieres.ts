@@ -1,6 +1,5 @@
-import { FINITIONS } from "./cartel";
+import { FINITIONS, VARIANTES } from "./cartel";
 import { FAMILLES, estFamille } from "./familles-matieres";
-import { referenceDeLAdresse } from "./matieres-vedettes";
 import { correspondRecherche } from "./recherche-finitions";
 import { CLARTES, clarteDe, FAMILLES_TEINTES, type Clarte } from "./simulateur/teintes-proposees";
 import { teinteDe } from "./teintes";
@@ -16,7 +15,36 @@ import { teinteDe } from "./teintes";
  * feuille de l'espace client (`FeuilleCatalogue`) lit la même copie.
  */
 
-export type Matiere = { id: string; nom: string; famille: string; categorie: string; finition: string; image: string; tags: string[]; /** La couleur moyenne de l'échantillon (« #RRGGBB ») : le nuancier (`lib/teintes`), la place réservée d'une vignette. */ hex: string };
+export type Matiere = {
+  id: string;
+  /** Le nom officiel ; cinq noms servent à deux références : on montre toujours `id` à côté. */
+  nom: string;
+  /** Le nom d'avant le relevé de décembre 2026 : la recherche le trouve encore. */
+  ancienNom?: string;
+  famille: string;
+  /** Sa famille d'avant le même relevé : son ancienne adresse mène à la nouvelle. */
+  ancienneFamille?: string;
+  /** La sous-famille du fabricant (« Clair », « Marbre », « Cuir »). */
+  sousFamille: string;
+  finition: string;
+  relief?: "Non texturé" | "Grain fin" | "Texturé";
+  /** Les cinq champs qui suivent viennent du relevé officiel ; absents, la fiche n'en dit rien. */
+  stock?: "disponible" | "sur-commande";
+  largeurCm?: number;
+  /** La garantie du film, donnée par le fabricant (10 ans, ou 5 pour quelques références). */
+  garantieAns?: number;
+  /** Une version d'une autre référence (`base`) : renforcée, sans PVC, grande largeur. */
+  variante?: "HR" | "PF" | "XL";
+  base?: string;
+  contactEau?: "non" | "precaution";
+  residusAuRetrait?: true;
+  /** Un entretien à part (`ENTRETIENS_PARTICULIERS` des notes) ; sinon celui de la famille. */
+  entretien?: "soie" | "miroir" | "aurora" | "raphia" | "liege";
+  image: string;
+  tags: string[];
+  /** La couleur moyenne de l'échantillon (« #RRGGBB ») : le nuancier (`lib/teintes`), la place réservée d'une vignette. */
+  hex: string;
+};
 
 /** Les matières rendues par lot dans la feuille de l'espace client (trois par ligne). */
 export const MATIERES_PAR_PAGE = 30;
@@ -30,7 +58,7 @@ let catalogueEnMemoire: Matiere[] | null = null;
 
 /** Le catalogue, chargé une fois (import dynamique : il ne pèse rien sur l'ouverture de la page). */
 export async function chargerCatalogue(): Promise<Matiere[]> {
-  if (!catalogueEnMemoire) catalogueEnMemoire = (await import("@/data/revetements.json")).default as Matiere[];
+  if (!catalogueEnMemoire) catalogueEnMemoire = (await import("./catalogue")).CATALOGUE;
   return catalogueEnMemoire;
 }
 
@@ -49,12 +77,12 @@ export function choixFamilles(catalogue: readonly Pick<Matiere, "famille">[]): C
 const LIBELLES = new Map(FAMILLES_TEINTES.map((f) => [f.id, f.libelle]));
 
 /**
- * Les mots français qu'on tape et que le catalogue n'a pas (ses noms sont en anglais) : le mot de la puce (« unis »), la
- * finition (« structurée ») et, pour un bois, « clair » ou « foncé » d'après sa teinte mesurée.
+ * Les mots qu'on tape et que le nom officiel n'a pas (il est en anglais) : le nom d'avant, le mot de la puce (« unis »), la
+ * finition (« brillante »), le relief (« texturée »), la version (« renforcée ») et, pour un bois, « clair » ou « foncé » d'après sa teinte mesurée.
  */
 function motsEnFrancais(m: Matiere): string[] {
   const teinte = teinteDe(m.famille, m.hex);
-  return [LIBELLES.get(m.famille) ?? "", FINITIONS[m.finition] ?? "", teinte.startsWith("Bois") ? teinte : ""];
+  return [m.ancienNom ?? "", LIBELLES.get(m.famille) ?? "", m.variante ? VARIANTES[m.variante] : "", FINITIONS[m.finition] ?? "", m.relief === "Texturé" ? "texturée structurée" : "", teinte.startsWith("Bois") ? teinte : ""];
 }
 
 /**
@@ -68,7 +96,7 @@ export function filtrerMatieres<T extends Matiere>(catalogue: readonly T[], { fi
     if (filtre === "favoris" && !favoris.includes(m.id)) return false;
     if (filtre !== "tout" && filtre !== "favoris" && m.famille !== filtre) return false;
     if (clarte && clarteDe(m.hex) !== clarte) return false;
-    return !q || correspondRecherche({ ...m, tags: [...m.tags, ...motsEnFrancais(m)] }, q);
+    return !q || correspondRecherche({ ...m, categorie: m.sousFamille, tags: [...m.tags, ...motsEnFrancais(m)] }, q);
   });
 }
 
@@ -85,6 +113,16 @@ export function messageAucuneMatiere(filtre: FiltreMatieres, recherche: string, 
   if (filtre === "favoris" && !recherche) return chose === "matière" ? "Pas encore de favori : touchez le cœur d'une matière pour la garder ici." : "Pas encore de favori : touchez le cœur d'un échantillon pour le garder ici.";
   if (filtre !== "tout" && filtre !== "favoris") return `Rien dans cette famille pour ${cite(recherche.trim())}.`;
   return `Aucune matière ne correspond. Essayez ${cite("bois clair")}, ${cite("blanc")} ou ${cite("marbre")}.`;
+}
+
+/**
+ * La référence demandée par l'adresse de la page Matières (`?ref=K1`, matières d'une réalisation) : celle du catalogue,
+ * ou `null` (absente, inconnue, arrêtée).
+ */
+export function referenceDeLAdresse<T extends { id: string }>(ref: string | null | undefined, catalogue: readonly T[]): T | null {
+  const id = ref?.trim();
+  if (!id) return null;
+  return catalogue.find((r) => r.id === id) ?? null;
 }
 
 export type EtatListeMatieres<T> = { visibles: T[]; attend: boolean; reste: number; echec: boolean; message: string };

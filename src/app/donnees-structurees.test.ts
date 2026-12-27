@@ -60,7 +60,7 @@ const PAGES: { chemin: string; module: string; props?: Record<string, unknown>; 
   // de `VideoObject` ; ses avant / après n'ont plus de curseur : l'image de l'ouverture et les six cuisines du bandeau.
   { chemin: "/", module: "@/app/page", attendus: { Service: 1, FAQPage: 1, ImageObject: 7 } },
   { chemin: "/simulateur", module: "@/app/simulateur/page", attendus: { HowTo: 1, FAQPage: 1, BreadcrumbList: 1, VideoObject: 1 } },
-  { chemin: "/matieres", module: "@/app/matieres/page", attendus: { BreadcrumbList: 1, VideoObject: 1 } },
+  { chemin: "/matieres", module: "@/app/matieres/page", attendus: { BreadcrumbList: 1 } },
   { chemin: "/matieres/bois", module: "@/app/matieres/[famille]/page", props: parametres("famille", "bois"), attendus: { BreadcrumbList: 1, ImageObject: "paires" } },
   { chemin: "/matieres/metal", module: "@/app/matieres/[famille]/page", props: parametres("famille", "metal"), attendus: { BreadcrumbList: 1 } },
   { chemin: "/matieres/couleur/NF13", module: "@/app/matieres/[famille]/[ref]/page", props: { params: Promise.resolve({ famille: "couleur", ref: "NF13" }) }, attendus: { BreadcrumbList: 1 } },
@@ -165,11 +165,11 @@ describe("données structurées des pages rendues (site 3.0, lot F4)", () => {
       for (const o of objets) {
         assert.match(String(o.contentUrl), /^https:\/\/coverswap\.fr\/images\/prep\/[a-z0-9-]+-(1536|1024)\.jpg\?v=[0-9a-f]+$/, p.chemin);
         assert.ok(String(o.caption).length > 10 && String(o.description).startsWith("Ambiance · avant / après. "), `${p.chemin} : ${String(o.caption)}`);
-        assert.ok(String(o.description).includes("Image d'ambiance aux teintes du catalogue"), p.chemin);
+        assert.ok(String(o.description).includes("Image d'ambiance aux teintes Cover Styl'"), p.chemin);
         assert.equal(o.creditText, CREDIT_AMBIANCE, p.chemin);
       }
     }
-    assert.equal(CREDIT_AMBIANCE, "Image d'ambiance générée aux teintes du catalogue");
+    assert.equal(CREDIT_AMBIANCE, "Image d'ambiance générée aux teintes Cover Styl'");
   });
 
   test("une réalisation publiée : son ImageObject dit « Réalisation », sans creditText d'ambiance (une vraie photo)", async () => {
@@ -249,7 +249,7 @@ describe("textes alternatifs (site 3.0, lot F4)", () => {
     for (const a of ambiances(AMBIANCES)) {
       assert.ok(a.alt.startsWith(`${a.scene}. `), a.id);
       for (const s of a.surfaces) assert.ok(a.alt.toLowerCase().includes(`${s.surface} ${s.nom} ${s.ref}`.toLowerCase()), `${a.id} : ${s.ref}`);
-      assert.ok(a.alt.endsWith("Image d'ambiance aux teintes du catalogue."), a.id);
+      assert.ok(a.alt.endsWith("Image d'ambiance aux teintes Cover Styl'."), a.id);
     }
   });
 

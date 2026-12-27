@@ -12,7 +12,8 @@ import { Cartel } from "./Cartel";
  * `choisie` : le contour noir détaché d'une teinte retenue (le simulateur, une liste). Composant serveur.
  *
  * Lot D2 : la vignette seule (`VignetteEchantillon`) sert aussi au présentoir de /matieres, où l'échantillon est un
- * bouton (la matière en grand) ; une vignette qui ne répond pas laisse voir la couleur de la matière.
+ * bouton (la matière en grand) ; une vignette qui ne répond pas laisse voir la couleur de la matière
+ * (`VignettesManquantes`, dans le gabarit).
  */
 export function VignetteEchantillon({ matiere, priorite = false, choisie = false, className }: { matiere: Pick<MatiereCartel, "id" | "hex">; priorite?: boolean; choisie?: boolean; className?: string }) {
   return (

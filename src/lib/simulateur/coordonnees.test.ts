@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { validerContactSimulation } from "@/app/api/simulation/contact/validation";
 import { corpsDemandeSimulation } from "./demande";
-import { emailValide, envoyerPuisLancer, erreursContact, erreursDevis, lireContact, sansErreur } from "./coordonnees";
+import { emailValide, envoyerPuisLancer, erreursContact, erreursDevis, erreursFenetre, lireContact, sansErreur } from "./coordonnees";
 
 /**
  * LA GARANTIE (décembre 2026, gardée au site 4.0) : aucune génération sans prénom ni téléphone, pièce d'exemple comprise,
@@ -17,7 +17,13 @@ const sources = (dossier: string): string[] => readdirSync(path.join(process.cwd
 const FICTIF = { name: "Camille", phone: "06 00 00 00 00", email: "" };
 
 describe("le contact : prénom et téléphone", () => {
-  test("les deux sont exigés, un message par champ ; ni e-mail, ni ville avant le résultat", () => {
+  test("la petite fenêtre demande aussi l'e-mail (mission 2027), jamais la ville", () => {
+    assert.deepEqual(erreursFenetre({ ...FICTIF, email: "camille@example.com" }), {});
+    assert.deepEqual(Object.keys(erreursFenetre({ name: "", phone: "", email: "" })), ["name", "phone", "email"]);
+    assert.deepEqual(Object.keys(erreursFenetre({ ...FICTIF, email: "camille@" })), ["email"]);
+  });
+
+  test("prénom et téléphone sont exigés partout, un message par champ", () => {
     assert.deepEqual(erreursContact(FICTIF), {});
     assert.deepEqual(Object.keys(erreursContact({ name: " ", phone: "" })), ["name", "phone"]);
     assert.match(erreursContact({ ...FICTIF, name: "" }).name ?? "", /prénom/);
@@ -87,7 +93,7 @@ describe("la garantie : pas de contact, pas de génération", () => {
     assert.equal(corps.photoAvant, "data:image/jpeg;base64,AAAA");
     assert.equal(corps.afficherLienEspace, undefined);
     assert.match(String(corps.references), /NF13/);
-    // Sans e-mail ni ville (demandés au devis), le lead est valable ; la case des e-mails commerciaux n'étant pas à l'écran, rien n'en est dit.
+    // Sans e-mail ni ville (un contact gardé d'avant n'a pas d'e-mail), le lead est valable ; la case des e-mails commerciaux n'étant pas à l'écran, rien n'en est dit.
     const v = validerContactSimulation(corps);
     assert.ok(v.ok && v.contact.avantGeneration === true && v.contact.photoAvant);
     assert.ok(!("consentementMail" in corps));

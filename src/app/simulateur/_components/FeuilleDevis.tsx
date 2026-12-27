@@ -17,6 +17,9 @@ import { MentionDonnees } from "./MentionDonnees";
 import { TaillePiece } from "./TaillePiece";
 import type { Demande, DemandeEnvoyee } from "./useDemande";
 
+/** Déplié, le texte passerait sous le bouton : on l'amène en haut de la feuille. */
+const montrer = (e: React.ToggleEvent<HTMLDetailsElement>) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: "start" });
+
 /** Ce que la feuille ouvre : le devis, ou un rappel quand le contact n'est pas connu (résultat ouvert par un lien reçu). */
 export type OuvertureDevis = { genre: "devis"; echantillons: boolean } | { genre: "rappel"; creneau: CreneauRappel };
 
@@ -38,9 +41,10 @@ type Props = {
 };
 
 /**
- * « Recevoir mon devis » (site 4.0, lot 4) : une feuille sur le résultat. L'e-mail, la ville et le code postal ne sont
- * demandés qu'ici ; le prénom et le téléphone sont déjà connus (« Modifier » les rouvre). La taille de la pièce et les
- * échantillons restent un geste, facultatif ; la case des e-mails commerciaux, séparée et jamais cochée d'avance.
+ * « Recevoir mon devis » (site 4.0, lot 4 ; allégée, mission 2027) : une feuille sur le résultat. Il ne manque que le code
+ * postal et la ville : les coordonnées sont connues (« Modifier » les rouvre ; l'e-mail est redemandé à un contact gardé
+ * d'avant, qui n'en a pas). Les échantillons restent un geste ; la taille de la pièce, l'usage des données et la case des
+ * e-mails commerciaux (séparée, jamais cochée d'avance) sont dépliables, comme dans « Être rappelé ».
  */
 export function FeuilleDevis({ ouverture, projet, rendu, tarifs, contact, connus, occupe, erreur, envoyee, phraseRappel, onEnvoyer, onFermer, captcha }: Props) {
   const idFormulaire = useId();
@@ -59,6 +63,7 @@ export function FeuilleDevis({ ouverture, projet, rendu, tarifs, contact, connus
   const estimation = estimer({ famille, format, tarifs, zonesChoisies: zones });
   const trouvees = { ...erreursContact(f), ...(devis ? erreursDevis(f) : {}) };
   const erreurs = tente ? trouvees : {};
+  const sansEmail = devis && !contact?.email;
   const champ = (cle: keyof typeof f) => ({ name: cle, value: f[cle], erreur: erreurs[cle], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF((v) => ({ ...v, [cle]: cle === "codePostal" ? e.target.value.replace(/\D/g, "").slice(0, 5) : e.target.value })) });
 
   if (envoyee && devis) {
@@ -73,7 +78,7 @@ export function FeuilleDevis({ ouverture, projet, rendu, tarifs, contact, connus
     e.preventDefault();
     setTente(true);
     if (!sansErreur(trouvees)) {
-      if (trouvees.name || trouvees.phone) setModifie(true);
+      if (trouvees.name || trouvees.phone || (trouvees.email && !sansEmail)) setModifie(true);
       // Le premier champ à corriger, dans l'ordre de la page, une fois affiché.
       const formulaire = e.currentTarget;
       const premier = (["name", "phone", "email", "codePostal", "ville"] as const).find((c) => trouvees[c]);
@@ -102,47 +107,52 @@ export function FeuilleDevis({ ouverture, projet, rendu, tarifs, contact, connus
             <Champ etiquette="Téléphone" type="tel" inputMode="tel" autoComplete="tel" {...champ("phone")} />
           </>
         ) : (
-          <p className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-[16px] text-encre">
-            <span>{`${f.name}, ${f.phone}`}</span>
-            <button type="button" onClick={() => setModifie(true)} className="min-h-[44px] font-semibold underline underline-offset-4">
+          <p className="flex min-h-[44px] items-center justify-between gap-x-4 text-[16px] text-encre">
+            <span className="min-w-0">
+              {`${f.name}, ${f.phone}`}
+              {devis && contact?.email ? <span className="block text-[15px] break-words text-encre-2">{f.email}</span> : null}
+            </span>
+            <button type="button" onClick={() => setModifie(true)} className="min-h-[44px] shrink-0 font-semibold underline underline-offset-4">
               Modifier
             </button>
           </p>
         )}
         {devis ? (
           <>
-            <Champ etiquette="E-mail" type="email" inputMode="email" autoComplete="email" {...champ("email")} />
+            {modifie || sansEmail ? <Champ etiquette="E-mail" type="email" inputMode="email" autoComplete="email" {...champ("email")} /> : null}
             <div className="grid grid-cols-[132px_minmax(0,1fr)] gap-3">
               <Champ etiquette="Code postal" inputMode="numeric" autoComplete="postal-code" {...champ("codePostal")} />
               <Champ etiquette="Ville" autoComplete="address-level2" {...champ("ville")} />
             </div>
-            {formats.length > 0 && famille ? (
-              <div className="space-y-2.5 pt-3">
-                <p className="intertitre">
-                  Quelle taille ? <span className="font-normal text-encre-2">(facultatif)</span>
-                </p>
-                <TaillePiece famille={famille} formats={formats} format={format} onFormat={setFormat} />
-                <p aria-live="polite" className="text-[15px] text-encre-2">
-                  {format ? (
-                    <>
-                      <span className="font-semibold text-encre">{texteEstimation(estimation)}.</span> {PRECISION_ESTIMATION}
-                    </>
-                  ) : (
-                    "L'estimation devient plus précise."
-                  )}
-                </p>
-              </div>
-            ) : null}
             {rendu.references.length > 0 ? (
-              <label className="flex min-h-[44px] cursor-pointer items-start gap-3 pt-3 text-[15px] leading-relaxed text-encre">
-                <input type="checkbox" name="echantillons" checked={echantillons} onChange={(e) => setEchantillons(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-encre)]" />
-                <span>
-                  Recevoir les échantillons de ces matières chez moi
-                  <span className="mt-0.5 block text-[14px] text-encre-2">{rendu.references.map((r) => `${r.libelle} : ${r.ref}`).join(" · ")}</span>
-                </span>
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[16px] text-encre">
+                <input type="checkbox" name="echantillons" checked={echantillons} onChange={(e) => setEchantillons(e.target.checked)} className="h-5 w-5 shrink-0 accent-[var(--color-encre)]" />
+                Recevoir aussi les échantillons
               </label>
             ) : null}
-            <CaseConsentement id={`${idFormulaire}-consentement`} checked={consentement} onChange={setConsentement} />
+            {formats.length > 0 && famille ? (
+              <details onToggle={montrer}>
+                <summary className="flex min-h-[44px] w-fit cursor-pointer items-center text-[15px] text-encre-2 underline underline-offset-4">Préciser la taille (facultatif)</summary>
+                <div className="space-y-2.5 pt-1 pb-2">
+                  <TaillePiece famille={famille} formats={formats} format={format} onFormat={setFormat} />
+                  <p aria-live="polite" className="text-[15px] text-encre-2">
+                    {format ? (
+                      <>
+                        <span className="font-semibold text-encre">{texteEstimation(estimation)}.</span> {PRECISION_ESTIMATION}
+                      </>
+                    ) : (
+                      "L'estimation devient plus précise."
+                    )}
+                  </p>
+                </div>
+              </details>
+            ) : null}
+            <details onToggle={montrer}>
+              <summary className="flex min-h-[44px] w-fit cursor-pointer items-center text-[15px] text-encre-2 underline underline-offset-4">Vos données et nos e-mails</summary>
+              <div className="pt-1 pb-2">
+                <CaseConsentement id={`${idFormulaire}-consentement`} checked={consentement} onChange={setConsentement} />
+              </div>
+            </details>
           </>
         ) : (
           <MentionDonnees />

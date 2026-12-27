@@ -89,7 +89,7 @@ Sept sections, dans l'ordre de `SECTIONS_ACCUEIL` (`src/components/accueil/secti
 
 - **Ouverture** : `choisirOuverture` (`etudes.ts`) prend la première réalisation publiée par le CRM qui a une photo avant ET après, sinon l'ambiance de la cuisine bordeaux passée en vert profond. L'avant et l'après, bord à bord, au pouce (`CurseurOuverture`) : c'est le LCP (AVIF, `fetchpriority="high"`, préchargés ; au téléphone, la cuisine entière, `ouverture-accueil-telephone` et `-avant`). « Simuler ma cuisine » (`depuis=accueil-ouverture`) et « Être rappelé » (`accueil-ouverture`) ne s'affichent que dès 768 px : au téléphone, la barre du bas les porte.
 - **« Pas votre cuisine sous les yeux ? »** (`RappelAccueil`) : le numéro et trois créneaux, « Dès que possible » choisi d'avance. « Rappelez-moi » ouvre la feuille « Être rappelé » préremplie (il ne manque que le prénom) ; rien ne part avant l'envoi de la feuille. `depuis` : `accueil-rappel`.
-- **« Être rappelé »** (`FormulaireRappel` / `FeuilleRappel` : l'accueil, la barre, le dernier appel des pages) : `POST /api/contact` avec `formulaire: "coverswap.fr/rappel"` (source `SITE_CONTACT`) et `rappelCreneau` ; le CRM date le rappel. Créneaux (`src/lib/rappel.ts`, mêmes codes que le CRM) : `des-que-possible` d'abord (en semaine, le quart d'heure qui suit, cinq minutes au moins après la demande ; avant 9 h, à 9 h ; à partir de 19 h et le week-end, à 9 h le prochain jour de semaine, heure de Paris), puis deux des créneaux d'avant. Émet `CONTACT_ENVOYE {formulaire: rappel, depuis}` et `RAPPEL_DEMANDE {creneau, depuis}` ; `FORMULAIRE_ECHEC {formulaire: rappel}` en cas d'échec. `depuis` : `accueil-ouverture`, `accueil-rappel`, `accueil-final`, `barre`, et depuis le lot 6 : `realisations`, `inspirations`, `comment-ca-marche`, `pro`, `prestation-<slug>` (dont `prestation-vitrages`), `zones`, `zone-<ville>`, `ville-<ville>`, `contact`, `blog`. Aucun type d'événement nouveau.
+- **« Être rappelé »** (`FormulaireRappel` / `FeuilleRappel` : l'accueil, la barre, le dernier appel des pages) : `POST /api/contact` avec `formulaire: "coverswap.fr/rappel"` (source `SITE_CONTACT`) et `rappelCreneau` (code rapide, ou « 2026-12-29-matin », « -midi », « -fin-de-journee » : `/api/contact` l'écrit aussi en toutes lettres dans `message`, un CRM qui ne connaît pas ce code ne date rien) ; le CRM date le rappel. Créneaux (`src/lib/rappel.ts`, mêmes codes que le CRM) : `des-que-possible` d'abord (en semaine, le quart d'heure qui suit, cinq minutes au moins après la demande ; avant 9 h, à 9 h ; à partir de 19 h et le week-end, à 9 h le prochain jour de semaine, heure de Paris), puis deux des créneaux d'avant. Émet `CONTACT_ENVOYE {formulaire: rappel, depuis}` et `RAPPEL_DEMANDE {creneau, depuis}` ; `FORMULAIRE_ECHEC {formulaire: rappel}` en cas d'échec. `depuis` : `accueil-ouverture`, `accueil-rappel`, `accueil-final`, `barre`, et depuis le lot 6 : `realisations`, `inspirations`, `comment-ca-marche`, `pro`, `prestation-<slug>` (dont `prestation-vitrages`), `zones`, `zone-<ville>`, `ville-<ville>`, `contact`, `blog`. Aucun type d'événement nouveau.
 - **Présentation** (`Presentation`) : qui nous sommes, où, et le catalogue par famille (un échantillon chacune, vers sa page).
 - **Simuler** : « Simuler ma cuisine » (`depuis` : `accueil-simuler`), puis l'appel à être rappelé.
 - **Découvrir** : quatre liens (réalisations, matières, « Quel budget ? » vers `/comment-ca-marche#prix`, comment ça marche). Le seul repère au mètre du site, « Dès 60 € le mètre* », est là, avec sa note.
@@ -105,7 +105,7 @@ Sept sections, dans l'ordre de `SECTIONS_ACCUEIL` (`src/components/accueil/secti
 Accueil → simulateur → rendu → estimation → « Recevoir mon devis » → espace client ouvert → appel. Un seul bouton principal par étape.
 
 - **Estimation** (`src/lib/estimation.ts`, pur, `estimation.test.ts`) : tarifs publics du CRM `GET <CRM>/api/site/tarifs` (`src/lib/tarifs-site.ts`, lus par la page du simulateur, une heure en cache, 5 s au plus ; `null` si le CRM ne répond pas). « Quelle taille ? » (dans la feuille du devis depuis le site 4.0) : les formats du CRM (cuisine : Petite ≈ 3 m, Moyenne ≈ 5 m, Grande ≈ 8 m, avec le plan vu de dessus ; salle de bain : un ou deux lavabos ; mobilier, pro, murs : aucun format), une colonne chacun, et seulement si la taille change le chiffre (`estimationCalculable` : zones chiffrables au mètre linéaire, prix connus) — sinon la fourchette de la pièce tout de suite. Fourchette = somme des sous-parties « au métrage » touchées par les zones du rendu (`ZONE_VERS_SOUS_PARTIE` : façades hautes et basses, meuble vasque, comptoir… jamais plan de travail ni crédence) × mètres du format × prix au mètre linéaire, arrondie à la centaine, ± 12 %. Une zone choisie que la longueur ne chiffre pas (plan de travail, crédence, tablier : l'estimation ne cache jamais une partie du projet), un tarif absent ou pas au mètre linéaire, un format inconnu → la fourchette de la pièce dans `offre.ts` (« Cuisine : 1 200 à 3 500 € », pièce entière), ou « Prix sur devis ». Toujours : « Déplacement compris. Le devis exact suit vos photos. »
-- **Coordonnées** (site 4.0, lot 4) : prénom et téléphone sont demandés pendant l'attente, AVANT la génération (`useGeneration.ts › lancer`, seul endroit qui génère) ; le contact part au CRM d'abord (`avantGeneration: true`), puis `prepare`, puis `simulate`. Il reste dans la mémoire du parcours : aucune autre étape ne le redemande. E-mail, code postal, ville et case commerciale : seulement à « Recevoir mon devis » (`FeuilleDevis.tsx`). Corps construit par `lib/simulateur/demande.ts`, validé par `api/simulation/contact/validation.ts` (sans bibliothèque).
+- **Coordonnées** (site 4.0, lot 4) : prénom, téléphone et e-mail (mission 2027) sont demandés dans une petite fenêtre, AVANT la génération (`useGeneration.ts › lancer`, seul endroit qui génère) ; le contact part au CRM d'abord (`avantGeneration: true`, transmis au CRM), puis `prepare`, puis `simulate`. Il reste dans la mémoire du parcours : aucune autre étape ne le redemande. Code postal, ville et case commerciale (et l'e-mail d'un contact gardé d'avant, qui n'en a pas) : seulement à « Recevoir mon devis » (`FeuilleDevis.tsx`). Corps construit par `lib/simulateur/demande.ts`, validé par `api/simulation/contact/validation.ts` (sans bibliothèque).
 - **Espace** : la demande après un rendu porte `afficherLienEspace: true` (jamais celle d'après un échec, dont l'écran ne montre pas de lien) ; le CRM n'ouvre l'espace que sur ce drapeau, et la réponse porte `lienEspace` → « Votre espace est prêt » (`EspacePret.tsx`) : le lien en clair, « Ouvrir mon espace », « Copier le lien ». Le site n'envoie rien (ni mail, ni SMS).
 - **Être rappelé** (`EcranResultat.tsx`, un geste : le contact est déjà connu ; `src/lib/rappel.ts`) : « Ce soir 18 h », « Demain 10 h », « Demain 18 h » (heure de Paris ; « Lundi 10 h » le week-end ; deux créneaux qui tombent au même instant n'en font qu'un). Le site envoie le code du créneau ; le CRM date le rappel (mêmes règles) et le range dans « À rappeler » ou sur le dossier ouvert avec l'espace. Après l'envoi : « Lucas vous appelle demain à 10 h. »
 - **Matière présélectionnée** : `/simulateur?ref=<ref>` → gardée dans la mémoire du parcours (`refDemandee`), posée sur la première zone de la pièce à l'écran des matières (`useMatiereDemandee`, `lib/simulateur/matiere-demandee.ts`).
@@ -179,3 +179,34 @@ d'abord**, puis le site. L'opposition ne touche pas la provenance jointe à une 
 courte), `lib/evenements-site.test.ts` (corps de l'événement, drapeau et GPC : rien ne part),
 `lib/simulateur/duree-parcours.test.ts` (expiration à 7 jours), `lib/perf.test.ts` (phrases de la politique, bouton sur
 la liste blanche des composants client).
+
+## 13. Le catalogue des matières
+
+Une seule source : `src/data/revetements.json`, lue par `src/lib/catalogue.ts` (`CATALOGUE` : ce que le site propose ;
+`TOUTES_LES_REFERENCES` : avec les références arrêtées). Les pages, les nombres, la recherche, le plan du site, le simulateur,
+`/api/catalogue` et les redirections en découlent. Relevé du 27/12/2026 : 454 références au catalogue du fabricant, 173 arrêtées.
+
+**Une référence arrêtée** porte `"horsCatalogue": true`. Elle sort des listes, de la recherche, du plan du site et du simulateur ;
+son ancienne adresse mène à sa famille (301) ; une image d'ambiance qui la montre la nomme encore, avec « (référence arrêtée) ».
+Rien ne s'efface : ni ses données, ni sa note.
+
+**La rétablir** : retirer sa ligne `"horsCatalogue": true` dans `src/data/revetements.json`, puis reconstruire le site. Sa fiche,
+sa place dans les listes et sa note reviennent, la redirection tombe d'elle-même.
+- À compléter d'après la fiche du fabricant si c'est une vraie reprise : `finition` (Mat, Brillant, Soie, Métallisé, Pailleté),
+  `relief`, `sousFamille`, `stock`, `largeurCm`, `garantieAns`. Un champ absent ne s'écrit pas sur la fiche ; rien n'est deviné.
+- Les essais comptent le catalogue : leurs nombres sont à avancer (`npm test` dit lesquels).
+- Un navigateur garde une redirection 301 en mémoire : un visiteur déjà passé par l'ancienne adresse peut la suivre encore un temps.
+
+**En arrêter une** : ajouter `"horsCatalogue": true`. Si elle est en vedette (`matieres-vedettes.ts`, `teintes-proposees.ts`,
+`cas-prestations.ts`, `prestations.ts`), les essais le signalent : en choisir une autre.
+
+**Un nom ou une famille qui change** : l'ancien nom dans `ancienNom` (la recherche le trouve), l'ancienne famille dans
+`ancienneFamille` (l'ancienne adresse redirige). Cinq noms servent à deux références : le code s'affiche toujours.
+
+**Contrôles** : `node scripts/verifier-catalogue.mjs` (chaque lundi par `catalogue.yml`) télécharge chaque photo ; une photo
+disparue d'une référence arrêtée est signalée sans faire échouer. `--reparer` retrouve la nouvelle adresse.
+`scripts/mesurer-couleurs.mjs` remplit `hex` d'une référence ajoutée.
+
+**`GET /api/catalogue`** (lu par le CRM) : `{ references, total, horsCatalogue }`. `references` est ce qu'on propose ; `horsCatalogue`,
+à part et marqué, sert à nommer une teinte déjà choisie dans un dossier. `categorie` garde les mots anglais que le CRM lit
+(`src/lib/catalogue-servi.ts`).

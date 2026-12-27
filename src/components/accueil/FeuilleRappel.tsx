@@ -10,7 +10,7 @@ import { consentementPourEnvoi } from "@/lib/consentement";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { envoyerEvenement } from "@/lib/evenements-site";
 import { obtenirParcoursId } from "@/lib/parcours";
-import { phraseDuCreneau, type CreneauRappel, type OptionRappel } from "@/lib/rappel";
+import { joursProposes, lireMomentRappel, phraseDuCreneau, type ChoixRappel, type JourRappel, type OptionRappel } from "@/lib/rappel";
 import { telephonePlausible } from "@/lib/telephone";
 import { acquisitionPourEnvoi } from "@/lib/utm";
 import { ChoixCreneau } from "./ChoixCreneau";
@@ -18,7 +18,7 @@ import { FORMULAIRE_RAPPEL } from "./FormulaireRappel";
 
 /**
  * La feuille « Être rappelé » (site 4.0) : prénom, téléphone, un moment déjà choisi (« Dès que possible », « Ce soir
- * 18 h »… en heure de Paris, `lib/rappel` : les seuls codes que le CRM accepte), « Rappelez-moi », puis la confirmation.
+ * 18 h »… ou « Choisir un autre moment » ; en heure de Paris, `lib/rappel`), « Rappelez-moi », puis la confirmation.
  * `telephone` : le numéro déjà laissé sur l'accueil ; il ne manque alors que le prénom. L'usage des données et le consentement aux e-mails (facultatif, jamais pré-coché) sont dépliables sous les champs.
  *
  * Envoi à `/api/contact` (`formulaire: "coverswap.fr/rappel"`, source `SITE_CONTACT`, `rappelCreneau` : le CRM date le
@@ -34,9 +34,9 @@ type Erreurs = { prenom?: string; telephone?: string };
 /** « 06 12 34 56 78 » : le numéro relu par la personne, espacé quand il est français. */
 const relisible = (numero: string) => (/^0\d{9}$/.test(numero.replace(/[\s.-]/g, "")) ? numero.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ") : numero);
 
-type Proprietes = { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[]; creneau: CreneauRappel; onCreneau: (creneau: CreneauRappel) => void; telephone?: string };
+type Proprietes = { depuis: string; ouverte: boolean; onFermer: () => void; options: OptionRappel[]; jours: JourRappel[]; creneau: ChoixRappel; onCreneau: (creneau: ChoixRappel) => void; onPerime: () => void; telephone?: string };
 
-export function FeuilleRappel({ depuis, ouverte, onFermer, options, creneau, onCreneau, telephone: dejaDonne = "" }: Proprietes) {
+export function FeuilleRappel({ depuis, ouverte, onFermer, options, jours, creneau, onCreneau, onPerime, telephone: dejaDonne = "" }: Proprietes) {
   const id = useId();
   const [consentement, setConsentement] = useState(false);
   const [jeton, setJeton] = useState<string | null>(null);
@@ -71,6 +71,13 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options, creneau, onC
       (formulaire.elements.namedItem(premier) as HTMLInputElement).focus();
       return;
     }
+    // Une feuille restée ouverte des heures : le moment choisi peut être passé, les puces se recalculent.
+    const autreMoment = lireMomentRappel(creneau) !== null;
+    if (autreMoment && !joursProposes(new Date()).some((j) => j.moments.some((m) => m.code === creneau))) {
+      onPerime();
+      setEchec("Ce moment est passé. Choisissez-en un autre.");
+      return;
+    }
     setEnvoi(true);
     try {
       const res = await fetch("/api/contact", {
@@ -96,7 +103,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options, creneau, onC
         return;
       }
       envoyerEvenement("CONTACT_ENVOYE", { formulaire: "rappel", depuis });
-      envoyerEvenement("RAPPEL_DEMANDE", { creneau, depuis });
+      envoyerEvenement("RAPPEL_DEMANDE", { creneau: autreMoment ? "autre-moment" : creneau, depuis });
       setConfirmation({ phrase: phraseDuCreneau(creneau, new Date()), telephone: relisible(telephone) });
     } catch {
       setEchec("Connexion interrompue. Vos réponses sont conservées : réessayez.");
@@ -161,7 +168,7 @@ export function FeuilleRappel({ depuis, ouverte, onFermer, options, creneau, onC
         <Champ key={dejaDonne} defaultValue={dejaDonne} etiquette="Votre téléphone" name="telephone" type="tel" inputMode="tel" required autoComplete="tel" erreur={erreurs.telephone} onChange={() => setErreurs((e) => ({ ...e, telephone: undefined }))} />
         <fieldset className="pt-2">
           <legend className="intertitre mb-2.5 text-encre">Quand vous appeler ?</legend>
-          <ChoixCreneau options={options} choisi={creneau} onChoisir={onCreneau} />
+          <ChoixCreneau options={options} jours={jours} choisi={creneau} onChoisir={onCreneau} />
         </fieldset>
         {/* Déplié, le texte passerait sous le bouton : on l'amène en haut de la feuille. */}
         <details onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: "start" })}>

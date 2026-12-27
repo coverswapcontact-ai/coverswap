@@ -10,7 +10,7 @@ import sitemap from "@/app/sitemap";
 import { LOCAL_BUSINESS } from "@/components/JsonLd";
 import { REPERES_ACCUEIL } from "@/components/accueil/sections";
 import { FAQ_GENERALE } from "@/data/faq";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { TEXTES_FAMILLES } from "@/data/textes-familles";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { ACOMPTE_POURCENT, GARANTIE_ANS, GARANTIE_DETAIL, GARANTIE_PHRASE, PRES_DES_PLAQUES, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
@@ -133,7 +133,7 @@ describe("ce que le site affirme", () => {
 
   test("les nombres des familles sont comptés dans le catalogue", () => {
     for (const [famille, t] of Object.entries(TEXTES_FAMILLES)) {
-      const nombre = String(revetements.filter((r) => r.famille === famille).length);
+      const nombre = String(CATALOGUE.filter((r) => r.famille === famille).length);
       assert.ok(t.titreSeo.includes(` ${nombre} `), famille);
     }
   });

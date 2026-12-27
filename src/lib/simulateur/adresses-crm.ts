@@ -11,12 +11,15 @@ export function baseCrm(): string {
   return (process.env.NEXT_PUBLIC_SIMULATE_URL ?? "").replace(/\/api\/simulate\/?$/, "");
 }
 
+/** Le chemin commun des vignettes et des échantillons (`VignettesManquantes` les y reconnaît). */
+export const ADRESSE_ECHANTILLONS = "/api/site/echantillons/";
+
 /** Vignette de 320 px d'un échantillon (grille du catalogue), servie et mise en cache par le CRM. */
 export function urlVignette(ref: string): string {
-  return `${baseCrm()}/api/site/echantillons/${encodeURIComponent(ref)}?l=320`;
+  return `${baseCrm()}${ADRESSE_ECHANTILLONS}${encodeURIComponent(ref)}?l=320`;
 }
 
 /** L'échantillon entier (« voir en grand »). */
 export function urlEchantillon(ref: string): string {
-  return `${baseCrm()}/api/site/echantillons/${encodeURIComponent(ref)}`;
+  return `${baseCrm()}${ADRESSE_ECHANTILLONS}${encodeURIComponent(ref)}`;
 }

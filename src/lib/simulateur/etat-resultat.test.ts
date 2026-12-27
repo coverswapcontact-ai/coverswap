@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import revetements from "@/data/revetements.json";
+import { TOUTES_LES_REFERENCES } from "@/lib/catalogue";
 import { AMBIANCES_SERIE_2 } from "@/data/ambiances-serie-2";
 import { exempleConnu } from "@/lib/exemples-simulateur";
 import { ecranDepuisEtape } from "@/lib/simulateur/ecrans";
@@ -62,7 +62,7 @@ describe("captures, lot G1 : l'état injecté pour l'écran de résultat", () =>
     for (const r of RESULTAT_INJECTE.references) {
       assert.equal(cuisine.zones.find((z) => z.id === r.zone)?.libelle, r.libelle, r.zone);
       const sel = RESULTAT_INJECTE.selections[r.zone as keyof typeof RESULTAT_INJECTE.selections];
-      const film = (revetements as { id: string; nom: string; famille: string; finition: string }[]).find((m) => m.id === r.ref);
+      const film = TOUTES_LES_REFERENCES.find((m) => m.id === r.ref);
       assert.ok(film, r.ref);
       assert.deepEqual([sel.ref, sel.nom, sel.famille, sel.finition], [film.id, film.nom, film.famille, film.finition], r.ref);
     }

@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { redirectionsCatalogue } from "./scripts/redirections-catalogue.mjs";
+import revetements from "./src/data/revetements.json";
 
 const nextConfig: NextConfig = {
   compress: true,
@@ -51,6 +53,8 @@ const nextConfig: NextConfig = {
       { source: "/revetements", destination: "/matieres", statusCode: 301 },
       { source: "/prestations", destination: "/realisations", statusCode: 301 },
       { source: "/blog", destination: "/comment-ca-marche", statusCode: 301 },
+      // Les fiches des références arrêtées par le fabricant, et celles qui ont changé de famille : calculées du catalogue.
+      ...redirectionsCatalogue(revetements),
     ];
   },
   async headers() {

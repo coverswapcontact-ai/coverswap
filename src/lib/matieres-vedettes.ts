@@ -1,5 +1,5 @@
-import revetements from "@/data/revetements.json";
 import type { MatiereCartel } from "./cartel";
+import { CATALOGUE, TOUTES_LES_REFERENCES } from "./catalogue";
 import { cheminMatiere } from "./familles-matieres";
 
 /**
@@ -25,10 +25,12 @@ export const MATIERES_VEDETTES: readonly Vedette[] = [
   { ref: "RM20", famille: "couleur", libelle: "Vert sauge", familleCatalogue: "couleur" },
 ];
 
-type Reference = { id: string; nom: string; famille: string };
+export { referenceDeLAdresse } from "./matieres";
+
+type Reference = { id: string; nom: string; famille: string; finition?: string; hex?: string; variante?: MatiereCartel["variante"]; horsCatalogue?: true };
 
 /** Les vedettes avec leur nom lu dans le catalogue ; une référence disparue du catalogue n'est pas montrée. */
-export function matieresVedettes(catalogue: readonly Reference[] = revetements as Reference[]): (Vedette & { nom: string })[] {
+export function matieresVedettes(catalogue: readonly Reference[] = CATALOGUE): (Vedette & { nom: string })[] {
   const parId = new Map(catalogue.map((r) => [r.id, r]));
   return MATIERES_VEDETTES.flatMap((v) => {
     const r = parId.get(v.ref);
@@ -39,31 +41,22 @@ export function matieresVedettes(catalogue: readonly Reference[] = revetements a
 /**
  * L'adresse d'une matière, la seule source des liens vers une matière (site 3.0, lot D4) : sa fiche,
  * `/matieres/<famille>/<REF>` (`cheminMatiere`, la famille lue dans le catalogue) ; une référence absente du catalogue
- * garde l'ancienne adresse, le présentoir ouvert sur elle (`/matieres?ref=`, toujours servie : `referenceDeLAdresse`).
+ * garde l'ancienne adresse, le présentoir ouvert sur elle (`/matieres?ref=`, toujours servie : `referenceDeLAdresse`) ; une
+ * référence arrêtée mène à sa famille.
  * Côté serveur : le catalogue entier ne part pas dans le navigateur (le calque des ambiances appelle `cheminMatiere`
  * avec la famille qu'il connaît).
  */
-export function lienMatiere(ref: string, catalogue: readonly Reference[] = revetements as Reference[]): string {
-  return cheminMatiere(ref, catalogue.find((r) => r.id === ref)?.famille);
-}
-
-/**
- * La référence demandée par l'adresse de la page Matières (`?ref=K1`, tuiles de l'accueil et matières d'une
- * réalisation) : celle du catalogue, ou `null` (absente, inconnue). `CatalogueClient` ouvre sa fiche et filtre sa
- * famille.
- */
-export function referenceDeLAdresse<T extends { id: string }>(ref: string | null | undefined, catalogue: readonly T[]): T | null {
-  const id = ref?.trim();
-  if (!id) return null;
-  return catalogue.find((r) => r.id === id) ?? null;
+export function lienMatiere(ref: string, catalogue: readonly Reference[] = TOUTES_LES_REFERENCES): string {
+  const r = catalogue.find((x) => x.id === ref);
+  return cheminMatiere(ref, r?.famille, r?.horsCatalogue);
 }
 
 /**
  * Site 3.0 (lot B6) : le cartel d'une référence lu dans le catalogue (nom, famille, finition, couleur), pour un
- * échantillon ou la légende d'une ambiance ; `null` si elle n'y est plus. Côté serveur : le
+ * échantillon ou la légende d'une ambiance (`arretee` si le fabricant ne la fait plus) ; `null` si elle est inconnue. Côté serveur : le
  * catalogue entier ne part pas dans le navigateur.
  */
-export function matiereCartel(ref: string, catalogue: readonly (Reference & { finition?: string; hex?: string })[] = revetements as (Reference & { finition?: string; hex?: string })[]): MatiereCartel | null {
+export function matiereCartel(ref: string, catalogue: readonly Reference[] = TOUTES_LES_REFERENCES): MatiereCartel | null {
   const r = catalogue.find((x) => x.id === ref);
-  return r ? { id: r.id, nom: r.nom, famille: r.famille, ...(r.finition ? { finition: r.finition } : {}), ...(r.hex ? { hex: r.hex.toUpperCase() } : {}) } : null;
+  return r ? { id: r.id, nom: r.nom, famille: r.famille, ...(r.finition ? { finition: r.finition } : {}), ...(r.variante ? { variante: r.variante } : {}), ...(r.horsCatalogue ? { arretee: true as const } : {}), ...(r.hex ? { hex: r.hex.toUpperCase() } : {}) } : null;
 }

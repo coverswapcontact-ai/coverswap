@@ -48,7 +48,7 @@ export default async function PageVille({ params }: { params: Promise<{ ville: s
   const faq = [
     ...v.faq,
     { q: `Combien coûte une rénovation de cuisine par revêtement adhésif à ${v.ville} ?`, a: "Le prix dépend des mètres linéaires de façades et des surfaces recouvertes (plan de travail, crédence). La simulation gratuite et vos photos permettent un devis détaillé {DELAI}, sans engagement." },
-    { q: "Comment voir le résultat avant de décider ?", a: `Avec la simulation en ligne : vous envoyez une photo de votre cuisine et vous voyez le rendu en ${DELAI_RENDU}, avec la finition choisie parmi près de {NB} références.` },
+    { q: "Comment voir le résultat avant de décider ?", a: `Avec la simulation en ligne : vous envoyez une photo de votre cuisine et vous voyez le rendu en ${DELAI_RENDU}, avec la finition choisie parmi {NB} références.` },
   ];
   const autres = VILLES_FRANCE.filter((x) => x.slug !== v.slug);
   return (

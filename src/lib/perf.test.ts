@@ -89,6 +89,7 @@ const CLIENTS_ADMIS: Record<string, string> = {
   "src/components/ScrollToTop.tsx": "remet la page en haut à chaque navigation",
   "src/components/Prechargements.tsx": "le préchargement de l'image du premier écran, hors de la charge RSC (site 3.0, lot F6)",
   "src/components/PrechargementDiffere.tsx": "le préchargement des liens, au geste puis après le chargement (site 3.0, lot F7)",
+  "src/components/VignettesManquantes.tsx": "un échantillon que le CRM n'a pas encore laisse voir sa couleur (catalogue de décembre 2026)",
   "src/components/accueil/FeuilleRappel.tsx": "la feuille « Être rappelé », chargée au premier geste vers son bouton (site 3.0, lot F7)",
   "src/components/simulation/BoutonVideo.tsx": "le bouton qui ouvre une vidéo dans le plein écran, chargé au premier geste (mission 22, partie B)",
   "src/components/simulation/VideoBoucle.tsx": "la vidéo en boucle de /matieres : lecture à l'écran seulement, jamais avec moins de mouvement (mission 22, partie B)",
@@ -389,7 +390,7 @@ describe("INP : la recherche des matières est différée, les vignettes en lazy
     const page = lire("src/app/matieres/_components/Matieres.tsx");
     assert.match(page, /useState\(\(\) => differer\(setRecherche, DELAI_RECHERCHE_MS\)\)/);
     assert.match(page, /<RechercheTeinte valeur=\{saisie\} onSaisir=\{saisir\}/);
-    // Le tri de 497 matières se fait une fois par changement, pas à chaque rendu.
+    // Le tri du catalogue se fait une fois par changement, pas à chaque rendu.
     assert.match(page, /useMemo\(\(\) => \{\n    if \(!catalogue\) return null;\n    const \{ choisies, autres \} = rangerTeintes\(filtrerMatieres\(catalogue, \{ filtre, recherche, favoris, clarte \}\), rang\);/);
     const partages = lire("src/components/simulation/ElementsCatalogue.tsx");
     // « Effacer » disparaît avec la saisie : le focus revient dans le champ (sinon il tombe sur <body>).
@@ -687,6 +688,7 @@ describe("lot F7 : le JavaScript du démarrage", () => {
       "src/components/PrechargementDiffere.tsx",
       "src/components/ScrollToTop.tsx",
       "src/components/SuiviParcours.tsx",
+      "src/components/VignettesManquantes.tsx",
       "src/components/accueil/FormulaireRappel.tsx",
       "src/components/simulation/Feuille.tsx",
     ]);

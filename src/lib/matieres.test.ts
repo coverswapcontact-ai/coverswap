@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { classesBouton } from "@/components/simulation/Bouton";
 import { garderLeFocus } from "@/components/simulation/PleinEcran";
 import { ListeTeintes } from "@/components/simulation/ElementsCatalogue";
@@ -22,7 +22,6 @@ import { clarteDe, FAMILLES_TEINTES, PREMIER_LOT, premieresTeintes, rangerTeinte
  * premier lot rendu par le serveur (référencement) et le catalogue partagé avec la feuille du simulateur.
  */
 
-const CATALOGUE = revetements as Matiere[];
 const SRC = join(process.cwd(), "src");
 /** Fins de ligne ramenées à LF : sous Windows (`core.autocrlf`), un fichier repris par git revient en CRLF. */
 const lire = (chemin: string) => readFileSync(join(SRC, chemin), "utf8").replace(/\r\n/g, "\n");
@@ -94,18 +93,23 @@ describe("filtre et familles", () => {
 
   test("site 4.0, lot 5 — les mots qu'on tape en français trouvent, au singulier comme au pluriel ; un mot précis reste précis", () => {
     const nombre = (recherche: string) => filtrerMatieres(CATALOGUE, { filtre: "tout", recherche }).length;
-    assert.equal(nombre("unis"), 89, "le mot de la puce");
-    assert.equal(nombre("pierres"), 36);
-    assert.equal(nombre("pailleté"), 16, "la finition");
-    assert.equal(nombre("structurée"), 6);
-    assert.equal(nombre("terre cuite"), 1, "Terracotta Stucco");
+    assert.equal(nombre("unis"), 111, "le mot de la puce");
+    assert.equal(nombre("pierres"), CATALOGUE.filter((m) => m.famille === "pierre" || /slate/i.test(m.nom)).length);
+    assert.equal(nombre("pailletées"), 13, "la finition");
+    assert.equal(nombre("texturée"), CATALOGUE.filter((m) => m.relief === "Texturé").length);
+    assert.equal(nombre("terre cuite"), 2, "Terracotta, et Baked Clay sous son nom d'avant (Terracotta Stucco)");
     assert.equal(nombre("chênes"), nombre("chêne"));
     assert.ok(filtrerMatieres(CATALOGUE, { filtre: "tout", recherche: "bois clair" }).every((m) => m.famille === "bois"));
     // Les vraies références vertes, y compris celles que leur nom ne dit pas.
     const verts = filtrerMatieres(CATALOGUE, { filtre: "tout", recherche: "vert" }).map((m) => m.nom);
-    for (const nom of ["Deep Green", "Sage Green", "Clean Mint", "Agave"]) assert.ok(verts.includes(nom), nom);
+    for (const nom of ["Deep Green", "Sage", "Mint", "Agave"]) assert.ok(verts.includes(nom), nom);
     // « marbre » ne ramène pas toutes les pierres, ni « taupe » tous les beiges.
-    assert.ok(nombre("marbre") < 10 && nombre("taupe") < 10);
+    assert.ok(nombre("marbre") <= 20 && nombre("taupe") < 10);
+    // Décembre 2026 : le nom d'avant, la version, les matières naturelles ; une référence arrêtée ne sort jamais.
+    const premier = (recherche: string) => filtrerMatieres(CATALOGUE, { filtre: "tout", recherche }).map((m) => m.id);
+    assert.deepEqual(premier("sage green"), ["RM20"]);
+    assert.deepEqual([nombre("renforcée"), nombre("sans pvc"), nombre("liège"), nombre("mousse")], [12, 15, 12, 2]);
+    assert.ok(!premier("pale oak").includes("AG13") && nombre("AG13") === 0);
   });
 
   test("le catalogue est chargé une fois, partagé avec la feuille du simulateur", async () => {
@@ -144,7 +148,7 @@ describe("la liste : premier lot, attente, échec, comptes", () => {
 
   test("une page de famille : son premier lot tout de suite, compté au nombre de la famille, sans la nommer", () => {
     const bois = etatListeMatieres({ ...base, depart: "bois", filtre: "bois", filtrees: null });
-    assert.deepEqual([bois.visibles.length, bois.attend, bois.reste, bois.message], [PREMIER_LOT, false, 267 - PREMIER_LOT, "267 matières"]);
+    assert.deepEqual([bois.visibles.length, bois.attend, bois.reste, bois.message], [PREMIER_LOT, false, 182 - PREMIER_LOT, "182 matières"]);
   });
 
   test("clair, moyen ou foncé avant le catalogue attend (squelette) ; sans résultat, il dit d'enlever un filtre ; le compte le dit", () => {
@@ -160,7 +164,7 @@ describe("la liste : premier lot, attente, échec, comptes", () => {
     const bois = filtrerMatieres(CATALOGUE, { filtre: "bois" });
     const etat = etatListeMatieres({ ...base, filtre: "bois", filtrees: bois });
     assert.equal(etat.message, `${bois.length} matières dans «\u00a0Bois\u00a0»`);
-    assert.equal(etatListeMatieres({ ...base, filtre: "couleur", filtrees: filtrerMatieres(CATALOGUE, { filtre: "couleur" }) }).message, "89 matières dans «\u00a0Unis\u00a0»", "le mot de la puce");
+    assert.equal(etatListeMatieres({ ...base, filtre: "couleur", filtrees: filtrerMatieres(CATALOGUE, { filtre: "couleur" }) }).message, "111 matières dans «\u00a0Unis\u00a0»", "le mot de la puce");
     assert.equal(etat.reste, Math.max(0, bois.length - PREMIER_LOT));
     assert.equal(etatListeMatieres({ ...base, filtre: "favoris", filtrees: [] }).message, messageAucuneMatiere("favoris", ""));
     assert.match(messageAucuneMatiere("favoris", ""), /d'une matière pour la garder/);
@@ -228,10 +232,10 @@ describe("la page rendue", () => {
     // Les mots de l'ancienne page n'y sont plus (le film, plus bas, garde son titre).
     assert.doesNotMatch(html.slice(0, html.indexOf('<section id="choisir"')), /<select|présentoir|tiroir/i);
 
-    // Les sept familles mènent à leur page, chacune montrée par un vrai échantillon et comptée.
+    // Les familles mènent à leur page, chacune montrée par un vrai échantillon et comptée.
     const familles = html.slice(html.indexOf('<section id="familles"'), html.indexOf("</section>", html.indexOf('<section id="familles"')));
     for (const f of choixFamilles(CATALOGUE).slice(1)) assert.ok(familles.includes(`href="/matieres/${f.id}"`) && familles.includes(`${f.nombre} références`), f.id);
-    assert.equal(compter(familles, "/api/site/echantillons/"), 7);
+    assert.equal(compter(familles, "/api/site/echantillons/"), 8);
 
     // Le simulateur : en haut dès 768 px (au téléphone, la barre du bas), et au dernier appel ; la visite à côté.
     const rouges = [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}([^"]*)" href="/simulateur\\?depuis=matieres"`, "g"))].map((m) => m[1].includes("max-md:hidden"));

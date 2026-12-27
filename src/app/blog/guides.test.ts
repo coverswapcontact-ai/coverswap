@@ -58,7 +58,7 @@ async function rendreGuide(slug: string): Promise<string> {
   return texteHtml(renderToStaticMarkup(await Page({ params: Promise.resolve({ slug }) })));
 }
 const balisage = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, unknown>);
-const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => m[1]);
+const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>(?:Essayer cette composition chez moi|Essayer sur ma photo)<\/a>/g)].map((m) => m[1]);
 const principaux = (html: string) => [...html.matchAll(new RegExp(`<a[^>]* class="${classesBouton("principal").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^"]*" href="([^"]*)"[^>]*>([^<]*)</a>`, "g"))].map((m) => [m[1], m[2]]);
 
 describe("les trois guides du lot C7 : les données", () => {

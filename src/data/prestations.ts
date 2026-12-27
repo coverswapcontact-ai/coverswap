@@ -69,7 +69,7 @@ export const PRESTATIONS: Prestation[] = [
     atouts: [
       { titre: "Pas de travaux", texte: "Aucun démontage, aucune poussière, aucun délai de séchage." },
       { titre: "Réversible", texte: "Sur un stratifié ou un mélaminé en bon état, le film se retire à chaud sans abîmer les meubles." },
-      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur." },
+      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur. Quelques références sont à 5 ans : c'est écrit sur leur fiche." },
       { titre: "Une seule journée", texte: "Pour une cuisine courante, pose et finitions dans la journée." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,
@@ -113,7 +113,7 @@ export const PRESTATIONS: Prestation[] = [
     atouts: [
       { titre: "Sans casse", texte: "Le carrelage reste : pas de dépose, pas de gravats, pas de ragréage." },
       { titre: "Prévu pour l'humidité", texte: "Films Cover Styl' adaptés aux salles de bain, joints traités." },
-      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur." },
+      { titre: `Revêtement garanti ${GARANTIE}`, texte: "Par Cover Styl', son fabricant, hors sol et extérieur. Quelques références sont à 5 ans : c'est écrit sur leur fiche." },
       { titre: "Une journée", texte: "Salle de bain utilisable le soir même." },
     ],
     deroulement: DEROULEMENT_PARTICULIER,

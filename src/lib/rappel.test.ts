@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { creneauxProposes, creneauxRappel, estCreneauRappel, libelleRappel, phraseDuCreneau, phraseRappel, rappelDuCreneau } from "./rappel";
+import { creneauxProposes, creneauxRappel, estCreneauRappel, joursProposes, libelleRappel, lireMomentRappel, momentEnLettres, phraseDuCreneau, phraseRappel, rappelDuCreneau } from "./rappel";
 
 /**
  * Mission 16 (partie 4) — « Être rappelé » : les libellés des trois créneaux selon l'heure et le jour, en heure de
@@ -94,5 +95,44 @@ describe("« Dès que possible » (site 4.0) : la règle du CRM, et la phrase qu
     assert.deepEqual(proposes("2026-09-30T15:45:00Z"), ["Dès que possible", "Demain 10 h", "Demain 18 h"]);
     assert.deepEqual(proposes("2026-10-03T09:00:00Z"), ["Dès que possible", "Lundi 10 h", "Lundi 18 h"]);
     assert.ok(!creneauxRappel(new Date("2026-09-30T08:00:00Z")).some((o) => o.code === "des-que-possible"));
+  });
+});
+
+describe("« Choisir un autre moment » (mission 2027) : le jour, puis matin, midi ou fin de journée", () => {
+  const jours = (instant: string) => joursProposes(new Date(instant));
+  const libelles = (instant: string) => jours(instant).map((j) => j.libelle);
+  const aujourdhui = (instant: string) => jours(instant)[0].moments.map((m) => m.code);
+
+  test("cinq jours ouvrés : ni samedi, ni dimanche, ni jour férié (fixes et mobiles)", () => {
+    assert.deepEqual(libelles("2026-12-27T10:00:00Z"), ["Demain", "Mardi 29", "Mercredi 30", "Jeudi 31", "Lundi 4"], "le 1er janvier est sauté");
+    assert.deepEqual(libelles("2027-03-26T09:00:00Z"), ["Aujourd'hui", "Mardi 30", "Mercredi 31", "Jeudi 1", "Vendredi 2"], "lundi de Pâques 2027 : le 29 mars");
+    assert.ok(!jours("2027-05-05T20:00:00Z").some((j) => j.jour === "2027-05-06"), "Ascension 2027");
+    assert.ok(!jours("2027-05-14T20:00:00Z").some((j) => j.jour === "2027-05-17"), "lundi de Pentecôte 2027");
+  });
+
+  test("aujourd'hui : seulement ce qui commence dans une demi-heure au moins, à l'heure de Paris ; sinon le jour ouvré suivant", () => {
+    assert.deepEqual(aujourdhui("2026-12-28T08:00:00Z"), ["2026-12-28-matin", "2026-12-28-midi", "2026-12-28-fin-de-journee"]);
+    assert.deepEqual(aujourdhui("2026-12-28T08:31:00Z"), ["2026-12-28-midi", "2026-12-28-fin-de-journee"]);
+    assert.deepEqual(aujourdhui("2026-12-28T16:30:00Z"), ["2026-12-28-fin-de-journee"]);
+    assert.equal(libelles("2026-12-28T16:31:00Z")[0], "Demain");
+    // 23 h 30 à Paris le lundi : « demain » est mardi, même si l'heure universelle est encore lundi.
+    assert.equal(jours("2026-12-28T22:30:00Z")[0].jour, "2026-12-29");
+  });
+
+  test("chaque code proposé se relit ; une date impossible, un moment inconnu ou un créneau rapide, non", () => {
+    for (const j of jours("2026-12-27T10:00:00Z")) for (const m of j.moments) assert.ok(lireMomentRappel(m.code), m.code);
+    for (const faux of ["2026-02-30-matin", "2026-13-01-midi", "2026-12-29-soir", "demain-10h", "des-que-possible", "", null, 3]) assert.equal(lireMomentRappel(faux), null, String(faux));
+  });
+
+  test("en toutes lettres, pour la confirmation et pour Lucas", () => {
+    assert.equal(momentEnLettres(lireMomentRappel("2026-12-29-fin-de-journee")!), "mardi 29 décembre, en fin de journée");
+    assert.equal(momentEnLettres(lireMomentRappel("2027-02-01-matin")!), "lundi 1er février, le matin");
+    assert.equal(phraseDuCreneau("2026-12-30-midi", new Date("2026-12-27T10:00:00Z")), "Lucas vous appelle mercredi 30 décembre, vers midi.");
+  });
+
+  test("la route de contact transmet le code et l'écrit en toutes lettres dans le message", () => {
+    const route = readFileSync("src/app/api/contact/route.ts", "utf8");
+    assert.match(route, /moment \? `Souhaite être rappelé \$\{momentEnLettres\(moment\)\}\.` : null/);
+    assert.match(route, /estCreneauRappel\(body\.rappelCreneau\) \|\| moment \?/);
   });
 });

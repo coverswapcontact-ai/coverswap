@@ -85,7 +85,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine de maison toulousaine en bois foncé", "Cuisine de promoteur à personnaliser (bois clair, vert, béton)", "Îlot et plan de travail"],
     faq: [
       { q: "Peut-on recouvrir un îlot central ?", a: "Oui : façades, côtés et plan de l'îlot se recouvrent comme le reste de la cuisine." },
-      { q: "Combien de teintes sont disponibles ?", a: "Près de {NB} finitions Cover Styl' : bois, pierre, béton, métal, unis mats ou brillants. La simulation en ligne les essaie sur votre photo." },
+      { q: "Combien de teintes sont disponibles ?", a: "{NB} finitions Cover Styl' : bois, pierre, béton, métal, unis mats ou brillants. La simulation en ligne les essaie sur votre photo." },
       { q: "Intervenez-vous à Toulouse ?", a: "Oui, Toulouse est dans notre secteur d'intervention. Le devis vous répond {DELAI}." },
     ],
   },
@@ -204,7 +204,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
       "Reims a été en grande partie reconstruite après 1918 : maisons et immeubles Art déco, maisons rémoises de briques et de pierre, puis des quartiers des années 60-70. Les cuisines y sont souvent étroites. Le covering les rénove sans changer la distribution, et permet de jouer avec les teintes de l'époque, comme les verts ou les bois clairs.",
     renovations: ["Cuisine étroite de maison rémoise", "Façades Art déco à rafraîchir", "Plan de travail aspect pierre"],
     faq: [
-      { q: "Peut-on choisir une teinte « rétro » ?", a: "Oui : parmi près de {NB} finitions, on trouve des verts, des terracotta, des bois blonds et des unis qui vont avec un intérieur ancien." },
+      { q: "Peut-on choisir une teinte « rétro » ?", a: "Oui : parmi {NB} finitions, on trouve des verts, des terracotta, des bois blonds et des unis qui vont avec un intérieur ancien." },
       { q: "Le résultat se voit-il avant la pose ?", a: "Oui, la simulation en ligne applique la teinte sur la photo de votre cuisine." },
       { q: "Intervenez-vous à Reims ?", a: "Nous traitons les demandes de toute la France ; le devis précise les conditions d'intervention à Reims." },
     ],
@@ -280,7 +280,7 @@ export const VILLES_FRANCE: VilleFrance[] = [
     renovations: ["Cuisine de maison en chêne", "Cuisine en stratifié imitation bois", "Portes intérieures"],
     faq: [
       { q: "Un stratifié imitation bois se recouvre-t-il ?", a: "Oui, c'est un très bon support une fois dégraissé ; les chants abîmés sont repris avant la pose." },
-      { q: "Combien de finitions au choix ?", a: "Près de {NB} finitions Cover Styl', à essayer sur la photo de votre cuisine avec la simulation." },
+      { q: "Combien de finitions au choix ?", a: "{NB} finitions Cover Styl', à essayer sur la photo de votre cuisine avec la simulation." },
       { q: "Intervenez-vous à Angers ?", a: "Nous traitons les demandes de toute la France ; le devis précise les conditions d'intervention." },
     ],
   },

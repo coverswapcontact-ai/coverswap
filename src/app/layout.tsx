@@ -9,6 +9,7 @@ import SuiviParcours from "@/components/SuiviParcours";
 import HorsEspaceClient from "@/components/HorsEspaceClient";
 import HorsSimulateur from "@/components/HorsSimulateur";
 import PrechargementDiffere from "@/components/PrechargementDiffere";
+import { VignettesManquantes } from "@/components/VignettesManquantes";
 import { LocalBusinessSchema, OrganizationSchema } from "@/components/JsonLd";
 
 import { DELAI_REPONSE } from "@/lib/offre";
@@ -119,6 +120,8 @@ export default function RootLayout({
         <main id="main-content">{children}</main>
         {/* Lot F7 : le préchargement des liens, au geste puis après le chargement (les liens ne préchargent plus seuls). */}
         <PrechargementDiffere />
+        {/* Un échantillon que le CRM n'a pas encore : sa couleur, jamais l'icône d'image cassée. */}
+        <VignettesManquantes />
         <HorsEspaceClient>
           <PiedDePage />
           {/* Site 4.0 : « Être rappelé » et « Simuler ma cuisine », collés en bas du téléphone ; le simulateur a ses propres boutons. */}

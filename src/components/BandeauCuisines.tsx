@@ -12,7 +12,7 @@ import { lienInspiration } from "@/lib/ambiances";
  */
 export function BandeauCuisines({ id, immediat = false, children }: { id?: string; immediat?: boolean; children?: ReactNode }) {
   return (
-    <Section id={id} large titre="La même cuisine, avant et après" intro="Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue.">
+    <Section id={id} large titre="La même cuisine, avant et après" intro="Des images d'ambiance, pas des chantiers. Les teintes sont celles de Cover Styl'.">
       <Bandeau nom="Avant et après">
         {cuisinesAccueil().map((c, i) => (
           <VueBandeau

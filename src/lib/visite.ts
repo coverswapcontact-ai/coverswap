@@ -24,6 +24,7 @@ export function messageVisite(parametres: URLSearchParams): string | null {
   const debut = "Bonjour, j'aimerais voir";
   const fin = "Pouvez-vous passer avec les échantillons ? Voici mon projet :";
   if (ref && REF_LISIBLE.test(ref)) return `${debut} la matière ${ref} en vrai, chez moi, à côté de mes meubles. ${fin} `;
+  if (famille === "liege-vegetal") return `${debut} vos matières liège et végétal en vrai, chez moi, à côté de mes meubles. ${fin} `;
   if (estFamille(famille)) return `${debut} vos ${TIROIRS[famille].toLowerCase()} en vrai, chez moi, à côté de mes meubles. ${fin} `;
   return `${debut} vos matières en vrai, chez moi. ${fin} `;
 }

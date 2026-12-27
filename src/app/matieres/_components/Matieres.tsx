@@ -68,7 +68,7 @@ export function Matieres({ premieres, familles, famille, vueDans = {} }: { premi
   const [filtreChoisi, setFiltreChoisi] = useState<FiltreMatieres | null>(null);
   const filtre = famille ?? filtreChoisi ?? adresse.famille;
   const [clarte, setClarte] = useState<Clarte | null>(null);
-  // `saisie` suit la frappe, `recherche` (le filtre des 497 matières) 150 ms après la dernière touche.
+  // `saisie` suit la frappe, `recherche` (le filtre du catalogue) 150 ms après la dernière touche.
   const [saisie, setSaisie] = useState("");
   const [recherche, setRecherche] = useState("");
   const [rechercheDifferee] = useState(() => differer(setRecherche, DELAI_RECHERCHE_MS));
@@ -149,7 +149,7 @@ export function Matieres({ premieres, familles, famille, vueDans = {} }: { premi
           </p>
           {ouverte ? (
             <Link href={cheminFamille(ouverte.id)} className={LIEN_DE_TEXTE}>
-              {`Tout savoir sur ${ouverte.tous.replace(/^Tou(te)?s /, "")}`}
+              {`Tout savoir sur ${ouverte.tous.replace(/^Tou(t|s|tes) /, "")}`}
             </Link>
           ) : null}
           {famille && filtrees?.length === 0 ? (

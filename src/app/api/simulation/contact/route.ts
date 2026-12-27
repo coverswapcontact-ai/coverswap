@@ -13,7 +13,7 @@ import { validerContactSimulation } from "./validation";
  * Mission 15 : plus de rendu en base64 côté site (le chemin de secours Vercel
  * n'existe plus).
  *
- * Mission 16 (partie 4) : prénom et téléphone suffisent (e-mail facultatif) ;
+ * Mission 16 (partie 4) : prénom et téléphone suffisent (e-mail facultatif ici : la petite fenêtre le demande, un contact gardé d'avant ne l'a pas) ;
  * partent aussi la fourchette vue et sa taille, le créneau de rappel choisi,
  * l'origine de la visite et la page d'entrée (`validation.ts`). La réponse porte
  * `lienEspace` — l'espace que le CRM vient d'ouvrir, que le navigateur AFFICHE :
@@ -81,6 +81,7 @@ export async function POST(req: NextRequest) {
       formatPiece: c.formatPiece,
       rappelCreneau: c.rappelCreneau,
       afficherLienEspace: c.afficherLienEspace,
+      avantGeneration: c.avantGeneration,
       ...(c.consentementMail !== undefined ? { consentementMail: c.consentementMail, consentementTexte: c.consentementTexte } : {}),
     },
     { ipVisiteur: ip }

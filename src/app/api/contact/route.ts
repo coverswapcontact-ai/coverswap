@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { MESSAGE_ECHEC_TOTAL, sendLeadToCRM, splitName, mapTypeProjet, resolveSource } from "@/lib/crm";
 import { MESSAGE_CAPTCHA, verifierTurnstile } from "@/lib/turnstile";
 import { parcoursIdValide } from "@/lib/parcours";
-import { estCreneauRappel } from "@/lib/rappel";
+import { estCreneauRappel, lireMomentRappel, momentEnLettres } from "@/lib/rappel";
 import { TELEPHONE_INVALIDE, telephonePlausible } from "@/lib/telephone";
 
 // L'envoi au CRM est attendu (photos comprises) : au-delà des 10 s par défaut de Vercel.
@@ -137,6 +137,10 @@ export async function POST(req: NextRequest) {
   const surface = source === "SITE_PRO" ? nombrePositif(body.surface) : undefined;
   const notes = [body.reference ? `Réf catalogue : ${body.reference}` : null, texte(body.societe, 120) ? `Société : ${texte(body.societe, 120)}` : null, texte(body.typeLieu, 40) ? `Lieu : ${texte(body.typeLieu, 40)}` : null].filter(Boolean).join(" · ") || undefined;
 
+  // « Choisir un autre moment » : le message le dit en toutes lettres, un CRM qui ne connaît pas encore ce code ne date rien.
+  const moment = lireMomentRappel(body.rappelCreneau);
+  const message = [texte(body.message, 4000), moment ? `Souhaite être rappelé ${momentEnLettres(moment)}.` : null].filter(Boolean).join("\n") || undefined;
+
   /* ── Envoi au CRM, ATTENDU : sur Vercel, répondre avant la fin du fetch le tue ── */
   const resultat = await sendLeadToCRM(
     {
@@ -149,7 +153,7 @@ export async function POST(req: NextRequest) {
       source,
       typeProjet,
       referenceChoisie: texte(body.reference, 80),
-      message: texte(body.message, 4000),
+      message,
       styleSouhaite: texte(body.style, 200),
       parcoursId: parcoursIdValide(body.parcoursId),
       photos,
@@ -161,7 +165,7 @@ export async function POST(req: NextRequest) {
       ...(surface ? (body.surfaceUnite === "ml" ? { surfaceMl: surface } : { surfaceM2: surface }) : {}),
       notes,
       // Site 3.0 (lot B6) : « Être rappelé » de l'accueil — le code du créneau, validé comme dans /api/simulation/contact ; le CRM date le rappel.
-      ...(estCreneauRappel(body.rappelCreneau) ? { rappelCreneau: body.rappelCreneau } : {}),
+      ...(estCreneauRappel(body.rappelCreneau) || moment ? { rappelCreneau: String(body.rappelCreneau) } : {}),
       ...consentementDepuis(body),
     },
     { ipVisiteur: ip }

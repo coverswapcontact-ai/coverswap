@@ -6,7 +6,7 @@
  * d'image (« light warm beige (about #C9B28F) ») sans avoir à retélécharger
  * l'échantillon ; il le mesure lui-même quand il manque.
  *
- *   node scripts/mesurer-couleurs.mjs             mesure les références sans `hex` (497 images au premier passage)
+ *   node scripts/mesurer-couleurs.mjs             mesure les références sans `hex`
  *   node scripts/mesurer-couleurs.mjs --tout      remesure tout
  *
  * Même mesure que le CRM (crm/src/lib/simulateur/couleur.ts) : image réduite à

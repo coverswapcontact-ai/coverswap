@@ -17,7 +17,7 @@ const PIECE_DANS_LA_PHRASE: Readonly<Record<string, string>> = { cuisine: "ma cu
 
 /**
  * Mission 16 (partie 4) : le message prérempli après un rendu, qui cite la simulation — « Bonjour, je viens de simuler
- * ma cuisine (façades K1 Black Mat, plan de travail MK15 Travertin) sur coverswap.fr. ». Rien d'autre : ni nom, ni
+ * ma cuisine (façades K1 Ultra Black, plan de travail MK15 Travertin) sur coverswap.fr. ». Rien d'autre : ni nom, ni
  * téléphone, ni le lien de l'espace (un accès en clair dans l'adresse de wa.me et dans l'historique du navigateur ;
  * Lucas retrouve l'espace par le numéro qui écrit). La personne écrit la suite.
  */

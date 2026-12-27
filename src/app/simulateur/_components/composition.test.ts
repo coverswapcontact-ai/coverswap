@@ -19,7 +19,7 @@ const lire = (f: string) => readFileSync(path.join(process.cwd(), "src", f), "ut
 const texte = (html: string) => html.replace(/&#x27;|&apos;/g, "'");
 const rien = () => undefined;
 const principaux = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].filter(([, classes]) => classes.includes(TEINTE_PRINCIPALE)).length;
-const choix = (ref: string, nom: string, famille: string, finition = "Soft"): Selection => ({ ref, nom, famille, finition, categorie: "", tags: [], image: "" });
+const choix = (ref: string, nom: string, famille: string, finition = "Mat"): Selection => ({ ref, nom, famille, finition, categorie: "", tags: [], image: "" });
 const RENDU: RenduSimulateur = {
   travailId: "cmun000000000001",
   simulationSiteId: "cmun000000000002",
@@ -31,7 +31,7 @@ const RENDU: RenduSimulateur = {
   ],
   le: 1,
 };
-const SELECTIONS = { "facades-cuisine": choix("NF13", "Deep Green", "couleur"), "plan-de-travail": choix("K1", "Black", "couleur") };
+const SELECTIONS = { "facades-cuisine": choix("NF13", "Deep Green", "couleur", "Soie"), "plan-de-travail": choix("K1", "Black", "couleur") };
 const cartel = (onEchantillons?: () => void, references = RENDU.references) => texte(renderToStaticMarkup(createElement(CartelComposition, { references, selections: SELECTIONS, onEchantillons })));
 const DEVIS_ENVOYE = { travailId: RENDU.travailId, lienEspace: null, phraseRappel: null };
 const resultat = (devis: typeof DEVIS_ENVOYE | null = null) =>
@@ -52,7 +52,7 @@ describe("lot E4 : le cartel de la composition", () => {
       assert.ok(html.includes(`/api/site/echantillons/${r.ref}?l=320`), `vignette ${r.ref}`);
     }
     assert.match(html, /href="\/matieres\/couleur\/NF13"/, "famille connue : la fiche");
-    assert.match(html, /Uni · Standard/);
+    assert.match(html, /Uni · Soie/);
     // AG13 rendu alors que la zone porte K1 aujourd'hui : rien n'est deviné, le présentoir s'ouvre sur la référence.
     assert.match(html, /href="\/matieres\?ref=AG13"/);
     assert.equal((html.match(/>Voir la fiche</g) ?? []).length, 2);
@@ -69,7 +69,7 @@ describe("lot E4 : le cartel de la composition", () => {
     assert.doesNotMatch(lire("app/simulateur/_components/CartelComposition.tsx"), /fetch\(|sendBeacon/);
   });
 
-  test("la feuille du devis : la case des échantillons décochée par « Recevoir mon devis », cochée par le lien, avec les références en clair", () => {
+  test("la feuille du devis : la case des échantillons décochée par « Recevoir mon devis », cochée par le lien", () => {
     // La feuille est un portail, que React ne rend pas côté serveur : la source ici, le geste dans `scripts/parcours-simulateur.mjs`.
     const s = lire("app/simulateur/_components/Simulateur.tsx");
     assert.match(s, /onDevis=\{\(\) => setDevis\(\{ genre: "devis", echantillons: false \}\)\}/);
@@ -77,7 +77,7 @@ describe("lot E4 : le cartel de la composition", () => {
     const f = lire("app/simulateur/_components/FeuilleDevis.tsx");
     assert.match(f, /const \[echantillons, setEchantillons\] = useState\(devis && ouverture\.echantillons\);/);
     assert.match(f, /name="echantillons" checked=\{echantillons\}/);
-    assert.match(f, /\{rendu\.references\.map\(\(r\) => `\$\{r\.libelle\} : \$\{r\.ref\}`\)\.join\(" · "\)\}/);
+    assert.match(f, />\s*Recevoir aussi les échantillons\s*<\/label>/);
     assert.match(lire("app/simulateur/_components/useDemande.ts"), /echantillons: d\.echantillons,/);
     // Seule la feuille du devis en parle : ni le rappel, ni la demande faite à la main après un échec.
     assert.equal((s.match(/echantillons/g) ?? []).length, 2);

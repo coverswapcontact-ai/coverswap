@@ -379,7 +379,7 @@ export const articles: BlogArticle[] = [
     slug: "covering-adhesif-durabilite",
     title: "Covering adhésif : combien de temps ça tient, et à quoi ça résiste ?",
     titreSeo: "Covering adhésif : combien de temps ça tient ?",
-    excerpt: `Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et la garantie de ${GARANTIE} de son fabricant.`,
+    excerpt: `Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et la garantie de son fabricant.`,
     category: "Durabilité",
     date: MAJ_TEXTE,
     dateIso: "2025-02-14",

@@ -32,7 +32,7 @@
    "facades": {
     "prevue": "NE56",
     "ref": "K6",
-    "nom": "Light Grey",
+    "nom": "Mist",
     "deltaE": 13,
     "deltaEAffichee": 5.4,
     "mesure": "#BABEBF",
@@ -239,7 +239,7 @@
    "facades": {
     "prevue": "NH21",
     "ref": "NH21",
-    "nom": "Soft Green",
+    "nom": "Sea Salt",
     "deltaE": 7.2,
     "deltaEAffichee": 7.2,
     "mesure": "#BBB5A2",
@@ -334,7 +334,7 @@
    "bas": {
     "prevue": "NE83",
     "ref": "NE83",
-    "nom": "Jade Green",
+    "nom": "Evergreen",
     "deltaE": 5.7,
     "deltaEAffichee": 5.7,
     "mesure": "#28362B",
@@ -343,7 +343,7 @@
    "hauts": {
     "prevue": "NE83",
     "ref": "NE83",
-    "nom": "Jade Green",
+    "nom": "Evergreen",
     "deltaE": 7.9,
     "deltaEAffichee": 7.9,
     "mesure": "#3C4E43",
@@ -352,7 +352,7 @@
    "plan": {
     "prevue": "NF99",
     "ref": "NH38",
-    "nom": "Pietra di Cardoso Nero",
+    "nom": "Cardoso Nero",
     "deltaE": 13.4,
     "deltaEAffichee": 1.6,
     "mesure": "#7C766B",
@@ -394,7 +394,7 @@
    "facades": {
     "prevue": "NH26",
     "ref": "NH26",
-    "nom": "Grayed Beige",
+    "nom": "Alpaca",
     "deltaE": 9.7,
     "deltaEAffichee": 9.7,
     "mesure": "#BBB4B0",
@@ -480,7 +480,7 @@
    "facades": {
     "prevue": "RM02",
     "ref": "RM02",
-    "nom": "Pearl Grey",
+    "nom": "Macrame",
     "deltaE": 11.8,
     "deltaEAffichee": 11.8,
     "mesure": "#A7A7A6",
@@ -601,7 +601,7 @@
    "facades": {
     "prevue": "RM19",
     "ref": "RM19",
-    "nom": "Olive Green",
+    "nom": "Olive",
     "deltaE": 10.2,
     "deltaEAffichee": 10.2,
     "mesure": "#898564",
@@ -652,7 +652,7 @@
    "facades": {
     "prevue": "RM01",
     "ref": "RM01",
-    "nom": "Linen White",
+    "nom": "Linen",
     "deltaE": 9.1,
     "deltaEAffichee": 9.1,
     "mesure": "#D4C9BB",
@@ -747,7 +747,7 @@
    "plan": {
     "prevue": "NE71",
     "ref": "NE71",
-    "nom": "Lombarda Nero",
+    "nom": "Lombardia Gris",
     "deltaE": 7.7,
     "deltaEAffichee": 7.7,
     "mesure": "#8B8584",
@@ -833,7 +833,7 @@
    "plan": {
     "prevue": "NE24",
     "ref": "NE24",
-    "nom": "Raw Grey",
+    "nom": "Raw Gray",
     "deltaE": 6.8,
     "deltaEAffichee": 6.8,
     "mesure": "#958E88",
@@ -859,7 +859,7 @@
    "facades": {
     "prevue": "RM21",
     "ref": "RM21",
-    "nom": "Army Green",
+    "nom": "Army",
     "deltaE": 4.1,
     "deltaEAffichee": 4.1,
     "mesure": "#535843",
@@ -910,7 +910,7 @@
    "facades": {
     "prevue": "NE56",
     "ref": "NE56",
-    "nom": "Egg White",
+    "nom": "Shell",
     "deltaE": 10.6,
     "deltaEAffichee": 10.6,
     "mesure": "#C3CBCD",
@@ -919,7 +919,7 @@
    "ilot": {
     "prevue": "K1",
     "ref": "K1",
-    "nom": "Black Mat",
+    "nom": "Ultra Black",
     "deltaE": 2.3,
     "deltaEAffichee": 2.3,
     "mesure": "#272827",
@@ -954,7 +954,7 @@
    "facades": {
     "prevue": "NH26",
     "ref": "NH26",
-    "nom": "Grayed Beige",
+    "nom": "Alpaca",
     "deltaE": 10.7,
     "deltaEAffichee": 10.7,
     "mesure": "#B5B1AB",
@@ -1040,7 +1040,7 @@
    "meuble": {
     "prevue": "NE83",
     "ref": "NE83",
-    "nom": "Jade Green",
+    "nom": "Evergreen",
     "deltaE": 4.8,
     "deltaEAffichee": 4.8,
     "mesure": "#2E4236",
@@ -1082,7 +1082,7 @@
    "meuble": {
     "prevue": "RM26",
     "ref": "RM26",
-    "nom": "Creamy White",
+    "nom": "Chantilly",
     "deltaE": 6.4,
     "deltaEAffichee": 6.4,
     "mesure": "#E0DAD0",
@@ -1150,7 +1150,7 @@
    "meuble": {
     "prevue": "NH22",
     "ref": "NH22",
-    "nom": "Warm Gray",
+    "nom": "Pebble",
     "deltaE": 6.6,
     "deltaEAffichee": 6.6,
     "mesure": "#C8C0B3",
@@ -1159,7 +1159,7 @@
    "tablier": {
     "prevue": "NH22",
     "ref": "NH22",
-    "nom": "Warm Gray",
+    "nom": "Pebble",
     "deltaE": 6.2,
     "deltaEAffichee": 6.2,
     "mesure": "#C8C1B6",
@@ -1330,7 +1330,7 @@
    "portes": {
     "prevue": "NF04",
     "ref": "NF04",
-    "nom": "Bordeaux Red",
+    "nom": "Bordeaux",
     "deltaE": 6.3,
     "deltaEAffichee": 6.3,
     "mesure": "#562528",
@@ -1372,7 +1372,7 @@
    "facades": {
     "prevue": "NH29",
     "ref": "NH29",
-    "nom": "Bird Nest",
+    "nom": "Truffle",
     "deltaE": 5.1,
     "deltaEAffichee": 5.1,
     "mesure": "#766453",
@@ -1467,7 +1467,7 @@
    "dessus": {
     "prevue": "K1",
     "ref": "K1",
-    "nom": "Black Mat",
+    "nom": "Ultra Black",
     "deltaE": 7.6,
     "deltaEAffichee": 7.6,
     "mesure": "#3B3938",
@@ -1493,7 +1493,7 @@
    "facade": {
     "prevue": "RM20",
     "ref": "RM20",
-    "nom": "Sage Green",
+    "nom": "Sage",
     "deltaE": 4.9,
     "deltaEAffichee": 4.9,
     "mesure": "#5F655B",
@@ -1529,7 +1529,7 @@
    "facades": {
     "prevue": "RM20",
     "ref": "RM20",
-    "nom": "Sage Green",
+    "nom": "Sage",
     "deltaE": 6.7,
     "deltaEAffichee": 6.7,
     "mesure": "#656E69",

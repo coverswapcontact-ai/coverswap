@@ -268,7 +268,7 @@ describe("le rouge réservé aux actions", () => {
     assert.notEqual(JETONS["alerte-texte"], JETONS.accent);
     assert.notEqual(JETONS["alerte-fond"], JETONS.accent);
     // Chaque message d'erreur des formulaires et du simulateur prend le brun.
-    for (const f of ["app/pro/_components/FormulairePro.tsx", "components/DevisForm.tsx", "app/simulateur/_components/EcranPiece.tsx", "app/simulateur/_components/EcranGeneration.tsx", "app/simulateur/_components/FeuilleDevis.tsx", "components/simulation/FeuilleCatalogue.tsx"]) {
+    for (const f of ["app/pro/_components/FormulairePro.tsx", "components/DevisForm.tsx", "app/simulateur/_components/EcranPiece.tsx", "app/simulateur/_components/FenetreContact.tsx", "app/simulateur/_components/FeuilleDevis.tsx", "components/simulation/FeuilleCatalogue.tsx"]) {
       assert.match(lire(join(SRC, f)), /role="alert" className="[^"]*\bbg-alerte-fond\b[^"]*\btext-alerte-texte\b|className="[^"]*\bbg-alerte-fond\b[^"]*\btext-alerte-texte\b[^"]*" role="alert"/, f);
     }
   });

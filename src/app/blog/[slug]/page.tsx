@@ -70,11 +70,11 @@ function Ouverture({ illustration }: { illustration: IllustrationGuide }) {
         etiquette="Ambiance · avant / après"
       />
       <figcaption className="mt-3">
-        <span className="block text-[15px] text-encre-2">{cas.nom}. Glissez le curseur&nbsp;: à gauche la pièce d&apos;origine, à droite les matières du catalogue.</span>
+        <span className="block text-[15px] text-encre-2">{cas.nom}. Glissez le curseur&nbsp;: à gauche la pièce d&apos;origine, à droite les matières Cover Styl&apos;.</span>
         <MatieresPosees matieres={cas.matieres} nom={`Matières posées : ${cas.nom}`} className="mt-4" />
         <LiensAmbiance piece={cas.ambiance.piece} />
         <Link href={cas.lien} className="mt-1 inline-flex min-h-[44px] items-center text-[15px] font-medium text-encre underline underline-offset-4 hover:text-encre-2">
-          Essayer cette composition chez moi
+          {cas.ambiance.surfaces.some((s) => s.arretee) ? "Essayer sur ma photo" : "Essayer cette composition chez moi"}
         </Link>
       </figcaption>
     </figure>

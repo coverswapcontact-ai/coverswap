@@ -10,7 +10,7 @@ import type { CreneauRappel } from "@/lib/rappel";
  * Site 3.0 (lot E3) : une simulation faite sur une pièce d'exemple le dit dans le message de la demande (« Simulation
  * sur une pièce d'exemple : cuisine-bordeaux-brillante ») ; la route le transmet au CRM tel quel (`message`).
  * Lot E4 : la case des échantillons de la demande après un rendu y ajoute « Souhaite recevoir les échantillons :
- * NF13 (Façades), AG13 (Plan de travail) ».
+ * NF13 (Façades), AG14 (Plan de travail) ».
  * Relecture des phases D, E, F : `exemple` part aussi en champ (le CRM marque la simulation, ne range pas l'avant
  * comme photo du client) ; après un échec sur un exemple, l'avant d'exemple ne part JAMAIS comme photo du visiteur.
  * Site 4.0 (lot 4) : une puce de rappel touchée sous le résultat part seule (`rappelSeul`) ; le message le dit à Lucas.

@@ -94,7 +94,7 @@ export default async function PageRealisations() {
             "Photos prises à la fin des chantiers, publiées avec l'accord des personnes. Pas d'image de catalogue présentée comme une pose."
           ) : (
             <>
-              Des images d&apos;ambiance, pas des chantiers : les teintes sont celles du catalogue. Nos poses, elles, sont sur{" "}
+              Des images d&apos;ambiance, pas des chantiers : les teintes sont celles de Cover Styl&apos;. Nos poses, elles, sont sur{" "}
               <a href={ENTREPRISE.reseaux.instagram} target="_blank" rel="noopener noreferrer" className={lienTexte}>
                 Instagram
               </a>
@@ -119,7 +119,7 @@ export default async function PageRealisations() {
 
       {/* ── Les avant / après en ambiance : une section à part, toujours après les vrais chantiers ── */}
       {paires.length > 0 ? (
-        <Section id="en-ambiance" large differee={reelles} {...(reelles ? { titre: TITRE_AMBIANCE, intro: "Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue." } : {})}>
+        <Section id="en-ambiance" large differee={reelles} {...(reelles ? { titre: TITRE_AMBIANCE, intro: "Des images d'ambiance, pas des chantiers. Les teintes sont celles de Cover Styl'." } : {})}>
           {reelles ? null : <h2 className="sr-only">{TITRE_AMBIANCE}</h2>}
           <Bandeau nom={TITRE_AMBIANCE}>
             {paires.map(({ cas, duree }, rang) => (

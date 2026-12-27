@@ -200,16 +200,16 @@ describe("aucun octet de vidéo au premier affichage", () => {
         // Site 4.0 (lot 4) : le simulateur ne garde qu'un lien vers la démo ; son affiche ne sert qu'au plein écran.
         // Lot 6 : /comment-ca-marche montre une photo de pose devant le film (son affiche était d'un ancien style) ; le
         // `VideoObject` garde la vraie image du film.
-        assert.equal(sansBalisage(html).includes("/images/prep/affiche-"), chemin.includes("matieres"), `${chemin} : l'affiche`);
+        assert.equal(sansBalisage(html).includes("/images/prep/affiche-"), false, `${chemin} : l'affiche`);
         if (chemin.includes("comment-ca-marche")) assert.ok(sansBalisage(html).includes("/images/prep/etape-pose-") && /"thumbnailUrl":\["[^"]*affiche-comment-ca-marche-/.test(html), "la photo devant le film, l'image du film au balisage");
       }
       // Site 4.0 : l'accueil ne montre plus de film (ni affiche, ni bouton, ni balise).
       const accueil = await page("@/app/page");
       for (const trace of ["<video", ".mp4", "/images/prep/affiche-", "VideoObject", "Voir en 15 s", "Voir en 30 s"]) assert.ok(!accueil.includes(trace), `accueil : ${trace}`);
-      // /matieres : la boucle à côté de « Choisir sans se tromper », « Lire » ; /simulateur : la démo en lien, sous les tuiles.
+      // /matieres ne montre plus le présentoir : son image porte un nombre de matières d'avant le relevé ; /simulateur : la démo en lien, sous les tuiles.
       const matieres = await page("@/app/matieres/page");
-      assert.match(matieres, /<h2 [^>]*>Choisir sans se tromper<\/h2>[\s\S]*lg:grid lg:grid-cols-\[minmax\(0,1fr\)_420px\] lg:items-start/);
-      assert.match(matieres, /aria-label="Lire : Le présentoir des matières"/);
+      assert.match(matieres, /<h2 [^>]*>Choisir sans se tromper<\/h2>/);
+      assert.doesNotMatch(matieres, /présentoir des matières|presentoir/);
       const simulateur = await page("@/app/simulateur/page");
       assert.equal(compter(simulateur, 'aria-label="Voir la démo · 20 s : La démo du simulateur, en 20 secondes"'), 1);
     } finally {

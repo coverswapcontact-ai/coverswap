@@ -60,7 +60,7 @@ export type ProprietesContenuPrestation = {
 
 /** L'attribut `sizes` de l'image de l'ouverture : 7/12 de 1 152 px dès 1 024 px, toute la largeur avant. */
 export const TAILLES_OUVERTURE_PRESTATION = "(min-width: 1152px) 644px, (min-width: 1024px) 56vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 40px)";
-const INTRO_AMBIANCES = "Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue.";
+const INTRO_AMBIANCES = "Des images d'ambiance, pas des chantiers. Les teintes sont celles de Cover Styl'.";
 const TAILLES_REALISATION = "(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw";
 
 /** Les réalisations publiées montrées sous l'ouverture, au plus (hors celle de l'ouverture). */

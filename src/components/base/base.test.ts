@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { contraste, lireJetons } from "../../../scripts/jetons.mjs";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { FINITIONS, ligneCartel, texteCartel, type MatiereCartel } from "@/lib/cartel";
 import { Etiquette, TEXTES_ETIQUETTE } from "@/components/simulation/Etiquette";
 import { Section } from "@/components/simulation/Section";
@@ -22,12 +22,10 @@ import { classesPuce, Puce } from "./Puce";
  * d'honnêteté ; la section. Le bouton, le lien, le comparateur et la feuille sont testés dans `simulation/` et `gabarit`.
  */
 
-type Ligne = { id: string; nom: string; famille: string; finition: string; hex: string };
-const CATALOGUE = revetements as Ligne[];
 const DU_CATALOGUE = (ref: string): MatiereCartel => {
   const m = CATALOGUE.find((r) => r.id === ref);
   assert.ok(m, `${ref} absent du catalogue`);
-  return { id: m.id, nom: m.nom, famille: m.famille, finition: m.finition, hex: m.hex };
+  return { id: m.id, nom: m.nom, famille: m.famille, finition: m.finition, variante: m.variante, hex: m.hex };
 };
 const RM20 = DU_CATALOGUE("RM20");
 const rendre = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(element);
@@ -114,23 +112,25 @@ describe("le bandeau : on fait défiler, rien ne défile tout seul", () => {
   });
 });
 
-describe("le nom d'une matière : « Sage Green », puis « Uni · RM20 »", () => {
+describe("le nom d'une matière : « Sage », puis « Uni · RM20 »", () => {
   test("la famille au singulier, puis la référence ; la finition seulement quand elle sort de l'ordinaire", () => {
-    assert.equal(texteCartel(RM20), "Sage Green · Uni · RM20");
+    assert.equal(texteCartel(RM20), "Sage · Uni · RM20");
     assert.equal(ligneCartel(DU_CATALOGUE("D1")), "Bois · D1");
     assert.equal(ligneCartel({ id: "X", nom: "X", famille: "pierre" }), "Pierre · X", "sans finition connue, rien d'inventé");
     assert.equal(ligneCartel(DU_CATALOGUE("R7")), "Paillettes · R7", "« Pailletée » ne se répète pas");
-    const autre = CATALOGUE.find((m) => m.finition === "Structured");
+    const autre = CATALOGUE.find((m) => m.finition === "Brillant" && !m.variante);
     assert.ok(autre);
     assert.ok(ligneCartel(DU_CATALOGUE(autre.id)).endsWith(` · ${FINITIONS[autre.finition as keyof typeof FINITIONS]}`), ligneCartel(DU_CATALOGUE(autre.id)));
-    // Les quatre finitions du catalogue sont glosées, et aucune autre n'existe.
+    assert.equal(ligneCartel(DU_CATALOGUE("HR-AA14")), "Bois · HR-AA14 · Renforcée", "la version se dit");
+    assert.equal(ligneCartel({ id: "AG13", nom: "Pale Oak", famille: "bois", arretee: true }), "Bois · AG13 · référence arrêtée");
+    // Les cinq finitions du catalogue sont glosées, et aucune autre n'existe.
     assert.deepEqual([...new Set(CATALOGUE.map((m) => m.finition))].sort(), Object.keys(FINITIONS).sort());
   });
 
   test("le texte lu est celui de `texteCartel` ; la surface devant ; sur l'encre, le secondaire en sur-encre-2", () => {
     const texte = (html: string) => html.replace(/<[^>]+>/g, "");
     assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20 }))), texteCartel(RM20));
-    assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20, surface: "Façades" }))), "Sage Green · Façades · Uni · RM20");
+    assert.equal(texte(rendre(createElement(Cartel, { matiere: RM20, surface: "Façades" }))), "Sage · Façades · Uni · RM20");
     const encre = rendre(createElement(Cartel, { matiere: RM20, variante: "encre", balise: "span" }));
     assert.match(encre, /^<span/);
     assert.match(encre, /text-sur-encre-2/);

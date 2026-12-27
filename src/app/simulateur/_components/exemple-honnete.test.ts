@@ -162,7 +162,7 @@ describe("relecture D, E, F : l'attente, l'échec et le résultat sur un exemple
     exemple: false,
     choix: [{ zone: "credence", libelle: "Crédence", ref: "NE31", nom: "Marbre", hex: "#cccccc" }],
     contact: { name: "Aline", phone: "0611000001", email: "" },
-    saisie: { name: "", phone: "" },
+    saisie: { name: "", phone: "", email: "" },
     onSaisie: rien,
     erreur: null,
     onValider: rien,

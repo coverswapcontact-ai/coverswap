@@ -1,4 +1,4 @@
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "./catalogue";
 import { DELAI_REPONSE } from "./offre-legere";
 
 /**
@@ -12,8 +12,8 @@ import { DELAI_REPONSE } from "./offre-legere";
 
 export * from "./offre-legere";
 
-/** Nombre exact de références du catalogue Cover Styl' (compté dans les données). */
-export const NB_REFERENCES = (revetements as unknown[]).length;
+/** Nombre exact de références du catalogue Cover Styl' (compté dans les données, sans les références arrêtées). */
+export const NB_REFERENCES = CATALOGUE.length;
 
 /** Remplace les marqueurs {NB} et {DELAI} d'un texte de données (zones) par les valeurs de l'offre. */
 export function texteOffre(texte: string): string {

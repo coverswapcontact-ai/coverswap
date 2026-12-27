@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import revetements from "@/data/revetements.json";
-import type { Matiere } from "@/lib/matieres";
+import { CATALOGUE } from "@/lib/catalogue";
 import { CLARTES, FAMILLE_DE_DEPART, FAMILLES_TEINTES, PREMIER_LOT, TEINTES_PAR_LOT, TEINTES_PROPOSEES, clarteDe, familleDeLaRecherche, premieresTeintes, rangerTeintes, teintesProposees } from "./teintes-proposees";
 
 /** Site 4.0, lot 4 : les teintes mises en avant sont une sélection écrite dans le code, contrôlée ici contre le vrai catalogue. */
-const CATALOGUE = revetements as unknown as Matiere[];
 
 describe("« Les plus choisies » : notre sélection", () => {
   test("quatre références par famille, toutes au catalogue, dans leur famille, sans doublon", () => {
@@ -62,10 +60,10 @@ describe("chercher : partout, pas dans la seule famille ouverte", () => {
 });
 
 describe("clair, moyen, foncé : calculés sur la couleur du catalogue", () => {
-  test("le blanc est clair, le noir foncé ; chaque case a du choix sur les 497 références", () => {
+  test("le blanc est clair, le noir foncé ; chaque case a du choix sur tout le catalogue", () => {
     assert.deepEqual([clarteDe("#ffffff"), clarteDe("#808080"), clarteDe("#000000")], ["clair", "moyen", "fonce"]);
     const compte = Object.fromEntries(CLARTES.map((c) => [c.id, CATALOGUE.filter((m) => clarteDe(m.hex) === c.id).length]));
-    assert.deepEqual(compte, { clair: 186, moyen: 193, fonce: 118 });
+    assert.deepEqual(compte, { clair: 172, moyen: 159, fonce: 123 });
     // Le total est celui du catalogue : aucune couleur illisible n'est perdue.
     assert.equal(compte.clair + compte.moyen + compte.fonce, CATALOGUE.length);
   });

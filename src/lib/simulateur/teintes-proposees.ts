@@ -19,6 +19,7 @@ export const FAMILLES_TEINTES: readonly FamilleTeinte[] = [
   { id: "beton", libelle: "Béton", tous: "Tous les bétons" },
   { id: "metal", libelle: "Métal", tous: "Tous les métaux" },
   { id: "textile", libelle: "Textile", tous: "Tous les textiles" },
+  { id: "liege-vegetal", libelle: "Liège et végétal", tous: "Tout le liège et le végétal" },
   { id: "paillettes", libelle: "Paillettes", tous: "Toutes les paillettes" },
 ];
 
@@ -31,11 +32,12 @@ export const TITRE_CHOISIES = "Les plus choisies";
 export const TEINTES_PROPOSEES: Readonly<Record<string, readonly string[]>> = {
   couleur: ["NF13", "RM20", "NF04", "NF03"],
   bois: ["NF27", "AG14", "D1", "CT58"],
-  pierre: ["NE31", "NE32", "MK15", "U50"],
-  beton: ["NE24", "NH51", "NE25", "U20"],
+  pierre: ["NE31", "NE70", "MK15", "U50"],
+  beton: ["NE24", "NH33", "U21", "U20"],
   metal: ["Q1", "NE47", "NH60", "NE49"],
   textile: ["NH18", "NG07", "LP03", "X51"],
-  paillettes: ["J7", "R19", "R7", "R9"],
+  "liege-vegetal": ["WI01", "NL36", "NL38", "NL34"],
+  paillettes: ["R20", "R19", "R7", "R9"],
 };
 
 export type Clarte = "clair" | "moyen" | "fonce";
@@ -47,7 +49,7 @@ export const CLARTES: readonly { id: Clarte; libelle: string }[] = [
 
 /**
  * Clair, moyen ou foncé : la clarté L* (0 = noir, 100 = blanc) de la couleur moyenne de l'échantillon, donnée du catalogue
- * (`hex`). Les seuils laissent du choix dans chaque case : 186 clairs, 193 moyens, 118 foncés sur les 497 références.
+ * (`hex`). Les seuils laissent du choix dans chaque case : 172 clairs, 159 moyens, 123 foncés au relevé de décembre 2026.
  */
 export function clarteDe(hex: string): Clarte {
   const { L } = lchDeHex(hex);

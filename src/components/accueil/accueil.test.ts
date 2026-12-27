@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { FAQ_GENERALE, QUESTIONS_ACCUEIL } from "@/data/faq";
 import { lienInspiration } from "@/lib/ambiances";
 import { ORDRE_AVIS, blocAvis, formaterNote, lienHttps } from "@/lib/avis-google";
@@ -16,7 +16,7 @@ import { ficheDe } from "@/lib/fiches-matieres";
 import { MATIERES_VEDETTES, lienMatiere, matiereCartel, matieresVedettes, referenceDeLAdresse } from "@/lib/matieres-vedettes";
 import { DUREE_POSE, DUREE_POSE_TEXTE, GARANTIE, NB_REFERENCES, NOTE_REPERE_PRIX, REPERE_PRIX, euros } from "@/lib/offre";
 import { LARGEURS_PHOTO_CRM, sourcesPhotoCrm, type Publication } from "@/lib/publications";
-import { creneauxProposes } from "@/lib/rappel";
+import { creneauxProposes, joursProposes } from "@/lib/rappel";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
 import { MESSAGE_WHATSAPP_DEVIS, lienWhatsApp } from "@/lib/whatsapp";
 import { classesBouton } from "@/components/simulation/Bouton";
@@ -51,7 +51,6 @@ const enHtml = (t: string) => t.replaceAll("&", "&amp;").replaceAll("'", "&#x27;
 const boutons = (html: string, variante: "principal" | "clair" | "sur-encre") => compter(html, `class="${classesBouton(variante)}`);
 /** Les sources de l'accueil : ses composants et la page. */
 const SOURCES_ACCUEIL = [...readdirSync(path.join(RACINE, "src/components/accueil")).filter((f) => f.endsWith(".tsx") || (f.endsWith(".ts") && !f.endsWith(".test.ts"))).map((f) => `src/components/accueil/${f}`), "src/app/page.tsx"];
-const CATALOGUE = revetements as { id: string; nom: string; famille: string }[];
 
 function publication(p: Partial<Publication> & { id: string }): Publication {
   return { type: "REALISATION", titre: `Chantier ${p.id}`, texte: null, ville: null, typeProjet: "CUISINE", note: null, auteur: null, photoAvant: null, photoApres: null, publieLe: "2026-09-01T00:00:00.000Z", ...p };
@@ -118,7 +117,7 @@ describe("1. Ouverture", () => {
     assert.deepEqual(IMAGE_OUVERTURE, { avant: "cuisine-bordeaux-brillante-avant", apres: "cuisine-bordeaux-brillante-apres-couleur" });
     // Ces textes servent encore aux pages qui montrent la paire (prestations) et au balisage de l'image.
     assert.equal(choix.etiquette, "Ambiance · avant / après", "« Simulation » est réservé aux rendus du moteur");
-    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.");
+    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13 (référence arrêtée). Se pose en une journée.");
     assert.equal(TITRE_ACCUEIL, "Nouvelle cuisine, mêmes meubles.");
     // L'ouverture dit le métier, la marque et l'endroit ; elle n'invite pas encore à simuler.
     for (const mot of ["adhésif", "Cover Styl'", "Montpellier", "Hérault"]) assert.ok(LIGNE_ACCUEIL.includes(mot), mot);
@@ -135,7 +134,7 @@ describe("1. Ouverture", () => {
     assert.ok(html.includes(">Ambiance</span>"));
     assert.ok(!html.includes(">Simulation<") && !html.includes(">Réalisation"));
     assert.ok(html.includes(`alt="${enHtml(ALT_OUVERTURE)}"`));
-    assert.ok(/^Cuisine en L d'appartement/.test(ALT_OUVERTURE) && ALT_OUVERTURE.endsWith("Image d'ambiance aux teintes du catalogue."), ALT_OUVERTURE);
+    assert.ok(/^Cuisine en L d'appartement/.test(ALT_OUVERTURE) && ALT_OUVERTURE.endsWith("Image d'ambiance aux teintes Cover Styl'."), ALT_OUVERTURE);
     // Une action principale, un bouton clair ; au téléphone, la barre du bas les porte : ils n'apparaissent qu'à 768 px.
     assert.equal(boutons(html, "principal"), 1);
     assert.equal(boutons(html, "clair"), 2, "les matières, être rappelé");
@@ -212,7 +211,7 @@ describe("1. Ouverture", () => {
     assert.equal(objet?.caption, LEGENDE_OUVERTURE);
     // Site 3.0 (lot F4) : l'image la plus grande préparée, et le creditText honnête d'une image d'ambiance.
     assert.match(String(objet?.contentUrl), /^https:\/\/coverswap\.fr\/images\/prep\/cuisine-bordeaux-brillante-apres-couleur-1536\.jpg\?v=/);
-    assert.equal(objet?.creditText, "Image d'ambiance générée aux teintes du catalogue");
+    assert.equal(objet?.creditText, "Image d'ambiance générée aux teintes Cover Styl'");
     assert.ok(String(objet?.description).startsWith("Ambiance · avant / après. "));
     assert.equal(imageObjetOuverture(null), null);
     assert.match(lire("src/app/page.tsx"), /const imageOuverture = imageObjetOuverture\(ouverture\);/);
@@ -244,7 +243,10 @@ describe("2. Qui nous sommes, ce que nous posons, où", () => {
     for (const { famille, ref } of FAMILLES_PRESENTATION) {
       assert.equal(CATALOGUE.find((m) => m.id === ref)?.famille, famille, ref);
       assert.ok(html.includes(`href="/matieres/${famille}"`) && html.includes(`/api/site/echantillons/${ref}?l=320`), famille);
+      assert.ok(html.includes(`>${CATALOGUE.filter((m) => m.famille === famille).length} références<`), `${famille} : le nombre, compté dans les données`);
     }
+    assert.ok(FAMILLES_PRESENTATION.some((f) => f.famille === "liege-vegetal"));
+    assert.ok(html.replaceAll("<!-- -->", "").includes(`Voir toutes les matières (${CATALOGUE.length})`));
     assert.match(html, /href="\/matieres"/);
     assert.equal(boutons(html, "principal"), 0);
   });
@@ -282,6 +284,17 @@ describe("3. « Pas votre cuisine sous les yeux ? »", () => {
       assert.equal(compter(html, 'aria-pressed="true"'), 1);
       assert.match(html, /^<div role="group" aria-label="Quand vous appeler \?" class="flex [^"]*flex-wrap/);
     }
+  });
+
+  test("« Choisir un autre moment » : une puce de plus ; ouverte, le jour puis le moment, un seul de chaque choisi", () => {
+    const maintenant = new Date("2026-12-28T09:00:00Z");
+    const options = creneauxProposes(maintenant);
+    const jours = joursProposes(maintenant);
+    const ferme = rendre(createElement(ChoixCreneau, { options, jours, choisi: options[0].code, onChoisir: () => {} }));
+    assert.match(ferme, /aria-pressed="false"[^>]*>Choisir un autre moment</);
+    assert.doesNotMatch(ferme, /Quel jour/);
+    const ouvert = rendre(createElement(ChoixCreneau, { options, jours, choisi: jours[1].moments[2].code, onChoisir: () => {} }));
+    assert.deepEqual([...ouvert.matchAll(/aria-pressed="true"[^>]*>([^<]+)</g)].map((m) => m[1]), ["Choisir un autre moment", "Demain", "Fin de journée"]);
   });
 
   test("les demandes gardent leur nom au CRM", () => {
@@ -576,8 +589,8 @@ describe("les matières vedettes et l'adresse d'une matière", () => {
       assert.equal(catalogue.get(v.ref)?.famille, v.familleCatalogue, v.ref);
     }
     assert.equal(matieresVedettes().length, 8);
-    assert.deepEqual(matieresVedettes([{ id: "K1", nom: "Black Mat", famille: "couleur" }]).map((v) => v.nom), ["Black Mat"], "une référence disparue n'est pas montrée");
-    assert.deepEqual(matiereCartel("RM20"), { id: "RM20", nom: "Sage Green", famille: "couleur", finition: "Soft", hex: "#616A57" });
+    assert.deepEqual(matieresVedettes([{ id: "K1", nom: "Ultra Black", famille: "couleur" }]).map((v) => v.nom), ["Ultra Black"], "une référence disparue n'est pas montrée");
+    assert.deepEqual(matiereCartel("RM20"), { id: "RM20", nom: "Sage", famille: "couleur", finition: "Mat", hex: "#616A57" });
     assert.equal(matiereCartel("ZZZ999"), null);
   });
 

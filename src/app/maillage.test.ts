@@ -7,7 +7,7 @@ import { CAS_PRESTATIONS } from "@/data/cas-prestations";
 import { lienPrestation, prestationDeLaPiece } from "@/data/prestations";
 import { ZONES, getZoneSlug } from "@/data/zones";
 import { ambiances, lienInspiration, vueDans } from "@/lib/ambiances";
-import { cheminFamille } from "@/lib/familles-matieres";
+import { cheminFamille, cheminMatiere } from "@/lib/familles-matieres";
 import { parametresDesFiches } from "@/lib/fiches-matieres";
 import { prestationsDeFamille } from "@/lib/indexation-matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
@@ -16,7 +16,7 @@ import type { Publication } from "@/lib/publications";
 /**
  * Site 3.0, lot F5 (énoncé, phase F, « Maillage ») : les liens, vérifiés sur les pages RENDUES (pas sur les données) —
  *  - toute ambiance → ses matières (leur fiche) et sa prestation (sauf sur la page de cette prestation) ;
- *  - toute matière (les 497 fiches, celles sans ambiance comprises) → ses ambiances, sa famille, ses prestations ;
+ *  - toute matière (toutes les fiches, celles sans ambiance comprises) → ses ambiances, sa famille, ses prestations ;
  *  - toute prestation (cuisine, salle de bain, meubles, `/pro` ; vitrages n'a pas d'avant / après) → trois avant /
  *    après au moins, ses matières vedettes, ses villes ;
  *  - toute ville → ses prestations et ses réalisations (celles publiées dans la ville, et `/realisations`).
@@ -89,7 +89,7 @@ describe("maillage (site 3.0, lot F5)", () => {
       for (const { id, bloc } of lesCartes) {
         const a = PAR_ID.get(id)!;
         const ici = liens(bloc);
-        for (const s of a.surfaces) assert.ok(ici.has(lienMatiere(s.ref)), `${chemin} › ${id} : fiche de ${s.ref}`);
+        for (const s of a.surfaces) assert.ok(ici.has(cheminMatiere(s.ref, s.famille, s.arretee)), `${chemin} › ${id} : fiche de ${s.ref} (sa famille si elle est arrêtée)`);
         const prestation = prestationDe(a.piece);
         if (prestation === null) assert.doesNotMatch(bloc, /La prestation/, `${chemin} › ${id} : un mur n'a pas de prestation`);
         else if (prestation === chemin) assert.ok(!ici.has(prestation), `${chemin} › ${id} : un lien vers la page même`);
@@ -106,11 +106,11 @@ describe("maillage (site 3.0, lot F5)", () => {
     for (const a of PAR_ID.values()) if (a.inspiration) assert.ok(vues.has(a.id), `${a.id} jamais rendue avec ses liens`);
   });
 
-  test("toute matière (les 497 fiches) → ses ambiances (et leur prestation), sa famille, ses prestations — celles sans ambiance comprises", async () => {
+  test("toute matière → ses ambiances (et leur prestation), sa famille, ses prestations — celles sans ambiance comprises", async () => {
     publications = [];
     const vue = vueDans();
     const fiches = parametresDesFiches();
-    assert.equal(fiches.length, 497);
+    assert.equal(fiches.length, 454);
     let avecAmbiance = 0;
     for (const { famille, ref } of fiches) {
       const html = await rendre("@/app/matieres/[famille]/[ref]/page", { params: Promise.resolve({ famille, ref }) });
@@ -127,7 +127,7 @@ describe("maillage (site 3.0, lot F5)", () => {
       }
       if (vue[ref]?.length) avecAmbiance++;
     }
-    assert.equal(avecAmbiance, 49, "49 matières vues dans une ambiance, 448 sans (qui mènent quand même à leurs prestations)");
+    assert.equal(avecAmbiance, 43, "43 matières vues dans une ambiance, les autres sans (qui mènent quand même à leurs prestations)");
   });
 
   test("toute prestation → trois avant / après au moins, ses matières vedettes, ses villes (vitrages exclue : aucune image)", async () => {

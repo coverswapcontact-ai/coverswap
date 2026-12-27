@@ -122,7 +122,8 @@ export default function CGV() {
 
           <Article numero={8} titre="Garanties">
             <p>
-              Le revêtement est garanti <strong className="text-encre">{GARANTIE}</strong> par Cover Styl&apos;, son fabricant. Sont exclus : la pose
+              Le revêtement est garanti par Cover Styl&apos;, son fabricant : <strong className="text-encre">{GARANTIE}</strong> pour la plupart des
+              références, 5 ans pour quelques-unes ; la durée est indiquée sur la fiche de chaque matière. Sont exclus : la pose
               au sol et en extérieur, les dommages mécaniques (coupures, chocs, objets brûlants posés directement), l&apos;usage de produits abrasifs ou solvants, les défauts du support signalés au devis, et toute intervention
               d&apos;un tiers sur le revêtement.
             </p>

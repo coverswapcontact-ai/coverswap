@@ -109,14 +109,14 @@ describe("/inspirations : la page rendue", () => {
   test("composition et « Essayer » sur chacune : cartels vers leur matière, le simulateur avec la composition et depuis=inspirations", async () => {
     const html = await rendre();
     for (const c of cartesRendues(html)) {
-      const essais = [...c.matchAll(/href="(\/simulateur\?[^"]+)"[^>]*>Essayer cette composition chez moi</g)].map((m) => m[1]);
+      const essais = [...c.matchAll(/href="(\/simulateur\?[^"]+)"[^>]*>(?:Essayer cette composition chez moi|Essayer sur ma photo)</g)].map((m) => m[1]);
       assert.equal(essais.length, 1);
       const parametres = new URLSearchParams(essais[0].split("?")[1]);
       assert.equal(lireDepuis(parametres.get("depuis")), "inspirations");
       const ref = parametres.get("ref");
       if (ref) assert.ok(lireRefDemandee(ref) === ref && lireComposition(ref), ref);
       // Site 3.0, lot D4 : vers la fiche de leur matière (`/matieres/<famille>/<REF>`).
-      assert.ok(/href="\/matieres\/[a-z]+\/[A-Z0-9]+"/.test(c), "les cartels mènent à la fiche de leur matière");
+      assert.ok(/href="\/matieres\/[a-z-]+(?:\/[A-Z0-9-]+)?"/.test(c), "les cartels mènent à la fiche de leur matière, ou à sa famille si elle est arrêtée");
       assert.equal(compter(c, 'href="/matieres?ref='), 0);
     }
   });

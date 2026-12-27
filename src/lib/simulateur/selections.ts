@@ -1,4 +1,4 @@
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { pieceDe, type ZonesSimulateur } from "@/lib/simulateur/zones";
 
 /**
@@ -9,7 +9,7 @@ import { pieceDe, type ZonesSimulateur } from "@/lib/simulateur/zones";
  * on refuse tôt, avec une phrase claire, avant de signer.
  */
 
-const REFERENCES = new Set((revetements as { id: string }[]).map((r) => r.id));
+const REFERENCES = new Set(CATALOGUE.map((r) => r.id));
 
 export type SelectionValidee = { surface: string; ref: string };
 export type LectureSelections = { ok: true; selections: SelectionValidee[] } | { ok: false; erreur: string; raison: string };

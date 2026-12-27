@@ -51,7 +51,7 @@ export const VIDEOS = {
     affiche: "affiche-reel-avant-apres",
     etiquette: "Ambiance",
     titre: "Avant / après en 15 secondes",
-    description: "Des pièces avant et après la pose d'un film adhésif Cover Styl' : cuisine, salle de bain, meubles. Images d'ambiance aux teintes du catalogue.",
+    description: "Des pièces avant et après la pose d'un film adhésif Cover Styl' : cuisine, salle de bain, meubles. Images d'ambiance aux teintes Cover Styl'.",
   },
   commentCaMarche: {
     fichier: "comment-ca-marche.mp4",
@@ -62,7 +62,7 @@ export const VIDEOS = {
     affiche: "affiche-comment-ca-marche",
     etiquette: "Ambiance",
     titre: "Comment ça marche, en 30 secondes",
-    description: "Les quatre étapes du covering : votre photo, la simulation, les échantillons chez vous, la pose en une journée. Images d'ambiance aux teintes du catalogue.",
+    description: "Les quatre étapes du covering : votre photo, la simulation, les échantillons chez vous, la pose en une journée. Images d'ambiance aux teintes Cover Styl'.",
   },
   presentoir: {
     fichier: "presentoir.mp4",
@@ -73,7 +73,7 @@ export const VIDEOS = {
     affiche: "affiche-presentoir",
     etiquette: "Ambiance",
     titre: "Le présentoir des matières, en 20 secondes",
-    description: "Les familles de films adhésifs Cover Styl' : bois, pierre, béton, métal, couleurs unies. Images d'ambiance aux teintes du catalogue.",
+    description: "Les familles de films adhésifs Cover Styl' : bois, pierre, béton, métal, couleurs unies. Images d'ambiance aux teintes Cover Styl'.",
   },
   presentoirBoucle: {
     fichier: "presentoir-boucle.mp4",
@@ -84,7 +84,7 @@ export const VIDEOS = {
     affiche: "affiche-presentoir",
     etiquette: "Ambiance",
     titre: "Le présentoir des matières",
-    description: "Les familles de films adhésifs Cover Styl' qui défilent : bois, pierre, béton, métal, couleurs unies. Boucle muette, images d'ambiance aux teintes du catalogue.",
+    description: "Les familles de films adhésifs Cover Styl' qui défilent : bois, pierre, béton, métal, couleurs unies. Boucle muette, images d'ambiance aux teintes Cover Styl'.",
   },
   demoSimulateur: {
     fichier: "demo-simulateur.mp4",

@@ -1,6 +1,6 @@
 /**
  * Recherche d'une finition en français pour le simulateur : les noms du
- * catalogue Cover Styl' sont en anglais (« Walnut Ash », « Black Mat »), le
+ * catalogue Cover Styl' sont en anglais (« Walnut Ash », « Ultra Black »), le
  * visiteur tape « noyer » ou « noir mat ». Chaque mot tapé doit commencer un
  * mot du nom, de la référence, de la famille ou des étiquettes — ou de sa
  * traduction. Sans accents ; un début de mot suffit (« noy » → noyer), mais
@@ -57,6 +57,12 @@ const SYNONYMES: Record<string, string[]> = {
   brillant: ["gloss", "lacquer", "shiny"],
   laque: ["lacquer", "gloss"],
   cuir: ["leather"],
+  liege: ["cork"],
+  mousse: ["moss"],
+  ecorce: ["bark"],
+  paille: ["straw"],
+  miroir: ["mirror"],
+  renforce: ["resistant"],
   lin: ["linen"],
   tissu: ["fabric", "textile"],
   paillettes: ["glitter", "disco"],
@@ -72,10 +78,10 @@ export function sansAccents(texte: string): string {
   return texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-/** Les formes à chercher pour un mot tapé : lui-même, et les traductions des mots français qu'il commence (« chênes » vaut « chêne »). */
+/** Les formes à chercher pour un mot tapé : lui-même, son singulier (« pierres »), et les traductions des mots français qu'il commence (« chênes » vaut « chêne »). */
 function formes(saisi: string): string[] {
-  const liste = [saisi];
   const mot = saisi.length > 4 ? saisi.replace(/s$/, "") : saisi;
+  const liste = [saisi, mot];
   for (const [francais, anglais] of Object.entries(SYNONYMES)) {
     if (francais === mot || (mot.length >= 3 && francais.startsWith(mot))) liste.push(...anglais);
   }

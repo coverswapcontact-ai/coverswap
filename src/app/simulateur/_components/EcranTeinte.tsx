@@ -154,7 +154,7 @@ export function EcranTeinte({ piece, photo, exemple, zone, onZone, selections, c
       </div>
 
       <BarreAction>
-        <Bouton plein raisonDesactive={nbChoisies === 0 ? "Choisissez une teinte pour continuer" : null} onClick={onVoir}>
+        <Bouton plein data-voir="" raisonDesactive={nbChoisies === 0 ? "Choisissez une teinte pour continuer" : null} onClick={onVoir}>
           {bouton}
         </Bouton>
       </BarreAction>

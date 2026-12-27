@@ -63,7 +63,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
   const [element, setElement] = useState<IdElement | null>(null);
   const [erreurPhoto, setErreurPhoto] = useState<string | null>(null);
   const [preparation, setPreparation] = useState(false);
-  const [saisie, setSaisie] = useState({ name: "", phone: "" });
+  const [saisie, setSaisie] = useState({ name: "", phone: "", email: "" });
   /** La famille ouverte dans « Tout voir », null fermée. */
   const [toutVoir, setToutVoir] = useState<string | null>(null);
   const [devis, setDevis] = useState<OuvertureDevis | null>(null);
@@ -120,7 +120,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
         setElement(precis);
         teintes.ouvrirZone(zoneDeLElement(precis, projet));
       }
-      if (repris.contact) setSaisie({ name: repris.contact.name, phone: repris.contact.phone });
+      if (repris.contact) setSaisie(repris.contact);
       setEtat(repris);
       setEcran(decision.ecran === "attente" ? 3 : decision.ecran === "direct" ? ecranDepuisEtape(decision.etape, repris) : 1);
       setCharge(true);
@@ -141,6 +141,8 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
 
   /* ── Changer d'écran ── */
   const aller = (cible: Ecran) => {
+    // Avant qu'une feuille ne verrouille la page là où elle est : la photo de l'étape suivante resterait cachée au-dessus.
+    window.scrollTo(0, 0);
     // Un échec ou un refus ne suit pas la personne d'un écran à l'autre ; la photo, les teintes et le contact, si.
     gen.effacer();
     demande.setErreur(null);
@@ -153,8 +155,17 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
   useRetourNavigateur(profondeur(ecran) >= 1, () => aller(1));
   useRetourNavigateur(profondeur(ecran) >= 2, reculer);
 
+  /** Ce que montre l'écran 3 ; tant que le contact manque, sa petite fenêtre est ouverte et tient le focus. */
+  const phase = enAttente ? "attente" : gen.occupe ? "lancement" : gen.echec ? "echec" : "contact";
+  const fenetre = ecran === 3 && (phase === "contact" || (phase === "lancement" && !etat.contact));
+  const fenetreFermee = useRef(false);
+  const fermerLaFenetre = () => {
+    fenetreFermee.current = true;
+    reculer();
+  };
+
   // Chaque étape s'ouvre en haut, et son titre reçoit le focus (un lecteur d'écran lit où l'on est). Rien au chargement.
-  const etapeVue = `${ecran}${enAttente ? "a" : gen.echec ? "e" : ""}`;
+  const etapeVue = `${ecran}${fenetre ? "c" : enAttente ? "a" : gen.echec ? "e" : ""}`;
   const derniereVue = useRef<string | null>(null);
   useEffect(() => {
     if (!charge) return;
@@ -162,10 +173,14 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
     derniereVue.current = etapeVue;
     if (premiere) return;
     window.scrollTo(0, 0);
+    if (etapeVue === "3c") return;
+    // La fenêtre du contact fermée rend le focus au bouton qui l'avait ouverte.
+    const cible = fenetreFermee.current && etapeVue === "2" ? "[data-voir]" : "[data-titre-etape]";
+    fenetreFermee.current = false;
     // Un écran chargé à part peut arriver un peu après (l'ancien reste caché d'ici là) : on réessaie, cinq secondes au plus.
     let essais = 0;
     const minuterie = window.setInterval(() => {
-      const titre = racine.current?.querySelector<HTMLElement>("[data-titre-etape]");
+      const titre = racine.current?.querySelector<HTMLElement>(cible) ?? racine.current?.querySelector<HTMLElement>("[data-titre-etape]");
       titre?.focus({ preventScroll: true });
       if ((titre && document.activeElement === titre) || ++essais > 80) window.clearInterval(minuterie);
     }, 60);
@@ -342,7 +357,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
 
         {ecran === 3 ? (
           <EcranGeneration
-            phase={enAttente ? "attente" : gen.occupe ? "lancement" : gen.echec ? "echec" : "contact"}
+            phase={phase}
             photo={etat.photo}
             projet={etat.projet}
             exemple={!!(etat.travailEnCours?.exemple ?? etat.exemple)}
@@ -366,7 +381,7 @@ export default function Simulateur({ zones, tarifs = null, exemples = [], demo }
             onALaMain={etat.contact ? () => void demande.envoyer({ genre: "a-la-main", contact: etat.contact! }) : null}
             aLaMain={gen.echec && demande.envoyees["a-la-main"] ? "envoyee" : demande.enCours === "a-la-main" ? "envoi" : ""}
             onNouvellePhoto={() => aller(1)}
-            onRetour={reculer}
+            onRetour={fenetre ? fermerLaFenetre : reculer}
             captcha={captcha("simulateur")}
           />
         ) : null}

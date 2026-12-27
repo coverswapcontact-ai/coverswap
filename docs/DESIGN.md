@@ -199,8 +199,9 @@ Sous 768 px : « Être rappelé » (clair) et « Simuler ma cuisine » (rouge), 
 
 ### « Être rappelé » — `accueil/FormulaireRappel.tsx` et `FeuilleRappel.tsx` (client)
 
-Le bouton, puis la feuille (chargée au premier geste) : prénom, téléphone, trois moments au plus (`ChoixCreneau.tsx`,
-« Dès que possible » choisi d'avance ; les pilules passent à la ligne à 360 px), « Rappelez-moi » en noir. Un champ vide ou un numéro incomplet se dit sous le champ, sans envoi. L'usage des données et la case des e-mails
+Le bouton, puis la feuille (chargée au premier geste) : prénom, téléphone, trois moments rapides au plus (`ChoixCreneau.tsx`,
+« Dès que possible » choisi d'avance ; les pilules passent à la ligne à 360 px) et « Choisir un autre moment » : un des cinq
+prochains jours ouvrés, puis matin, midi ou fin de journée (`lib/rappel.ts › joursProposes`), « Rappelez-moi » en noir. Un champ vide ou un numéro incomplet se dit sous le champ, sans envoi. L'usage des données et la case des e-mails
 sont sous « Vos données et nos e-mails ». Puis « C'est noté » : le moment (« dès que possible » aux heures d'appel, sinon « lundi à 9 h »), le numéro relu,
 comment corriger. L'accueil a le même choix posé dans la page (`RappelAccueil.tsx`) : le numéro d'abord, la feuille ne
 demande plus que le prénom.
@@ -338,7 +339,7 @@ Aucune section `differee` au-dessus ni autour de la liste : `content-visibility`
 
 ### `/matieres/<famille>` — `[famille]/page.tsx`, textes dans `data/textes-familles.ts`
 
-Sept pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`, `paillettes`.
+Huit pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`, `liege-vegetal`, `paillettes`.
 
 1. Le nom, l'accroche, « Les voir en vrai chez moi ». Le bouton rouge (« Essayer un bois sur ma photo »,
    `depuis=matiere-famille`) n'est en haut qu'à partir de 768 px : au téléphone, la barre du bas le porte et les teintes
@@ -346,17 +347,20 @@ Sept pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`,
 2. Les teintes de la famille, avec les mêmes pièces. Une recherche vide ici propose « Chercher dans toutes les matières ».
 3. « Où on les voit » : trois ambiances au plus dans un `Bandeau`, **omise** sans ambiance (textiles, métaux, paillettes).
 4. Le texte (ce que c'est, où ça se pose et ses prestations, l'entretien, les limites ; 300 mots au moins), puis toutes les
-   références en liste repliée : 497 liens vers les fiches, présents dans la page.
+   références en liste repliée, présentes dans la page : c'est le lien vers chaque fiche.
 5. Le dernier appel.
 
 ### `/matieres/<famille>/<REF>` — `[ref]/page.tsx`, règles dans `lib/fiches-matieres.ts`
 
-497 pages statiques (300 s) ; 52 indexées, avec une note écrite (`data/notes-matieres.ts`). Les autres : `noindex, follow`.
+Une page statique (300 s) par référence du catalogue (454) ; 47 indexées, avec une note écrite (`data/notes-matieres.ts`). Les autres :
+`noindex, follow`. Une référence arrêtée n'a pas de fiche : son adresse mène à sa famille (301), et une image qui la montre la nomme avec
+« (référence arrêtée) ». Tout ce que dit la fiche vient du relevé du fabricant ; un champ absent ne s'écrit pas.
 
 1. **L'échantillon du CRM**, d'un bord à l'autre et en premier au téléphone (4/3), entier (595/790) à gauche dès
    1 024 px : la seule image prioritaire. Le nom du fabricant en titre, « Uni · NF13 », « Essayer sur ma photo »
    (`depuis=matiere-fiche`), « La voir en vrai chez moi », la phrase sur la fidélité de l'écran, puis teinte, finition,
-   famille, référence.
+   famille, gamme, disponibilité, largeur, garantie, référence (« avant : … » si elle a changé de nom), et ses versions
+   (renforcée, sans PVC, grande largeur) ou leur référence d'origine.
 2. « Vue dans » : réalisations publiées, puis ambiances, puis photos de pose, chacune avec son étiquette ; **omise** sans
    image.
 3. La note et son résumé (fiches indexées), puis les quatre repères de la famille.
@@ -402,10 +406,10 @@ gauche, la décision à droite (`Cadre.tsx`). La barre du bas du site n'y est pa
 | 1. Votre photo, ou une cuisine modèle | `EcranPiece.tsx` | « La mienne », ou une des six cuisines (« Voir d'autres cuisines » ouvre les cinq autres) ; dessous, une autre pièce ou un élément précis | rouge : le « + » de « La mienne », puis « Continuer avec « Hêtre » » |
 | 2. La teinte | `EcranTeinte.tsx` | la partie, la famille, quatre teintes | rouge : « Voir ma cuisine en Deep Green » |
 | 2 bis. Toutes les teintes | `FeuilleTeintes.tsx` | recherche, famille, clair / moyen / foncé | rouge : « Choisir … » |
-| 3. L'attente | `EcranGeneration.tsx` | prénom et téléphone, puis plus rien | noire : « Recevoir mon résultat » |
+| 3. L'attente | `EcranGeneration.tsx` | prénom, téléphone, e-mail, dans une petite fenêtre sur la photo (`FenetreContact.tsx`), puis plus rien | noire : « Recevoir mon résultat » |
 | 3 bis. L'échec | `EcranGeneration.tsx` | rien | rouge : « Réessayer » |
 | 4. Le résultat | `EcranResultat.tsx` | un créneau de rappel, en un geste | rouge : « Recevoir mon devis » |
-| 5. Le devis | `FeuilleDevis.tsx` | e-mail, code postal, ville | rouge : « Envoyer ma demande de devis » |
+| 5. Le devis | `FeuilleDevis.tsx` | code postal, ville (l'e-mail s'il manque) ; taille et mentions repliées | rouge : « Envoyer ma demande de devis » |
 
 - **Le rouge suit la décision** : dès qu'un modèle est choisi ou qu'une photo est gardée, le « + » passe au blanc.
 - **Les modèles** (`lib/exemples-simulateur.ts`) sont les AVANTS de la bibliothèque, étiquetés « Ambiance » ; leurs après
@@ -414,6 +418,8 @@ gauche, la décision à droite (`Cadre.tsx`). La barre du bas du site n'y est pa
 - **Les teintes proposées** (`lib/simulateur/teintes-proposees.ts`) : « Les plus choisies » est une sélection écrite à la
   main, quatre par famille, à confirmer par Lucas. Aucun chiffre n'est affiché. Clair, moyen et foncé viennent de la
   couleur mesurée de chaque film dans le catalogue.
+- **La fenêtre du contact** s'ouvre sur sa première case. Derrière, la photo est nette, sans trait ni compte à rebours : rien n'est
+  lancé. « Fermer », Échap ou le retour ramènent à la teinte, focus sur le bouton qui l'avait ouverte.
 - **Pendant l'attente**, un balayage flou passe sur la photo du visiteur. C'est une animation : aucune teinte n'y est posée,
   aucune image n'y ressemble à un résultat. Mouvement réduit : le trait avance d'un cran par seconde, sans glisser.
 - **Les pictos** (`Picto`, 64 px au moins, décoratifs) ne servent plus qu'à « Une autre pièce ? », « Ou un élément précis »
@@ -475,7 +481,7 @@ structurées comprises, et échoue sur les phrases de la dernière colonne.
 
 | Sujet | On écrit | On n'écrit plus |
 |---|---|---|
-| Garantie | « Revêtement garanti 10 ans par Cover Styl'. » (`GARANTIE_PHRASE`) ; là où l'on détaille, « hors sol et extérieur » (`GARANTIE_DETAIL`). Jamais ce que la garantie couvre : le fabricant ne le publie pas | la pose garantie, quinze ans, une garantie étendue |
+| Garantie | « Revêtement garanti 10 ans par Cover Styl'. » (`GARANTIE_PHRASE`) ; là où l'on détaille, « hors sol et extérieur », et cinq ans pour quelques références (`GARANTIE_DETAIL`) ; la durée exacte est sur chaque fiche (`garantieAns`). Jamais ce que la garantie couvre : le fabricant ne le publie pas | la pose garantie, quinze ans, une garantie étendue |
 | Chaleur | `PRES_DES_PLAQUES` : au cas par cas, référence renforcée, dessous-de-plat | une référence prévue pour les hautes températures |
 | Retrait | `RETRAIT_SELON_SUPPORT` ; en plus court, toujours avec le support « en bon état » | « sans trace », « état d'origine », « sans abîmer » tout seul |
 | Rayures | `RAYURES` | un film qui résiste aux rayures |

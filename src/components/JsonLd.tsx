@@ -209,7 +209,7 @@ export function VideoSchema({ video }: { video: VideoSite }) {
         width: video.largeur,
         height: video.hauteur,
         inLanguage: "fr-FR",
-        creditText: video.etiquette === "Démonstration" ? "Démonstration du simulateur, images de l'outil" : "Film d'ambiance : images générées aux teintes du catalogue",
+        creditText: video.etiquette === "Démonstration" ? "Démonstration du simulateur, images de l'outil" : "Film d'ambiance : images générées aux teintes Cover Styl'",
         publisher: { "@id": `${ENTREPRISE.site}/#organisation` },
       }}
     />

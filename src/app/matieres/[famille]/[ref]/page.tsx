@@ -13,15 +13,16 @@ import { classesPuce } from "@/components/base/Puce";
 import { Lien } from "@/components/simulation/Lien";
 import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
-import { GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes-matieres";
+import { ENTRETIENS_PARTICULIERS, GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes-matieres";
 import { lienInspiration } from "@/lib/ambiances";
-import { libelleFinition, ligneCartel } from "@/lib/cartel";
+import { REFERENCE_ARRETEE, ligneCartel } from "@/lib/cartel";
+import { CATALOGUE } from "@/lib/catalogue";
 import { versEtudeReelle } from "@/lib/etude-de-cas";
 import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
-import { ambiancesDeLaFiche, descriptionFiche, estFicheIndexee, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, resumeFiche, titreFiche } from "@/lib/fiches-matieres";
+import { aSavoirDeLaFiche, ambiancesDeLaFiche, descriptionFiche, disponibilite, estFicheIndexee, ficheDe, finitionDeLaFiche, garantieDeLaFiche, poseDeLaFiche, versionsDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, resumeFiche, titreFiche } from "@/lib/fiches-matieres";
 import { prestationsDeFamille } from "@/lib/indexation-matieres";
 import { avecDepuis } from "@/lib/liens-simulateur";
-import { choixFamilles, lienEssayer, type Matiere } from "@/lib/matieres";
+import { choixFamilles, lienEssayer } from "@/lib/matieres";
 import { lienMatiere, matiereCartel } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { imagePartage, realisationPartagee } from "@/lib/partage";
@@ -30,27 +31,25 @@ import { baseCrm, urlEchantillon } from "@/lib/simulateur/generation-client";
 import { FAMILLES_TEINTES } from "@/lib/simulateur/teintes-proposees";
 import { teinteDe } from "@/lib/teintes";
 import { lienVisiteMatiere } from "@/lib/visite";
-import revetements from "@/data/revetements.json";
 
 type Props = { params: Promise<{ famille: string; ref: string }> };
 
 /**
- * `/matieres/<famille>/<REF>` (site 4.0, lot 5) : la fiche d'une matière, 497 pages statiques (`dynamicParams = false` ;
- * une référence d'une autre famille, une autre casse ou une référence inconnue : 404). Dans l'ordre :
+ * `/matieres/<famille>/<REF>` (site 4.0, lot 5) : la fiche d'une matière, une page statique par référence au catalogue (`dynamicParams = false` ;
+ * une autre casse ou une référence inconnue : 404 ; une référence arrêtée ou changée de famille : redirigée, `scripts/redirections-catalogue`). Dans l'ordre :
  *  1. l'échantillon entier du fabricant (595 × 790, la seule image prioritaire ; bord à bord au téléphone), le nom,
  *     « Essayer sur ma photo » (le simulateur, la matière posée) et « La voir en vrai chez moi » (`/contact`, message
- *     prérempli), puis la teinte, la finition, la famille ;
+ *     prérempli), puis ce que dit le relevé officiel : finition, famille, disponibilité, largeur, garantie, versions ;
  *  2. « Vue dans » : une réalisation publiée qui la porte d'abord, puis les ambiances où elle est posée, puis nos photos
  *     de pose, dans un bandeau — section omise s'il n'y en a aucune ;
- *  3. la note des 52 fiches indexées (`data/notes-matieres`, écrite à la main) et `resumeFiche` (ses données à elle) ;
+ *  3. la note des fiches indexées (`data/notes-matieres`, écrite à la main) et `resumeFiche` (ses données à elle) ;
  *  4. les repères ; ses six voisines de teinte ; les familles ; le dernier appel.
- * Indexée (52 fiches) ou `noindex, follow` (les 445 autres) : `estFicheIndexee`. Revalidée comme /realisations
+ * Indexée ou `noindex, follow` : `estFicheIndexee`. Revalidée comme /realisations
  * (300 s) pour les réalisations publiées ; tout le reste est statique.
  */
 export const dynamicParams = false;
 export const revalidate = 300;
 
-const CATALOGUE = revetements as Matiere[];
 /** La valeur `depuis` des liens vers le simulateur de ces pages (`docs/SUIVI.md`). */
 export const DEPUIS_FICHE = "matiere-fiche";
 /** Les dimensions de l'échantillon entier servi par le CRM. */
@@ -95,6 +94,7 @@ export default async function PageFiche({ params }: Props) {
   const lienEssai = lienEssayer(m.id, DEPUIS_FICHE);
   const lienVisite = lienVisiteMatiere(m.id);
   const nomComplet = `${m.nom} ${m.id}`;
+  const versions = versionsDe(m);
 
   const vuesDeLaMatiere = [
     ...chantiers.map((p) => <CarteRealisation key={p.id} etude={versEtudeReelle(p)} />),
@@ -114,9 +114,10 @@ export default async function PageFiche({ params }: Props) {
             {avec.map((a, i) => (
               <span key={a.ref}>
                 {i > 0 ? ", " : ""}
-                <Link href={lienMatiere(a.ref)} className="underline underline-offset-4 hover:text-encre-2">
+                <Link href={a.arretee ? cheminFamille(a.famille) : lienMatiere(a.ref)} className="underline underline-offset-4 hover:text-encre-2">
                   {a.nom} {a.ref}
                 </Link>
+                {a.arretee ? ` (${REFERENCE_ARRETEE})` : ""}
               </span>
             ))}
           </p>
@@ -124,7 +125,7 @@ export default async function PageFiche({ params }: Props) {
         <LiensAmbiance piece={ambiance.piece} className="mt-1" />
         <div className="flex flex-wrap gap-x-5">
           <Link href={avecDepuis(ambiance.lienComposition, DEPUIS_FICHE)} className={LIEN_DE_TEXTE}>
-            Essayer cette composition chez moi
+            {avec.some((a) => a.arretee) ? "Essayer sur ma photo" : "Essayer cette composition chez moi"}
           </Link>
           {/* Un lien de page, pas le routeur : l'ancre montre l'ambiance même dans la suite masquée de /inspirations. */}
           <a href={lienInspiration(ambiance.id)} className={LIEN_DE_TEXTE}>
@@ -184,22 +185,62 @@ export default async function PageFiche({ params }: Props) {
             <dl className="mt-6 grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2 text-[16px] md:mt-8" data-fiche={m.id}>
               <dt className="intertitre">Teinte</dt>
               <dd className="m-0 text-encre">{teinteDe(m.famille, m.hex)}</dd>
-              {m.finition !== "Soft" ? (
-                <>
-                  <dt className="intertitre">Finition</dt>
-                  <dd className="m-0 text-encre">
-                    {libelleFinition(m.finition)}. <span className="text-encre-2">{GLOSES_FINITIONS[m.finition]}</span>
-                  </dd>
-                </>
-              ) : null}
+              <dt className="intertitre">Finition</dt>
+              <dd className="m-0 text-encre">
+                {finitionDeLaFiche(m)}
+                {m.finition !== "Mat" && GLOSES_FINITIONS[m.finition] ? <span className="text-encre-2">. {GLOSES_FINITIONS[m.finition]}</span> : null}
+              </dd>
               <dt className="intertitre">Famille</dt>
               <dd className="m-0">
                 <Link href={cheminFamille(m.famille)} className="inline-flex min-h-[44px] items-center text-encre underline underline-offset-4 hover:text-encre-2">
                   {nomFamille}, {nombreDeSaFamille} références
                 </Link>
               </dd>
+              {m.sousFamille ? (
+                <>
+                  <dt className="intertitre">Gamme</dt>
+                  <dd className="m-0 text-encre">{m.sousFamille}</dd>
+                </>
+              ) : null}
+              {m.stock ? (
+                <>
+                  <dt className="intertitre">Disponibilité</dt>
+                  <dd className="m-0 text-encre">{disponibilite(m.stock)}</dd>
+                </>
+              ) : null}
+              {m.largeurCm ? (
+                <>
+                  <dt className="intertitre">Largeur</dt>
+                  <dd className="m-0 text-encre">{m.largeurCm}&nbsp;cm</dd>
+                </>
+              ) : null}
+              {m.garantieAns ? (
+                <>
+                  <dt className="intertitre">Garantie</dt>
+                  <dd className="m-0 text-encre">{garantieDeLaFiche(m.garantieAns)}</dd>
+                </>
+              ) : null}
               <dt className="intertitre">Référence</dt>
-              <dd className="m-0 text-encre">{m.id}, catalogue Cover Styl&apos;</dd>
+              <dd className="m-0 text-encre">
+                {m.id}, catalogue Cover Styl&apos;
+                {m.ancienNom ? <span className="text-encre-2"> (avant&nbsp;: {m.ancienNom})</span> : null}
+              </dd>
+              {versions.length > 0 ? (
+                <>
+                  <dt className="intertitre">{m.base ? "Version" : "Existe aussi"}</dt>
+                  <dd className="m-0 text-encre">
+                    {versions.map((v, i) => (
+                      <span key={v.id}>
+                        {i > 0 ? ", " : ""}
+                        {v.mot}{" "}
+                        <Link href={lienMatiere(v.id)} className="underline underline-offset-4 hover:text-encre-2">
+                          {v.id}
+                        </Link>
+                      </span>
+                    ))}
+                  </dd>
+                </>
+              ) : null}
             </dl>
           </div>
         </div>
@@ -212,7 +253,7 @@ export default async function PageFiche({ params }: Props) {
           large
           differee
           titre="Vue dans"
-          intro={vues.length + photosDePose.length > 0 ? "Les images d'ambiance ne sont pas des chantiers : les matières sont celles du catalogue." : undefined}
+          intro={vues.length + photosDePose.length > 0 ? "Les images d'ambiance ne sont pas des chantiers : les matières sont celles de Cover Styl'." : undefined}
         >
           {vuesDeLaMatiere.length === 1 ? <div className="max-w-2xl">{vuesDeLaMatiere}</div> : <Bandeau nom={`${m.nom}, vue dans ${vuesDeLaMatiere.length} images`}>{vuesDeLaMatiere}</Bandeau>}
         </Section>
@@ -236,7 +277,7 @@ export default async function PageFiche({ params }: Props) {
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           <div>
             <h3 className="titre-3 text-encre">Où la poser</h3>
-            <p className="texte-2 mt-1">{insecables(reperes.pose)}</p>
+            <p className="texte-2 mt-1">{insecables(poseDeLaFiche(m, reperes.pose))}</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {prestations.map((p) => (
                 <li key={p.slug}>
@@ -249,11 +290,11 @@ export default async function PageFiche({ params }: Props) {
           </div>
           <div>
             <h3 className="titre-3 text-encre">L&apos;entretien</h3>
-            <p className="texte-2 mt-1">{insecables(reperes.entretien)}</p>
+            <p className="texte-2 mt-1">{insecables((m.entretien && ENTRETIENS_PARTICULIERS[m.entretien]) ?? reperes.entretien)}</p>
           </div>
           <div>
             <h3 className="titre-3 text-encre">À savoir</h3>
-            <p className="texte-2 mt-1">{insecables(reperes.aSavoir)}</p>
+            <p className="texte-2 mt-1">{insecables(aSavoirDeLaFiche(m, reperes.aSavoir))}</p>
           </div>
           <div>
             <h3 className="titre-3 text-encre">La voir en vrai</h3>
