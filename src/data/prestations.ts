@@ -1,5 +1,5 @@
 import { DELAI_REPONSE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE, GARANTIE_DETAIL, PRES_DES_PLAQUES, PRIX_EXPLICATION, PRODUIT_ENTRETIEN, RAYURES } from "@/lib/offre";
-import type { QuestionReponse } from "./faq";
+import { FAQ_GARANTIE, type QuestionReponse } from "./faq";
 
 /**
  * Les prestations : une entrée par page /prestations/<slug>, rendue par un
@@ -83,7 +83,8 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Et la chaleur des plaques de cuisson ?", a: PRES_DES_PLAQUES },
       { q: "Peut-on ne recouvrir que les façades ?", a: "Oui. Beaucoup de projets ne concernent que les façades, ou seulement le plan de travail et la crédence. Le devis détaille chaque surface séparément." },
       { q: "Combien de temps dure un covering de cuisine ?", a: `Cela dépend de l'usage et de l'entretien. ${GARANTIE_DETAIL} Le jour où vous voulez changer, le film peut être retiré ou recouvert à nouveau.` },
-      { q: "Combien ça coûte ?", a: `${ESTIMATION_CUISINE} ${PRIX_EXPLICATION} Le devis, gratuit, arrive ${DELAI_REPONSE} et détaille chaque surface.` },
+      { q: "Quelle matière pour un plan de travail ?", a: "De préférence la gamme renforcée du fabricant, High Resistant : des chênes, des marbres et des bétons plus épais, prévus pour les surfaces très sollicitées. On coupe quand même sur une planche, et on pose les plats chauds sur un dessous-de-plat." },
+      { q: "Quel budget pour ma cuisine ?", a: `${ESTIMATION_CUISINE} ${PRIX_EXPLICATION} Le devis, gratuit, arrive ${DELAI_REPONSE} et détaille chaque surface.` },
     ],
     guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Prix d'un covering de cuisine : l'estimation et ce qui la fait varier" },
     simulateur: "cuisine",
@@ -123,11 +124,13 @@ export const PRESTATIONS: Prestation[] = [
     },
     faq: [
       { q: "Le film tient-il sur du carrelage ?", a: "Oui, sur un carrelage sain et propre. Les joints creux sont lissés au préalable pour que le film reste plan ; un carrelage très en relief est étudié au cas par cas." },
+      { q: "Quelles matières éviter dans une salle de bain ?", a: "Le raphia, le liège, les pailletés, les toiles et la plupart des cuirs : le contact direct avec l'eau leur est déconseillé, et leur fiche le dit. Un bois, une pierre, un béton ou un uni conviennent." },
       { q: "Peut-on recouvrir l'intérieur d'une douche ?", a: "Nous ne recouvrons pas les zones d'immersion permanente (bac et parois intérieures d'une douche à l'italienne). Les murs autour de la baignoire, le tablier et le meuble vasque, oui." },
-      { q: "Comment l'entretenir ?", a: `Une éponge douce et ${PRODUIT_ENTRETIEN}. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints.` },
-      { q: "Combien de temps dure la pose ?", a: "Une journée pour une salle de bain courante. La pièce est utilisable le soir même ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités." },
-      { q: "Combien ça coûte ?", a: `Cela dépend des surfaces retenues et de la pose : découpes autour de la robinetterie, accès, état du carrelage. Le devis, gratuit, arrive ${DELAI_REPONSE} et chiffre chaque surface.` },
+      { q: "Comment nettoyer le film dans une salle de bain ?", a: `Une éponge douce et ${PRODUIT_ENTRETIEN}. Pas d'abrasif, pas de solvant, pas de nettoyeur vapeur sur les joints.` },
+      { q: "Combien de temps dure la pose dans une salle de bain ?", a: "Une journée pour une salle de bain courante. La pièce est utilisable le soir même ; nous conseillons d'attendre 24 h avant une douche très chaude côté murs traités." },
+      { q: "Combien coûte un covering de salle de bain ?", a: `Cela dépend des surfaces retenues et de la pose : découpes autour de la robinetterie, accès, état du carrelage. Le devis, gratuit, arrive ${DELAI_REPONSE} et chiffre chaque surface.` },
     ],
+    guide: { href: "/blog/covering-salle-de-bain-carrelage", libelle: "Carrelage, joints, bords : recouvrir une salle de bain en détail" },
     simulateur: "salle-de-bain",
     crmTypeProjet: "SDB",
   },
@@ -172,9 +175,9 @@ export const PRESTATIONS: Prestation[] = [
       { q: "Combien coûte le covering d'un meuble ?", a: `Notre estimation : ${ESTIMATIONS.meuble}, fourni et posé. Le prix exact dépend de la taille du meuble, du nombre de tiroirs, des moulures et des découpes : il se fixe au devis, gratuit et en ligne.` },
       { q: "Peut-on recouvrir un dressing ?", a: "Oui : portes battantes ou coulissantes, recouvertes porte par porte, ainsi que les côtés visibles. Vous gardez l'aménagement intérieur." },
       { q: "Et un meuble fait sur mesure ?", a: "Oui. Un meuble sur mesure en mélaminé, stratifié ou bois verni se recouvre comme un meuble standard ; le devis suit ses dimensions réelles." },
-      { q: "Combien de temps dure la pose ?", a: "Le meuble est recouvert en une journée, chez vous, sans travaux ni poussière." },
-      { q: "Quelle garantie ?", a: GARANTIE_DETAIL },
-      { q: "Comment l'entretenir ?", a: `Avec une éponge douce et ${PRODUIT_ENTRETIEN}.` },
+      { q: "Combien de temps pour recouvrir un meuble ?", a: "Le meuble est recouvert en une journée, chez vous, sans travaux ni poussière." },
+      FAQ_GARANTIE,
+      { q: "Comment nettoyer un meuble recouvert ?", a: `Avec une éponge douce et ${PRODUIT_ENTRETIEN}.` },
       { q: "Peut-on faire un covering de meuble de cuisine sans démontage ?", a: "Nous démontons les façades pour un meilleur résultat : le film couvre aussi les chants et les bords. Vous n'avez pas à vider les placards, et la cuisine est nettoyée à la fin." },
     ],
     guide: { href: "/blog/prix-renovation-cuisine-covering", libelle: "Le prix d'un covering, cuisine et meubles" },

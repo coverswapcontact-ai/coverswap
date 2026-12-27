@@ -70,7 +70,7 @@ describe("sitemap.xml", () => {
     ];
     assert.deepEqual([...urls].sort(), [...attendues].sort());
     assert.equal(ZONES.length, 18, "mission de décembre : 8 + 5 communes de l'Hérault + 5 du Grand Nancy");
-    assert.equal(urls.length, 125, "36 pages, 10 villes ajoutées, 20 grandes villes, 4 guides, 8 familles, 47 fiches");
+    assert.equal(urls.length, 127, "36 pages, 10 villes ajoutées, 20 grandes villes, 6 guides, 8 familles, 47 fiches");
   });
 
   test("lot D5 : les familles et les fiches indexées, aucune autre fiche", () => {
@@ -92,7 +92,9 @@ describe("sitemap.xml", () => {
       const guide = articles.find((a) => e.url.endsWith(`/blog/${a.slug}`));
       // Mission de décembre 2026 : les pages ajoutées ce jour-là (villes de l'Hérault et du Grand Nancy, grandes villes) portent leur date.
       const ajoutee = e.url.includes("/renovation-cuisine/") || ZONES.some((z) => z.secteur === "NANCY" && e.url.endsWith(getZoneSlug(z))) || ["palavas-les-flots", "grabels", "juvignac", "saint-jean-de-vedas", "lunel"].some((s) => e.url.endsWith(`covering-${s}`));
-      assert.equal((e.lastModified as Date).toISOString(), guide ? new Date(guide.dateModifiedIso).toISOString() : ajoutee ? DATE_DECEMBRE.toISOString() : "2026-10-06T00:00:00.000Z", e.url);
+      // 27/12/2026 : seules les pages dont la FAQ a changé avancent leur date.
+      const modifiee = ["/comment-ca-marche", "/prestations/cuisine", "/prestations/salle-de-bain", "/prestations/meubles"].some((c) => e.url.endsWith(c));
+      assert.equal((e.lastModified as Date).toISOString(), modifiee ? "2026-12-27T00:00:00.000Z" : guide ? new Date(guide.dateModifiedIso).toISOString() : ajoutee ? DATE_DECEMBRE.toISOString() : "2026-10-06T00:00:00.000Z", e.url);
     }
   });
 });

@@ -1,5 +1,6 @@
-import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DUREE_POSE_TEXTE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE, GARANTIE_DETAIL, GARANTIE_PHRASE, NB_REFERENCES, PRES_DES_PLAQUES, PRIX_EXPLICATION, PRODUIT_ENTRETIEN, RAYURES, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_SUR_COMMANDE, DUREE_POSE_TEXTE, ESTIMATIONS, ESTIMATION_CUISINE, GARANTIE, GARANTIE_DETAIL, GARANTIE_PHRASE, NB_REFERENCES, PRES_DES_PLAQUES, PRIX_EXPLICATION, PRODUIT_ENTRETIEN, RAYURES, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
+import { ARTICLES_CHOISIR } from "./articles-choisir";
 import { ARTICLES_DECEMBRE } from "./articles-decembre";
 
 /**
@@ -15,6 +16,7 @@ import { ARTICLES_DECEMBRE } from "./articles-decembre";
  */
 export type SectionArticle = {
   title: string;
+  /** Une ligne vide sépare deux paragraphes. */
   text: string;
   /** Lot C7 : une image de la bibliothèque sous le texte — l'« après » d'une paire (curseur, cartels, « Essayer ») ou une photo utile (« Ambiance »). */
   image?: string;
@@ -70,6 +72,8 @@ export type BlogArticle = IllustrationArticle & {
   liens?: readonly { href: string; libelle: string }[];
   /** Décembre (référencement) : questions-réponses affichées sous l'article et balisées en FAQPage. */
   faq?: readonly { q: string; a: string }[];
+  /** Les mentions officielles du fabricant, en petit tout en bas : un seul guide les porte (testé). */
+  mentions?: string;
   relatedSlugs: string[];
 };
 
@@ -260,7 +264,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Face à une cuisine neuve",
-          text: "Remplacer une cuisine, c'est le mobilier, souvent la plomberie et l'électricité à reprendre, plusieurs jours sans cuisine et des gravats. Le covering garde tout ce qui fonctionne et ne change que l'apparence : il coûte jusqu'à cinq fois moins cher qu'une rénovation classique, se fait en une journée, sans travaux ni poussière. Il ne remplace pas une cuisine dont la structure est abîmée : dans ce cas, nous le disons au devis.",
+          text: "Remplacer une cuisine, c'est le mobilier, souvent la plomberie et l'électricité à reprendre, plusieurs jours sans cuisine et des gravats. Le covering garde tout ce qui fonctionne et ne change que l'apparence. Vous ne payez que le film et la pose. Il ne remplace pas une cuisine dont la structure est abîmée : dans ce cas, nous le disons au devis.",
         },
         {
           title: "Face à la peinture",
@@ -284,7 +288,7 @@ export const articles: BlogArticle[] = [
       { q: "Combien coûte un covering de cuisine ?", a: `${ESTIMATION_CUISINE} Le prix exact dépend de la taille de la cuisine, du nombre de façades et de ce que l'on recouvre (crédence, plan de travail, îlot).` },
       { q: "Quel est le prix au mètre carré ?", a: "Il dit peu de chose : une crédence pleine de prises demande plus de travail qu'un grand panneau lisse de la même surface. Le devis, gratuit, donne un prix à chaque surface." },
       { q: "Combien coûte le covering des meubles de cuisine ?", a: `Il est compris dans l'estimation d'une cuisine complète, ${ESTIMATIONS.cuisine}. Pour un meuble seul, notre estimation : ${ESTIMATIONS.meuble}.` },
-      { q: "Est-ce moins cher qu'une cuisine neuve ?", a: "Oui : le covering coûte jusqu'à cinq fois moins cher qu'une rénovation classique, et se fait en une journée, sans travaux ni poussière." },
+      { q: "Est-ce moins cher qu'une cuisine neuve ?", a: "Oui, dans la plupart des cas : vous payez un film et une journée de pose, pas des meubles neufs, ni la plomberie et l'électricité à reprendre. Le devis, gratuit, vous donne le prix exact." },
       { q: "Le devis est-il gratuit ?", a: `Oui. Il est valable 30 jours ; l'acompte est de ${ACOMPTE_POURCENT} % minimum à la signature, le solde à la fin du chantier.` },
     ],
     relatedSlugs: ["covering-peinture-remplacement-comparatif", "covering-adhesif-vs-peinture-cuisine", "comment-se-passe-une-pose-de-covering", "covering-adhesif-durabilite"],
@@ -313,7 +317,7 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "3. Les échantillons et la commande",
-          text: `Les teintes se valident sur de vrais échantillons, chez vous, dans votre lumière : un chêne clair n'a pas le même rendu sous une fenêtre plein sud ou dans une pièce sombre. Une fois la référence arrêtée et le devis signé avec l'acompte (${ACOMPTE_POURCENT} % minimum), le film est commandé au fabricant.`,
+          text: `Les teintes se valident sur de vrais échantillons, chez vous, dans votre lumière : un chêne clair n'a pas le même rendu sous une fenêtre plein sud ou dans une pièce sombre. Une fois la référence arrêtée et le devis signé avec l'acompte (${ACOMPTE_POURCENT} % minimum), le film est commandé au fabricant.\n\nLe délai dépend de la matière. Sa fiche dit si elle est en stock chez le fabricant ou fabriquée à la commande : comptez alors ${DELAI_SUR_COMMANDE} de plus. Si votre date est serrée, on choisit parmi les teintes en stock.\n\nLe fabricant renouvelle sa gamme tous les deux ou trois ans. Si vous comptez faire la cuisine puis le buffet dans la même teinte, mieux vaut tout prévoir en une fois.`,
         },
         {
           title: "4. Le jour de la pose",
@@ -330,7 +334,7 @@ export const articles: BlogArticle[] = [
       ],
       conclusion: "Photos, devis, échantillons, une journée de pose, vérification : cinq étapes, aucune surprise. Le simulateur vous donne le point de départ.",
     },
-    relatedSlugs: ["prix-renovation-cuisine-covering", "entretenir-revetement-adhesif", "covering-adhesif-durabilite"],
+    relatedSlugs: ["poser-adhesif-soi-meme-ou-faire-poser", "prix-renovation-cuisine-covering", "entretenir-revetement-adhesif", "covering-adhesif-durabilite"],
   },
   {
     slug: "covering-adhesif-vs-peinture-cuisine",
@@ -379,7 +383,7 @@ export const articles: BlogArticle[] = [
     slug: "covering-adhesif-durabilite",
     title: "Covering adhésif : combien de temps ça tient, et à quoi ça résiste ?",
     titreSeo: "Covering adhésif : combien de temps ça tient ?",
-    excerpt: `Eau, chaleur, rayures, soleil : ce que supporte un film Cover Styl' posé dans les règles, ce qui l'abîme, et la garantie de son fabricant.`,
+    excerpt: `Eau, chaleur, rayures : ce que supporte un film Cover Styl', ce qui l'abîme, la garantie du fabricant, et comment reposer un film sur un ancien.`,
     category: "Durabilité",
     date: MAJ_TEXTE,
     dateIso: "2025-02-14",
@@ -410,13 +414,17 @@ export const articles: BlogArticle[] = [
           text: "Les éponges abrasives, les solvants (acétone, dissolvant), le nettoyeur vapeur sur les joints et un support qui bougeait déjà avant la pose (panneau gonflé par l'eau, peinture qui s'écaille). C'est pour cela que la préparation et le diagnostic du support comptent autant que le film.",
         },
         {
+          title: "Reposer un film sur un film",
+          text: "C'est possible, si le premier est lisse, bien collé, propre et sec. Le fabricant fixe la limite à trois couches. Sur un film très en relief, comme un cuir ou un pailleté, il le déconseille : le relief se verrait au travers.\n\nUn film qui se relève, qui cloque ou qui se fend se retire d'abord : le nouveau suivrait tous ses défauts. Dans le doute, retirer l'ancien donne le meilleur résultat.",
+        },
+        {
           title: "La garantie",
           text: `${GARANTIE_DETAIL} Les autres exclusions (chocs, coupures, produits abrasifs, défaut du support signalé) sont écrites dans nos conditions générales.`,
         },
       ],
       conclusion: "Sa tenue dépend de trois choses : un support sain, une pose soignée, un entretien doux. Et le jour où l'on veut changer, un covering peut être retiré ou recouvert à nouveau.",
     },
-    relatedSlugs: ["entretenir-revetement-adhesif", "covering-salle-de-bain-carrelage", "covering-adhesif-vs-peinture-cuisine"],
+    relatedSlugs: ["entretenir-revetement-adhesif", "covering-salle-de-bain-carrelage", "garder-ses-meubles-sans-les-jeter", "covering-adhesif-vs-peinture-cuisine"],
   },
   {
     slug: "covering-salle-de-bain-carrelage",
@@ -438,11 +446,19 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Ce qui ne se recouvre pas",
-          text: "L'intérieur d'une douche à l'italienne (bac et parois immergées), le fond d'une baignoire, le sol. Ces zones restent d'origine ou relèvent d'une autre solution ; nous le disons dès le devis.",
+          text: "L'intérieur d'une douche à l'italienne (bac et parois immergées), le fond d'une baignoire, le sol. Ces zones restent d'origine, et nous le disons dès le devis.",
         },
         {
           title: "Les joints du carrelage",
-          text: "Des joints creux marqueraient le film. Ils sont lissés au préalable pour que la surface soit plane ; un carrelage très en relief est étudié au cas par cas. Les bords du film sont traités pour que l'eau ne s'infiltre pas derrière.",
+          text: "Un film posé directement sur des joints creux laisse deviner le dessin des carreaux. Nous lissons donc les joints avant la pose : le mur devient plan, et on ne voit plus que la matière choisie.\n\nUn carrelage très en relief se regarde au cas par cas. Un carreau qui sonne creux ou qui bouge se recolle d'abord : le film suit son support, il ne le tient pas.",
+        },
+        {
+          title: "Les bords, là où l'eau passe",
+          text: "Ce n'est pas l'eau sur le film qui pose problème, c'est l'eau qui passe derrière. Autour de la vasque et au ras de la baignoire, un joint de silicone ferme donc le bord du film.\n\nRegardez ces joints une fois par an, comme ceux de votre baignoire. S'ils se fendent, on les refait, sans toucher au film.",
+        },
+        {
+          title: "Les finitions à éviter",
+          text: "Certaines matières n'aiment pas le contact direct de l'eau : le raphia, le liège, les pailletés, les toiles et la plupart des cuirs. Gardez-les pour une chambre ou une entrée. C'est écrit sur la fiche de chaque matière.\n\nPour une salle de bain, prenez un bois, une pierre, un béton ou un uni. Près de la vasque, un film peu en relief s'essuie plus vite.",
         },
         {
           title: "Combien de temps, combien ça coûte",
@@ -485,7 +501,11 @@ export const articles: BlogArticle[] = [
         },
         {
           title: "Couleurs unies",
-          text: "Mat, satiné ou brillant, du blanc cassé au noir profond en passant par le vert sauge ou le terracotta. C'est la famille la plus économique et la plus facile à marier ; un mat foncé montre davantage les traces de doigts qu'un satiné, et un uni se raye plus facilement qu'un bois à relief.",
+          text: "Mat, satiné ou brillant, du blanc cassé au noir profond en passant par le vert sauge ou le terracotta. C'est la famille la plus facile à marier ; un mat foncé montre davantage les traces de doigts qu'un satiné.",
+        },
+        {
+          title: "Uni ou bois : lequel craint le moins les rayures ?",
+          text: "Un bois à relief. Le veinage casse la lumière, et une petite marque s'y perd. Sur un uni lisse, la même marque se voit, surtout s'il est foncé ou brillant.\n\nVous voulez quand même un uni dans une cuisine où ça bouge ? Regardez la finition Soie, douce au toucher : pour la plupart de ses teintes, le fabricant annonce une meilleure tenue aux rayures que pour un uni courant.",
         },
         {
           title: "Métal, textile, paillettes",
@@ -497,7 +517,7 @@ export const articles: BlogArticle[] = [
         },
       ],
       tip: "Deux finitions au plus dans une même pièce : une pour les façades, une pour le plan de travail ou la crédence. Au-delà, l'œil ne sait plus où se poser.",
-      conclusion: "Bois pour la chaleur, pierre pour la matière, béton pour le caractère, couleur unie pour la simplicité et le budget. Le simulateur pour se décider, l'échantillon pour être sûr.",
+      conclusion: "Bois pour la chaleur, pierre pour la matière, béton pour le caractère, couleur unie pour la simplicité. Le simulateur pour se décider, l'échantillon pour être sûr.",
     },
     relatedSlugs: ["marbre-bois-beton-quel-covering", "prix-renovation-cuisine-covering", "covering-adhesif-vs-peinture-cuisine"],
   },
@@ -505,7 +525,7 @@ export const articles: BlogArticle[] = [
     slug: "marbre-bois-beton-quel-covering",
     title: "Quel revêtement pour quelle pièce ?",
     titreSeo: "Quel revêtement adhésif pour quelle pièce ?",
-    excerpt: "Cuisine, salle de bain, chambre, bureau, local professionnel : les finitions qui conviennent à chaque usage, et celles à éviter.",
+    excerpt: "Cuisine, plan de travail, salle de bain, chambre, local professionnel : les finitions qui conviennent à chaque usage, et quand prendre la gamme renforcée.",
     category: "Finitions",
     date: MAJ_TEXTE,
     dateIso: "2025-02-22",
@@ -517,7 +537,11 @@ export const articles: BlogArticle[] = [
       sections: [
         {
           title: "Cuisine",
-          text: "Façades : bois, couleur unie mate ou satinée. Plan de travail et crédence : pierre, béton, ou couleur unie foncée, dans une gamme résistante au nettoyage fréquent. Près des plaques : une référence renforcée (gamme High Resistant, plus épaisse), au cas par cas, et un dessous-de-plat.",
+          text: "Façades : bois, couleur unie mate ou satinée. Crédence : pierre, béton ou uni, qui se nettoient d'un coup d'éponge.",
+        },
+        {
+          title: "Le plan de travail : la gamme renforcée",
+          text: `C'est la surface qui travaille le plus. Cover Styl' fait pour elle une petite gamme renforcée, High Resistant : des chênes, des marbres et des bétons environ deux fois plus épais que leur version courante, et deux laqués, blanc et noir. Le fabricant leur donne une meilleure tenue aux rayures, et les prévoit pour les surfaces très sollicitées.\n\nRenforcé ne veut pas dire à toute épreuve. On coupe sur une planche. ${PRES_DES_PLAQUES}`,
         },
         {
           title: "Salle de bain",
@@ -538,13 +562,18 @@ export const articles: BlogArticle[] = [
       ],
       conclusion: "Une règle simple : plus la surface est sollicitée (plan de travail, comptoir), plus la gamme doit être résistante ; plus elle est décorative (tête de lit, dressing), plus on peut oser.",
     },
+    liens: [
+      { href: "/matieres/bois/HR-AA14", libelle: "Un chêne de la gamme renforcée : Original Oak" },
+      { href: "/matieres/pierre/HR-NE31", libelle: "Un marbre blanc de la gamme renforcée : Statuary White" },
+      { href: "/prestations/cuisine", libelle: "Le covering de cuisine : façades, plan de travail, crédence" },
+    ],
     relatedSlugs: ["quelle-finition-choisir", "covering-salle-de-bain-carrelage", "renovation-locataire-covering"],
   },
   {
     slug: "entretenir-revetement-adhesif",
     title: "Entretenir un revêtement adhésif : les bons gestes",
     titreSeo: "Entretenir un revêtement adhésif",
-    excerpt: "Ce qu'il faut faire, et surtout ne pas faire, pour qu'un covering garde son aspect : produits, éponges, chaleur, chocs.",
+    excerpt: "Nettoyage courant, tache qui résiste, produits à éviter, matières à part : les bons gestes pour qu'un revêtement adhésif garde son aspect.",
     category: "Entretien",
     date: MAJ_TEXTE,
     dateIso: "2025-03-10",
@@ -552,15 +581,23 @@ export const articles: BlogArticle[] = [
     readTime: "3 min",
     image: "/images/fonds/photo-1642505172378-a6f5e5b15580",
     content: {
-      intro: "Un covering s'entretient comme un stratifié de bonne qualité : simplement, avec les bons produits. Trois règles suffisent.",
+      intro: "Un covering s'entretient comme un stratifié de bonne qualité : simplement, avec les bons produits. Voici les gestes de tous les jours, et ceux des jours où ça tache.",
       sections: [
         {
           title: "Le nettoyage courant",
           text: `Un chiffon ou une éponge douce, de l'eau tiède, ${PRODUIT_ENTRETIEN}. Rincer à l'eau claire sur un plan de travail, essuyer.`,
         },
         {
+          title: "Une tache qui résiste",
+          text: "D'abord de l'eau bien chaude, jamais bouillante, et un chiffon qu'on laisse posé un moment.\n\nSi ça ne suffit pas : un peu d'alcool isopropylique coupé d'eau, sur un chiffon doux. Essayez dans un coin caché, passez sans appuyer, rincez, séchez. Pas d'alcool sur une finition Soie ou un effet miroir.",
+        },
+        {
           title: "Ce qu'il faut éviter",
-          text: "Les éponges abrasives et la laine d'acier, l'acétone, le dissolvant, l'alcool à brûler et les dégraissants très agressifs, le nettoyeur vapeur sur les joints et les chants. Ils attaquent la surface ou décollent les bords.",
+          text: "Les éponges abrasives et la laine d'acier, l'acétone, le dissolvant, l'alcool à brûler, le nettoyeur vapeur sur les joints et les chants. Ils attaquent la surface ou décollent les bords.\n\nDans le placard à produits : ni ammoniaque, ni détartrant, ni soude, ni produit lustrant. Trop acide ou trop basique, un produit finit par abîmer le film.",
+        },
+        {
+          title: "Les matières à part",
+          text: "Soie : un chiffon doux et du savon doux, sans frotter. Effet miroir : de l'eau et une microfibre, rien d'autre. Raphia : à sec. Liège : une brosse souple, et on sèche aussitôt.\n\nSur la fiche de chaque matière, « L'entretien » donne la bonne consigne.",
         },
         {
           title: "Chaleur et coupures",
@@ -592,15 +629,19 @@ export const articles: BlogArticle[] = [
     readTime: "4 min",
     image: "/images/fonds/photo-1742490382029-98357c08f3cd",
     content: {
-      intro: "Un locataire ne peut pas casser une cuisine ; un bailleur ne veut pas immobiliser un logement plusieurs semaines entre deux locataires. Le covering répond aux deux : il change l'apparence sans toucher à la structure, et il se retire.",
+      intro: "Un locataire ne peut pas casser une cuisine ; un bailleur ne veut pas immobiliser un logement plusieurs semaines entre deux locataires. Le covering répond aux deux : il change l'apparence sans toucher à la structure. Se retire-t-il en partant ? Tout dépend de ce qu'il y a dessous.",
       sections: [
         {
           title: "Pour le locataire",
-          text: `Le film se pose sur les façades, le plan de travail ou le carrelage existants, sans démontage. ${RETRAIT_SELON_SUPPORT} Prévenez votre propriétaire par écrit avant de recouvrir des éléments qui lui appartiennent : c'est une question de bonne foi plus que d'autorisation formelle.`,
+          text: `Le film se pose sur les façades, le plan de travail ou le carrelage existants, sans démontage. Demandez l'accord écrit de votre propriétaire avant de recouvrir ce qui lui appartient, et prenez des photos avant la pose. Les deux vous serviront à l'état des lieux de sortie.`,
         },
         {
-          title: "Pour le bailleur",
-          text: "Entre deux locataires, une cuisine ou une salle de bain vieillissantes se remettent au goût du jour en une journée, sans travaux lourds ni délai de séchage. Le logement se reloue plus vite, sans investissement de remplacement complet.",
+          title: "Ce qui se retire, ce qui s'abîme",
+          text: `${RETRAIT_SELON_SUPPORT} Une plaque de plâtre, c'est pareil : le carton vient avec la colle.\n\nSur un carrelage, les joints que nous avons lissés avant la pose restent lissés : dites-le au propriétaire dès le départ.\n\nQuelques matières peuvent aussi laisser un peu de colle sur le support, comme les pailletés et les films sans PVC. C'est écrit sur leur fiche. En location, choisissez-en une autre.`,
+        },
+        {
+          title: "Pour le bailleur, entre deux locataires",
+          text: `Une cuisine ou une salle de bain datées mais saines se recouvrent en une journée, sans travaux lourds ni séchage. Vous gardez les meubles, vous changez ce qu'on voit à la visite.\n\nLe temps se gagne avant : envoyez-nous des photos pendant le préavis, choisissez une teinte en stock chez le fabricant (sur commande, comptez ${DELAI_SUR_COMMANDE} de plus), et calez la pose entre les deux états des lieux.\n\nPour un logement qui tourne souvent, un bois à relief est un bon choix : il marque peu.`,
         },
         {
           title: "Ce qui se recouvre dans un logement loué",
@@ -619,6 +660,8 @@ export const articles: BlogArticle[] = [
 
 // Mission de décembre 2026 (lot 11) : quatre guides (chêne, formica, « chapeau de gendarme », Ikea Faktum).
 articles.push(...ARTICLES_DECEMBRE);
+// 27/12/2026 : deux intentions qu'aucune page ne portait (poser soi-même, garder ses meubles et films sans PVC).
+articles.push(...ARTICLES_CHOISIR);
 
 export function getArticleBySlug(slug: string): BlogArticle | undefined {
   return articles.find((a) => a.slug === slug);

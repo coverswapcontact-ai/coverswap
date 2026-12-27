@@ -379,3 +379,24 @@ Quelques noms officiels portent une coquille (NF78 « Gilged Oak », NE55 « Caf
 
 **Reste** : le CRM lit les nouveaux champs et la clé `horsCatalogue` ; d'ici là, une simulation déjà faite avec une référence arrêtée
 s'affiche mais ne peut pas être relancée avec elle.
+
+## Les contenus, l'air et le feu, la FAQ (27/12/2026)
+
+**Fait**
+- Sept guides enrichis, deux créés (`articles-choisir.ts`) : poser soi-même ou faire poser, garder ses meubles. Qui porte quel sujet, et
+  les sources : `docs/SEO.md`. Dans un guide, une ligne vide sépare deux paragraphes.
+- Fiches : « L'air de la maison » et « En cas de feu » en mots simples ; les mentions officielles en petit, tout en bas.
+- FAQ de `/comment-ca-marche` : sept questions de plus. Prestations : le plan de travail, les matières à éviter dans une salle de bain.
+- Les questions posées deux fois avec deux réponses sont renommées ou réunies (testé).
+
+**Décisions**
+1. Une référence sans mesure de l'air le dit ; elle ne montre jamais A+.
+2. Nous ne recouvrons toujours pas l'intérieur d'une douche, même si le fabricant l'admet : c'est notre pratique, elle ne change pas.
+3. Délai « sur commande » : celui des fiches du fabricant (2 à 3 semaines), sa FAQ annonce une fourchette plus large.
+4. Retiré du guide location : « le logement se reloue plus vite ».
+
+**À confirmer par Lucas**
+- Démonte-t-on les façades ? Le site dit « sans démontage » presque partout, mais la FAQ des meubles et le guide du prix disent que nous
+  les démontons. Laissé tel quel : lui seul sait.
+- Le silicone au bord des films, près de l'eau, et le délai de 2 à 3 semaines sur commande.
+- « Jusqu'à cinq fois moins cher qu'une rénovation classique » (guide du prix) : d'où vient ce chiffre ?

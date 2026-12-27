@@ -170,7 +170,11 @@ export default async function BlogPostPage({ params }: Props) {
                 return (
                   <section key={section.title} className="mt-10">
                     <h2 className="titre-2 mb-4 text-encre">{insecables(section.title)}</h2>
-                    <p>{insecables(section.text)}</p>
+                    <div className="space-y-4">
+                      {section.text.split("\n\n").map((paragraphe) => (
+                        <p key={paragraphe}>{insecables(paragraphe)}</p>
+                      ))}
+                    </div>
                     {image ? <ImageSection illustration={image} /> : null}
                   </section>
                 );
@@ -219,6 +223,8 @@ export default async function BlogPostPage({ params }: Props) {
                 </ul>
               </nav>
             ) : null}
+
+            {article.mentions ? <p className="mt-12 text-[13px] text-encre-2">{insecables(article.mentions)}</p> : null}
 
             <div className="mt-12 flex items-center justify-between gap-4 border-t border-trait pt-4">
               <div>

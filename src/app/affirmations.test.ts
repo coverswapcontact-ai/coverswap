@@ -9,7 +9,14 @@ import { GET as llms } from "@/app/llms.txt/route";
 import sitemap from "@/app/sitemap";
 import { LOCAL_BUSINESS } from "@/components/JsonLd";
 import { REPERES_ACCUEIL } from "@/components/accueil/sections";
-import { FAQ_GENERALE } from "@/data/faq";
+import { articles } from "@/data/blog-articles";
+import { FABRICANT_EN_PETIT } from "@/data/faits-fabricant";
+import { FAQ_GENERALE, FAQ_SIMULATEUR, QUESTIONS_ACCUEIL } from "@/data/faq";
+import { PRESTATIONS } from "@/data/prestations";
+import { VILLES_FRANCE } from "@/data/villes-france";
+import { ZONES } from "@/data/zones";
+import { OBJECTIONS } from "@/app/comment-ca-marche/contenu";
+import { airDeLaFiche, airMesure, classeDeFeu, feuDeLaFiche, mentionsDeLaFiche } from "@/lib/air-et-feu";
 import { CATALOGUE } from "@/lib/catalogue";
 import { TEXTES_FAMILLES } from "@/data/textes-familles";
 import { ENTREPRISE } from "@/lib/entreprise";
@@ -36,6 +43,9 @@ const INTERDITS: [string, RegExp][] = [
   ["assurance professionnelle", /assurance professionnelle|nom de l['’]assureur/i],
   ["nombre de matières écrit à la main", /\b497 (?:matières|références|films)|cinq cents références|près de 500/i],
 ];
+/** Les mentions officielles (27/12/2026, règle de Lucas) : en petit, au bas des fiches, au bas d'UN guide, dans la FAQ. Nulle part ailleurs. */
+const MENTIONS = /\bA\+|B[\s-]?Corp|marquage CE|EN[\s-]?13501|\b[BCD]-s[123],\s?d[012]\b|\b(?:40|quarante) ans\b|NF P 92/i;
+const GUIDE_DES_MENTIONS = "garder-ses-meubles-sans-les-jeter";
 const NOMBRES = "nombre de matières écrit à la main";
 
 /** Les phrases fautives d'un texte : un interdit, un « sans abîmer » sans l'état du support, un « 10 ans » sans le film. */
@@ -147,6 +157,52 @@ describe("ce que le site affirme", () => {
     }
     for (const c of constats(await llms().text(), [NOMBRES])) fautes.push(`/llms.txt — ${c}`);
     assert.deepEqual([...new Set(fautes)], []);
+  });
+
+  test("les mentions officielles : le bas des fiches, le bas d'un guide et la FAQ, jamais l'accueil ni une page principale", async () => {
+    assert.match("classé A+", MENTIONS);
+    assert.match(FABRICANT_EN_PETIT, MENTIONS);
+    const avec: string[] = [];
+    const pages = new Set(sitemap().map(({ url }) => url.slice(ENTREPRISE.site.length) || "/"));
+    for (const chemin of pages) if (MENTIONS.test(await rendre(chemin))) avec.push(chemin);
+    assert.deepEqual(avec.filter((c) => !/^\/matieres\/[^/]+\/[^/]+$/.test(c)).sort(), [`/blog/${GUIDE_DES_MENTIONS}`, "/comment-ca-marche"]);
+    assert.deepEqual(articles.filter((a) => a.mentions).map((a) => a.slug), [GUIDE_DES_MENTIONS]);
+    for (const q of QUESTIONS_ACCUEIL) assert.doesNotMatch(q.a, MENTIONS, q.q);
+    assert.doesNotMatch(await llms().text(), MENTIONS);
+    // Sur une fiche : une fois, en petit, après le dernier appel ; plus haut, les mots du client.
+    const fiche = await rendre("/matieres/couleur/J4");
+    const visible = fiche.slice(0, fiche.indexOf("<"));
+    assert.ok(visible.search(MENTIONS) > visible.lastIndexOf("La voir en vrai chez moi"), "les mentions viennent en dernier");
+    assert.match(fiche, /<p class="[^"]*text-\[13px\][^"]*" data-mentions="J4">/);
+  });
+
+  test("l'air et le feu : rien d'affirmé sans la fiche du fabricant", () => {
+    // 393 références mesurées A+, 61 sans mesure publiée (relevé du 27/12/2026) ; toutes ont un classement au feu.
+    const sansMesure = CATALOGUE.filter((m) => !airMesure(m.id)).map((m) => m.id);
+    assert.equal(sansMesure.length, 61);
+    for (const ref of ["HR-AA14", "XL-WHITE", "NL34", "R5", "NP03", "LP01"]) assert.ok(sansMesure.includes(ref), ref);
+    for (const ref of sansMesure) {
+      assert.match(airDeLaFiche(ref), /^Le fabricant n'a pas publié de mesure/);
+      assert.doesNotMatch(mentionsDeLaFiche(ref), /A\+/, ref);
+    }
+    for (const m of CATALOGUE) {
+      assert.ok(classeDeFeu(m.id) && feuDeLaFiche(m.id), `${m.id} : classement au feu`);
+      assert.doesNotMatch(`${airDeLaFiche(m.id)} ${feuDeLaFiche(m.id)}`, MENTIONS, m.id);
+      assert.doesNotMatch(`${airDeLaFiche(m.id)} ${feuDeLaFiche(m.id)}`, /sans (?:odeur|danger)|ignifug|ininflammable|incombustible/i);
+    }
+    assert.deepEqual(["J4", "PF-K1", "R5", "WI01", "LP01"].map(classeDeFeu), ["C-s2,d0", "B-s1,d0", "D-s1,d0", "D-s2,d0", "M1"]);
+    // Ce que les guides et la FAQ disent des deux gammes.
+    const gamme = (prefixe: string) => CATALOGUE.filter((m) => m.id.startsWith(prefixe));
+    assert.deepEqual([gamme("PF-").length, gamme("HR-").length], [15, 12]);
+    assert.ok(gamme("PF-").every((m) => m.garantieAns === 5 && m.residusAuRetrait));
+    assert.deepEqual([...new Set(gamme("HR-").map((m) => m.famille))].sort(), ["beton", "bois", "couleur", "pierre"]);
+  });
+
+  test("une question n'a qu'une réponse sur tout le site", () => {
+    const toutes = [...FAQ_GENERALE, ...FAQ_SIMULATEUR, ...OBJECTIONS, ...PRESTATIONS.flatMap((p) => p.faq), ...ZONES.flatMap((z) => z.faqLocale), ...VILLES_FRANCE.flatMap((v) => v.faq), ...articles.flatMap((a) => a.faq ?? [])];
+    const reponses = new Map<string, Set<string>>();
+    for (const { q, a } of toutes) reponses.set(q.toLowerCase(), (reponses.get(q.toLowerCase()) ?? new Set()).add(a));
+    assert.deepEqual([...reponses].filter(([, a]) => a.size > 1).map(([q]) => q), []);
   });
 
   test("pages légales : ni assurance, ni texte à compléter ; les garanties légales restent", async () => {

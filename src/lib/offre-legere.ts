@@ -26,6 +26,8 @@ export const GARANTIE_DETAIL = `Revêtement garanti par Cover Styl', son fabrica
 export const PRES_DES_PLAQUES = "Près des plaques, nous regardons au cas par cas et posons une référence renforcée (gamme High Resistant, plus épaisse). Un dessous-de-plat reste nécessaire.";
 /** Le retrait dépend du support : jamais « sans abîmer » tout court. */
 export const RETRAIT_SELON_SUPPORT = "Sur un stratifié, un mélaminé ou une laque d'usine en bon état, le film se retire à chaud sans abîmer le support. Sur une peinture ou un papier peint, le retrait peut arracher la finition : nous vous le disons au devis.";
+/** Une référence que le fabricant n'a pas en stock (son délai, pas le nôtre ; il est aussi écrit sur la fiche). */
+export const DELAI_SUR_COMMANDE = "2 à 3 semaines";
 export const RAYURES = "Les bois à relief marquent peu ; un uni se raye plus facilement.";
 /** Ce qui nettoie un film, sans rien d'autre (fiche du fabricant). */
 export const PRODUIT_ENTRETIEN = "un savon doux ou un nettoyant au pH neutre";

@@ -14,6 +14,7 @@ import { Lien } from "@/components/simulation/Lien";
 import { Photo } from "@/components/simulation/Photo";
 import { Section } from "@/components/simulation/Section";
 import { ENTRETIENS_PARTICULIERS, GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes-matieres";
+import { airDeLaFiche, feuDeLaFiche, mentionsDeLaFiche } from "@/lib/air-et-feu";
 import { lienInspiration } from "@/lib/ambiances";
 import { REFERENCE_ARRETEE, ligneCartel } from "@/lib/cartel";
 import { CATALOGUE } from "@/lib/catalogue";
@@ -43,7 +44,8 @@ type Props = { params: Promise<{ famille: string; ref: string }> };
  *  2. « Vue dans » : une réalisation publiée qui la porte d'abord, puis les ambiances où elle est posée, puis nos photos
  *     de pose, dans un bandeau — section omise s'il n'y en a aucune ;
  *  3. la note des fiches indexées (`data/notes-matieres`, écrite à la main) et `resumeFiche` (ses données à elle) ;
- *  4. les repères ; ses six voisines de teinte ; les familles ; le dernier appel.
+ *  4. les repères (où la poser, l'entretien, l'air, le feu, à savoir, en vrai) ; ses six voisines de teinte ; les familles ;
+ *     le dernier appel ; tout en bas, en petit, les mentions officielles du fabricant pour cette référence.
  * Indexée ou `noindex, follow` : `estFicheIndexee`. Revalidée comme /realisations
  * (300 s) pour les réalisations publiées ; tout le reste est statique.
  */
@@ -95,6 +97,7 @@ export default async function PageFiche({ params }: Props) {
   const lienVisite = lienVisiteMatiere(m.id);
   const nomComplet = `${m.nom} ${m.id}`;
   const versions = versionsDe(m);
+  const feu = feuDeLaFiche(m.id);
 
   const vuesDeLaMatiere = [
     ...chantiers.map((p) => <CarteRealisation key={p.id} etude={versEtudeReelle(p)} />),
@@ -293,6 +296,16 @@ export default async function PageFiche({ params }: Props) {
             <p className="texte-2 mt-1">{insecables((m.entretien && ENTRETIENS_PARTICULIERS[m.entretien]) ?? reperes.entretien)}</p>
           </div>
           <div>
+            <h3 className="titre-3 text-encre">L&apos;air de la maison</h3>
+            <p className="texte-2 mt-1">{insecables(airDeLaFiche(m.id))}</p>
+          </div>
+          {feu ? (
+            <div>
+              <h3 className="titre-3 text-encre">En cas de feu</h3>
+              <p className="texte-2 mt-1">{insecables(feu)}</p>
+            </div>
+          ) : null}
+          <div>
             <h3 className="titre-3 text-encre">À savoir</h3>
             <p className="texte-2 mt-1">{insecables(aSavoirDeLaFiche(m, reperes.aSavoir))}</p>
           </div>
@@ -334,6 +347,13 @@ export default async function PageFiche({ params }: Props) {
       <Section id="dernier-appel" large differee ton="encre" titre={`Voir ${m.nom} sur votre photo`} intro="Envoyez une photo de votre pièce : on y pose cette matière. Ou demandez-nous de passer avec l'échantillon.">
         {boutons(true)}
       </Section>
+
+      {/* ── 7. En petit, tout en bas : les mentions officielles (jamais plus haut, jamais sur une page principale) ── */}
+      <div className="bg-encre px-5 pb-6 md:px-6">
+        <p className="mx-auto max-w-6xl text-[13px] text-sur-encre-2" data-mentions={m.id}>
+          {insecables(mentionsDeLaFiche(m.id))}
+        </p>
+      </div>
     </div>
   );
 }

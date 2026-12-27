@@ -32,6 +32,10 @@ const LAST_BUILD = new Date('2026-10-06T00:00:00Z');
 const DATE_CATALOGUE = new Date('2026-12-27T00:00:00Z');
 /** Mission de décembre 2026 (lot 11) : les villes ajoutées (Hérault, Grand Nancy) et les grandes villes de France. */
 export const DATE_DECEMBRE = new Date('2026-12-14T00:00:00Z');
+/** Les pages retouchées depuis (leur FAQ, le 27/12/2026) : leur date avance, pas celle du site. */
+const MODIFIEES = new Set(['/comment-ca-marche', '/prestations/cuisine', '/prestations/salle-de-bain', '/prestations/meubles']);
+const DATE_MODIFIEES = new Date('2026-12-27T00:00:00Z');
+const datePage = (chemin: string) => (MODIFIEES.has(chemin) ? DATE_MODIFIEES : LAST_BUILD);
 const AJOUTEES = new Set([...ZONES_HERAULT_AJOUTS, ...ZONES_NANCY].map((z) => z.slug));
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -43,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/matieres`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/realisations`, lastModified: LAST_BUILD, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/inspirations`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${baseUrl}/comment-ca-marche`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/comment-ca-marche`, lastModified: datePage('/comment-ca-marche'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/pro`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/zones`, lastModified: LAST_BUILD, changeFrequency: 'monthly', priority: 0.7 },
@@ -55,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   /** Pages par pièce (cuisine, salle de bain, meubles) et vitrages ; « professionnel » est devenue /pro (ci-dessus). */
   const prestationPages: MetadataRoute.Sitemap = PRESTATIONS.filter((p) => p.slug !== 'professionnel').map((p) => ({
     url: `${baseUrl}${lienPrestation(p.slug)}`,
-    lastModified: LAST_BUILD,
+    lastModified: datePage(lienPrestation(p.slug)),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));

@@ -5,6 +5,7 @@ import { CATALOGUE } from "./catalogue";
 import { estFamille } from "./familles-matieres";
 import { estFicheIndexee, vueDans } from "./indexation-matieres";
 import type { Matiere } from "./matieres";
+import { DELAI_SUR_COMMANDE } from "./offre-legere";
 import type { Publication } from "./publications";
 import { matieresProches, teinteDe } from "./teintes";
 
@@ -114,7 +115,7 @@ const RELIEFS = { "Non texturé": "lisse", "Grain fin": "grain fin", Texturé: "
 export const finitionDeLaFiche = (m: Pick<Matiere, "finition" | "relief">) => [libelleFinition(m.finition), m.relief ? RELIEFS[m.relief] : null].filter(Boolean).join(", ");
 
 /** Le stock du fabricant, pas le nôtre. Le délai est celui qu'il annonce pour une référence fabriquée à la commande. */
-export const disponibilite = (stock: NonNullable<Matiere["stock"]>) => (stock === "disponible" ? "En stock chez le fabricant" : "Sur commande, 2 à 3 semaines");
+export const disponibilite = (stock: NonNullable<Matiere["stock"]>) => (stock === "disponible" ? "En stock chez le fabricant" : `Sur commande, ${DELAI_SUR_COMMANDE}`);
 
 export const garantieDeLaFiche = (ans: number) => `${ans} ans par Cover Styl', son fabricant, hors sol et extérieur`;
 

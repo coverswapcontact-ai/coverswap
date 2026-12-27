@@ -487,6 +487,10 @@ structurées comprises, et échoue sur les phrases de la dernière colonne.
 | Retrait | `RETRAIT_SELON_SUPPORT` ; en plus court, toujours avec le support « en bon état » | « sans trace », « état d'origine », « sans abîmer » tout seul |
 | Rayures | `RAYURES` | un film qui résiste aux rayures |
 | Entretien | `PRODUIT_ENTRETIEN` | « produit ménager », « sans solvant » |
+| Air de la maison | sur la fiche, `airDeLaFiche` : mesuré ou non, référence par référence | « sans danger », « sans odeur » pour une référence ; A+ sur une référence non mesurée |
+| Feu | sur la fiche, `feuDeLaFiche`, avec les mots du client | « ignifugé », « ininflammable » |
+| Mentions officielles (A+, CE, B Corp, 40 ans, classe de feu) | en 13 px, tout en bas des fiches (`mentionsDeLaFiche`) et d'un seul guide ; dans la FAQ. Sources : `docs/SEO.md` | sur l'accueil ou une page principale |
+| Film sur film | trois couches au plus, premier film lisse et bien collé | |
 | Acompte | `ACOMPTE_POURCENT` %, « minimum », à la signature | un pourcentage écrit à la main |
 | Nombres du catalogue | lus dans les données (`NB_REFERENCES`, `NB` des familles), sinon « Voir toutes les matières » | un nombre écrit à la main, même dans une image |
 | Adresse mail | `ENTREPRISE.email` | l'ancienne adresse du domaine |
