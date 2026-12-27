@@ -1,11 +1,11 @@
 import Link from "@/components/LienSite";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
-import { ENTREPRISE } from "@/lib/entreprise";
 import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
 import { matiereCartel } from "@/lib/matieres-vedettes";
 import { NB_REFERENCES } from "@/lib/offre";
 import { urlVignette } from "@/lib/simulateur/adresses-crm";
+import { PHRASE_PRESENTATION } from "./sections";
 
 /**
  * « Qui on est, ce qu'on pose, où » : juste sous l'ouverture, avant toute invitation à simuler. Une phrase pour situer
@@ -28,7 +28,7 @@ export function Presentation() {
       id="presentation"
       large
       titre="Tout Cover Styl', posé chez vous."
-      intro={`Nous sommes poseurs à ${ENTREPRISE.adresse.ville}, à côté de Montpellier. Vous choisissez la matière, nous venons la poser sur vos meubles, partout dans l'Hérault.`}
+      intro={PHRASE_PRESENTATION}
     >
       <ul className="relative -mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
         {FAMILLES_PRESENTATION.map(({ famille, ref }) => (

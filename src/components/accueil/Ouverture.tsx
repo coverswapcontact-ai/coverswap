@@ -4,7 +4,7 @@ import { Lien } from "@/components/simulation/Lien";
 import { CurseurOuverture } from "./CurseurOuverture";
 import { FormulaireRappel } from "./FormulaireRappel";
 import { TAILLES_ACCUEIL, cadrageTelephone, type ChoixOuverture } from "./etudes";
-import { LIGNE_ACCUEIL, REPERES_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
+import { LIGNE_ACCUEIL, PHRASE_MEUBLES, REPERES_ACCUEIL, TITRE_ACCUEIL, lienSimulerAccueil } from "./sections";
 
 const PRIORITAIRE = { tailles: TAILLES_ACCUEIL, loading: "eager", fetchPriority: "high", decoding: "async", draggable: false, className: "pointer-events-none absolute inset-0 h-full w-full object-cover" } as const;
 
@@ -45,6 +45,7 @@ export function Ouverture({ choix }: { choix: ChoixOuverture | null }) {
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-[13.5px] leading-snug text-encre-2 md:text-[15px]">{PHRASE_MEUBLES}</p>
           </div>
         </div>
       </div>

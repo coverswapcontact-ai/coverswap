@@ -12,6 +12,7 @@ import { NOTE_REPERE_PRIX, REPERE_PRIX } from "@/lib/offre-legere";
 import { sourcesPhotoCrm } from "@/lib/publications";
 import { urlVignette } from "@/lib/simulateur/adresses-crm";
 import { ETAPES_TRAVAIL } from "./CommentOnTravaille";
+import { PHRASE_ECHANTILLONS } from "./sections";
 
 /**
  * « Découvrir » (site 4.0) : quatre portes d'entrée. Deux images (les réalisations ; les matières, en vrais échantillons
@@ -46,7 +47,7 @@ function TuileTexte({ href, nom, texte }: { href: string; nom: string; texte: st
 export function Decouvrir({ realisation }: { /** La première réalisation publiée : sa photo passe avant l'image d'ambiance. */ realisation?: EtudeReelle }) {
   const photo: SourcesImage | null = realisation?.apres ? sourcesPhotoCrm(realisation.apres) : sourcesPhoto(IMAGE_REALISATIONS);
   return (
-    <Section id="decouvrir" large differee titre="Découvrir">
+    <Section id="decouvrir" large differee titre="Découvrir" intro={PHRASE_ECHANTILLONS}>
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)] md:gap-4">
         <TuileImage href="/realisations" nom="Réalisations" className="md:row-span-2">
           {photo ? <ImagePreparee sources={photo} tailles="(min-width: 768px) 560px, 50vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}

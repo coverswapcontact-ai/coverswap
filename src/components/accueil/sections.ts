@@ -29,6 +29,12 @@ export const REPERES_ACCUEIL: readonly { valeur: string; texte: string }[] = [
   { valeur: "0 travaux", texte: "meubles gardés" },
   { valeur: GARANTIE, texte: "de garantie" },
 ];
+/** Sous les repères, près de « 0 travaux ». */
+export const PHRASE_MEUBLES = "Vos meubles restent : rien ne part à la benne.";
+/** Une phrase, voulue par Lucas : ce qu'est Cover Styl' en deux mots, puis où nous posons. Pas de publicité du fabricant. */
+export const PHRASE_PRESENTATION =
+  "Cover Styl', ce sont des revêtements adhésifs haut de gamme, une référence en Europe. Depuis Montpellier, nous venons les poser sur vos meubles, dans tout l'Hérault.";
+export const PHRASE_ECHANTILLONS = "Nous venons avec les échantillons : vous choisissez à la lumière de votre cuisine.";
 export const TITRE_DERNIER_APPEL = `Votre cuisine, transformée en ${DUREE_POSE_TEXTE}.`;
 
 /** Métadonnées de l'accueil (titre : 60 caractères au plus ; description : 155 ; testé ; `docs/SEO.md`). */

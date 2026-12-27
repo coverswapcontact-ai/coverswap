@@ -33,7 +33,7 @@ import { FAMILLES_PRESENTATION, Presentation } from "./Presentation";
 import { CUISINES_ACCUEIL, Preuve, cuisinesAccueil, realisationsAccueil } from "./Preuve";
 import { QuestionsAccueil } from "./QuestionsAccueil";
 import { RappelAccueil } from "./RappelAccueil";
-import { DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, REPERES_ACCUEIL, SECTIONS_ACCUEIL, TITRE_ACCUEIL, TITRE_DERNIER_APPEL, TITRE_META_ACCUEIL, lienSimulerAccueil, type DepuisAccueil } from "./sections";
+import { DESCRIPTION_META_ACCUEIL, LIGNE_ACCUEIL, PHRASE_ECHANTILLONS, PHRASE_MEUBLES, PHRASE_PRESENTATION, REPERES_ACCUEIL, SECTIONS_ACCUEIL, TITRE_ACCUEIL, TITRE_DERNIER_APPEL, TITRE_META_ACCUEIL, lienSimulerAccueil, type DepuisAccueil } from "./sections";
 
 /**
  * L'accueil du site 4.0 (énoncé, § 4) : six sections dans l'ordre et rien d'autre, une seule action rouge par écran, les
@@ -129,6 +129,7 @@ describe("1. Ouverture", () => {
     assert.match(html, /<h1 id="titre-accueil" class="titre-1[^"]*">Nouvelle cuisine, mêmes meubles\.<\/h1>/);
     assert.ok(html.includes(enHtml(LIGNE_ACCUEIL)));
     for (const r of REPERES_ACCUEIL) assert.ok(html.includes(`>${r.valeur}</strong>`) && html.includes(`>${r.texte}</span>`), r.valeur);
+    assert.ok(html.includes(PHRASE_MEUBLES));
     assert.doesNotMatch(html, /€/, "pas de prix en haut de l'accueil");
     // Une image générée le dit, sur l'image.
     assert.ok(html.includes(">Ambiance</span>"));
@@ -238,7 +239,8 @@ describe("1. Ouverture", () => {
 describe("2. Qui nous sommes, ce que nous posons, où", () => {
   test("le lieu, la marque, chaque famille du catalogue vers sa page, toutes les matières ; aucun rouge", () => {
     const html = rendre(createElement(Presentation));
-    for (const mot of ["Cover Styl&#x27;", "Pérols", "Montpellier", "Hérault"]) assert.ok(html.includes(mot), mot);
+    assert.ok(html.includes(enHtml(PHRASE_PRESENTATION)));
+    assert.doesNotMatch(html, /Pérols|fabricant|quarante/, "on dit « depuis Montpellier », sans publicité du fabricant");
     for (const { famille, ref } of FAMILLES_PRESENTATION) {
       assert.equal(CATALOGUE.find((m) => m.id === ref)?.famille, famille, ref);
       assert.ok(html.includes(`href="/matieres/${famille}"`) && html.includes(`/api/site/echantillons/${ref}?l=320`), famille);
@@ -291,6 +293,7 @@ describe("4. Découvrir", () => {
   test("quatre entrées : réalisations, matières, budget, déroulé ; le seul prix au mètre du site, avec sa note", () => {
     const html = rendre(createElement(Decouvrir, {}));
     assert.deepEqual([...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), ["/realisations", "/matieres", "/comment-ca-marche#prix", "/comment-ca-marche"]);
+    assert.ok(html.includes(PHRASE_ECHANTILLONS));
     assert.equal(REPERE_PRIX, "Dès 60 € le mètre*");
     assert.ok(html.includes(REPERE_PRIX) && html.includes(enHtml(NOTE_REPERE_PRIX)));
     assert.equal(NOTE_REPERE_PRIX, "* Selon les surfaces et les quantités. Le prix exact, c'est votre devis, gratuit.");
