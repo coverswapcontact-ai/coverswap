@@ -350,8 +350,7 @@ valeur de `LEAD_FALLBACK_EMAIL` sur Vercel, qui peut encore porter l'ancienne ad
 - `scripts/parcours-simulateur.mjs` a un scénario de plus, `fenetre` (focus, Échap, clavier du téléphone).
 - Captures avant / après : `docs/captures/mission-2027/`.
 
-**À faire dans le CRM** : dater les codes « AAAA-MM-JJ-matin | midi | fin-de-journee » (il les ignore, la phrase du message les dit) ; ne pas
-envoyer l'accusé « demande de devis » quand `avantGeneration` est vrai, maintenant que l'e-mail arrive avant le rendu.
+**Fait dans le CRM depuis** : le moment choisi est daté, et des coordonnées laissées avant le rendu ne valent plus une demande de devis.
 
 ## Le catalogue des matières, relevé officiel (27/12/2026)
 
@@ -377,8 +376,7 @@ envoyer l'accusé « demande de devis » quand `avantGeneration` est vrai, maint
 nôtre (NH61, AA05, NF83, F7, NH11, Q50 d'abord) : comparer avec l'échantillon physique avant de changer la photo et la couleur.
 Quelques noms officiels portent une coquille (NF78 « Gilged Oak », NE55 « Caffee Latte », NK24 « Suede Champage ») : gardés tels quels.
 
-**Reste** : le CRM lit les nouveaux champs et la clé `horsCatalogue` ; d'ici là, une simulation déjà faite avec une référence arrêtée
-s'affiche mais ne peut pas être relancée avec elle.
+**Fait dans le CRM depuis** : il lit les nouveaux champs et la clé `horsCatalogue`. Une référence arrêtée reste lisible, elle n'est plus proposée.
 
 ## Les contenus, l'air et le feu, la FAQ (27/12/2026)
 
@@ -400,3 +398,10 @@ s'affiche mais ne peut pas être relancée avec elle.
   les démontons. Laissé tel quel : lui seul sait.
 - Le silicone au bord des films, près de l'eau, et le délai de 2 à 3 semaines sur commande.
 - « Jusqu'à cinq fois moins cher qu'une rénovation classique » (guide du prix) : d'où vient ce chiffre ?
+
+## Vérification finale en ligne, et le nouvel accueil (27/12/2026)
+
+- Relu sur coverswap.fr : les 127 pages du plan, les 627 adresses du catalogue (454 fiches, 173 redirections), contact, mentions légales, CGV.
+- « Choisir un autre moment » joué de bout en bout à 320, 390, 430 et 1440 px, réponse du serveur simulée dans le navigateur : aucun formulaire envoyé.
+- **Le nouvel accueil est sur la branche `accueil-swipe`, qui contient tout `main`. Il ne se publie qu'avec le oui de Lucas.** Captures :
+  `docs/captures/accueil-a-valider/` sur cette branche.
