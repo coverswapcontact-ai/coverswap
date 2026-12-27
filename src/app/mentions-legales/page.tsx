@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const MISE_A_JOUR = "17 septembre 2026";
+const MISE_A_JOUR = "27 décembre 2026";
 
 function Section({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
@@ -46,14 +46,6 @@ export default function MentionsLegales() {
               <li>TVA non applicable, article 293 B du Code général des impôts</li>
               <li>Directeur de la publication : {SITE.owner}</li>
             </ul>
-          </Section>
-
-          <Section titre="Assurance professionnelle">
-            <p>
-              Conformément à l&apos;article L. 243-2 du Code des assurances, les coordonnées de l&apos;assureur et la couverture géographique du
-              contrat d&apos;assurance professionnelle figurent sur chaque devis et chaque facture.
-            </p>
-            <p className="text-sm text-encre-2">[À compléter : nom de l&apos;assureur, numéro de contrat, couverture géographique.]</p>
           </Section>
 
           <Section titre="Hébergement">
@@ -91,15 +83,7 @@ export default function MentionsLegales() {
             <p>
               Conformément aux articles L. 611-1 et suivants du Code de la consommation, tout consommateur a le droit de recourir gratuitement à un
               médiateur de la consommation en vue de la résolution amiable d&apos;un litige l&apos;opposant à un professionnel. Après une réclamation
-              écrite restée sans réponse satisfaisante sous deux mois, vous pouvez saisir le médiateur désigné ci-dessous.
-            </p>
-            <p className="text-sm text-encre-2">[À compléter après adhésion : nom du médiateur, adresse postale et site de saisie en ligne.]</p>
-            <p>
-              Vous pouvez également utiliser la plateforme européenne de règlement en ligne des litiges :{" "}
-              <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" className="text-encre underline underline-offset-4 hover:text-encre-2">
-                ec.europa.eu/consumers/odr
-              </a>
-              .
+              écrite restée sans réponse satisfaisante sous deux mois, vous pouvez saisir un médiateur.
             </p>
           </Section>
 

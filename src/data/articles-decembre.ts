@@ -1,4 +1,4 @@
-import { DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_ANS, PRIX_EXPLICATION } from "@/lib/offre";
+import { DELAI_REPONSE, DUREE_POSE_TEXTE, GARANTIE_PHRASE, PRIX_EXPLICATION } from "@/lib/offre";
 import { lienSimuler } from "@/lib/liens-simulateur";
 import type { BlogArticle } from "./blog-articles";
 
@@ -50,7 +50,7 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
       ],
       tip: "Photographiez une façade de face, une moulure de près et le dessous de l'évier : on voit tout de suite si le chêne peut être recouvert tel quel.",
-      conclusion: `Une cuisine en chêne qui tient n'a pas besoin d'être remplacée. Si le bois est sain, un revêtement adhésif lui donne un autre style en ${DUREE_POSE_TEXTE}, garanti ${GARANTIE_ANS} ans.`,
+      conclusion: `Une cuisine en chêne qui tient n'a pas besoin d'être remplacée. Si le bois est sain, un revêtement adhésif lui donne un autre style en ${DUREE_POSE_TEXTE}. ${GARANTIE_PHRASE}`,
     },
     liens: [
       { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },
@@ -177,7 +177,7 @@ export const ARTICLES_DECEMBRE: BlogArticle[] = [
         },
       ],
       tip: "Une façade cassée ou un chant qui part se répare souvent avant la pose : montrez-la sur une photo, le devis le précise.",
-      conclusion: `Une cuisine Faktum dont les caissons tiennent n'a pas besoin d'être remplacée : recouverte, elle change de style en ${DUREE_POSE_TEXTE}, garantie ${GARANTIE_ANS} ans.`,
+      conclusion: `Une cuisine Faktum dont les caissons tiennent n'a pas besoin d'être remplacée : recouverte, elle change de style en ${DUREE_POSE_TEXTE}. ${GARANTIE_PHRASE}`,
     },
     liens: [
       { href: "/prestations/cuisine", libelle: "Le covering de cuisine : ce qu'on recouvre, le prix" },

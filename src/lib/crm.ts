@@ -15,6 +15,7 @@
  */
 
 import { Resend } from "resend";
+import { ENTREPRISE } from "@/lib/entreprise";
 
 /* ══════════════════════════════════════════════════════════════════
    TYPES
@@ -103,7 +104,7 @@ export interface CrmResult {
 const TIMEOUT_MS = 6000;
 const TIMEOUT_WITH_IMAGES_MS = 20000; // envoi de photos = plus lent
 const RETRY_DELAY_MS = 700;
-const FALLBACK_EMAIL = process.env.LEAD_FALLBACK_EMAIL || "contact@coverswap.fr";
+const FALLBACK_EMAIL = process.env.LEAD_FALLBACK_EMAIL || ENTREPRISE.email;
 const EMAIL_FROM = process.env.LEAD_FALLBACK_FROM || "CoverSwap Alert <noreply@coverswap.fr>";
 
 /* ══════════════════════════════════════════════════════════════════

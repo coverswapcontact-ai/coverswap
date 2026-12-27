@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const MISE_A_JOUR = "30 septembre 2026";
+const MISE_A_JOUR = "27 décembre 2026";
 
 function Section({ titre, id, children }: { titre: string; id?: string; children: React.ReactNode }) {
   return (
@@ -142,7 +142,7 @@ export default function PolitiqueConfidentialite() {
               Votre demande peut être confiée à un professionnel partenaire proche de chez vous, quand votre projet se situe en dehors
               de notre zone d&apos;intervention. Dans ce cas, seules les informations utiles à votre projet (nom, coordonnées, ville,
               description et photos du projet) lui sont transmises, pour qu&apos;il vous recontacte et établisse son devis. Cette
-              transmission n&apos;est jamais automatique ; vous pouvez vous y opposer à tout moment en écrivant à contact@coverswap.fr.
+              transmission n&apos;est jamais automatique ; vous pouvez vous y opposer à tout moment en écrivant à {SITE.email}.
             </p>
           </Section>
 

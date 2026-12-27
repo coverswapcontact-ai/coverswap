@@ -45,7 +45,7 @@ export const PAIRE_PRO = { nom: "pro-restaurant", titre: "Un bar, avant et aprè
 
 export const ARGUMENTS_PRO = [
   { titre: "Sans fermeture", texte: "De nuit ou hors service." },
-  { titre: "Résistant", texte: "Film conçu pour l'usage intensif, nettoyage courant." },
+  { titre: "Résistant", texte: "Une gamme renforcée pour les surfaces très sollicitées." },
   { titre: "Sur devis", texte: "Après une visite ou sur vos photos." },
 ] as const;
 

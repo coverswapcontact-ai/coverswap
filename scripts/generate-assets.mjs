@@ -5,7 +5,8 @@
  * (`scripts/jetons.mjs`) ; police : celle du site, lue chez Google Fonts comme au build ; photos : la bibliothèque
  * (`public/images/sources`) ; échantillons de /matieres : les vignettes publiques du CRM. Aucune image générée, aucun coût.
  *
- *   node scripts/generate-assets.mjs
+ *   node scripts/generate-assets.mjs                    tout
+ *   node scripts/generate-assets.mjs partage-matieres   une seule image de partage
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +17,7 @@ import { lireJetons } from "./jetons.mjs";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const J = lireJetons();
+const SEULE = process.argv[2];
 const CRM = "https://crm.coverswap.fr";
 
 const photo = (nom) => `data:image/jpeg;base64,${readFileSync(path.join(PUBLIC, "images", "sources", `${nom}.jpg`)).toString("base64")}`;
@@ -36,7 +38,7 @@ const PARTAGES = {
   },
   "partage-simulateur": { titre: "Votre cuisine, refaite sur votre photo.", texte: "Une photo suffit. Résultat en 1 min 30 environ, gratuit.", visuel: `${image("etape-photo", "object-position:54% 50%")}${AMBIANCE}` },
   "partage-echantillons": { titre: "Les vrais échantillons, chez vous.", texte: "On vient avec les teintes et on prend les mesures. Votre devis sous 48 h.", visuel: `${image("echantillons-table", "object-position:42% 50%")}${AMBIANCE}` },
-  "partage-matieres": { titre: "497 matières, à&nbsp;voir en vrai.", texte: "Bois, couleurs unies, pierres, métaux, bétons.", visuel: `<div class="grille">${ECHANTILLONS.map((ref) => `<img src="${CRM}/api/site/echantillons/${ref}?l=320" alt="">`).join("")}</div>` },
+  "partage-matieres": { titre: "Toutes les matières, à&nbsp;voir en vrai.", texte: "Bois, couleurs unies, pierres, métaux, bétons.", visuel: `<div class="grille">${ECHANTILLONS.map((ref) => `<img src="${CRM}/api/site/echantillons/${ref}?l=320" alt="">`).join("")}</div>` },
   "partage-espace": { titre: "Votre espace CoverSwap.", texte: "Vos simulations, votre devis et vos échantillons, au même endroit.", visuel: `${image("detail-chant", "object-position:46% 50%")}${AMBIANCE}` },
 };
 
@@ -71,15 +73,16 @@ try {
   };
 
   for (const [nom, { titre, texte, visuel }] of Object.entries(PARTAGES)) {
+    if (SEULE && nom !== SEULE) continue;
     const corps = `<div class="fond partage"><div class="texte"><div class="logo">${losange(52)}${mot(36)}</div><div><h1>${titre}</h1><p>${texte}</p></div><strong style="font-size:24px">coverswap.fr</strong></div><div class="visuel">${visuel}</div></div>`;
     const rendu = (await photographier(1200, 630, corps)).jpeg({ quality: 84, mozjpeg: true });
     await ecrire(rendu, "images", "partage", `${nom}.jpg`);
     // L'ancienne adresse de l'image du site : de vieux partages la citent.
     if (nom === "partage-accueil") await ecrire(rendu, "og-image.jpg");
   }
-  await ecrire((await photographier(512, 512, `<div class="fond" style="display:grid;place-content:center;justify-items:center;gap:34px">${losange(250)}${mot(72)}</div>`)).png({ compressionLevel: 9 }), "logo.png");
+  if (!SEULE) await ecrire((await photographier(512, 512, `<div class="fond" style="display:grid;place-content:center;justify-items:center;gap:34px">${losange(250)}${mot(72)}</div>`)).png({ compressionLevel: 9 }), "logo.png");
   // L'onglet : le losange seul, sur fond transparent (le mot ne se lit pas à cette taille). Le navigateur la demande à chaque page : ≈ 2 Ko.
-  await ecrire((await photographier(256, 256, `<div style="height:100%;display:grid;place-content:center">${losange(218)}</div>`)).resize(64, 64).png({ compressionLevel: 9 }), "icone-64.png");
+  if (!SEULE) await ecrire((await photographier(256, 256, `<div style="height:100%;display:grid;place-content:center">${losange(218)}</div>`)).resize(64, 64).png({ compressionLevel: 9 }), "icone-64.png");
 } finally {
   await navigateur.close();
 }

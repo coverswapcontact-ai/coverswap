@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { ENTREPRISE } from "@/lib/entreprise";
 
 /**
  * Cron Vercel — toutes les 5 min.
@@ -14,7 +15,7 @@ import { Resend } from "resend";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const ALERT_TO = process.env.LEAD_FALLBACK_EMAIL || "contact@coverswap.fr";
+const ALERT_TO = process.env.LEAD_FALLBACK_EMAIL || ENTREPRISE.email;
 const ALERT_FROM = process.env.LEAD_FALLBACK_FROM || "CoverSwap Alert <noreply@coverswap.fr>";
 
 async function alertOwner(subject: string, detail: string) {

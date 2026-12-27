@@ -1,6 +1,6 @@
 import { FAQ_EAU_CHALEUR, FAQ_GARANTIE, FAQ_GENERALE, FAQ_RETRAIT, type QuestionReponse } from "@/data/faq";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, GARANTIE_ANS, VALIDITE_DEVIS_JOURS } from "@/lib/offre";
+import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DUREE_POSE_TEXTE, GARANTIE, PRODUIT_ENTRETIEN, VALIDITE_DEVIS_JOURS } from "@/lib/offre";
 
 /**
  * Les textes de « Comment ça marche » (mission 16, partie 5) : le procédé, le prix, les objections, les guides.
@@ -10,7 +10,7 @@ import { ACOMPTE_POURCENT, DELAI_RENDU, DELAI_REPONSE, DELAI_REPONSE_COURT, DURE
  */
 
 export const TITRE_PAGE = "Comment ça marche : covering, devis et pose | CoverSwap";
-export const DESCRIPTION_PAGE = `Une photo, une simulation en ${DELAI_RENDU}, un devis gratuit ${DELAI_REPONSE}, une journée de pose. Le budget, la garantie de ${GARANTIE_ANS} ans, vos questions.`;
+export const DESCRIPTION_PAGE = `Une photo, une simulation en ${DELAI_RENDU}, un devis gratuit ${DELAI_REPONSE}, une journée de pose. Le budget, le film garanti ${GARANTIE}, vos questions.`;
 
 /** L'ouverture (l'ouverture provisoire et « Pas de travaux » de l'ancien accueil). */
 // Trois lignes au plus sur un téléphone (énoncé § 1). Phrase de l'ancien accueil, gardée pour le référencement ;
@@ -34,7 +34,7 @@ export const DEROULE: readonly EtapeDeroule[] = [
   { quand: "Tout de suite", titre: "Votre photo, votre simulation", texte: `Une photo de face, lumière allumée, et les matières de votre choix : le rendu arrive en ${DELAI_RENDU}.` },
   { quand: `Sous ${DELAI_REPONSE_COURT}`, titre: "Le devis", texte: `On relève les surfaces sur vos photos et on chiffre surface par surface, avec la référence de chaque film. Gratuit, valable ${VALIDITE_DEVIS_JOURS} jours.` },
   { quand: "Sur rendez-vous", titre: "La visite : échantillons et mesures", texte: "On vient chez vous avec les vrais échantillons : vous choisissez à la lumière de votre pièce. On mesure chaque surface au passage." },
-  { quand: "À la commande", titre: "Le film commandé", texte: `Devis signé et acompte de ${ACOMPTE_POURCENT} % : on commande le film au fabricant et on fixe la date de pose avec vous.` },
+  { quand: "À la commande", titre: "Le film commandé", texte: `Devis signé et acompte de ${ACOMPTE_POURCENT} % minimum : on commande le film au fabricant et on fixe la date de pose avec vous.` },
   { quand: "Le jour de la pose", titre: `La pose, en ${DUREE_POSE_TEXTE}`, texte: "On protège la pièce, on nettoie et on dégraisse chaque surface, puis on pose le film à chaud, panneau par panneau, chants compris. Un meuble seul prend quelques heures ; plusieurs pièces, deux jours." },
   { quand: "Le soir même", titre: "La vérification, ensemble", texte: "On passe chaque surface en revue avec vous ; une réserve est notée par écrit, puis reprise. Rien ne sèche : la pièce sert tout de suite." },
 ];
@@ -56,7 +56,7 @@ export const A_PREPARER: readonly string[] = [
 /** L'entretien, en quatre gestes (le guide « Entretenir un revêtement adhésif » donne le détail). */
 export const TITRE_ENTRETIEN = "L'entretien";
 export const ENTRETIEN: readonly { titre: string; texte: string }[] = [
-  { titre: "Au quotidien", texte: "Un chiffon ou une éponge douce, de l'eau tiède, un nettoyant ménager sans solvant." },
+  { titre: "Au quotidien", texte: `Un chiffon ou une éponge douce, de l'eau tiède, ${PRODUIT_ENTRETIEN}.` },
   { titre: "À éviter", texte: "La laine d'acier et les éponges qui grattent, l'acétone, l'alcool à brûler, le nettoyeur vapeur sur les chants." },
   { titre: "Deux habitudes", texte: "Un dessous-de-plat pour ce qui sort du four, une planche pour couper : comme sur un stratifié." },
   { titre: "Le premier jour", texte: "Le film adhère complètement en quelques heures : on évite de mouiller les chants le jour de la pose. Dès le lendemain, usage normal." },
@@ -73,7 +73,7 @@ export const QUAND_RENOVER_NON = "Un panneau qui a gonflé à l'eau ou qui s'eff
 export const TITRE_PRIX = "Quel budget ?";
 export const PRIX_REPERES = "Une petite cuisine aux façades planes est vers le bas, une grande cuisine avec îlot et crédence vers le haut.";
 export const PRIX_COMPRIS = "Compris : le film, le nettoyage des surfaces, la pose et les finitions. Les teintes se valident sur échantillons avant la commande ; les frais de déplacement éventuels sont écrits dans le devis.";
-export const PRIX_CONDITIONS = `${ENTREPRISE.tvaMention}. Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % à la commande.`;
+export const PRIX_CONDITIONS = `${ENTREPRISE.tvaMention}. Devis gratuit, valable ${VALIDITE_DEVIS_JOURS} jours, acompte de ${ACOMPTE_POURCENT} % minimum à la commande.`;
 
 /** Une objection : sa question en une ligne, sa réponse ; `reprend` = l'entrée de `FAQ_GENERALE` dont elle lit la réponse. */
 export type Objection = QuestionReponse & { sujet: string; reprend?: QuestionReponse };
@@ -86,11 +86,11 @@ export type Objection = QuestionReponse & { sujet: string; reprend?: QuestionRep
 const reprise = (sujet: string, q: string, entree: QuestionReponse): Objection => ({ sujet, q, a: entree.a, reprend: entree });
 
 export const OBJECTIONS: Objection[] = [
-  { sujet: "durabilité", q: "Est-ce que ça dure ?", a: `Posé à chaud sur un support sain, avec des chants finis, le film tient au moins la durée de sa garantie de ${GARANTIE_ANS} ans. Ensuite, il se retire ou se recouvre.` },
-  { sujet: "entretien", q: "Comment l'entretenir ?", a: "Une éponge douce et un produit ménager courant. Pas d'éponge abrasive, pas de solvant." },
+  { sujet: "durabilité", q: "Est-ce que ça dure ?", a: "Posé sur un support sain, avec des chants finis et un entretien doux, il est fait pour l'usage de tous les jours. Le jour où vous voulez changer, il se retire ou se recouvre." },
+  { sujet: "entretien", q: "Comment l'entretenir ?", a: `Une éponge douce et ${PRODUIT_ENTRETIEN}. Pas d'éponge abrasive, pas de solvant.` },
   reprise("garantie", FAQ_GARANTIE.q, FAQ_GARANTIE),
   reprise("chaleur et eau", "Et la chaleur, l'eau ?", FAQ_EAU_CHALEUR),
-  { sujet: "cuisine neuve", q: "Et si ma cuisine est neuve ?", a: "Le film se pose sur l'existant et se retire à chaud sans abîmer le support. Vous changez de style sans toucher à votre cuisine, et vous pouvez revenir à l'origine." },
+  { sujet: "cuisine neuve", q: "Et si ma cuisine est neuve ?", a: "Le film se pose sur l'existant : vous changez de style et vous gardez vos meubles. Des façades neuves en stratifié ou en mélaminé sont de bons supports, à la pose comme au retrait." },
   reprise("location", "Je suis locataire : est-ce réversible ?", FAQ_RETRAIT),
 ];
 

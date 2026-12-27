@@ -26,7 +26,7 @@ export const ZONES_HERAULT_AJOUTS: Zone[] = [
     faqLocale: [
       {
         q: "Le revêtement tient-il dans un appartement en bord de mer ?",
-        a: "Oui. Le film Cover Styl' est étanche et ne craint ni l'humidité de l'air ni le sel ; il se nettoie avec un produit ménager habituel. Comme pour toute rénovation, on évite simplement de le poser juste au-dessus d'une source de chaleur directe sans protection.",
+        a: "Oui. Le film Cover Styl' est étanche et ne craint ni l'humidité de l'air ni le sel ; il se nettoie au savon doux ou avec un nettoyant au pH neutre. Comme pour toute rénovation, on évite simplement de le poser juste au-dessus d'une source de chaleur directe sans protection.",
       },
       {
         q: "Peut-on rénover la cuisine d'une location saisonnière entre deux séjours ?",

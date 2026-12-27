@@ -320,3 +320,22 @@ ci-dessus. Accessibilité, bonnes pratiques, SEO : 100 partout. Les trois points
 
 **À arbitrer par Lucas** : le titre de l'accueil ne dit plus « transformée en une journée », sa FAQ passe de six à trois questions et son texte
 de 1 366 à 506 mots. C'est voulu par la maquette, mais Google lit moins de choses : à regarder dans la Search Console d'ici un mois.
+
+## Exactitude des textes (27/12/2026)
+
+Les phrases que rien ne confirme sont corrigées partout : pages, FAQ, guides, villes, conditions de vente, données structurées,
+`/llms.txt`, image de partage. Les règles sont dans `docs/DESIGN.md`, « Ce qu'on affirme » ; les phrases communes vivent dans
+`src/lib/offre-legere.ts` ; `src/app/affirmations.test.ts` interdit le retour des anciennes, dans les sources et dans les pages rendues.
+
+- Garantie : 10 ans, le film, par son fabricant, hors sol et extérieur. Plus aucune durée annoncée pour la pose ; les garanties légales restent.
+- Chaleur, retrait, rayures, entretien : une formule nuancée, la même partout. Acompte : 40 % minimum à la signature.
+- Adresse publique : `coverswap.contact@gmail.com`. L'expéditeur technique des alertes (`noreply@coverswap.fr`, Resend) ne change pas : une
+  adresse Gmail y serait refusée.
+- Mentions légales : la rubrique d'assurance et les deux textes entre crochets sont retirés.
+- Les nombres par famille se comptent dans `revetements.json` ; « Voir toutes les matières » remplace le nombre sur les prestations.
+- `node scripts/generate-assets.mjs partage-matieres` refait une seule image de partage.
+
+**À confirmer par Lucas** : le nom du médiateur de la consommation (aucun n'est affiché) ; s'il veut annoncer une durée pour sa pose ; la
+valeur de `LEAD_FALLBACK_EMAIL` sur Vercel, qui peut encore porter l'ancienne adresse.
+
+**Reste** : le film `presentoir-boucle.mp4` et son affiche montrent un nombre de matières incrusté.

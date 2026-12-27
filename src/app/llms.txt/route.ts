@@ -8,7 +8,7 @@ import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
 import { choixFamilles } from "@/lib/matieres";
 import { SLUGS_FAMILLES } from "@/lib/pages-familles";
 import { texteFamille } from "@/data/textes-familles";
-import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_ANS, NB_REFERENCES, PRIX_EXPLICATION } from "@/lib/offre";
+import { DELAI_RENDU, DELAI_REPONSE, ESTIMATION_CUISINE, GARANTIE_DETAIL, NB_REFERENCES, PRES_DES_PLAQUES, PRIX_EXPLICATION, RETRAIT_SELON_SUPPORT } from "@/lib/offre";
 
 /**
  * /llms.txt — la fiche de l'entreprise pour les moteurs génératifs : ce que
@@ -33,14 +33,15 @@ export function GET() {
     "",
     "## Ce que nous faisons",
     "",
-    "Nous recouvrons des surfaces existantes — façades de cuisine, plans de travail, crédences, carrelage mural de salle de bain, meubles, portes, comptoirs et mobilier de locaux professionnels, vitrages — d'un film adhésif texturé posé à chaud, sans démontage ni gravats. Le film se retire sans abîmer le support. Nous travaillons aussi pour les cuisinistes, agenceurs et entreprises générales.",
+    "Nous recouvrons des surfaces existantes — façades de cuisine, plans de travail, crédences, carrelage mural de salle de bain, meubles, portes, comptoirs et mobilier de locaux professionnels, vitrages — d'un film vinyle adhésif texturé posé à chaud, sans démontage ni gravats. Nous travaillons aussi pour les cuisinistes, agenceurs et entreprises générales.",
     "",
     "## Faits vérifiables",
     "",
     `- Prix : sur devis gratuit, surface par surface. ${PRIX_EXPLICATION} ${ESTIMATION_CUISINE} Détail : ${ENTREPRISE.site}/comment-ca-marche#prix. ${ENTREPRISE.tvaMention}.`,
     `- Délais : devis gratuit ${DELAI_REPONSE} ; pose en une journée pour une cuisine ou une salle de bain courante ; pièce utilisable le soir même.`,
-    `- Garantie : ${GARANTIE_ANS} ans sur les films et la pose (décollement, décoloration en usage normal).`,
-    `- Matériaux : films Cover Styl', ${NB_REFERENCES} références — ${familles} —, résistants à l'humidité et au nettoyage courant ; retrait à chaud sans trace.`,
+    `- Garantie : ${GARANTIE_DETAIL}`,
+    `- Matériaux : films Cover Styl', ${NB_REFERENCES} références — ${familles} —, résistants à l'humidité et au nettoyage courant. ${PRES_DES_PLAQUES}`,
+    `- Retrait : ${RETRAIT_SELON_SUPPORT}`,
     `- Simulateur : rendu sur la photo du visiteur en ${DELAI_RENDU}, gratuit (prénom et téléphone demandés avant le rendu), avec une estimation du prix, puis un devis : ${s}/simulateur`,
     `- Contact : ${ENTREPRISE.telephone}, ${ENTREPRISE.email}, ${ENTREPRISE.horaires.jours} ${ENTREPRISE.horaires.heures}.`,
     "",

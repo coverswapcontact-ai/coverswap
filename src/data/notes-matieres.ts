@@ -13,6 +13,7 @@
  *    famille, repris en court des textes de `data/textes-familles` (même entretien que `/comment-ca-marche`).
  *  - `GLOSES_FINITIONS` : ce que veut dire la finition du cartel.
  */
+import { PRODUIT_ENTRETIEN } from "@/lib/offre-legere";
 
 export const NOTES_MATIERES: Readonly<Record<string, string>> = {
   // ── Bois ──
@@ -76,7 +77,7 @@ export const NOTES_MATIERES: Readonly<Record<string, string>> = {
 
 export type ReperesFamille = { pose: string; entretien: string; aSavoir: string };
 
-const ENTRETIEN = "Un chiffon ou une éponge douce, de l'eau tiède, un nettoyant ménager sans solvant";
+const ENTRETIEN = `Un chiffon ou une éponge douce, de l'eau tiède, ${PRODUIT_ENTRETIEN}`;
 
 /** Où la poser, l'entretien, à savoir : trois repères par famille, communs à ses fiches. */
 export const REPERES_FAMILLES: Readonly<Record<string, ReperesFamille>> = {
@@ -119,7 +120,7 @@ export const REPERES_FAMILLES: Readonly<Record<string, ReperesFamille>> = {
 
 /** Ce que dit la finition du cartel (`lib/cartel › FINITIONS`). */
 export const GLOSES_FINITIONS: Readonly<Record<string, string>> = {
-  Soft: "La finition courante du catalogue, celle de 474 références sur 497 : le toucher et le reflet se jugent sur l'échantillon.",
+  Soft: "La finition courante du catalogue : le toucher et le reflet se jugent sur l'échantillon.",
   Structured: "Un relief au toucher, qui suit le dessin de la matière.",
   Rustic: "Un relief plus marqué encore que les structurées, comme un bois brut.",
   Glitter: "Des paillettes qui accrochent la lumière dès qu'on bouge autour.",

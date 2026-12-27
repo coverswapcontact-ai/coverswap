@@ -14,7 +14,7 @@ export const ENTREPRISE = {
   geo: { lat: 43.5567, lng: 3.9514 },
   telephone: "06 70 35 28 69",
   telephoneInternational: "+33670352869",
-  email: "contact@coverswap.fr",
+  email: "coverswap.contact@gmail.com",
   site: "https://coverswap.fr",
   /** Lundi au vendredi, 8 h – 17 h ; week-end fermé. */
   horaires: { jours: "Lundi – vendredi", heures: "8 h – 17 h", ouverture: "08:00", fermeture: "17:00", joursIso: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },

@@ -40,7 +40,7 @@ export const IMAGES_DEDIEES: Record<string, ImagePartage> = {
   "/": IMAGE_PARTAGE,
   "/simulateur": dediee("partage-simulateur", "CoverSwap : votre cuisine sur votre photo, avec les matières de votre choix. Gratuit."),
   "/contact": dediee("partage-echantillons", "CoverSwap : les vrais échantillons chez vous, les mesures prises, votre devis sous 48 h."),
-  "/matieres": dediee("partage-matieres", "CoverSwap : 497 matières Cover Styl', à voir en vrai, échantillons apportés chez vous."),
+  "/matieres": dediee("partage-matieres", "CoverSwap : toutes les matières Cover Styl', à voir en vrai, échantillons apportés chez vous."),
 };
 
 /** Le bandeau posé sur chaque image composée, et le dossier des images composées (sous `public/`). */
