@@ -59,13 +59,15 @@ export interface CrmLeadPayload {
   estimationMin?: number;
   estimationMax?: number;
   formatPiece?: string;
-  /** « ce-soir-18h » | « demain-10h » | « demain-18h » : le CRM date le rappel (heure de Paris). */
+  /** Un code de `lib/rappel` (« ce-soir-18h », « 2026-12-29-matin »…) : le CRM date le rappel (heure de Paris), ou ignore un code inconnu. */
   rappelCreneau?: string;
   /** Formulaire de /pro : surface approximative, en m² ou en mètres linéaires. */
   surfaceM2?: number;
   surfaceMl?: number;
   /** Le navigateur affichera le lien de l'espace (formulaire après un rendu) : sans lui, le CRM n'ouvre pas l'espace. */
   afficherLienEspace?: boolean;
+  /** Mission 2027 : coordonnées laissées avant le rendu, pas une demande de devis. L'e-mail y est désormais : le CRM s'en sert pour ne pas accuser réception d'un devis. */
+  avantGeneration?: boolean;
   /** Relecture D, E, F : la simulation a été faite sur une pièce d'exemple du site (son nom) ; facultatif, ignoré d'un CRM d'avant. */
   exemple?: string;
   // Consentement aux e-mails commerciaux : case distincte, texte figé horodaté (lib/consentement)

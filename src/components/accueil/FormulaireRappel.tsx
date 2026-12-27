@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useState } from "react";
 import { classesBouton, type VarianteBouton } from "@/components/simulation/Bouton";
-import { DES_QUE_POSSIBLE, creneauxProposes, type CreneauRappel, type OptionRappel } from "@/lib/rappel";
+import { DES_QUE_POSSIBLE, creneauxProposes, joursProposes, type ChoixRappel, type JourRappel, type OptionRappel } from "@/lib/rappel";
 
 /**
  * « Être rappelé » : le bouton de la barre du bas (`BarreDuBas`), des ouvertures et des derniers appels (`sur-encre`).
@@ -22,12 +22,18 @@ export function useFeuilleRappel(depuis: string) {
   // Demandée une fois, la feuille reste montée (fermée) : ses réponses et sa confirmation restent.
   const [demandee, setDemandee] = useState(false);
   const [options, setOptions] = useState<OptionRappel[]>([]);
-  const [creneau, setCreneau] = useState<CreneauRappel>(DES_QUE_POSSIBLE.code);
+  const [jours, setJours] = useState<JourRappel[]>([]);
+  const [creneau, setCreneau] = useState<ChoixRappel>(DES_QUE_POSSIBLE.code);
   const [telephone, setTelephone] = useState("");
 
-  const ouvrir = (donne?: { telephone: string; creneau: CreneauRappel }) => {
-    // Les créneaux se calculent à l'ouverture (jamais au rendu serveur : « ce soir » dépend de l'heure).
+  const actualiser = () => {
     setOptions(creneauxProposes(new Date()));
+    setJours(joursProposes(new Date()));
+  };
+
+  const ouvrir = (donne?: { telephone: string; creneau: ChoixRappel }) => {
+    // Les créneaux se calculent à l'ouverture (jamais au rendu serveur : « ce soir » dépend de l'heure).
+    actualiser();
     if (donne) {
       setTelephone(donne.telephone);
       setCreneau(donne.creneau);
@@ -38,7 +44,7 @@ export function useFeuilleRappel(depuis: string) {
 
   const feuille = demandee ? (
     <Suspense fallback={null}>
-      <FeuilleRappel depuis={depuis} ouverte={ouverte} onFermer={() => setOuverte(false)} options={options} creneau={creneau} onCreneau={setCreneau} telephone={telephone} />
+      <FeuilleRappel depuis={depuis} ouverte={ouverte} onFermer={() => setOuverte(false)} options={options} jours={jours} creneau={creneau} onCreneau={setCreneau} onPerime={actualiser} telephone={telephone} />
     </Suspense>
   ) : null;
   return { ouvrir, preparer: () => void chargerFeuille(), feuille };

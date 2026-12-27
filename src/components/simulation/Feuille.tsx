@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { classesPuce } from "@/components/base/Puce";
 import { apresHistorique, entrerFeuille } from "./historique-feuilles";
-import { retenirLeFocus } from "./saisie";
+import { estChampDeSaisie, retenirLeFocus } from "./saisie";
 
 /**
  * La feuille qui monte du bas (site 4.0) : un choix court, un formulaire de deux champs, le menu, le catalogue. Sur
@@ -186,7 +186,14 @@ export function Feuille({ ouverte, onFermer, titre, sousTitre, children, pied, l
   useEffect(() => {
     const vue = window.visualViewport;
     if (!ouverte || !vue) return;
-    const suivre = () => setClavier(vue.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vue.height - vue.offsetTop)));
+    const suivre = () => {
+      setClavier(vue.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vue.height - vue.offsetTop)));
+      // La feuille raccourcit après le toucher : la case où l'on écrit peut passer sous le bouton.
+      requestAnimationFrame(() => {
+        const champ = document.activeElement;
+        if (champ && defilement.current?.contains(champ) && estChampDeSaisie(champ as HTMLElement)) champ.scrollIntoView({ block: "nearest" });
+      });
+    };
     vue.addEventListener("resize", suivre);
     vue.addEventListener("scroll", suivre);
     return () => {

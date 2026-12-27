@@ -6,15 +6,13 @@ import { VignetteEchantillon } from "@/components/base/Echantillon";
 import { Bouton } from "@/components/simulation/Bouton";
 import { Etiquette } from "@/components/simulation/Etiquette";
 import { ENTREPRISE } from "@/lib/entreprise";
-import { DELAI_RENDU, DELAI_REPONSE } from "@/lib/offre-legere";
-import { emailValide, erreursContact, sansErreur, type ContactSimulateur } from "@/lib/simulateur/coordonnees";
+import { DELAI_REPONSE } from "@/lib/offre-legere";
+import { emailValide, type ContactSimulateur } from "@/lib/simulateur/coordonnees";
 import { tempsRestant, TEXTE_CONSENTEMENT_PREVENIR, type EtatSondage, type TravailEnCours } from "@/lib/simulateur/reprise";
 import { phraseAttente } from "@/lib/simulateur/textes-piece";
 import { CadreEtape, EnteteEtape } from "./Cadre";
-import { MentionDonnees } from "./MentionDonnees";
+import { FenetreContact } from "./FenetreContact";
 import type { ChoixTeinte, Echec } from "./useGeneration";
-
-export type Saisie = { name: string; phone: string };
 
 type Props = {
   /** « contact » : rien n'est lancé ; « lancement » : l'envoi ; « attente » : le CRM travaille ; « echec ». */
@@ -25,8 +23,8 @@ type Props = {
   /** Les teintes demandées, avec leur couleur pour la vignette. */
   choix: readonly (ChoixTeinte & { hex: string })[];
   contact: ContactSimulateur | null;
-  saisie: Saisie;
-  onSaisie: (s: Saisie) => void;
+  saisie: ContactSimulateur;
+  onSaisie: (s: ContactSimulateur) => void;
   erreur: string | null;
   onValider: (contact: ContactSimulateur) => void;
   travail: TravailEnCours | null;
@@ -44,11 +42,12 @@ type Props = {
 };
 
 /**
- * L'attente (site 4.0, lot 4) : d'abord le contact (« Où vous joindre ? », prénom et téléphone), puis le rendu.
+ * L'attente (site 4.0, lot 4) : d'abord le contact, dans une petite fenêtre posée sur la photo (`FenetreContact`), puis le
+ * rendu, sur la même photo.
  *
  * Tant que le contact n'est pas donné, RIEN n'est lancé (`useGeneration`), et l'écran ne fait pas semblant : la photo est
- * nette, sans compte à rebours. Ensuite, la photo de la personne se floute derrière un trait blanc qui avance au rythme du
- * temps estimé : une animation sur SA photo, jamais une image retouchée ni un faux résultat.
+ * nette, sans compte à rebours, et il dit ce qu'il attend. Ensuite, la photo de la personne se floute derrière un trait
+ * blanc qui avance au rythme du temps estimé : une animation sur SA photo, jamais une image retouchée ni un faux résultat.
  */
 export function EcranGeneration(p: Props) {
   const enRoute = p.phase === "attente" && !!p.travail;
@@ -56,7 +55,8 @@ export function EcranGeneration(p: Props) {
   const temps = p.travail ? tempsRestant(p.sondage?.attenteEstimeeS ?? p.travail.attenteEstimeeS, p.travail.lanceLe, maintenant) : null;
   // Le contact est connu et l'envoi est en route : plus de formulaire à l'écran.
   const depart = p.phase === "lancement" && !!p.contact;
-  const titre = p.aLaMain === "envoyee" ? "C'est noté, nous nous en occupons" : p.phase === "echec" ? "Nous n'avons pas réussi cette fois-ci" : enRoute || depart ? "Votre résultat se prépare" : "Où vous joindre ?";
+  const titre = p.aLaMain === "envoyee" ? "C'est noté, nous nous en occupons" : p.phase === "echec" ? "Nous n'avons pas réussi cette fois-ci" : enRoute || depart ? "Votre résultat se prépare" : "Tout est prêt";
+  const fenetre = !enRoute && !depart && p.phase !== "echec";
   return (
     <CadreEtape
       titre={titre}
@@ -104,10 +104,14 @@ export function EcranGeneration(p: Props) {
             <Teintes choix={p.choix} />
           </>
         ) : (
-          <Contact {...p} />
+          <>
+            <p className="texte-2 mt-3">Votre image se lance dès que vous avez laissé vos coordonnées.</p>
+            <Teintes choix={p.choix} />
+            <FenetreContact saisie={p.saisie} onSaisie={p.onSaisie} erreur={p.erreur} occupe={p.phase === "lancement"} onValider={p.onValider} onFermer={p.onRetour} captcha={p.captcha} />
+          </>
         )}
-        {/* Un seul widget anti-robot, à la même place du formulaire à la relance ; plus rien une fois le rendu parti. */}
-        {enRoute ? null : <div className="mt-4 empty:hidden">{p.captcha}</div>}
+        {/* Un seul widget anti-robot : dans la fenêtre tant qu'elle est ouverte, ici pour lancer ou relancer ; plus rien une fois le rendu parti. */}
+        {enRoute || fenetre ? null : <div className="mt-4 empty:hidden">{p.captcha}</div>}
       </div>
     </CadreEtape>
   );
@@ -152,43 +156,6 @@ function Teintes({ choix }: { choix: Props["choix"] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Contact({ phase, choix, saisie, onSaisie, contact, erreur, onValider }: Props) {
-  const [tente, setTente] = useState(false);
-  const erreurs = tente ? erreursContact(saisie) : {};
-  return (
-    <>
-      <p className="texte-2 mt-2">Votre résultat s&apos;affiche ici en <span className="whitespace-nowrap">{DELAI_RENDU}</span>, avec l&apos;estimation du prix.</p>
-      <Teintes choix={choix} />
-      <form
-        noValidate
-        className="mt-5 space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setTente(true);
-          const trouvees = erreursContact(saisie);
-          if (sansErreur(trouvees)) return onValider({ name: saisie.name.trim(), phone: saisie.phone.trim(), email: contact?.email ?? "" });
-          // Le premier champ à corriger reçoit le curseur.
-          e.currentTarget.querySelector<HTMLInputElement>(`[name="${trouvees.name ? "name" : "phone"}"]`)?.focus();
-        }}
-      >
-        <Champ etiquette="Prénom" name="name" autoComplete="given-name" value={saisie.name} erreur={erreurs.name} onChange={(e) => onSaisie({ ...saisie, name: e.target.value })} />
-        <Champ etiquette="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={saisie.phone} erreur={erreurs.phone} onChange={(e) => onSaisie({ ...saisie, phone: e.target.value })} />
-        {erreur ? (
-          <p role="alert" className="rounded-[var(--rayon-sm)] bg-alerte-fond px-4 py-3 text-[15px] leading-relaxed text-alerte-texte">
-            {erreur}
-          </p>
-        ) : null}
-        <Bouton type="submit" plein variante="fort" occupe={phase === "lancement"} libelleOccupe="Un instant…">
-          Recevoir mon résultat
-        </Bouton>
-      </form>
-      <div className="mt-3">
-        <MentionDonnees />
-      </div>
-    </>
   );
 }
 

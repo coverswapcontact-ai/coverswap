@@ -340,6 +340,19 @@ valeur de `LEAD_FALLBACK_EMAIL` sur Vercel, qui peut encore porter l'ancienne ad
 
 **Reste** : le film `presentoir-boucle.mp4` et son affiche montrent un nombre de matières incrusté.
 
+## Le parcours : contact, rappel, devis (27/12/2026)
+
+- **Avant le rendu** : « Voir ma cuisine en … » ouvre une petite fenêtre sur la photo (`FenetreContact.tsx`) : prénom, téléphone, e-mail,
+  curseur dans la première case. Rien n'est lancé avant ; la fermer ramène aux teintes.
+- **« Être rappelé »** : « Choisir un autre moment » (`lib/rappel.ts`, `ChoixCreneau.tsx`), sans week-end, jour férié ni moment passé. Les
+  créneaux du résultat du simulateur n'ont pas changé.
+- **Le devis** : code postal et ville seulement ; taille, données et case des e-mails repliées.
+- `scripts/parcours-simulateur.mjs` a un scénario de plus, `fenetre` (focus, Échap, clavier du téléphone).
+- Captures avant / après : `docs/captures/mission-2027/`.
+
+**À faire dans le CRM** : dater les codes « AAAA-MM-JJ-matin | midi | fin-de-journee » (il les ignore, la phrase du message les dit) ; ne pas
+envoyer l'accusé « demande de devis » quand `avantGeneration` est vrai, maintenant que l'e-mail arrive avant le rendu.
+
 ## Le catalogue des matières, relevé officiel (27/12/2026)
 
 **Fait** (mode d'emploi : `docs/SUIVI.md` § 13)

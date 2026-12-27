@@ -16,7 +16,7 @@ import Simulateur from "./_components/Simulateur";
  * Mission 16 (partie 4) : /devis est redirigée ici (301) ; son vocabulaire (« devis covering en ligne, gratuit, sans
  * engagement ») passe dans la description et les mots-clés. Ses textes entiers sont sur /comment-ca-marche.
  * Partie 5 : métadonnées par `metadonneesPage` (Open Graph propre, description de 160 caractères au plus) ; la page dit
- * que le prénom et le téléphone sont demandés avant le résultat (étape 4 du HowTo, FAQ).
+ * que les coordonnées sont demandées avant le résultat (étape 4 du HowTo, FAQ).
  * Mission 22 (partie B) : la démo du simulateur au clic, sous la première étape ; son affiche est résolue ici
  * (`sourcesPhoto` : le simulateur n'emporte pas le manifeste) et le `VideoObject` posé ici.
  * Site 4.0 (lot 4) : le simulateur porte son propre en-tête (retour, étape) et occupe toute la largeur ; le fil d'Ariane,
@@ -37,7 +37,7 @@ const etapesDe = (zonesMax: number) => [
   { titre: "Choisir la pièce", texte: "Cuisine, salle de bain, meubles, murs ou local professionnel : la vôtre, ou une pièce d'exemple qui lui ressemble." },
   { titre: "Photographier", texte: "Une photo de face, bien éclairée, toute la zone visible. Téléphone ou ordinateur, HEIC compris." },
   { titre: "Choisir les teintes", texte: `Jusqu'à ${zonesMaxEnLettres(zonesMax)} zones, et pour chacune une teinte parmi ${NB_REFERENCES} références Cover Styl'.` },
-  { titre: "Voir le résultat", texte: `Laissez votre prénom et votre téléphone : le résultat s'affiche en avant / après en ${DELAI_RENDU}, avec une estimation du prix. Vous pouvez quitter la page, la simulation continue. C'est gratuit.` },
+  { titre: "Voir le résultat", texte: `Laissez votre prénom, votre téléphone et votre e-mail : le résultat s'affiche en avant / après en ${DELAI_RENDU}, avec une estimation du prix. Vous pouvez quitter la page, la simulation continue. C'est gratuit.` },
 ];
 
 export default async function PageSimulateur() {
@@ -49,7 +49,7 @@ export default async function PageSimulateur() {
   const demo = { video: VIDEOS.demoSimulateur, affiche: sourcesPhoto(VIDEOS.demoSimulateur.affiche), libelle: LIBELLES_VIDEO.demoSimulateur };
   return (
     <div data-page="simulateur" className="group/page min-h-[100dvh] bg-fond text-encre">
-      <HowToSchema name="Simuler un covering sur sa propre photo" description="Quatre étapes, gratuites : votre prénom et votre téléphone servent à préparer votre devis et à vous rappeler." etapes={ETAPES} dureeTotale="PT3M" />
+      <HowToSchema name="Simuler un covering sur sa propre photo" description="Quatre étapes, gratuites : vos coordonnées servent à préparer votre devis et à vous rappeler." etapes={ETAPES} dureeTotale="PT3M" />
       <FAQSchema faqs={FAQ_SIMULATEUR} />
       <VideoSchema video={VIDEOS.demoSimulateur} />
       <h1 className="sr-only">Simulateur de covering sur votre photo</h1>

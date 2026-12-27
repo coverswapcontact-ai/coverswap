@@ -1,8 +1,8 @@
 /**
  * Le contact et la génération (site 4.0, lot 4). La règle ne change pas : AUCUNE génération ne part, donc aucun résultat
- * n'existe, tant que la personne n'a pas laissé son prénom et son téléphone, pièce d'exemple comprise.
+ * n'existe, tant que la personne n'a pas laissé ses coordonnées, pièce d'exemple comprise.
  *
- * L'ordre, dans l'écran d'attente : elle touche « Voir ma cuisine en… », l'écran s'ouvre et demande le contact ; à la
+ * L'ordre : elle touche « Voir ma cuisine en… », une petite fenêtre se pose sur sa photo (`FenetreContact`) et les demande ; à la
  * validation, le lead est créé TOUT DE SUITE dans le CRM (`POST /api/simulation/contact`, photo et teintes choisies), puis
  * la génération part. Si elle échoue, le lead reste. Le contact est gardé avec le parcours sur l'appareil (7 jours au
  * plus) : une autre teinte, un retour, une page rechargée ne le redemandent pas.
@@ -26,6 +26,11 @@ export function erreursContact(f: { name: string; phone: string }): ErreursChamp
     ...(f.name.trim() ? {} : { name: "Indiquez votre prénom." }),
     ...(nb === 0 ? { phone: "Indiquez votre téléphone." } : nb < 9 || nb > 15 ? { phone: "Ce numéro n'est pas complet : dix chiffres, par exemple 06 12 34 56 78." } : {}),
   };
+}
+
+/** La petite fenêtre avant le rendu (mission 2027) : l'e-mail aussi. Un contact gardé d'avant, sans e-mail, reste bon : le devis le demandera. */
+export function erreursFenetre(f: { name: string; phone: string; email: string }): ErreursChamps<"name" | "phone" | "email"> {
+  return { ...erreursContact(f), ...(emailValide(f.email) ? {} : { email: "Indiquez une adresse e-mail valide." }) };
 }
 
 /** La demande de devis : l'e-mail (le devis y arrive), la ville et le code postal (la visite). */

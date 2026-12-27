@@ -69,7 +69,7 @@ describe("lot E4 : le cartel de la composition", () => {
     assert.doesNotMatch(lire("app/simulateur/_components/CartelComposition.tsx"), /fetch\(|sendBeacon/);
   });
 
-  test("la feuille du devis : la case des échantillons décochée par « Recevoir mon devis », cochée par le lien, avec les références en clair", () => {
+  test("la feuille du devis : la case des échantillons décochée par « Recevoir mon devis », cochée par le lien", () => {
     // La feuille est un portail, que React ne rend pas côté serveur : la source ici, le geste dans `scripts/parcours-simulateur.mjs`.
     const s = lire("app/simulateur/_components/Simulateur.tsx");
     assert.match(s, /onDevis=\{\(\) => setDevis\(\{ genre: "devis", echantillons: false \}\)\}/);
@@ -77,7 +77,7 @@ describe("lot E4 : le cartel de la composition", () => {
     const f = lire("app/simulateur/_components/FeuilleDevis.tsx");
     assert.match(f, /const \[echantillons, setEchantillons\] = useState\(devis && ouverture\.echantillons\);/);
     assert.match(f, /name="echantillons" checked=\{echantillons\}/);
-    assert.match(f, /\{rendu\.references\.map\(\(r\) => `\$\{r\.libelle\} : \$\{r\.ref\}`\)\.join\(" · "\)\}/);
+    assert.match(f, />\s*Recevoir aussi les échantillons\s*<\/label>/);
     assert.match(lire("app/simulateur/_components/useDemande.ts"), /echantillons: d\.echantillons,/);
     // Seule la feuille du devis en parle : ni le rappel, ni la demande faite à la main après un échec.
     assert.equal((s.match(/echantillons/g) ?? []).length, 2);

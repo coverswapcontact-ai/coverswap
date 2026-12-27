@@ -8,7 +8,7 @@
  *   SITE=http://localhost:3102 node scripts/parcours-simulateur.mjs                     # tous les scénarios, à 390 px
  *   SITE=… node scripts/parcours-simulateur.mjs --largeur=1440 --captures=docs/captures/site-4-0 --seulement=photo,modele
  *
- * La règle vérifiée partout : **aucune génération avant le prénom et le téléphone**, sur sa photo comme sur une pièce
+ * La règle vérifiée partout : **aucune génération avant les coordonnées**, sur sa photo comme sur une pièce
  * d'exemple. L'image et les requêtes interceptées n'en montrent jamais une.
  */
 import assert from "node:assert/strict";
@@ -23,7 +23,7 @@ const largeur = Number(option("largeur") ?? 390);
 const captures = option("captures");
 const PHOTO = path.resolve("public/images/prep/cuisine-bordeaux-brillante-avant-1536.jpg");
 const RENDU = path.resolve("public/images/prep/cuisine-bordeaux-brillante-apres-couleur-1536.jpg");
-const CONTACT = { prenom: "Camille", telephone: "06 12 34 56 78" };
+const CONTACT = { prenom: "Camille", telephone: "06 12 34 56 78", email: "camille@example.com" };
 
 const entetes = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 const json = (route, corps, status = 200) => route.fulfill({ status, contentType: "application/json", headers: entetes, body: JSON.stringify(corps) });
@@ -136,6 +136,7 @@ async function choisirVert(page) {
 async function donnerContact(page) {
   await page.getByLabel("Prénom").fill(CONTACT.prenom);
   await page.getByLabel("Téléphone").fill(CONTACT.telephone);
+  await page.getByLabel("E-mail").fill(CONTACT.email);
   await bouton(page, "Recevoir mon résultat").click();
 }
 
@@ -205,7 +206,7 @@ const SCENARIOS = {
     const [lead] = etat.appels.filter((a) => a.nom === "contact");
     assert.equal(lead.corps.name, CONTACT.prenom);
     assert.match(lead.corps.phone, /^0?6|06/);
-    assert.equal(lead.corps.email || "", "", "pas d'e-mail à cette étape");
+    assert.equal(lead.corps.email, CONTACT.email);
     assert.equal(lead.corps.consentementMail, undefined, "aucun consentement commercial déduit d'une case absente");
     await controler(page, "résultat");
     await capture(page, "simulateur-4-resultat");
@@ -220,18 +221,17 @@ const SCENARIOS = {
     assert.ok(rappel.corps.rappelCreneau, "le créneau part");
     assert.match(rappel.corps.message, /rappelé depuis son résultat/);
     await capture(page, "simulateur-4-rappel");
-    // Le devis : la ville, le code postal et l'e-mail ne sont demandés qu'ici.
+    // Le devis : il ne manque que la ville et le code postal.
     await bouton(page, "Recevoir mon devis").click();
     const devis = page.getByRole("dialog");
-    await devis.getByLabel("E-mail", { exact: true }).waitFor();
-    assert.equal(await devis.getByLabel("Prénom").count(), 0, "le prénom n'est pas redemandé");
+    await devis.getByLabel("Code postal").waitFor();
+    for (const connu of ["Prénom", "E-mail"]) assert.equal(await devis.getByLabel(connu, { exact: true }).count(), 0, `${connu} : pas redemandé`);
     await controler(page, "devis");
     await capture(page, "simulateur-5-devis");
     await devis.getByRole("button", { name: "Envoyer ma demande de devis" }).click();
     await devis.locator("[aria-invalid=true]").first().waitFor();
-    assert.equal(await devis.locator("[aria-invalid=true]").count(), 3, "e-mail, code postal et ville manquent");
+    assert.equal(await devis.locator("[aria-invalid=true]").count(), 2, "code postal et ville manquent");
     await capture(page, "simulateur-5-devis-erreur");
-    await devis.getByLabel("E-mail", { exact: true }).fill("camille@example.com");
     await devis.getByLabel("Code postal").fill("34000");
     await devis.getByLabel("Ville").fill("Montpellier");
     await devis.getByRole("button", { name: "Envoyer ma demande de devis" }).click();
@@ -239,7 +239,7 @@ const SCENARIOS = {
     await controler(page, "confirmation");
     await capture(page, "simulateur-5-confirmation");
     const demande = etat.appels.at(-1).corps;
-    assert.deepEqual([demande.email, demande.ville ?? demande.city, demande.codePostal ?? demande.postalCode], ["camille@example.com", "Montpellier", "34000"]);
+    assert.deepEqual([demande.email, demande.ville ?? demande.city, demande.codePostal ?? demande.postalCode], [CONTACT.email, "Montpellier", "34000"]);
     assert.equal(demande.consentementMail, false, "la case, non cochée, est dite non cochée");
     if (process.argv.includes("--journal")) console.log(JSON.stringify(etat.appels.filter((a) => a.nom === "contact").map((a) => ({ adresse: a.adresse, ...a.corps, photo_base64: a.corps.photo_base64 ? "(photo)" : undefined, photo: a.corps.photo ? "(photo)" : undefined })), null, 1));
     await page.keyboard.press("Escape");
@@ -253,6 +253,73 @@ const SCENARIOS = {
     await page.getByRole("button", { name: /^Voir ma cuisine/ }).click();
     await resultat(page).catch(async () => page.getByText(/^Lucas vous (appelle|rappelle)/).first().waitFor());
     assert.deepEqual(etat.appels.slice(avant).map((a) => a.nom), ["prepare", "simulate"], "le contact n'est pas redemandé");
+    await fin(contexte, etat);
+  },
+
+  /** La petite fenêtre du contact : première case prête, focus tenu, Échap qui rend la main au bouton, clavier du téléphone. */
+  async fenetre(navigateur) {
+    const { page, contexte, etat } = await ouvrir(navigateur, { suivi: ["EN_COURS"] });
+    await page.setViewportSize({ width: largeur, height: largeur < 768 ? 660 : 900 });
+    await chargerPhoto(page);
+    await choisirVert(page);
+    const voir = bouton(page, "Voir ma cuisine en Deep Green");
+    await voir.scrollIntoViewIfNeeded();
+    await voir.click();
+    const fenetre = page.getByRole("dialog", { name: "Où vous joindre ?" });
+    await fenetre.waitFor();
+    const actif = () => page.evaluate(() => document.activeElement?.getAttribute("name") ?? document.activeElement?.textContent?.trim() ?? "");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "name");
+    await page.waitForTimeout(500);
+    const place = await page.evaluate(() => {
+      const c = document.querySelector("[role=dialog] input").getBoundingClientRect();
+      const photo = document.querySelector('img[alt="Votre photo"]').getBoundingClientRect();
+      const f = document.querySelector("[role=dialog]").getBoundingClientRect();
+      return { champ: [c.top, c.bottom], photo: photo.top, fenetre: [f.top, f.bottom], haut: innerHeight, bouton: document.querySelector("[role=dialog] button[type=submit]").getBoundingClientRect().bottom };
+    });
+    assert.ok(place.champ[0] >= place.fenetre[0] && place.bouton <= place.haut, `première case et bouton à l'écran : ${JSON.stringify(place)}`);
+    assert.ok(place.photo >= 0 && place.fenetre[0] > 60, `la photo reste visible au-dessus : ${JSON.stringify(place)}`);
+    await controler(page, "fenêtre");
+    await capture(page, "fenetre-contact");
+    // Le focus ne sort pas de la fenêtre.
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      assert.ok(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement?.closest("[role=dialog]")), `focus sorti de la fenêtre : ${await actif()}`);
+    }
+    // Clavier du téléphone (300 px) : la case où l'on écrit et le bouton restent au-dessus.
+    if (largeur < 768) {
+      await page.getByLabel("E-mail").focus();
+      await page.evaluate(() => {
+        const vue = window.visualViewport;
+        Object.defineProperty(vue, "height", { configurable: true, get: () => innerHeight - 300 });
+        vue.dispatchEvent(new Event("resize"));
+      });
+      await page.waitForTimeout(600);
+      const clavier = await page.evaluate(() => {
+        const c = document.activeElement.getBoundingClientRect();
+        const b = document.querySelector("[role=dialog] button[type=submit]").getBoundingClientRect();
+        return { nom: document.activeElement.getAttribute("name"), haut: c.top, bas: c.bottom, boutonHaut: b.top, boutonBas: b.bottom, clavier: innerHeight - 300 };
+      });
+      assert.ok(clavier.nom === "email" && clavier.haut >= 0 && clavier.bas <= clavier.boutonHaut && clavier.boutonBas <= clavier.clavier, `case cachée par le clavier : ${JSON.stringify(clavier)}`);
+      await capture(page, "fenetre-contact-clavier");
+      await page.evaluate(() => {
+        delete window.visualViewport.height;
+        window.visualViewport.dispatchEvent(new Event("resize"));
+      });
+    }
+    await page.getByLabel("Prénom").fill(CONTACT.prenom);
+    await page.keyboard.press("Escape");
+    await fenetre.waitFor({ state: "detached" });
+    await page.waitForFunction(() => document.activeElement?.hasAttribute("data-voir"));
+    assert.deepEqual(noms(etat), [], "fermée, rien n'est parti");
+    // Rouverte : la saisie est restée ; validée, la même photo passe en préparation, sans changer de page.
+    await voir.click();
+    assert.equal(await page.getByLabel("Prénom").inputValue(), CONTACT.prenom);
+    await donnerContact(page);
+    await fenetre.waitFor({ state: "detached" });
+    await titre(page, "Votre résultat se prépare");
+    await page.getByText(/Encore/).waitFor();
+    assert.equal(await page.evaluate(() => window.scrollY), 0, "la photo est en haut de l'écran");
+    assert.deepEqual(noms(etat), ["contact", "prepare", "simulate"]);
     await fin(contexte, etat);
   },
 
@@ -427,11 +494,12 @@ const SCENARIOS = {
     await tabJusqua(/^Voir /);
     await page.keyboard.press("Enter");
     await titre(page, "Où vous joindre ?");
-    await page.waitForTimeout(300);
-    await page.getByLabel("Prénom").focus();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "name");
     await page.keyboard.type(CONTACT.prenom);
     await page.keyboard.press("Tab");
     await page.keyboard.type(CONTACT.telephone);
+    await page.keyboard.press("Tab");
+    await page.keyboard.type(CONTACT.email);
     await page.keyboard.press("Enter");
     await titre(page, "Votre résultat se prépare");
     assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getTiming().iterations ?? 1) === Infinity).length), 0, "mouvement réduit : aucune animation en boucle");
