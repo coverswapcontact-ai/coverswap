@@ -13,18 +13,18 @@ import sitemap from "./sitemap";
  * Mission 16 (partie 5) — le sitemap, robots.txt et llms.txt : les six pages du tunnel, les pages par pièce, les 8
  * pages locales et leur index, les guides, les pages légales ; aucune adresse redirigée ; robots ferme l'API,
  * l'espace client et la désinscription.
- * Site 3.0 (lot D5) : les sept familles de matières et les 52 fiches indexées, écrites EN DUR (jamais reconstruites
+ * Site 3.0 (lot D5) : les familles de matières et les fiches indexées, écrites EN DUR (jamais reconstruites
  * par `fichesIndexees()`) ; aucune fiche en `noindex` ; llms.txt liste les familles.
  */
 
-/** Les sept pages de famille (lot D3). */
-const FAMILLES = ["bois", "couleur", "textile", "pierre", "metal", "beton", "paillettes"].map((f) => `/matieres/${f}`);
+/** Les huit pages de famille (lot D3 ; liège et végétal depuis décembre 2026). */
+const FAMILLES = ["bois", "couleur", "textile", "pierre", "metal", "beton", "paillettes", "liege-vegetal"].map((f) => `/matieres/${f}`);
 
-/** Les 52 fiches indexées (lot D1 : les 49 matières vues dans une ambiance, plus les vedettes NF27, J3, Q1). */
+/** Les 47 fiches indexées (lot D1 : les 44 matières du catalogue vues dans une ambiance, plus les vedettes NF27, J3, Q1). */
 const FICHES = [
-  ...["AA14", "AA17", "AG13", "AL26", "AL28", "B4", "D1", "I14", "NE68", "NF27", "NF95", "NH15"].map((r) => `/matieres/bois/${r}`),
-  ...["J3", "K1", "K4", "K6", "M10", "M6", "M9", "NE55", "NE56", "NE83", "NF02", "NF04", "NF13", "NF14", "NH21", "NH22", "NH26", "NH27", "NH28", "NH29", "RM01", "RM02", "RM16", "RM19", "RM20", "RM21", "RM23", "RM26", "RM29", "RM30"].map((r) => `/matieres/couleur/${r}`),
-  ...["MK15", "NE31", "NE71", "NF99", "NH38", "NH47", "U50"].map((r) => `/matieres/pierre/${r}`),
+  ...["AA14", "AG14", "AL26", "B4", "D1", "I14", "NE68", "NF27", "NH15"].map((r) => `/matieres/bois/${r}`),
+  ...["J3", "K1", "K4", "K6", "M10", "M6", "M9", "NE55", "NE56", "NE83", "NF04", "NF13", "NF14", "NH21", "NH22", "NH26", "NH27", "NH28", "NH29", "RM01", "RM02", "RM16", "RM19", "RM20", "RM21", "RM23", "RM26", "RM29", "RM30"].map((r) => `/matieres/couleur/${r}`),
+  ...["MK15", "NE31", "NE71", "NH38", "NH47", "U50"].map((r) => `/matieres/pierre/${r}`),
   ...["NE24", "NH12"].map((r) => `/matieres/beton/${r}`),
   "/matieres/metal/Q1",
 ];
@@ -70,20 +70,20 @@ describe("sitemap.xml", () => {
     ];
     assert.deepEqual([...urls].sort(), [...attendues].sort());
     assert.equal(ZONES.length, 18, "mission de décembre : 8 + 5 communes de l'Hérault + 5 du Grand Nancy");
-    assert.equal(urls.length, 129, "36 pages, 10 villes ajoutées, 20 grandes villes, 4 guides, 7 familles, 52 fiches");
+    assert.equal(urls.length, 125, "36 pages, 10 villes ajoutées, 20 grandes villes, 4 guides, 8 familles, 47 fiches");
   });
 
-  test("lot D5 : les sept familles et les 52 fiches indexées, aucune autre fiche", () => {
+  test("lot D5 : les familles et les fiches indexées, aucune autre fiche", () => {
     const urls = chemins();
-    assert.equal(FAMILLES.length, 7);
-    assert.equal(FICHES.length, 52);
+    assert.equal(FAMILLES.length, 8);
+    assert.equal(FICHES.length, 47);
     for (const u of ["/matieres/couleur/NF13", "/matieres/bois/D1", "/matieres/pierre/NE31", "/matieres/metal/Q1", "/matieres/bois/NF27", "/matieres/couleur/J3", ...FAMILLES]) assert.ok(urls.includes(u), u);
-    // Absentes : deux fiches non indexées (Brown Wenge A1, Hard Silver Q2), AF02 (vue seulement dans une photo utile), l'ancienne adresse.
-    for (const u of ["/matieres/textile/A1", "/matieres/metal/Q2", "/matieres/bois/AF02", "/matieres?ref=NF13"]) assert.ok(!urls.includes(u), u);
-    assert.equal(urls.filter((u) => /^\/matieres\/[a-z]+\/[A-Z0-9]+$/.test(u)).length, 52);
+    // Absentes : deux fiches non indexées (Brown Wenge A1, Hard Silver Q2), une arrêtée (AG13), AF02 (vue seulement dans une photo utile), l'ancienne adresse.
+    for (const u of ["/matieres/bois/A1", "/matieres/metal/Q2", "/matieres/bois/AG13", "/matieres/bois/AF02", "/matieres?ref=NF13"]) assert.ok(!urls.includes(u), u);
+    assert.equal(urls.filter((u) => /^\/matieres\/[a-z-]+\/[A-Z0-9-]+$/.test(u)).length, 47);
     for (const e of sitemap().filter((x) => x.url.includes("/matieres/"))) {
-      assert.equal((e.lastModified as Date).toISOString(), "2026-10-06T00:00:00.000Z", e.url);
-      assert.equal(e.priority, /\/matieres\/[a-z]+\/[A-Z0-9]+$/.test(e.url) ? 0.5 : 0.7, e.url);
+      assert.equal((e.lastModified as Date).toISOString(), "2026-12-27T00:00:00.000Z", e.url);
+      assert.equal(e.priority, /\/matieres\/[a-z-]+\/[A-Z0-9-]+$/.test(e.url) ? 0.5 : 0.7, e.url);
     }
   });
 
@@ -118,7 +118,7 @@ describe("robots.txt et llms.txt", () => {
     for (const z of ZONES) assert.ok(texte.includes(`${BASE}/zones/${getZoneSlug(z)}`), z.ville);
     assert.doesNotMatch(texte, /coverswap\.fr\/(devis|revetements|blog|prestations|prestations\/professionnel|#faq)(\)|\s|$)/);
     assert.match(texte, /bois \(\d+\)/, "les familles du catalogue et leurs nombres");
-    // Lot D5 : les sept pages de famille, et l'adresse d'une fiche.
+    // Lot D5 : les pages de famille, et l'adresse d'une fiche.
     for (const f of FAMILLES) assert.ok(texte.includes(`${BASE}${f})`), f);
     assert.ok(texte.includes("## Familles de matières"));
     assert.ok(texte.includes(`${BASE}/matieres/couleur/NF13`), "l'exemple de fiche");

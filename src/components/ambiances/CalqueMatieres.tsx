@@ -1,4 +1,5 @@
 import type { SurfaceAmbiance } from "@/data/ambiances";
+import { REFERENCE_ARRETEE } from "@/lib/cartel";
 import { cheminMatiere } from "@/lib/familles-matieres";
 import { urlVignette } from "@/lib/simulateur/adresses-crm";
 
@@ -7,7 +8,7 @@ import { urlVignette } from "@/lib/simulateur/adresses-crm";
  * HTML par-dessus l'image, jamais gravée dedans (nette, lisible par Google, modifiable dans `data/ambiances`).
  *  - à partir de 768 px : un point blanc de 8 px finement cerclé SUR la surface, un trait de 1 px blanc à 80 % (ombre
  *    légère pour rester lisible sur un fond clair), et l'étiquette posée dans un vide — vignette ronde de la vraie
- *    matière, puis « Sage Green · RM20 » sur un fond blanc ;
+ *    matière, puis « Sage · RM20 » sur un fond blanc ;
  *  - sur téléphone : des points numérotés (muets), la légende vient sous la photo ;
  *  - un clic sur une étiquette ouvre la fiche de la matière (site 3.0, lot D4 : `cheminMatiere`, la règle de
  *    `lienMatiere`, sans le catalogue, que ce composant client ne charge pas) ;
@@ -21,6 +22,7 @@ import { urlVignette } from "@/lib/simulateur/adresses-crm";
 export type MatiereCalque = Pick<SurfaceAmbiance, "surface" | "ref" | "nom" | "ancre" | "etiquette"> & {
   /** La famille de la matière (une ambiance résolue la porte) : l'étiquette mène à sa fiche (`cheminMatiere`, lot D4). */
   famille?: string;
+  arretee?: true;
 };
 
 export function CalqueMatieres({ matieres, seuilX }: { matieres: readonly MatiereCalque[]; seuilX?: number }) {
@@ -45,7 +47,7 @@ export function CalqueMatieres({ matieres, seuilX }: { matieres: readonly Matier
           />
           {/* L'étiquette (ordinateur). */}
           <a
-            href={cheminMatiere(m.ref, m.famille)}
+            href={cheminMatiere(m.ref, m.famille, m.arretee)}
             className="pointer-events-auto absolute hidden items-center gap-1.5 rounded-full bg-white py-1 pr-3 pl-1 text-[12.5px] leading-none font-semibold whitespace-nowrap text-encre transition-colors duration-[var(--duree-courte)] hover:bg-fond-2 focus-visible:bg-fond-2 md:inline-flex"
             style={{
               left: `${m.etiquette.x}%`,
@@ -59,7 +61,7 @@ export function CalqueMatieres({ matieres, seuilX }: { matieres: readonly Matier
             {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 320 px servie par le CRM */}
             <img src={urlVignette(m.ref)} alt="" width={18} height={18} fetchPriority="low" decoding="async" className="h-[18px] w-[18px] rounded-full object-cover ring-1 ring-black/10" />
             <span>
-              {`${m.nom} · ${m.ref}`}
+              {`${m.nom} · ${m.ref}${m.arretee ? ` · ${REFERENCE_ARRETEE}` : ""}`}
             </span>
           </a>
           {/* Le numéro (téléphone) : la légende sous la photo dit lequel est lequel. */}

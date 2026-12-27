@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { classesBouton } from "@/components/simulation/Bouton";
 import { PRESTATIONS } from "@/data/prestations";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE, TOUTES_LES_REFERENCES, auCatalogue, horsCatalogue } from "@/lib/catalogue";
 import { GLOSES_FINITIONS, NOTES_MATIERES, REPERES_FAMILLES } from "@/data/notes-matieres";
 import { inspirations } from "@/lib/ambiances";
 import { FINITIONS } from "@/lib/cartel";
 import { cheminMatiere } from "@/lib/familles-matieres";
-import { ambiancesDeLaFiche, descriptionFiche, ficheDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, titreFiche } from "@/lib/fiches-matieres";
+import { aSavoirDeLaFiche, ambiancesDeLaFiche, descriptionFiche, ficheDe, finitionDeLaFiche, versionsDe, parametresDesFiches, photosUtilesDeLaFiche, prochesDeLaFiche, realisationsDeLaMatiere, titreFiche } from "@/lib/fiches-matieres";
 import { fichesIndexees, vueDans } from "@/lib/indexation-matieres";
-import { lienEssayer, type Matiere } from "@/lib/matieres";
+import { lienEssayer } from "@/lib/matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { compterMots } from "@/lib/pages-familles";
@@ -23,19 +23,18 @@ import { lienVisiteFamille, lienVisiteMatiere, messageVisite } from "@/lib/visit
 import PageFiche, { DEPUIS_FICHE, HAUTEUR_ECHANTILLON, LARGEUR_ECHANTILLON, dynamicParams, generateMetadata, generateStaticParams, revalidate } from "./[famille]/[ref]/page";
 
 /**
- * Site 3.0, lot D4 — `/matieres/<famille>/<REF>` : la fiche de chaque matière (497 pages statiques ; une référence
+ * Site 3.0, lot D4 — `/matieres/<famille>/<REF>` : la fiche de chaque matière (une page statique par référence au catalogue ; une référence
  * d'une autre famille, une autre casse, une référence inconnue → 404), la grande vignette du CRM (la seule image
  * prioritaire), la teinte, la finition, le cartel, « Vue dans » (une réalisation publiée qui la porte d'abord, puis
  * toutes ses ambiances des séries 1 et 2), ses six voisines de teinte (ΔE), sa famille et ses prestations, « Essayer
  * chez moi » (le simulateur, la matière posée, `depuis=matiere-fiche`) en action principale, « La voir en vrai chez
- * moi » (`/contact?ref=<REF>&visite=1`, message prérempli), le fil d'Ariane visible et balisé. Les 52 fiches indexées
- * ont au moins 300 mots rendus, dont une note propre de 60 à 90 mots ; les 445 autres sont en `noindex, follow`.
+ * moi » (`/contact?ref=<REF>&visite=1`, message prérempli), le fil d'Ariane visible et balisé. Les fiches indexées
+ * ont au moins 300 mots rendus, dont une note propre de 60 à 90 mots ; les autres sont en `noindex, follow`.
  */
-const CATALOGUE = revetements as Matiere[];
 const SITE = "https://coverswap.fr";
-/** Les 52 fiches indexées, écrites en dur (D1 : les 49 vues dans une ambiance, plus NF27, J3, Q1). */
-const NB_FICHES = 497;
-const NB_INDEXEES = 52;
+/** Écrits en dur : les références du relevé de décembre 2026, et les fiches indexées (44 vues dans une ambiance, plus NF27, J3, Q1). */
+const NB_FICHES = 454;
+const NB_INDEXEES = 47;
 
 const INSECABLE = String.fromCharCode(160);
 const texteHtml = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").split(INSECABLE).join(" ");
@@ -75,7 +74,7 @@ async function rendre(famille: string, ref: string): Promise<string> {
 const familleDe = (ref: string) => CATALOGUE.find((m) => m.id === ref)!.famille;
 
 describe("/matieres/<famille>/<REF> : les adresses", () => {
-  test("497 pages statiques, chacune sous sa famille, rien d'autre ; revalidées comme /realisations", () => {
+  test("une page statique par référence, chacune sous sa famille, rien d'autre ; revalidées comme /realisations", () => {
     const tous = parametresDesFiches();
     assert.equal(tous.length, NB_FICHES);
     assert.deepEqual(generateStaticParams(), tous);
@@ -111,7 +110,7 @@ describe("/matieres/<famille>/<REF> : les adresses", () => {
 });
 
 describe("/matieres/<famille>/<REF> : l'indexation et les métadonnées", () => {
-  test("52 fiches indexées, les 445 autres en noindex, follow ; titre ≤ 60, description ≤ 155, canonique", async () => {
+  test("les fiches indexées, les autres en noindex, follow ; titre ≤ 60, description ≤ 155, canonique", async () => {
     const indexees = fichesIndexees();
     assert.equal(indexees.length, NB_INDEXEES);
     const titres = new Set<string>();
@@ -136,7 +135,7 @@ describe("/matieres/<famille>/<REF> : l'indexation et les métadonnées", () => 
     assert.equal(titres.size, NB_FICHES, "un titre par fiche");
     assert.equal(sansIndex, NB_FICHES - NB_INDEXEES);
     assert.equal(titreFiche(ficheDe("couleur", "NF13")!), "Deep Green NF13 : film adhésif uni | CoverSwap");
-    assert.equal(titreFiche(ficheDe("pierre", "NH39")!), "Pietra di Cardoso Grigio NH39 | CoverSwap", "un nom long : le titre court");
+    assert.equal(titreFiche(ficheDe("bois", "HR-AA14")!), "High Resistant - Original Oak HR-AA14 | CoverSwap", "un nom long : le titre court");
   });
 
   test("metadonneesPage : `indexer: false` donne noindex, follow ; rien par défaut", () => {
@@ -147,7 +146,9 @@ describe("/matieres/<famille>/<REF> : l'indexation et les métadonnées", () => 
 
 describe("/matieres/<famille>/<REF> : les notes", () => {
   test("une note par fiche indexée, de 60 à 90 mots, toutes distinctes", () => {
-    assert.deepEqual(Object.keys(NOTES_MATIERES).sort(), [...fichesIndexees()].sort());
+    // Les notes des références arrêtées restent : la fiche d'une référence rétablie retrouve la sienne.
+    const arretees = new Set(horsCatalogue().map((r) => r.id));
+    assert.deepEqual(Object.keys(NOTES_MATIERES).filter((r) => !arretees.has(r)).sort(), [...fichesIndexees()].sort());
     const phrases = new Set<string>();
     for (const [ref, note] of Object.entries(NOTES_MATIERES)) {
       const mots = compterMots(note);
@@ -158,7 +159,7 @@ describe("/matieres/<famille>/<REF> : les notes", () => {
         phrases.add(phrase);
       }
     }
-    assert.equal(new Set(Object.values(NOTES_MATIERES)).size, NB_INDEXEES);
+    assert.equal(new Set(Object.values(NOTES_MATIERES)).size, Object.keys(NOTES_MATIERES).length);
   });
 
   test("honnêtes : aucun montant ni promesse chiffrée ; les références citées existent ; « on », « nous »", () => {
@@ -179,7 +180,7 @@ describe("/matieres/<famille>/<REF> : les notes", () => {
   });
 
   test("repères par famille et gloses des finitions : complets", () => {
-    assert.deepEqual(Object.keys(REPERES_FAMILLES).sort(), ["beton", "bois", "couleur", "metal", "paillettes", "pierre", "textile"]);
+    assert.deepEqual(Object.keys(REPERES_FAMILLES).sort(), ["beton", "bois", "couleur", "liege-vegetal", "metal", "paillettes", "pierre", "textile"]);
     assert.deepEqual(Object.keys(GLOSES_FINITIONS).sort(), Object.keys(FINITIONS).sort());
     for (const r of Object.values(REPERES_FAMILLES)) for (const t of Object.values(r)) assert.ok(compterMots(t) >= 10 && !/€|%|°|\bans\b/.test(t), t);
   });
@@ -228,9 +229,10 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.ok(html.includes("Deep Green") && html.includes("Uni · NF13"));
     const fiche = bloc(html, '<dl class="', "dl");
     assert.ok(fiche.includes(">Vert</dd>"));
-    assert.doesNotMatch(fiche, /#[0-9A-F]{6}|background|Finition/i, "ni pastille ni code couleur ; « Standard » ne se dit pas");
-    const structuree = bloc(await rendre("bois", "AA01"), '<dl class="', "dl");
-    assert.ok(structuree.includes(`Structurée. <span class="text-encre-2">${GLOSES_FINITIONS.Structured}`), "la finition se dit quand elle sort de l'ordinaire");
+    assert.doesNotMatch(fiche, /#[0-9A-F]{6}|background/i, "ni pastille ni code couleur");
+    const sans = sansBalises(fiche).replace(/\s+/g, " ");
+    assert.ok(sans.includes(`Finition Soie, lisse . ${GLOSES_FINITIONS.Soie}`), sans);
+    assert.ok(sans.includes("Gamme Soie") && sans.includes("Largeur 122 cm") && sans.includes("Garantie 10 ans par Cover Styl', son fabricant, hors sol et extérieur"), sans);
     assert.ok(fiche.includes('href="/matieres/couleur"'));
 
     // La note, rendue telle quelle.
@@ -251,11 +253,11 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.equal(attendues.length, 6);
     assert.ok(!attendues.some((p) => p.id === "NF13"));
     for (const p of attendues) assert.ok(proches.includes(`href="${lienMatiere(p.id)}"`), p.id);
-    assert.equal(attendues[0].id, "NE83");
+    assert.equal(attendues[0].id, "NK29");
     assert.ok(!proches.includes("Écart"));
   });
 
-  test("les 52 fiches indexées : au moins 300 mots rendus, dont la note ; une seule image prioritaire", async () => {
+  test("les fiches indexées : au moins 300 mots rendus, dont la note ; une seule image prioritaire", async () => {
     for (const ref of fichesIndexees()) {
       const html = await rendre(familleDe(ref), ref);
       const mots = compterMots(sansBalises(html));
@@ -281,6 +283,43 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
     assert.ok(html.includes('href="/prestations/meubles"') && html.includes('href="/pro"'), "ses prestations");
   });
 
+  test("ce que dit le relevé : stock, largeur, garantie, versions, ancien nom, eau, retrait, entretien", async () => {
+    const dit = async (famille: string, ref: string) => sansBalises(await rendre(famille, ref)).replace(/\s+/g, " ");
+    const stock = (s: string) => CATALOGUE.find((m) => m.stock === s)!;
+    assert.ok((await dit(stock("disponible").famille, stock("disponible").id)).includes("Disponibilité En stock chez le fabricant"));
+    assert.ok((await dit(stock("sur-commande").famille, stock("sur-commande").id)).includes("Disponibilité Sur commande, 2 à 3 semaines"));
+    const blanc = await dit("couleur", "XL-WHITE");
+    assert.ok(blanc.includes("Largeur 137 cm") && blanc.includes("Garantie 5 ans par Cover Styl'"), blanc);
+    assert.ok((await dit("couleur", "RM20")).includes("RM20, catalogue Cover Styl' (avant : Sage Green)"));
+    // Une version et sa référence d'origine se citent l'une l'autre.
+    assert.deepEqual(versionsDe(ficheDe("bois", "HR-AA14")!), [{ id: "AA14", mot: "Renforcée. L'original :" }]);
+    assert.deepEqual(versionsDe(ficheDe("pierre", "NE31")!).map((v) => [v.id, v.mot]), [["PF-NE31", "sans PVC"], ["HR-NE31", "renforcée"]]);
+    assert.ok(!prochesDeLaFiche("K1").some((p) => ["PF-K1", "XL-BLACK"].includes(p.id)) && !prochesDeLaFiche("PF-K1").some((p) => p.id === "K1"), "une version n'est pas une voisine");
+    assert.ok((await rendre("bois", "AA14")).includes('href="/matieres/bois/HR-AA14"'));
+    // Garantie, stock, largeur : toutes les références les portent.
+    assert.deepEqual([10, 5].map((ans) => CATALOGUE.filter((m) => m.garantieAns === ans).length), [413, 41]);
+    assert.ok(CATALOGUE.every((m) => m.stock && m.largeurCm && m.relief && m.sousFamille && FINITIONS[m.finition] && /^#[0-9A-F]{6}$/.test(m.hex)));
+    assert.equal(finitionDeLaFiche({ finition: "Mat", relief: "Texturé" }), "Mate, texturée");
+    // L'eau, le retrait et l'entretien quand le fabricant les signale.
+    assert.equal(CATALOGUE.filter((m) => m.contactEau === "non").length, 41);
+    assert.equal(CATALOGUE.filter((m) => m.residusAuRetrait).length, 38);
+    assert.match(aSavoirDeLaFiche({ contactEau: "non", residusAuRetrait: true }, "X."), /^X\. Le contact direct avec l'eau est déconseillé\. .*un peu de colle/);
+    const raphia = await dit("textile", "NP03");
+    assert.ok(raphia.includes("À sec seulement") && raphia.includes("Sur un mur intérieur") && !raphia.includes("Tête de lit, portes"));
+  });
+
+  test("une référence arrêtée : nulle part au catalogue, sa fiche en 404 ici (redirigée par next.config) ; remise en un geste", async () => {
+    assert.equal(horsCatalogue().length, 173);
+    const adresses = new Set(parametresDesFiches().map((p) => p.ref));
+    for (const r of horsCatalogue()) assert.ok(!adresses.has(r.id) && !fichesIndexees().includes(r.id) && ficheDe(r.famille, r.id) === null, r.id);
+    // Le geste : retirer la marque. Tout le reste se calcule.
+    const apres = auCatalogue(TOUTES_LES_REFERENCES.map((r) => (r.id === "AG13" ? { ...r, horsCatalogue: undefined } : r)));
+    assert.equal(apres.length, NB_FICHES + 1);
+    const remise = ficheDe("bois", "AG13", apres)!;
+    assert.equal(remise.nom, "Pale Oak");
+    assert.ok(titreFiche(remise).includes("AG13") && parametresDesFiches(apres).some((p) => p.ref === "AG13"));
+  });
+
   test("une réalisation publiée qui porte la matière passe avant les ambiances", async () => {
     publications = [REALISATION_NF13, { ...REALISATION_NF13, id: "r2", matieres: [{ ref: "D1", nom: "Canyon Walnut" }] }];
     assert.deepEqual(realisationsDeLaMatiere("NF13", publications).map((p) => p.id), ["r1"]);
@@ -301,8 +340,8 @@ describe("/matieres/<famille>/<REF> : la page rendue", () => {
       const html = await rendre(familleDe(ref), ref);
       const liens = [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
       for (const l of liens) {
-        const [, familleRef, autre] = l.match(/^\/matieres\/([a-z]+)\/([A-Z0-9]+)$/) ?? [];
-        const famille = l.match(/^\/matieres\/([a-z]+)$/)?.[1];
+        const [, familleRef, autre] = l.match(/^\/matieres\/([a-z-]+)\/([A-Z0-9-]+)$/) ?? [];
+        const famille = l.match(/^\/matieres\/([a-z-]+)$/)?.[1];
         const ancre = l.match(/^\/inspirations#(.+)$/)?.[1];
         const ok =
           ["/", "/matieres", "/pro"].includes(l) ||
@@ -335,7 +374,7 @@ describe("D4 : les liens vers les fiches et la visite", () => {
     assert.match(readFileSync(path.join(process.cwd(), "src/lib/matieres.ts"), "utf8"), /referenceDeLAdresse\(parametres\.get\("ref"\), catalogue\)/, "?ref= toujours lu");
     const calque = readFileSync(path.join(process.cwd(), "src/components/ambiances/CalqueMatieres.tsx"), "utf8");
     assert.doesNotMatch(calque, /export const lienMatiere/, "plus de double de lienMatiere");
-    assert.match(calque, /href=\{cheminMatiere\(m\.ref, m\.famille\)\}/);
+    assert.match(calque, /href=\{cheminMatiere\(m\.ref, m\.famille, m\.arretee\)\}/);
     // Toutes les références : une fiche, sous leur famille.
     for (const m of CATALOGUE) assert.equal(lienMatiere(m.id), `/matieres/${m.famille}/${m.id}`, m.id);
   });

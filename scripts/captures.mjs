@@ -65,7 +65,7 @@ export const RESULTAT_INJECTE = {
     { zone: "plan-de-travail", libelle: "Plan de travail", ref: "AG13", nom: "Pale Oak" },
   ],
   selections: {
-    "facades-cuisine": { ref: "NF13", nom: "Deep Green", famille: "couleur", finition: "Soft", categorie: "Color", tags: ["couleur"], image: "" },
+    "facades-cuisine": { ref: "NF13", nom: "Deep Green", famille: "couleur", finition: "Soie", categorie: "Soie", tags: ["couleur"], image: "" },
     "plan-de-travail": { ref: "AG13", nom: "Pale Oak", famille: "bois", finition: "Soft", categorie: "Wood", tags: ["bois"], image: "" },
   },
 };

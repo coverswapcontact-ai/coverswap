@@ -8,12 +8,12 @@ import { Bandeau } from "@/components/base/Bandeau";
 import { classesPuce } from "@/components/base/Puce";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
-import revetements from "@/data/revetements.json";
 import { texteFamille } from "@/data/textes-familles";
+import { CATALOGUE } from "@/lib/catalogue";
 import { cheminFamille } from "@/lib/familles-matieres";
 import { prestationsDeFamille, vueDans } from "@/lib/indexation-matieres";
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { choixFamilles, type Matiere } from "@/lib/matieres";
+import { choixFamilles } from "@/lib/matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { SLUGS_FAMILLES, ambiancesDeFamille, estSlugFamille, nomDeFamille, nuancierDeFamille } from "@/lib/pages-familles";
@@ -24,7 +24,7 @@ import { Matieres } from "../_components/Matieres";
 type Props = { params: Promise<{ famille: string }> };
 
 /**
- * `/matieres/<famille>` (site 4.0, lot 5) : une page par famille du catalogue, sept pages statiques (`dynamicParams =
+ * `/matieres/<famille>` (site 4.0, lot 5) : une page par famille du catalogue, statiques (`dynamicParams =
  * false` : toute autre adresse est un 404). Le titre et ses deux boutons ; les teintes, comme sur /matieres mais tenues à
  * la famille (`Matieres famille` : le premier lot rendu par le serveur, les puces mènent aux autres familles) ; trois
  * ambiances où on la voit (section omise si elle n'est dans aucune) ; le texte (`data/textes-familles`) et où elle se
@@ -32,7 +32,6 @@ type Props = { params: Promise<{ famille: string }> };
  */
 export const dynamicParams = false;
 
-const CATALOGUE = revetements as Matiere[];
 /** La valeur `depuis` des liens vers le simulateur de ces pages (`docs/SUIVI.md`). */
 export const DEPUIS_FAMILLE = "matiere-famille";
 const TAILLES_CAS = "(min-width: 1024px) 480px, (min-width: 768px) 50vw, 86vw";
@@ -99,7 +98,7 @@ export default async function PageFamille({ params }: Props) {
       </Section>
 
       {cas.length > 0 ? (
-        <Section id="ambiances" large differee titre="Où on les voit" intro="Images d'ambiance, pas des chantiers : les matières sont celles du catalogue.">
+        <Section id="ambiances" large differee titre="Où on les voit" intro="Images d'ambiance, pas des chantiers : les matières sont celles de Cover Styl'.">
           <Bandeau nom={`${nom} : trois ambiances`}>
             {cas.map((c) => (
               <CarteAmbiance key={c.ambiance.id} cas={c} tailles={TAILLES_CAS} cartelsColonnes="" />

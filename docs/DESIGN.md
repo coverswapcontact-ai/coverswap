@@ -339,7 +339,7 @@ Aucune section `differee` au-dessus ni autour de la liste : `content-visibility`
 
 ### `/matieres/<famille>` — `[famille]/page.tsx`, textes dans `data/textes-familles.ts`
 
-Sept pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`, `paillettes`.
+Huit pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`, `liege-vegetal`, `paillettes`.
 
 1. Le nom, l'accroche, « Les voir en vrai chez moi ». Le bouton rouge (« Essayer un bois sur ma photo »,
    `depuis=matiere-famille`) n'est en haut qu'à partir de 768 px : au téléphone, la barre du bas le porte et les teintes
@@ -347,17 +347,20 @@ Sept pages statiques : `bois`, `couleur`, `textile`, `pierre`, `metal`, `beton`,
 2. Les teintes de la famille, avec les mêmes pièces. Une recherche vide ici propose « Chercher dans toutes les matières ».
 3. « Où on les voit » : trois ambiances au plus dans un `Bandeau`, **omise** sans ambiance (textiles, métaux, paillettes).
 4. Le texte (ce que c'est, où ça se pose et ses prestations, l'entretien, les limites ; 300 mots au moins), puis toutes les
-   références en liste repliée : 497 liens vers les fiches, présents dans la page.
+   références en liste repliée, présentes dans la page : c'est le lien vers chaque fiche.
 5. Le dernier appel.
 
 ### `/matieres/<famille>/<REF>` — `[ref]/page.tsx`, règles dans `lib/fiches-matieres.ts`
 
-497 pages statiques (300 s) ; 52 indexées, avec une note écrite (`data/notes-matieres.ts`). Les autres : `noindex, follow`.
+Une page statique (300 s) par référence du catalogue (454) ; 47 indexées, avec une note écrite (`data/notes-matieres.ts`). Les autres :
+`noindex, follow`. Une référence arrêtée n'a pas de fiche : son adresse mène à sa famille (301), et une image qui la montre la nomme avec
+« (référence arrêtée) ». Tout ce que dit la fiche vient du relevé du fabricant ; un champ absent ne s'écrit pas.
 
 1. **L'échantillon du CRM**, d'un bord à l'autre et en premier au téléphone (4/3), entier (595/790) à gauche dès
    1 024 px : la seule image prioritaire. Le nom du fabricant en titre, « Uni · NF13 », « Essayer sur ma photo »
    (`depuis=matiere-fiche`), « La voir en vrai chez moi », la phrase sur la fidélité de l'écran, puis teinte, finition,
-   famille, référence.
+   famille, gamme, disponibilité, largeur, garantie, référence (« avant : … » si elle a changé de nom), et ses versions
+   (renforcée, sans PVC, grande largeur) ou leur référence d'origine.
 2. « Vue dans » : réalisations publiées, puis ambiances, puis photos de pose, chacune avec son étiquette ; **omise** sans
    image.
 3. La note et son résumé (fiches indexées), puis les quatre repères de la famille.
@@ -476,7 +479,7 @@ structurées comprises, et échoue sur les phrases de la dernière colonne.
 
 | Sujet | On écrit | On n'écrit plus |
 |---|---|---|
-| Garantie | « Revêtement garanti 10 ans par Cover Styl'. » (`GARANTIE_PHRASE`) ; là où l'on détaille, « hors sol et extérieur » (`GARANTIE_DETAIL`). Jamais ce que la garantie couvre : le fabricant ne le publie pas | la pose garantie, quinze ans, une garantie étendue |
+| Garantie | « Revêtement garanti 10 ans par Cover Styl'. » (`GARANTIE_PHRASE`) ; là où l'on détaille, « hors sol et extérieur », et cinq ans pour quelques références (`GARANTIE_DETAIL`) ; la durée exacte est sur chaque fiche (`garantieAns`). Jamais ce que la garantie couvre : le fabricant ne le publie pas | la pose garantie, quinze ans, une garantie étendue |
 | Chaleur | `PRES_DES_PLAQUES` : au cas par cas, référence renforcée, dessous-de-plat | une référence prévue pour les hautes températures |
 | Retrait | `RETRAIT_SELON_SUPPORT` ; en plus court, toujours avec le support « en bon état » | « sans trace », « état d'origine », « sans abîmer » tout seul |
 | Rayures | `RAYURES` | un film qui résiste aux rayures |

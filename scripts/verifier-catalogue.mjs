@@ -4,21 +4,24 @@
  *
  * Cover Styl' renomme parfois ses fichiers (le suffixe change quand une image
  * est redéposée) : l'ancienne adresse répond alors 404 et la carte reste vide.
+ * Les références arrêtées (`horsCatalogue`) sont vérifiées aussi, une image d'ambiance
+ * pouvant les nommer, mais leurs échecs sont seulement signalés : le fabricant a le droit
+ * de retirer leur photo.
  *
  *   node scripts/verifier-catalogue.mjs            liste les images en échec (code de sortie 1 s'il y en a)
  *   node scripts/verifier-catalogue.mjs --reparer  retrouve la nouvelle adresse sur la fiche produit
  *                                                  de coverstyl.com et corrige le fichier de données
  *
- * La réparation ne garde que l'échantillon (première image de la galerie,
- * 595 px de large), jamais la photo d'ambiance, et revérifie l'adresse trouvée.
+ * La réparation ne garde que l'échantillon (`<code>_image_<empreinte>`, en 750 px de large),
+ * jamais une photo d'ambiance (`<code>_image_2_…`), et revérifie l'adresse trouvée.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const FICHIER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "data", "revetements.json");
-const HOTE = "https://ssi.s3.fr-par.scw.cloud/cover-styl/web/";
-const COLLECTIONS = { bois: "wood", pierre: "stone", beton: "concrete", couleur: "color", metal: "metal", textile: "textile", paillettes: "glitter" };
+const HOTE = "https://cms.coverstyl.com/uploads/";
+const COLLECTIONS = { bois: "wood", pierre: "stone", beton: "stone", couleur: "color", metal: "metal", textile: "textile", "liege-vegetal": "organic", paillettes: "glitter" };
 const AGENT = { "User-Agent": "Mozilla/5.0 (verification du catalogue coverswap.fr)" };
 const reparer = process.argv.includes("--reparer");
 
@@ -37,7 +40,7 @@ async function imageValide(url) {
   }
 }
 
-/** Cherche l'échantillon sur la fiche produit : première image de la galerie, celle de 595 px de large. */
+/** Cherche l'échantillon sur la fiche produit : l'image sans numéro ; les suivantes (`_image_2_…`) sont des photos de pose. */
 async function retrouver(ref) {
   const id = ref.id.toLowerCase();
   const essais = [COLLECTIONS[ref.famille], ...Object.values(COLLECTIONS)].filter((c, i, t) => c && t.indexOf(c) === i);
@@ -50,10 +53,9 @@ async function retrouver(ref) {
     } catch {
       continue;
     }
-    const echantillon = new RegExp(`"width":595,"height":\\d+,[^}]*?"url":"(${HOTE.replaceAll(".", "\\.")}${id}_[a-z0-9]+\\.(?:jpg|jpeg|png|webp))"`, "i").exec(html);
-    const galerie = new RegExp(`gallery_active[^>]*><img src="https://cms\\.coverstyl\\.com/img-optim/cover-styl/web/(${id}_[a-z0-9]+\\.(?:jpg|jpeg|png|webp))`, "i").exec(html);
-    const url = echantillon?.[1] ?? (galerie ? HOTE + galerie[1] : null);
-    if (url && !(await imageValide(url))) return url;
+    const fichier = new RegExp(`(?<![a-z0-9])${id.replaceAll("-", "[_-]")}_image_[0-9a-f]{8,}\\.(?:jpe?g|png|webp)`, "i").exec(html)?.[0];
+    if (!fichier) continue;
+    for (const url of [`${HOTE}medium_${fichier}`, `${HOTE}${fichier}`]) if (!(await imageValide(url))) return url;
   }
   return null;
 }
@@ -66,8 +68,11 @@ async function parLots(liste, taille, fn) {
 
 const refs = JSON.parse(readFileSync(FICHIER, "utf8"));
 const etats = await parLots(refs, 12, async (ref) => ({ ref, erreur: ref.image ? await imageValide(ref.image) : "pas d'adresse" }));
-const enEchec = etats.filter((e) => e.erreur);
-console.log(`${refs.length} références vérifiées, ${enEchec.length} image(s) en échec.`);
+const enEchec = etats.filter((e) => e.erreur && !e.ref.horsCatalogue);
+const arretees = etats.filter((e) => e.ref.horsCatalogue);
+const arreteesEnEchec = arretees.filter((e) => e.erreur);
+console.log(`${refs.length - arretees.length} références au catalogue vérifiées, ${enEchec.length} image(s) en échec.`);
+console.log(`${arretees.length} références arrêtées, ${arreteesEnEchec.length} image(s) disparue(s)${arreteesEnEchec.length ? ` (sans conséquence) : ${arreteesEnEchec.map((e) => e.ref.id).join(", ")}` : ""}.`);
 
 let restantes = 0;
 for (const { ref, erreur } of enEchec) {
@@ -81,7 +86,7 @@ for (const { ref, erreur } of enEchec) {
     console.log(`  ${ref.id} · ${ref.nom} · réparée → ${nouvelle}`);
     ref.image = nouvelle;
   } else {
-    console.log(`  ${ref.id} · ${ref.nom} · ${erreur} · introuvable chez Cover Styl' : à retirer du catalogue ou à remplacer à la main`);
+    console.log(`  ${ref.id} · ${ref.nom} · ${erreur} · introuvable chez Cover Styl' : si elle est arrêtée, la marquer "horsCatalogue": true (docs/SUIVI.md) ; sinon, corriger l'adresse à la main`);
     restantes++;
   }
 }

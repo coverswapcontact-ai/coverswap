@@ -1,4 +1,5 @@
-# Chaque lundi : vérifie que les 497 images du catalogue répondent toujours chez Cover Styl'.
+# Chaque lundi : vérifie que l'image de chaque matière du catalogue répond toujours chez Cover Styl'.
+# Les références arrêtées (`horsCatalogue`) ne font jamais échouer cette vérification.
 # En cas d'échec, GitHub prévient par mail ; la réparation se lance à la main :
 #   node scripts/verifier-catalogue.mjs --reparer
 name: Catalogue — images

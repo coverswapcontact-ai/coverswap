@@ -19,7 +19,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine en L d'appartement, façades gris clair mates, plan de travail en chêne, crédence en carreaux blancs",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "K6", nom: "Light Grey", prevue: "NE56", zone: "facades-cuisine", ancre: { x: 49, y: 66 }, etiquette: { x: 49, y: 95, vers: "droite" } },
+      { surface: "façades", ref: "K6", nom: "Mist", prevue: "NE56", zone: "facades-cuisine", ancre: { x: 49, y: 66 }, etiquette: { x: 49, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 17, y: 56.6 }, etiquette: { x: 17, y: 88, vers: "droite" } },
     ],
   },
@@ -84,7 +84,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Kitchenette de studio, façades vert tendre, plan de travail en chêne, petit réfrigérateur sous le plan",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "NH21", nom: "Soft Green", zone: "facades-cuisine", ancre: { x: 40.5, y: 65 }, etiquette: { x: 41, y: 95, vers: "droite" } },
+      { surface: "façades", ref: "NH21", nom: "Sea Salt", zone: "facades-cuisine", ancre: { x: 40.5, y: 65 }, etiquette: { x: 41, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 36, y: 49.8 }, etiquette: { x: 36, y: 5, vers: "droite" } },
     ],
   },
@@ -111,9 +111,9 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine en L des années 2000, meubles bas et hauts vert jade, plan de travail effet pierre grise",
     inspiration: true,
     surfaces: [
-      { surface: "meubles bas", ref: "NE83", nom: "Jade Green", zone: "meubles-bas", ancre: { x: 50, y: 61 }, etiquette: { x: 50, y: 95, vers: "droite" } },
-      { surface: "meubles hauts", ref: "NE83", nom: "Jade Green", zone: "meubles-hauts", ancre: { x: 25.5, y: 14 }, etiquette: { x: 26, y: 5, vers: "droite" } },
-      { surface: "plan de travail", ref: "NH38", nom: "Pietra di Cardoso Nero", prevue: "NF99", zone: "plan-de-travail", ancre: { x: 19.5, y: 55.5 }, etiquette: { x: 20, y: 88, vers: "droite" } },
+      { surface: "meubles bas", ref: "NE83", nom: "Evergreen", zone: "meubles-bas", ancre: { x: 50, y: 61 }, etiquette: { x: 50, y: 95, vers: "droite" } },
+      { surface: "meubles hauts", ref: "NE83", nom: "Evergreen", zone: "meubles-hauts", ancre: { x: 25.5, y: 14 }, etiquette: { x: 26, y: 5, vers: "droite" } },
+      { surface: "plan de travail", ref: "NH38", nom: "Cardoso Nero", prevue: "NF99", zone: "plan-de-travail", ancre: { x: 19.5, y: 55.5 }, etiquette: { x: 20, y: 88, vers: "droite" } },
     ],
   },
   {
@@ -125,7 +125,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine en U de pavillon ouverte sur le jardin, façades grège, plan de travail effet pierre claire, sol en terre cuite",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "NH26", nom: "Grayed Beige", zone: "facades-cuisine", ancre: { x: 44, y: 62 }, etiquette: { x: 44, y: 95, vers: "droite" } },
+      { surface: "façades", ref: "NH26", nom: "Alpaca", zone: "facades-cuisine", ancre: { x: 44, y: 62 }, etiquette: { x: 44, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "NH47", nom: "Opal Beige", zone: "plan-de-travail", ancre: { x: 17.5, y: 56.5 }, etiquette: { x: 18, y: 88, vers: "droite" } },
     ],
   },
@@ -151,8 +151,8 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine couloir d'un appartement ancien sous haut plafond, façades gris perle, plans de travail en chêne, carreaux de ciment",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "RM02", nom: "Pearl Grey", zone: "facades-cuisine", ancre: { x: 82, y: 74 }, etiquette: { x: 82, y: 88, vers: "gauche" } },
-      { surface: "plans de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 83, y: 63 }, etiquette: { x: 83, y: 81, vers: "gauche" } },
+      { surface: "façades", ref: "RM02", nom: "Macrame", zone: "facades-cuisine", ancre: { x: 82, y: 74 }, etiquette: { x: 82, y: 95, vers: "gauche" } },
+      { surface: "plans de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 83, y: 63 }, etiquette: { x: 83, y: 88, vers: "gauche" } },
     ],
   },
   {
@@ -190,7 +190,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine ouverte sur le séjour avec un bar, façades et bar vert olive, plan de travail effet travertin, baie vitrée sur le balcon",
     inspiration: true,
     surfaces: [
-      { surface: "façades et bar", ref: "RM19", nom: "Olive Green", zone: "facades-cuisine", ancre: { x: 30.5, y: 52.5 }, etiquette: { x: 31, y: 95, vers: "droite" } },
+      { surface: "façades et bar", ref: "RM19", nom: "Olive", zone: "facades-cuisine", ancre: { x: 30.5, y: 52.5 }, etiquette: { x: 31, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "MK15", nom: "Raw Travertine", zone: "plan-de-travail", ancre: { x: 57, y: 43.8 }, etiquette: { x: 57, y: 5, vers: "gauche" } },
     ],
   },
@@ -203,7 +203,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine des années 1990 sur un mur, façades blanc lin, plan de travail en chêne clair, table et chaises au premier plan",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "RM01", nom: "Linen White", zone: "facades-cuisine", ancre: { x: 22.5, y: 71 }, etiquette: { x: 30, y: 95, vers: "droite" } },
+      { surface: "façades", ref: "RM01", nom: "Linen", zone: "facades-cuisine", ancre: { x: 22.5, y: 71 }, etiquette: { x: 30, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "AA17", nom: "Beige Line Oak", zone: "plan-de-travail", ancre: { x: 28.5, y: 55.8 }, etiquette: { x: 29, y: 88, vers: "droite" } },
     ],
   },
@@ -230,7 +230,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     inspiration: true,
     surfaces: [
       { surface: "façades", ref: "AL28", nom: "Bleach Oak", zone: "facades-cuisine", ancre: { x: 15.5, y: 63 }, etiquette: { x: 30, y: 95, vers: "droite" } },
-      { surface: "plan de travail", ref: "NE71", nom: "Lombarda Nero", zone: "plan-de-travail", ancre: { x: 53, y: 49.3 }, etiquette: { x: 53, y: 5, vers: "gauche" } },
+      { surface: "plan de travail", ref: "NE71", nom: "Lombardia Gris", zone: "plan-de-travail", ancre: { x: 53, y: 49.3 }, etiquette: { x: 53, y: 5, vers: "gauche" } },
     ],
   },
   {
@@ -256,7 +256,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     inspiration: true,
     surfaces: [
       { surface: "façades", ref: "M10", nom: "Oat Milk", zone: "facades-cuisine", ancre: { x: 50, y: 63 }, etiquette: { x: 50, y: 95, vers: "droite" } },
-      { surface: "plan de travail", ref: "NE24", nom: "Raw Grey", zone: "plan-de-travail", ancre: { x: 62, y: 51.3 }, etiquette: { x: 64, y: 38, vers: "droite" } },
+      { surface: "plan de travail", ref: "NE24", nom: "Raw Gray", zone: "plan-de-travail", ancre: { x: 62, y: 51.3 }, etiquette: { x: 64, y: 38, vers: "droite" } },
     ],
   },
   {
@@ -268,7 +268,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine d'une maison de village en pierre, façades vert kaki, plan de travail en chêne, tomettes et poutres apparentes",
     inspiration: true,
     surfaces: [
-      { surface: "façades", ref: "RM21", nom: "Army Green", zone: "facades-cuisine", ancre: { x: 50, y: 63 }, etiquette: { x: 50, y: 95, vers: "droite" } },
+      { surface: "façades", ref: "RM21", nom: "Army", zone: "facades-cuisine", ancre: { x: 50, y: 63 }, etiquette: { x: 50, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 62, y: 51.3 }, etiquette: { x: 64, y: 38, vers: "droite" } },
     ],
   },
@@ -281,8 +281,8 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine familiale de maison, meubles blanc cassé le long des murs, îlot noir mat, plan de travail en chêne, porte-fenêtre sur le jardin",
     inspiration: true,
     surfaces: [
-      { surface: "meubles le long des murs", ref: "NE56", nom: "Egg White", zone: "meubles-hauts", ancre: { x: 13.5, y: 16 }, etiquette: { x: 14, y: 5, vers: "droite" } },
-      { surface: "îlot", ref: "K1", nom: "Black Mat", zone: "meubles-bas", ancre: { x: 41.5, y: 65 }, etiquette: { x: 42, y: 95, vers: "droite" } },
+      { surface: "meubles le long des murs", ref: "NE56", nom: "Shell", zone: "meubles-hauts", ancre: { x: 13.5, y: 16 }, etiquette: { x: 14, y: 5, vers: "droite" } },
+      { surface: "îlot", ref: "K1", nom: "Ultra Black", zone: "meubles-bas", ancre: { x: 41.5, y: 65 }, etiquette: { x: 42, y: 95, vers: "droite" } },
       { surface: "plan de travail", ref: "AA14", nom: "Original Oak", zone: "plan-de-travail", ancre: { x: 51, y: 45 }, etiquette: { x: 51, y: 5, vers: "droite" } },
     ],
   },
@@ -295,9 +295,9 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Cuisine familiale de maison, meubles grège le long des murs, îlot vert profond, plan de travail en chêne pâle, porte-fenêtre sur le jardin",
     inspiration: true,
     surfaces: [
-      { surface: "meubles le long des murs", ref: "NH26", nom: "Grayed Beige", zone: "meubles-hauts", ancre: { x: 13.5, y: 16 }, etiquette: { x: 14, y: 5, vers: "droite" } },
+      { surface: "meubles le long des murs", ref: "NH26", nom: "Alpaca", zone: "meubles-hauts", ancre: { x: 13.5, y: 16 }, etiquette: { x: 14, y: 5, vers: "droite" } },
       { surface: "îlot", ref: "NF13", nom: "Deep Green", zone: "meubles-bas", ancre: { x: 41.5, y: 65 }, etiquette: { x: 42, y: 95, vers: "droite" } },
-      { surface: "plan de travail", ref: "AG13", nom: "Pale Oak", zone: "plan-de-travail", ancre: { x: 51, y: 45 }, etiquette: { x: 51, y: 5, vers: "droite" } },
+      { surface: "plan de travail", ref: "AG13", nom: "Pale Oak", zone: "plan-de-travail", ancre: { x: 51, y: 45 }, etiquette: { x: 51, y: 5, vers: "gauche" } },
     ],
   },
   {
@@ -321,7 +321,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Petite salle de bain d'appartement, meuble vasque à deux portes vert jade, baignoire, carrelage beige",
     inspiration: true,
     surfaces: [
-      { surface: "meuble vasque", ref: "NE83", nom: "Jade Green", zone: "meuble-vasque", ancre: { x: 28, y: 77 }, etiquette: { x: 30, y: 95, vers: "droite" } },
+      { surface: "meuble vasque", ref: "NE83", nom: "Evergreen", zone: "meuble-vasque", ancre: { x: 28, y: 77 }, etiquette: { x: 30, y: 95, vers: "droite" } },
     ],
   },
   {
@@ -333,7 +333,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Salle de bain familiale, meuble double vasque blanc crème à quatre tiroirs, douche à l'italienne",
     inspiration: true,
     surfaces: [
-      { surface: "tiroirs", ref: "RM26", nom: "Creamy White", zone: "meuble-vasque", ancre: { x: 25, y: 73.5 }, etiquette: { x: 30, y: 95, vers: "droite" } },
+      { surface: "tiroirs", ref: "RM26", nom: "Chantilly", zone: "meuble-vasque", ancre: { x: 25, y: 73.5 }, etiquette: { x: 30, y: 95, vers: "droite" } },
     ],
   },
   {
@@ -357,8 +357,8 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Salle de bain avec baignoire, tablier et meuble vasque gris chaud, faïence bleu-gris",
     inspiration: true,
     surfaces: [
-      { surface: "meuble vasque", ref: "NH22", nom: "Warm Gray", zone: "meuble-vasque", ancre: { x: 63, y: 71 }, etiquette: { x: 63, y: 95, vers: "gauche" } },
-      { surface: "tablier de baignoire", ref: "NH22", nom: "Warm Gray", zone: "tablier-baignoire", ancre: { x: 39.5, y: 77 }, etiquette: { x: 40, y: 88, vers: "droite" } },
+      { surface: "meuble vasque", ref: "NH22", nom: "Pebble", zone: "meuble-vasque", ancre: { x: 63, y: 71 }, etiquette: { x: 63, y: 95, vers: "gauche" } },
+      { surface: "tablier de baignoire", ref: "NH22", nom: "Pebble", zone: "tablier-baignoire", ancre: { x: 39.5, y: 77 }, etiquette: { x: 40, y: 88, vers: "droite" } },
     ],
   },
   {
@@ -419,7 +419,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Couloir d'appartement, portes intérieures rouge bordeaux, parquet stratifié, petite console",
     inspiration: true,
     surfaces: [
-      { surface: "portes", ref: "NF04", nom: "Bordeaux Red", zone: "portes-dressing", ancre: { x: 47, y: 41 }, etiquette: { x: 28, y: 82, vers: "droite" } },
+      { surface: "portes", ref: "NF04", nom: "Bordeaux", zone: "portes-dressing", ancre: { x: 47, y: 41 }, etiquette: { x: 28, y: 82, vers: "droite" } },
     ],
   },
   {
@@ -431,7 +431,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Salle à manger, long buffet bas aux portes et tiroirs taupe, dessus en chêne, table et chaises au premier plan",
     inspiration: true,
     surfaces: [
-      { surface: "portes et tiroirs", ref: "NH29", nom: "Bird Nest", zone: "meuble-complet", ancre: { x: 30, y: 52 }, etiquette: { x: 30, y: 95, vers: "droite" } },
+      { surface: "portes et tiroirs", ref: "NH29", nom: "Truffle", zone: "meuble-complet", ancre: { x: 30, y: 52 }, etiquette: { x: 30, y: 95, vers: "droite" } },
       { surface: "dessus", ref: "AA14", nom: "Original Oak", ancre: { x: 50, y: 45.9 }, etiquette: { x: 50, y: 5, vers: "droite" } },
     ],
   },
@@ -458,7 +458,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     inspiration: true,
     surfaces: [
       { surface: "façade du comptoir", ref: "D1", nom: "Canyon Walnut", zone: "comptoir-habillage", ancre: { x: 61, y: 64 }, etiquette: { x: 61, y: 95, vers: "gauche" } },
-      { surface: "dessus du comptoir", ref: "K1", nom: "Black Mat", zone: "comptoir-plateau", ancre: { x: 56, y: 44.4 }, etiquette: { x: 56, y: 5, vers: "gauche" } },
+      { surface: "dessus du comptoir", ref: "K1", nom: "Ultra Black", zone: "comptoir-plateau", ancre: { x: 56, y: 44.4 }, etiquette: { x: 56, y: 5, vers: "gauche" } },
     ],
   },
   {
@@ -470,7 +470,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Accueil d'un cabinet, comptoir vert sauge au dessus effet marbre blanc, chaises d'attente",
     inspiration: true,
     surfaces: [
-      { surface: "façade du comptoir", ref: "RM20", nom: "Sage Green", zone: "comptoir-habillage", ancre: { x: 61, y: 64 }, etiquette: { x: 61, y: 95, vers: "gauche" } },
+      { surface: "façade du comptoir", ref: "RM20", nom: "Sage", zone: "comptoir-habillage", ancre: { x: 61, y: 64 }, etiquette: { x: 61, y: 95, vers: "gauche" } },
       { surface: "dessus du comptoir", ref: "NE31", nom: "Statuary White", zone: "comptoir-plateau", ancre: { x: 56, y: 44.4 }, etiquette: { x: 56, y: 5, vers: "gauche" } },
     ],
   },
@@ -482,7 +482,7 @@ export const AMBIANCES_SERIE_2: readonly Ambiance[] = [
     scene: "Gros plan d'un tiroir de cuisine habillé d'un film vert sauge, le chant replié net, à côté d'un caisson en chêne",
     inspiration: false,
     surfaces: [
-      { surface: "tiroir", ref: "RM20", nom: "Sage Green", zone: "facades-cuisine", ancre: { x: 55.5, y: 55 }, etiquette: { x: 56, y: 95, vers: "gauche" } },
+      { surface: "tiroir", ref: "RM20", nom: "Sage", zone: "facades-cuisine", ancre: { x: 55.5, y: 55 }, etiquette: { x: 56, y: 95, vers: "gauche" } },
     ],
   },
   {

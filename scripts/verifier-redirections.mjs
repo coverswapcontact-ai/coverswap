@@ -9,11 +9,13 @@
  *   node scripts/verifier-redirections.mjs                       (https://coverswap.fr)
  *   SITE=https://<aperçu>.vercel.app node scripts/verifier-redirections.mjs
  *
- * La liste est celle de `next.config.ts › redirects` (le test `src/redirections.test.ts` vérifie qu'elles ne
+ * La liste écrite est celle de `next.config.ts › redirects` (le test `src/redirections.test.ts` vérifie qu'elles ne
  * divergent pas). Code de sortie 1 si une adresse ne redirige pas comme attendu.
  */
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { sondesCatalogue } from "./redirections-catalogue.mjs";
 
 /** [ancienne adresse, nouvelle adresse] — la même liste que `next.config.ts`. */
 export const REDIRECTIONS_ATTENDUES = [
@@ -25,6 +27,9 @@ export const REDIRECTIONS_ATTENDUES = [
   ["/prestations", "/realisations"],
   ["/blog", "/comment-ca-marche"],
 ];
+
+/** Une fiche arrêtée par famille et les fiches qui ont changé de famille (`redirections-catalogue.mjs`) ; lancé depuis la racine du dépôt. */
+export const SONDES_FICHES = sondesCatalogue(JSON.parse(readFileSync(path.join(process.cwd(), "src", "data", "revetements.json"), "utf8")));
 
 /** Des sondes avec une requête : elle doit passer telle quelle. */
 export const SONDES_AVEC_REQUETE = [["/revetements?famille=bois", "/matieres?famille=bois"]];
@@ -63,7 +68,7 @@ export function cheminDe(location, site) {
  */
 export async function verifierRedirections({ site = HOTE_CANONIQUE, sonder = (url) => fetch(url, { method: "HEAD", redirect: "manual" }), journal = console.log } = {}) {
   const base = site.replace(/\/$/, "");
-  const sondes = [...REDIRECTIONS_ATTENDUES, ...SONDES_AVEC_REQUETE].map(([source, destination]) => [`${base}${source}`, source, destination, (/** @type {string | null} */ l) => cheminDe(l, base)]);
+  const sondes = [...REDIRECTIONS_ATTENDUES, ...SONDES_FICHES, ...SONDES_AVEC_REQUETE].map(([source, destination]) => [`${base}${source}`, source, destination, (/** @type {string | null} */ l) => cheminDe(l, base)]);
   // Les autres hôtes : seulement pour la production ; la `location` attendue est absolue (un autre hôte).
   if (base === HOTE_CANONIQUE) for (const [url, destination] of SONDES_HOTES) sondes.push([url, url, destination, (/** @type {string | null} */ l) => l]);
   const constats = [];

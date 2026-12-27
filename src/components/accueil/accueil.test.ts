@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { FAQ_GENERALE, QUESTIONS_ACCUEIL } from "@/data/faq";
 import { lienInspiration } from "@/lib/ambiances";
 import { ORDRE_AVIS, blocAvis, formaterNote, lienHttps } from "@/lib/avis-google";
@@ -50,7 +50,6 @@ const enHtml = (t: string) => t.replaceAll("&", "&amp;").replaceAll("'", "&#x27;
 const boutons = (html: string, variante: "principal" | "clair" | "sur-encre") => compter(html, `class="${classesBouton(variante)}`);
 /** Les sources de l'accueil : ses composants et la page. */
 const SOURCES_ACCUEIL = [...readdirSync(path.join(RACINE, "src/components/accueil")).filter((f) => f.endsWith(".tsx") || (f.endsWith(".ts") && !f.endsWith(".test.ts"))).map((f) => `src/components/accueil/${f}`), "src/app/page.tsx"];
-const CATALOGUE = revetements as { id: string; nom: string; famille: string }[];
 
 function publication(p: Partial<Publication> & { id: string }): Publication {
   return { type: "REALISATION", titre: `Chantier ${p.id}`, texte: null, ville: null, typeProjet: "CUISINE", note: null, auteur: null, photoAvant: null, photoApres: null, publieLe: "2026-09-01T00:00:00.000Z", ...p };
@@ -117,7 +116,7 @@ describe("1. Ouverture", () => {
     assert.deepEqual(IMAGE_OUVERTURE, { avant: "cuisine-bordeaux-brillante-avant", apres: "cuisine-bordeaux-brillante-apres-couleur" });
     // Ces textes servent encore aux pages qui montrent la paire (prestations) et au balisage de l'image.
     assert.equal(choix.etiquette, "Ambiance · avant / après", "« Simulation » est réservé aux rendus du moteur");
-    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.");
+    assert.equal(LEGENDE_OUVERTURE, "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13 (référence arrêtée). Se pose en une journée.");
     assert.equal(TITRE_ACCUEIL, "Voyez votre cuisine refaite avant de décider.");
     assert.equal(DUREE_POSE, "1 journée");
     assert.equal(DUREE_POSE_TEXTE, "une journée", "même durée que DUREE_POSE, en lettres");
@@ -131,7 +130,7 @@ describe("1. Ouverture", () => {
     assert.ok(html.includes(">Ambiance</span>"));
     assert.ok(!html.includes(">Simulation<") && !html.includes(">Réalisation"));
     assert.ok(html.includes(`alt="${enHtml(ALT_OUVERTURE)}"`));
-    assert.ok(/^Cuisine en L d'appartement/.test(ALT_OUVERTURE) && ALT_OUVERTURE.endsWith("Image d'ambiance aux teintes du catalogue."), ALT_OUVERTURE);
+    assert.ok(/^Cuisine en L d'appartement/.test(ALT_OUVERTURE) && ALT_OUVERTURE.endsWith("Image d'ambiance aux teintes Cover Styl'."), ALT_OUVERTURE);
     // Une action principale, un bouton clair ; au téléphone, la barre du bas les porte : ils n'apparaissent qu'à 768 px.
     assert.equal(boutons(html, "principal"), 1);
     assert.equal(boutons(html, "clair"), 1);
@@ -206,7 +205,7 @@ describe("1. Ouverture", () => {
     assert.equal(objet?.caption, LEGENDE_OUVERTURE);
     // Site 3.0 (lot F4) : l'image la plus grande préparée, et le creditText honnête d'une image d'ambiance.
     assert.match(String(objet?.contentUrl), /^https:\/\/coverswap\.fr\/images\/prep\/cuisine-bordeaux-brillante-apres-couleur-1536\.jpg\?v=/);
-    assert.equal(objet?.creditText, "Image d'ambiance générée aux teintes du catalogue");
+    assert.equal(objet?.creditText, "Image d'ambiance générée aux teintes Cover Styl'");
     assert.ok(String(objet?.description).startsWith("Ambiance · avant / après. "));
     assert.equal(imageObjetOuverture(null), null);
     assert.match(lire("src/app/page.tsx"), /const imageOuverture = imageObjetOuverture\(ouverture\);/);
@@ -555,8 +554,8 @@ describe("les matières vedettes et l'adresse d'une matière", () => {
       assert.equal(catalogue.get(v.ref)?.famille, v.familleCatalogue, v.ref);
     }
     assert.equal(matieresVedettes().length, 8);
-    assert.deepEqual(matieresVedettes([{ id: "K1", nom: "Black Mat", famille: "couleur" }]).map((v) => v.nom), ["Black Mat"], "une référence disparue n'est pas montrée");
-    assert.deepEqual(matiereCartel("RM20"), { id: "RM20", nom: "Sage Green", famille: "couleur", finition: "Soft", hex: "#616A57" });
+    assert.deepEqual(matieresVedettes([{ id: "K1", nom: "Ultra Black", famille: "couleur" }]).map((v) => v.nom), ["Ultra Black"], "une référence disparue n'est pas montrée");
+    assert.deepEqual(matiereCartel("RM20"), { id: "RM20", nom: "Sage", famille: "couleur", finition: "Mat", hex: "#616A57" });
     assert.equal(matiereCartel("ZZZ999"), null);
   });
 

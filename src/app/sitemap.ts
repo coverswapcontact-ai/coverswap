@@ -22,14 +22,14 @@ import { SLUGS_FAMILLES } from '@/lib/pages-familles';
  *    pro, pages par pièce), 0.7 (contact, index des zones, familles de matières), 0.5 (guides, fiches de matière),
  *    0.3 (légal).
  *
- * Site 3.0 (lot D5) : les sept familles de matières (`/matieres/<famille>`) et les 52 fiches indexées
- * (`fichesIndexees` : les matières vues dans une ambiance et les vedettes) ; les 445 autres fiches sont servies en
- * `noindex, follow` et n'y figurent pas. Leur date est celle du catalogue du site 3.0 (`DATE_CATALOGUE`).
+ * Site 3.0 (lot D5) : les familles de matières (`/matieres/<famille>`) et les fiches indexées
+ * (`fichesIndexees` : les matières vues dans une ambiance et les vedettes) ; les autres fiches sont servies en
+ * `noindex, follow` et n'y figurent pas. Une référence arrêtée n'y est plus. Leur date est celle du relevé du catalogue (`DATE_CATALOGUE`).
  * Lot G2 : `LAST_BUILD` passe au jour de la mise en ligne du site 3.0 (le 6 octobre 2026) — toutes les pages ont
  * changé (gabarit, textes, images) ; les guides gardent leur propre date de modification.
  */
 const LAST_BUILD = new Date('2026-10-06T00:00:00Z');
-const DATE_CATALOGUE = new Date('2026-10-06T00:00:00Z');
+const DATE_CATALOGUE = new Date('2026-12-27T00:00:00Z');
 /** Mission de décembre 2026 (lot 11) : les villes ajoutées (Hérault, Grand Nancy) et les grandes villes de France. */
 export const DATE_DECEMBRE = new Date('2026-12-14T00:00:00Z');
 const AJOUTEES = new Set([...ZONES_HERAULT_AJOUTS, ...ZONES_NANCY].map((z) => z.slug));

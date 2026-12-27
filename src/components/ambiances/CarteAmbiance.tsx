@@ -12,7 +12,7 @@ import { Moities, TAILLES_VUE } from "./VueBandeau";
  * Le cas d'une ambiance (site 3.0, lots B6 et C1) : l'image — le curseur avant / après d'une paire calée (« Ambiance ·
  * avant / après »), ou la photo seule (« Ambiance ») —, son titre dessous, les matières posées (une même
  * référence sur deux surfaces ne fait qu'un cartel) et « Essayer cette composition chez moi » (le simulateur, la
- * composition posée zone par zone, avec `depuis`). Rendu par « Des cuisines comme la vôtre » (accueil) et par les cas
+ * composition posée zone par zone, avec `depuis` ; « Essayer sur ma photo » si l'une des matières n'est plus fabriquée). Rendu par « Des cuisines comme la vôtre » (accueil) et par les cas
  * des pages de prestation. Toutes ces images sont générées : jamais « Réalisation », jamais « Simulation ».
  * `resoudreCas` est pur (testé) et vit dans `./cas` (lot F7 : un module de données qui n'importe aucun composant, lu
  * par `lib/partage.ts`) ; `CarteAmbiance` est un composant serveur (seul le curseur est client), rendu dans l'élément
@@ -62,7 +62,7 @@ export function CarteAmbiance({ cas, tailles = TAILLES_VUE, cartelsColonnes = "s
       {children}
       {sansLien ? null : (
         <Link href={cas.lien} className="mt-2 inline-flex min-h-[44px] self-start items-center text-[16px] font-semibold text-encre underline underline-offset-4 hover:text-encre-2">
-          Essayer cette composition chez moi
+          {cas.ambiance.surfaces.some((s) => s.arretee) ? "Essayer sur ma photo" : "Essayer cette composition chez moi"}
         </Link>
       )}
     </>

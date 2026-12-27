@@ -177,3 +177,34 @@ d'abord**, puis le site. L'opposition ne touche pas la provenance jointe à une 
 courte), `lib/evenements-site.test.ts` (corps de l'événement, drapeau et GPC : rien ne part),
 `lib/simulateur/duree-parcours.test.ts` (expiration à 7 jours), `lib/perf.test.ts` (phrases de la politique, bouton sur
 la liste blanche des composants client).
+
+## 13. Le catalogue des matières
+
+Une seule source : `src/data/revetements.json`, lue par `src/lib/catalogue.ts` (`CATALOGUE` : ce que le site propose ;
+`TOUTES_LES_REFERENCES` : avec les références arrêtées). Les pages, les nombres, la recherche, le plan du site, le simulateur,
+`/api/catalogue` et les redirections en découlent. Relevé du 27/12/2026 : 454 références au catalogue du fabricant, 173 arrêtées.
+
+**Une référence arrêtée** porte `"horsCatalogue": true`. Elle sort des listes, de la recherche, du plan du site et du simulateur ;
+son ancienne adresse mène à sa famille (301) ; une image d'ambiance qui la montre la nomme encore, avec « (référence arrêtée) ».
+Rien ne s'efface : ni ses données, ni sa note.
+
+**La rétablir** : retirer sa ligne `"horsCatalogue": true` dans `src/data/revetements.json`, puis reconstruire le site. Sa fiche,
+sa place dans les listes et sa note reviennent, la redirection tombe d'elle-même.
+- À compléter d'après la fiche du fabricant si c'est une vraie reprise : `finition` (Mat, Brillant, Soie, Métallisé, Pailleté),
+  `relief`, `sousFamille`, `stock`, `largeurCm`, `garantieAns`. Un champ absent ne s'écrit pas sur la fiche ; rien n'est deviné.
+- Les essais comptent le catalogue : leurs nombres sont à avancer (`npm test` dit lesquels).
+- Un navigateur garde une redirection 301 en mémoire : un visiteur déjà passé par l'ancienne adresse peut la suivre encore un temps.
+
+**En arrêter une** : ajouter `"horsCatalogue": true`. Si elle est en vedette (`matieres-vedettes.ts`, `teintes-proposees.ts`,
+`cas-prestations.ts`, `prestations.ts`), les essais le signalent : en choisir une autre.
+
+**Un nom ou une famille qui change** : l'ancien nom dans `ancienNom` (la recherche le trouve), l'ancienne famille dans
+`ancienneFamille` (l'ancienne adresse redirige). Cinq noms servent à deux références : le code s'affiche toujours.
+
+**Contrôles** : `node scripts/verifier-catalogue.mjs` (chaque lundi par `catalogue.yml`) télécharge chaque photo ; une photo
+disparue d'une référence arrêtée est signalée sans faire échouer. `--reparer` retrouve la nouvelle adresse.
+`scripts/mesurer-couleurs.mjs` remplit `hex` d'une référence ajoutée.
+
+**`GET /api/catalogue`** (lu par le CRM) : `{ references, total, horsCatalogue }`. `references` est ce qu'on propose ; `horsCatalogue`,
+à part et marqué, sert à nommer une teinte déjà choisie dans un dossier. `categorie` garde les mots anglais que le CRM lit
+(`src/lib/catalogue-servi.ts`).

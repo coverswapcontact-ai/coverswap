@@ -10,8 +10,7 @@ import { ambiances, vueDans } from "@/lib/ambiances";
 import { ambiancesDeLaFiche, estFicheIndexee, ficheDe, photosUtilesDeLaFiche, prochesDeLaFiche, resumeFiche } from "@/lib/fiches-matieres";
 import { fichesIndexees } from "@/lib/indexation-matieres";
 import { DELAI_REPONSE } from "@/lib/offre-legere";
-import revetements from "@/data/revetements.json";
-import type { Matiere } from "@/lib/matieres";
+import { CATALOGUE } from "@/lib/catalogue";
 import sitemap from "./sitemap";
 
 /**
@@ -26,7 +25,6 @@ import sitemap from "./sitemap";
  * Le CRM est simulé (`fetch` remplacé) : aucune requête réseau.
  */
 const lire = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
-const CATALOGUE = revetements as Matiere[];
 const ROUTEUR = { back() {}, forward() {}, refresh() {}, hmrRefresh() {}, push() {}, replace() {}, prefetch() {} };
 const fetchOrigine = globalThis.fetch;
 before(() => {
@@ -53,7 +51,7 @@ describe("relecture D, E, F, mineur 3 : les photos de pose sur la fiche de leurs
     for (const a of ambiances().filter((x) => !x.inspiration)) for (const s of a.surfaces) assert.ok(photosUtilesDeLaFiche(s.ref).some((p) => p.ambiance.id === a.id), `${a.id} › ${s.ref}`);
     assert.ok(!("AF02" in vueDans()), "« Vue dans » (et le plan du site) ignorent toujours les photos utiles");
     assert.equal(estFicheIndexee("AF02"), false);
-    assert.equal(fichesIndexees().length, 52);
+    assert.equal(fichesIndexees().length, 47);
   });
 
   test("rendues : la photo étiquetée « Ambiance », ce qu'elle montre, « Voir comment on pose » vers /comment-ca-marche", async () => {

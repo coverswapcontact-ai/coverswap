@@ -28,7 +28,7 @@ const image = (nom, place = "") => `<img src="${photo(nom)}" alt="" style="${pla
 
 /** Une image générée porte son étiquette, ici aussi. */
 const AMBIANCE = pilule("Ambiance", "left:24px;top:24px");
-const ECHANTILLONS = ["AG13", "NF13", "NE31", "RM20", "D1", "Q1", "NE24", "M9", "NF27"];
+const ECHANTILLONS = ["AG14", "NF13", "NE31", "RM20", "D1", "Q1", "NE24", "M9", "NF27"];
 
 const PARTAGES = {
   "partage-accueil": {

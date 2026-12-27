@@ -12,14 +12,15 @@ export const DELAI_REPONSE = "sous 48 h";
 export const DELAI_REPONSE_COURT = "48 h";
 
 /**
- * La garantie est celle du FILM, donnée par son fabricant, la même pour toutes les références. CoverSwap n'annonce aucune
+ * La garantie est celle du FILM, donnée par son fabricant : dix ans, sauf quelques références à cinq
+ * ans (`garantieAns` du catalogue, écrit sur chaque fiche ; `app/matieres/fiches.test.ts`). CoverSwap n'annonce aucune
  * durée pour sa pose (testé : `app/affirmations.test.ts`).
  */
 export const GARANTIE_ANS = 10;
 export const GARANTIE = `${GARANTIE_ANS} ans`;
 /** La phrase courte, et celle des endroits où l'on détaille (FAQ, fiches, CGV). */
 export const GARANTIE_PHRASE = `Revêtement garanti ${GARANTIE} par Cover Styl'.`;
-export const GARANTIE_DETAIL = `Revêtement garanti ${GARANTIE} par Cover Styl', son fabricant, hors sol et extérieur.`;
+export const GARANTIE_DETAIL = `Revêtement garanti par Cover Styl', son fabricant, hors sol et extérieur : ${GARANTIE} pour la plupart des références, 5 ans pour quelques-unes, indiqué sur chaque fiche.`;
 
 /** Près des plaques de cuisson : aucune référence n'est prévue pour la chaleur, on ne le laisse pas entendre. */
 export const PRES_DES_PLAQUES = "Près des plaques, nous regardons au cas par cas et posons une référence renforcée (gamme High Resistant, plus épaisse). Un dessous-de-plat reste nécessaire.";

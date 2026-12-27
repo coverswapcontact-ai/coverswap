@@ -40,7 +40,7 @@ export const CAS_PRESTATIONS: Readonly<Record<"cuisine" | "salle-de-bain" | "meu
     ouverture: {
       avant: "cuisine-bordeaux-brillante-avant",
       apres: "cuisine-bordeaux-brillante-apres-couleur",
-      legende: "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13. Se pose en une journée.",
+      legende: "Cuisine des années 2000, façades bordeaux brillantes → Deep Green NF13, plan Pale Oak AG13 (référence arrêtée). Se pose en une journée.",
     },
     titreCas: "D'autres cuisines, transformées",
     pourVotre: "votre cuisine",
@@ -57,7 +57,7 @@ export const CAS_PRESTATIONS: Readonly<Record<"cuisine" | "salle-de-bain" | "meu
       "cuisine-ilot-maison-apres-neutre",
       "amb-cuisine-familiale",
     ],
-    vedettes: ["NF13", "RM20", "NF14", "NE83", "AA14", "AG13", "U50", "NE31"],
+    vedettes: ["NF13", "RM20", "NF14", "NE83", "AA14", "AG14", "U50", "NE31"],
   },
   "salle-de-bain": {
     ouverture: {
@@ -68,13 +68,13 @@ export const CAS_PRESTATIONS: Readonly<Record<"cuisine" | "salle-de-bain" | "meu
     titreCas: "D'autres salles de bain, transformées",
     pourVotre: "votre salle de bain",
     cas: ["sdb-petit-meuble-vasque-apres-bois", "sdb-double-vasque-wenge-apres-neutre"],
-    vedettes: ["NF13", "M6", "NE83", "RM26", "NH22", "AA14", "AG13", "NE31"],
+    vedettes: ["NF13", "M6", "NE83", "RM26", "NH22", "AA14", "AG14", "NE31"],
   },
   meubles: {
     ouverture: {
       avant: "buffet-salle-a-manger-avant",
       apres: "buffet-salle-a-manger-apres-neutre",
-      legende: "Buffet des années 1970 effet teck orangé → portes et tiroirs Bird Nest NH29, dessus Original Oak AA14, sans le démonter.",
+      legende: "Buffet des années 1970 effet teck orangé → portes et tiroirs Truffle NH29, dessus Original Oak AA14, sans le démonter.",
     },
     titreCas: "D'autres meubles, transformés",
     pourVotre: "vos meubles",

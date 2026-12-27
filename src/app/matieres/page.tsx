@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Link from "@/components/LienSite";
 import Breadcrumb from "@/components/Breadcrumb";
 import { VignetteEchantillon } from "@/components/base/Echantillon";
-import { Video } from "@/components/base/Video";
 import { Lien } from "@/components/simulation/Lien";
 import { Section } from "@/components/simulation/Section";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { cheminFamille } from "@/lib/familles-matieres";
 import { vueDans } from "@/lib/indexation-matieres";
 import { lienSimuler } from "@/lib/liens-simulateur";
-import { choixFamilles, type Matiere } from "@/lib/matieres";
+import { choixFamilles } from "@/lib/matieres";
 import { metadonneesPage } from "@/lib/metadonnees";
 import { NB_REFERENCES } from "@/lib/offre";
 import { FAMILLES_TEINTES, premieresTeintes } from "@/lib/simulateur/teintes-proposees";
@@ -19,10 +18,9 @@ import { Matieres } from "./_components/Matieres";
 /**
  * « Matières » (site 4.0, lot 5) : choisir une teinte comme dans le simulateur, sans photo à envoyer. Le serveur rend le
  * titre et le premier lot (`premieresTeintes` : nos choix, puis le catalogue rangé par teinte ; référencement : noms,
- * références, familles) ; `Matieres` (client) fait le reste. Puis les sept familles, comment choisir, le dernier appel.
+ * références, familles) ; `Matieres` (client) fait le reste. Puis les familles, comment choisir, le dernier appel.
  * Rien de différé sur cette page : la barre des familles est collée.
  */
-const CATALOGUE = revetements as Matiere[];
 const CHEMIN = "/matieres";
 /** La valeur `depuis` des liens vers le simulateur de cette page (`docs/SUIVI.md`). */
 const DEPUIS = "matieres";
@@ -77,10 +75,10 @@ export default function PageMatieres() {
       </Section>
 
       <Section id="choisir" large titre="Choisir sans se tromper">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-12">
+        <div>
           <div className="texte max-w-3xl space-y-4 text-encre">
             <p>
-              Un film Cover Styl&apos;, c&apos;est un décor (bois, pierre, couleur unie, métal, textile) imprimé sur un film adhésif, distribué en France par{" "}
+              Un film Cover Styl&apos;, c&apos;est un décor (bois, pierre, couleur unie, métal, textile, liège) imprimé sur un film adhésif, distribué en France par{" "}
               {ENTREPRISE.fournisseur.distributeur}. On le pose à chaud sur ce que vous avez déjà, nettoyé et dégraissé&nbsp;: façades, plan de travail, portes, murs.
               Rien n&apos;est démonté.
             </p>
@@ -94,7 +92,6 @@ export default function PageMatieres() {
               votre pièce, depuis sa fiche.
             </p>
           </div>
-          <Video id="presentoirBoucle" mode="boucle" tailles="(min-width: 1024px) 420px, calc(100vw - 40px)" className="mt-8 lg:mt-0" />
         </div>
       </Section>
 

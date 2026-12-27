@@ -93,7 +93,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "meubles bas et tiroirs",
         ref: "RM20",
-        nom: "Sage Green",
+        nom: "Sage",
         zone: "meubles-bas",
         ancre: { x: 58, y: 64 },
         etiquette: { x: 55, y: 88, vers: "droite" },
@@ -101,7 +101,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "meubles hauts et colonne",
         ref: "I14",
-        nom: "Fresh Cherry",
+        nom: "Fresh cherry",
         prevue: "AG13",
         zone: "meubles-hauts",
         ancre: { x: 88, y: 30 },
@@ -157,7 +157,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "façades",
         ref: "NH12",
-        nom: "Terracotta Stucco",
+        nom: "Baked Clay",
         zone: "meuble-tv",
         ancre: { x: 79, y: 35 },
         etiquette: { x: 72, y: 12, vers: "gauche" },
@@ -184,7 +184,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "portes",
         ref: "RM30",
-        nom: "Pastel Olive Green",
+        nom: "Eucalyptus",
         zone: "portes-dressing",
         ancre: { x: 68, y: 45 },
         etiquette: { x: 96, y: 5, vers: "gauche" },
@@ -203,7 +203,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "façade du bar et arrière-bar",
         ref: "K1",
-        nom: "Black Mat",
+        nom: "Ultra Black",
         zone: "comptoir-habillage",
         ancre: { x: 58, y: 57 },
         etiquette: { x: 55, y: 76, vers: "droite" },
@@ -245,7 +245,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "colonnes",
         ref: "NH26",
-        nom: "Grayed Beige",
+        nom: "Alpaca",
         zone: "meubles-hauts",
         ancre: { x: 70, y: 25 },
         etiquette: { x: 47, y: 5, vers: "gauche" },
@@ -378,7 +378,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "placards",
         ref: "NE55",
-        nom: "Caffe Latte",
+        nom: "Caffee Latte",
         prevue: "NH26",
         zone: "rangements-pro",
         ancre: { x: 57, y: 25 },
@@ -406,7 +406,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "façades blanches",
         ref: "NH27",
-        nom: "White Fog",
+        nom: "Alpine",
         zone: "rangements-pro",
         ancre: { x: 55, y: 58 },
         etiquette: { x: 50, y: 84, vers: "droite" },
@@ -424,7 +424,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "rangements verts",
         ref: "RM20",
-        nom: "Sage Green",
+        nom: "Sage",
         zone: "rangements-pro",
         ancre: { x: 41, y: 22 },
         etiquette: { x: 46, y: 5, vers: "droite" },
@@ -469,7 +469,7 @@ const AMBIANCES_SERIE_1: readonly Ambiance[] = [
       {
         surface: "film posé",
         ref: "RM20",
-        nom: "Sage Green",
+        nom: "Sage",
         zone: "meubles-bas",
         ancre: { x: 30, y: 30 },
         etiquette: { x: 4, y: 8, vers: "droite" },

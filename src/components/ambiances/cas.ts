@@ -32,12 +32,12 @@ export type CasAmbiance = {
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Les matières d'une ambiance, une fois chacune : les surfaces d'une même référence réunies (« Meubles bas et meubles hauts »). */
-export function regrouperMatieres(surfaces: readonly { surface: string; ref: string; nom: string; famille?: string; hex?: string }[]): { surfaces: string; matiere: MatiereCartel }[] {
+export function regrouperMatieres(surfaces: readonly { surface: string; ref: string; nom: string; famille?: string; hex?: string; arretee?: true }[]): { surfaces: string; matiere: MatiereCartel }[] {
   const parRef = new Map<string, { surfaces: string[]; matiere: MatiereCartel }>();
   for (const s of surfaces) {
     const deja = parRef.get(s.ref);
     if (deja) deja.surfaces.push(s.surface);
-    else parRef.set(s.ref, { surfaces: [s.surface], matiere: matiereCartel(s.ref) ?? { id: s.ref, nom: s.nom, famille: s.famille ?? "", ...(s.hex ? { hex: s.hex } : {}) } });
+    else parRef.set(s.ref, { surfaces: [s.surface], matiere: matiereCartel(s.ref) ?? { id: s.ref, nom: s.nom, famille: s.famille ?? "", ...(s.hex ? { hex: s.hex } : {}), ...(s.arretee ? { arretee: true as const } : {}) } });
   }
   return [...parRef.values()].map((m) => ({ surfaces: majuscule(m.surfaces.join(" et ")), matiere: m.matiere }));
 }

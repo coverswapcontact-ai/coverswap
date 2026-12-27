@@ -1,6 +1,6 @@
 import { AMBIANCES, type Ambiance, type PieceAmbiance } from "@/data/ambiances";
 import { CAS_PRESTATIONS } from "@/data/cas-prestations";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "./catalogue";
 import { MATIERES_VEDETTES } from "./matieres-vedettes";
 
 /**
@@ -12,14 +12,12 @@ import { MATIERES_VEDETTES } from "./matieres-vedettes";
  *    source unique, `data/ambiances`). Une photo d'étape ou une photo utile (`inspiration: false`) ne compte pas :
  *    AF02, vue seulement dans `pose-mains`, n'a pas de « Vue dans ».
  *  - `fichesIndexees` : les fiches que le plan du site et les moteurs reçoivent — toutes les matières vues dans une
- *    ambiance (49), plus les vedettes (accueil et pages de prestation) qui n'y sont pas (NF27, J3, Q1) : 52. L'énoncé
- *    disait « 40 matières vedettes, celles qui apparaissent dans une ambiance » ; on les prend toutes plutôt que d'en
- *    écarter neuf au hasard. Les 445 autres fiches sont servies en `noindex, follow`.
+ *    ambiance, plus les vedettes (accueil et pages de prestation) qui n'y sont pas (NF27, J3, Q1). Une référence arrêtée
+ *    n'a plus de fiche. Les autres fiches sont servies en `noindex, follow`.
  *  - `prestationsDeFamille` : les pages de prestation où une famille se pose (liens d'une famille et d'une fiche).
  */
 
 type Reference = { id: string; famille: string };
-const CATALOGUE = revetements as Reference[];
 
 export type VueDans = { id: string; titre: string; image: string; piece: PieceAmbiance };
 
@@ -64,11 +62,11 @@ const PRO: PrestationDeFamille = { slug: "professionnel", libelle: "Professionne
 
 /**
  * Où une famille se pose : bois, couleurs, pierres et bétons partout (cuisine, salle de bain, meubles) ; métaux,
- * textiles et paillettes sur un meuble ou dans un local (pas sur un plan de travail ni près de l'eau). Une famille
+ * textiles, liège et paillettes sur un meuble ou dans un local (pas sur un plan de travail ni près de l'eau). Une famille
  * inconnue : rien.
  */
 export function prestationsDeFamille(famille: string): PrestationDeFamille[] {
   if (["bois", "couleur", "pierre", "beton"].includes(famille)) return [CUISINE, SALLE_DE_BAIN, MEUBLES];
-  if (["metal", "textile", "paillettes"].includes(famille)) return [MEUBLES, PRO];
+  if (["metal", "textile", "liege-vegetal", "paillettes"].includes(famille)) return [MEUBLES, PRO];
   return [];
 }

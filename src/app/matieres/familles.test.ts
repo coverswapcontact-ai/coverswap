@@ -7,12 +7,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { classesBouton } from "@/components/simulation/Bouton";
 import { PRESTATIONS } from "@/data/prestations";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE } from "@/lib/catalogue";
 import { TEXTES_FAMILLES, TITRES_SECTIONS } from "@/data/textes-familles";
 import { inspirations, type AmbianceResolue } from "@/lib/ambiances";
 import { cheminFamille } from "@/lib/familles-matieres";
 import { vueDans } from "@/lib/indexation-matieres";
-import type { Matiere } from "@/lib/matieres";
 import { lienMatiere } from "@/lib/matieres-vedettes";
 import { SLUGS_FAMILLES, ambiancesDeFamille, compterMots, estSlugFamille, nuancierDeFamille } from "@/lib/pages-familles";
 import { lireDepuis } from "@/lib/simulateur/entonnoir";
@@ -22,18 +21,17 @@ import { lienVisiteFamille } from "@/lib/visite";
 import PageFamille, { DEPUIS_FAMILLE, dynamicParams, generateMetadata, generateStaticParams } from "./[famille]/page";
 
 /**
- * Site 3.0, lot D3 — `/matieres/<famille>` : sept pages statiques (slugs stables, 404 pour le reste), un vrai texte
+ * Site 3.0, lot D3 — `/matieres/<famille>` : une page statique par famille, huit (slugs stables, 404 pour le reste), un vrai texte
  * de 300 mots au moins (ce que c'est, où ça se pose, l'entretien, les limites), ses teintes en vrais échantillons
  * (site 4.0, lot 5), trois ambiances où on la voit (section omise sans ambiance), la liste de toutes ses références, le fil
  * d'Ariane visible et balisé, les métadonnées (titre ≤ 60, description ≤ 155), une action principale (le simulateur,
  * `depuis=matiere-famille`) et « Les voir en vrai chez moi ». Aucune requête réseau : la page est statique.
  */
-const CATALOGUE = revetements as Matiere[];
 const SITE = "https://coverswap.fr";
-/** Les sept adresses, écrites en dur (elles ne doivent jamais changer : D4 et le plan du site s'appuient dessus). */
-const SLUGS = ["bois", "couleur", "textile", "pierre", "metal", "beton", "paillettes"];
-const COMPTES: Record<string, number> = { bois: 267, couleur: 89, textile: 41, pierre: 36, metal: 31, beton: 17, paillettes: 16 };
-const SANS_AMBIANCE = ["textile", "metal", "paillettes"];
+/** Les huit adresses, écrites en dur (elles ne doivent jamais changer : D4 et le plan du site s'appuient dessus). */
+const SLUGS = ["bois", "couleur", "textile", "pierre", "metal", "beton", "paillettes", "liege-vegetal"];
+const COMPTES: Record<string, number> = { bois: 182, couleur: 111, textile: 48, pierre: 37, metal: 33, beton: 18, paillettes: 13, "liege-vegetal": 12 };
+const SANS_AMBIANCE = ["textile", "metal", "paillettes", "liege-vegetal"];
 
 /** L'espace insécable (code 160) que pose `insecables`, écrit par son code. */
 const INSECABLE = String.fromCharCode(160);
@@ -66,7 +64,7 @@ function bloc(html: string, ouverture: string, balise = "section"): string {
 const balisage = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, unknown>);
 
 describe("/matieres/<famille> : les adresses", () => {
-  test("sept pages statiques, aux slugs stables (les identifiants de famille), rien d'autre", () => {
+  test("huit pages statiques, aux slugs stables (les identifiants de famille), rien d'autre", () => {
     assert.deepEqual([...SLUGS_FAMILLES], SLUGS);
     assert.deepEqual(generateStaticParams(), SLUGS.map((famille) => ({ famille })));
     assert.equal(dynamicParams, false, "toute autre adresse est un 404");
@@ -216,8 +214,8 @@ describe("/matieres/<famille> : la page rendue", () => {
       assert.ok(liens.length > COMPTES[s]);
       for (const l of liens) {
         // Site 3.0, lot D4 : les références mènent à leur fiche, sous leur famille.
-        const [, familleRef, ref] = l.match(/^\/matieres\/([a-z]+)\/([A-Z0-9]+)$/) ?? [];
-        const famille = l.match(/^\/matieres\/([a-z]+)$/)?.[1];
+        const [, familleRef, ref] = l.match(/^\/matieres\/([a-z-]+)\/([A-Z0-9-]+)$/) ?? [];
+        const famille = l.match(/^\/matieres\/([a-z-]+)$/)?.[1];
         const ancre = l.match(/^\/inspirations#(.+)$/)?.[1];
         const ok =
           ["/", "/matieres", "/pro"].includes(l) ||
@@ -229,7 +227,7 @@ describe("/matieres/<famille> : la page rendue", () => {
           /^\/simulateur\?(projet=[a-z-]+&ref=[^"&]+&)?depuis=matiere-famille$/.test(l);
         assert.ok(ok, `${s} : ${l}`);
       }
-      // Les six autres familles, et les pages de prestation où elle se pose.
+      // Les autres familles, et les pages de prestation où elle se pose.
       for (const autre of SLUGS.filter((x) => x !== s)) assert.ok(liens.includes(`/matieres/${autre}`), `${s} → ${autre}`);
     }
     assert.equal(lireDepuis(DEPUIS_FAMILLE), DEPUIS_FAMILLE, "une valeur `depuis` valide (docs/SUIVI.md)");
@@ -275,7 +273,7 @@ describe("/matieres/<famille> : les règles", () => {
     assert.equal(compterMots(""), 0);
   });
 
-  test("/matieres mène à ses sept familles ; une famille ouverte mène à la sienne", () => {
+  test("/matieres mène à ses familles ; une famille ouverte mène à la sienne", () => {
     const page = readFileSync(path.join(process.cwd(), "src/app/matieres/_components/Matieres.tsx"), "utf8");
     assert.match(page, /const ouverte = famille \? null : FAMILLES_TEINTES\.find\(\(f\) => f\.id === filtre\);/);
     assert.match(page, /<Link href=\{cheminFamille\(ouverte\.id\)\}[^>]*>\s*\{`Tout savoir sur /);

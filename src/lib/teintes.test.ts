@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { AMBIANCES } from "@/data/ambiances";
-import revetements from "@/data/revetements.json";
+import { CATALOGUE, horsCatalogue } from "@/lib/catalogue";
 import { lab } from "./ambiances";
 import { estFicheIndexee, fichesIndexees, prestationsDeFamille, referencesVedettes, vueDans } from "./indexation-matieres";
 import { CHROMA_NEUTRE, TEINTES, cleDeTeinte, deltaE, deltaEHex, labDeHex, lchDeHex, matieresProches, teinteDe, trierParTeinte } from "./teintes";
@@ -11,8 +11,6 @@ import { CHROMA_NEUTRE, TEINTES, cleDeTeinte, deltaE, deltaEHex, labDeHex, lchDe
  * (« Vue dans » sur les deux séries, 52 fiches indexées, prestations par famille).
  */
 
-type Ref = { id: string; nom: string; famille: string; finition: string; hex: string };
-const CATALOGUE = revetements as Ref[];
 const proche = (a: number, b: number, ecart = 1e-4) => Math.abs(a - b) <= ecart;
 
 describe("Lab et ΔE 2000", () => {
@@ -76,7 +74,7 @@ describe("le nuancier", () => {
     assert.deepEqual(trierParTeinte(chenes).map((m) => m.id), ["clair", "moyen", "fonce"]);
   });
 
-  test("le catalogue rangé : les 497 matières, sans toucher à la liste reçue ; les couleurs avant les neutres, chaque case du clair au foncé", () => {
+  test("le catalogue rangé : toutes ses matières, sans toucher à la liste reçue ; les couleurs avant les neutres, chaque case du clair au foncé", () => {
     const copie = [...CATALOGUE];
     const range = trierParTeinte(CATALOGUE);
     assert.deepEqual(CATALOGUE, copie, "la liste reçue ne bouge pas");
@@ -109,14 +107,17 @@ describe("le nuancier", () => {
 });
 
 describe("l'indexation des fiches", () => {
-  test("52 fiches indexées : les 49 matières vues dans une ambiance (séries 1 et 2) et les vedettes NF27, J3, Q1 ; AF02 dehors", () => {
+  test("47 fiches indexées : les 43 matières du catalogue vues dans une ambiance (séries 1 et 2) et les vedettes AG14, NF27, J3, Q1 ; AF02 dehors", () => {
     const fiches = fichesIndexees();
-    assert.equal(fiches.length, 52);
-    assert.equal(new Set(fiches).size, 52);
-    assert.equal(Object.keys(vueDans()).length, 49);
-    for (const ref of Object.keys(vueDans())) assert.ok(fiches.includes(ref), ref);
-    for (const ref of ["NF27", "J3", "Q1", "NF13", "D1", "RM20", "K1", "NE31", "NE24", "AG13", "U50"]) assert.ok(estFicheIndexee(ref), ref);
-    for (const ref of ["AF02", "A4", "ZZZ999"]) assert.equal(estFicheIndexee(ref), false, ref);
+    assert.equal(fiches.length, 47);
+    assert.equal(new Set(fiches).size, 47);
+    // Six arrêtées restent nommées sur les images qui les montrent, sans fiche.
+    const arretees = horsCatalogue().map((r) => r.id);
+    const vues = Object.keys(vueDans());
+    assert.deepEqual([vues.filter((r) => !arretees.includes(r)).length, vues.filter((r) => arretees.includes(r)).sort()], [43, ["AA17", "AG13", "AL28", "NF02", "NF95", "NF99"]]);
+    for (const ref of vues) assert.equal(fiches.includes(ref), !arretees.includes(ref), ref);
+    for (const ref of ["AG14", "NF27", "J3", "Q1", "NF13", "D1", "RM20", "K1", "NE31", "NE24", "U50"]) assert.ok(estFicheIndexee(ref), ref);
+    for (const ref of ["AF02", "A4", "AG13", "ZZZ999"]) assert.equal(estFicheIndexee(ref), false, ref);
     for (const ref of referencesVedettes()) assert.ok(estFicheIndexee(ref), `vedette ${ref}`);
     assert.deepEqual(fiches, CATALOGUE.map((m) => m.id).filter((id) => fiches.includes(id)), "dans l'ordre du catalogue");
   });

@@ -3,9 +3,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, test } from "node:test";
 import nextConfig from "../next.config";
-import { HOTE_CANONIQUE, REDIRECTIONS_ATTENDUES, SONDES_AVEC_REQUETE, SONDES_HOTES, cheminDe, verifierRedirections } from "../scripts/verifier-redirections.mjs";
+import { redirectionsCatalogue, sondesCatalogue } from "../scripts/redirections-catalogue.mjs";
+import { HOTE_CANONIQUE, REDIRECTIONS_ATTENDUES, SONDES_AVEC_REQUETE, SONDES_FICHES, SONDES_HOTES, cheminDe, verifierRedirections } from "../scripts/verifier-redirections.mjs";
 import { ENTREPRISE } from "./lib/entreprise";
 import sitemap from "./app/sitemap";
+import revetements from "./data/revetements.json";
+import { CATALOGUE, horsCatalogue } from "./lib/catalogue";
 
 /**
  * Les redirections du site (mission 16) : chaque adresse retirée répond par une 301 (`permanent: true` : 308 chez
@@ -51,7 +54,27 @@ describe("redirections permanentes (next.config.ts)", () => {
       assert.ok(!("has" in r), `${source} : aucune règle d'hôte dans next.config (vercel.json)`);
     }
     assert.equal(new Set(redirections.map((r) => r.source)).size, redirections.length, "une source, une redirection");
-    assert.equal(redirections.length, ATTENDUES.length, "aucune redirection de plus sans test");
+    assert.equal(redirections.length, ATTENDUES.length + redirectionsCatalogue(revetements).length, "aucune redirection de plus sans test");
+  });
+
+  test("les fiches des références arrêtées mènent à leur famille, les changements de famille à la nouvelle fiche", async () => {
+    const redirections = (await nextConfig.redirects?.()) ?? [];
+    const vers = (chemin: string) => redirections.find((r) => new RegExp(`^${r.source.replace(/:ref/, "")}$`).test(chemin));
+    assert.equal(horsCatalogue().length, 173);
+    for (const r of horsCatalogue()) {
+      const regle = vers(`/matieres/${r.famille}/${r.id}`);
+      assert.deepEqual([regle?.destination, regle && "statusCode" in regle && regle.statusCode], [`/matieres/${r.famille}`, 301], r.id);
+    }
+    assert.equal(vers("/matieres/textile/A1")?.destination, "/matieres/bois/A1");
+    assert.equal(vers("/matieres/bois/WI01")?.destination, "/matieres/liege-vegetal/WI01");
+    // Une fiche servie n'est jamais redirigée, même si son code en commence un autre (NF9 / NF95).
+    for (const m of CATALOGUE) assert.equal(vers(`/matieres/${m.famille}/${m.id}`), undefined, m.id);
+    // Remettre une référence au catalogue lève sa redirection.
+    const remise = redirectionsCatalogue(revetements.map((r) => (r.id === "AG13" ? { id: r.id, famille: r.famille } : r)));
+    assert.ok(!JSON.stringify(remise).includes("AG13") && JSON.stringify(redirectionsCatalogue(revetements)).includes("AG13"));
+    // Next refuse un motif de plus de 4 096 caractères.
+    for (const r of redirections) assert.ok(r.source.length < 3000, r.source.slice(0, 40));
+    assert.deepEqual(SONDES_FICHES, sondesCatalogue(revetements));
   });
 
   test("les pages d'index gardent leurs sous-pages : /blog/<guide> et /prestations/<pièce> ne sont pas redirigées", async () => {
@@ -138,7 +161,7 @@ describe("la sonde en ligne (scripts/verifier-redirections.mjs), sans réseau", 
     const redirections = (await nextConfig.redirects?.()) ?? [];
     assert.deepEqual(
       [...REDIRECTIONS_ATTENDUES].map(([a, b]) => `${a} → ${b}`).sort(),
-      redirections.map((r) => `${r.source} → ${r.destination}`).sort()
+      redirections.filter((r) => !r.source.startsWith("/matieres/")).map((r) => `${r.source} → ${r.destination}`).sort()
     );
     assert.deepEqual(SONDES_AVEC_REQUETE, [["/revetements?famille=bois", "/matieres?famille=bois"]]);
   });
@@ -147,7 +170,7 @@ describe("la sonde en ligne (scripts/verifier-redirections.mjs), sans réseau", 
     assert.equal(cheminDe("https://coverswap.fr/matieres?famille=bois", "https://coverswap.fr"), "/matieres?famille=bois");
     assert.equal(cheminDe("/pro", "https://coverswap.fr"), "/pro");
     assert.equal(cheminDe(null, "https://coverswap.fr"), null);
-    const cibles = new Map<string, string>([...REDIRECTIONS_ATTENDUES, ...SONDES_AVEC_REQUETE].map(([a, b]) => [a, b]));
+    const cibles = new Map<string, string>([...REDIRECTIONS_ATTENDUES, ...SONDES_FICHES, ...SONDES_AVEC_REQUETE].map(([a, b]) => [a, b]));
     const demandes: string[] = [];
     const lignes: string[] = [];
     const toutBon = await verifierRedirections({
@@ -162,7 +185,7 @@ describe("la sonde en ligne (scripts/verifier-redirections.mjs), sans réseau", 
     });
     assert.ok(toutBon.every((c) => c.ok), JSON.stringify(toutBon.filter((c) => !c.ok)));
     // Une prévisualisation : les autres hôtes ne sont pas sondés.
-    assert.equal(demandes.length, REDIRECTIONS_ATTENDUES.length + SONDES_AVEC_REQUETE.length);
+    assert.equal(demandes.length, REDIRECTIONS_ATTENDUES.length + SONDES_FICHES.length + SONDES_AVEC_REQUETE.length);
     assert.ok(demandes.every((u) => u.startsWith("https://exemple.test/") && !u.startsWith("https://exemple.test//")));
     assert.equal(lignes.filter((l) => l.startsWith("  ok ")).length, demandes.length);
 
@@ -181,7 +204,7 @@ describe("la sonde en ligne (scripts/verifier-redirections.mjs), sans réseau", 
   });
 
   test("la production : les deux hôtes sont sondés, location absolue vers coverswap.fr", async () => {
-    const cibles = new Map<string, string>([...REDIRECTIONS_ATTENDUES, ...SONDES_AVEC_REQUETE].map(([a, b]) => [`https://coverswap.fr${a}`, b]));
+    const cibles = new Map<string, string>([...REDIRECTIONS_ATTENDUES, ...SONDES_FICHES, ...SONDES_AVEC_REQUETE].map(([a, b]) => [`https://coverswap.fr${a}`, b]));
     for (const [url, vers] of SONDES_HOTES) cibles.set(url, vers);
     const demandes: string[] = [];
     const constats = await verifierRedirections({
@@ -192,7 +215,7 @@ describe("la sonde en ligne (scripts/verifier-redirections.mjs), sans réseau", 
       },
     });
     assert.ok(constats.every((c) => c.ok), JSON.stringify(constats.filter((c) => !c.ok)));
-    assert.equal(demandes.length, REDIRECTIONS_ATTENDUES.length + SONDES_AVEC_REQUETE.length + SONDES_HOTES.length);
+    assert.equal(demandes.length, REDIRECTIONS_ATTENDUES.length + SONDES_FICHES.length + SONDES_AVEC_REQUETE.length + SONDES_HOTES.length);
     // Un hôte qui sert la page (200) ou redirige vers lui-même : KO.
     const servi = await verifierRedirections({
       journal: () => undefined,

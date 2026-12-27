@@ -1,9 +1,9 @@
-import revetements from "@/data/revetements.json";
 import { ENTREPRISE } from "@/lib/entreprise";
 import { PRESTATIONS, lienPrestation } from "@/data/prestations";
 import { articles } from "@/data/blog-articles";
 import { ZONES, getZoneSlug } from "@/data/zones";
 import { VILLES_FRANCE } from "@/data/villes-france";
+import { CATALOGUE } from "@/lib/catalogue";
 import { TIROIRS, cheminFamille } from "@/lib/familles-matieres";
 import { choixFamilles } from "@/lib/matieres";
 import { SLUGS_FAMILLES } from "@/lib/pages-familles";
@@ -22,7 +22,7 @@ export const dynamic = "force-static";
 
 export function GET() {
   const s = ENTREPRISE.site;
-  const familles = choixFamilles(revetements as { famille: string }[])
+  const familles = choixFamilles(CATALOGUE)
     .filter((f) => f.id !== "tout")
     .map((f) => `${f.libelle.toLowerCase()} (${f.nombre})`)
     .join(", ");
@@ -48,7 +48,7 @@ export function GET() {
     "## Le parcours",
     "",
     `- [Simuler sur votre photo](${s}/simulateur) : la pièce, une photo ou une pièce d'exemple, une teinte par zone, le rendu avec l'estimation, puis le devis.`,
-    `- [Matières](${s}/matieres) : les ${NB_REFERENCES} références Cover Styl' rangées par teinte, en sept familles ; chaque référence a sa fiche (${s}/matieres/<famille>/<référence>, par exemple ${s}/matieres/couleur/NF13) ; « Essayer chez moi » ouvre le simulateur avec la matière choisie (${s}/simulateur?ref=<référence>).`,
+    `- [Matières](${s}/matieres) : les ${NB_REFERENCES} références Cover Styl' rangées par teinte, en ${SLUGS_FAMILLES.length} familles ; chaque référence a sa fiche (${s}/matieres/<famille>/<référence>, par exemple ${s}/matieres/couleur/NF13) ; « Essayer chez moi » ouvre le simulateur avec la matière choisie (${s}/simulateur?ref=<référence>).`,
     `- [Réalisations](${s}/realisations) : chantiers publiés avec l'accord des clients et leurs avis ; sinon des exemples simulés, étiquetés comme tels.`,
     `- [Comment ça marche](${s}/comment-ca-marche) : le procédé, le prix (${s}/comment-ca-marche#prix), les questions fréquentes (${s}/comment-ca-marche#faq), le devis en ligne (${s}/comment-ca-marche#devis).`,
     `- [Professionnels](${s}/pro) : hôtels, restaurants, commerces, bureaux ; devis sur photos et surface.`,

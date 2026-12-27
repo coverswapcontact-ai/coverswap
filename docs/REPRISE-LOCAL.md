@@ -339,3 +339,30 @@ Les phrases que rien ne confirme sont corrigées partout : pages, FAQ, guides, v
 valeur de `LEAD_FALLBACK_EMAIL` sur Vercel, qui peut encore porter l'ancienne adresse.
 
 **Reste** : le film `presentoir-boucle.mp4` et son affiche montrent un nombre de matières incrusté.
+
+## Le catalogue des matières, relevé officiel (27/12/2026)
+
+**Fait** (mode d'emploi : `docs/SUIVI.md` § 13)
+- 454 références au lieu de 497 : 130 ajoutées, 173 arrêtées et gardées (`horsCatalogue`), 104 noms et 7 familles corrigés. Nouvelle
+  famille « Liège et végétal » (`/matieres/liege-vegetal`).
+- La fiche dit la gamme, la finition, la disponibilité, la largeur, la garantie du film, les versions (renforcée, sans PVC, grande
+  largeur) ; pour quelques références, l'eau, le retrait, l'entretien.
+- Garantie : 10 ans pour 413 références, 5 ans pour 41. La phrase courte reste ; les textes qui détaillent le disent.
+- 180 redirections calculées (`scripts/redirections-catalogue.mjs`) : 173 fiches vers leur famille, 7 vers leur nouvelle famille.
+- Tous les nombres se comptent ; l'image de partage des matières est refaite avec Natural Oak AG14.
+- `/api/catalogue` : nouveaux champs, et les arrêtées à part.
+
+**Décisions**
+1. Une ambiance montre une vraie matière : son nom ne change pas quand la référence s'arrête, on écrit « (référence arrêtée) » et
+   « Essayer sur ma photo » remplace « Essayer cette composition » dès qu'une de ses matières est arrêtée.
+2. Une version (renforcée, sans PVC, grande largeur) n'est pas une « teinte voisine » : même dessin, elle est citée à part.
+3. Le film du présentoir quitte `/matieres` : le nombre incrusté (497) est faux. Il reste dans `lib/videos.ts`, prêt à revenir refait.
+4. Les photos et couleurs des 324 références déjà au site sont gardées.
+5. Un échantillon que le CRM n'a pas encore laisse voir la couleur mesurée, sans icône cassée (`VignettesManquantes`, dans le gabarit).
+
+**À confirmer par Lucas** : pour une trentaine de références, la photo actuelle du fabricant n'a plus tout à fait la teinte de la
+nôtre (NH61, AA05, NF83, F7, NH11, Q50 d'abord) : comparer avec l'échantillon physique avant de changer la photo et la couleur.
+Quelques noms officiels portent une coquille (NF78 « Gilged Oak », NE55 « Caffee Latte », NK24 « Suede Champage ») : gardés tels quels.
+
+**Reste** : le CRM lit les nouveaux champs et la clé `horsCatalogue` ; d'ici là, une simulation déjà faite avec une référence arrêtée
+s'affiche mais ne peut pas être relancée avec elle.

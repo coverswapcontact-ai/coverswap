@@ -8,7 +8,7 @@ import { reglesFiltres, teinteJeton } from "@/app/inspirations/_components/Filtr
 import { CalqueMatieres } from "@/components/ambiances/CalqueMatieres";
 import { PastillesMatieres } from "@/components/ambiances/PastillesMatieres";
 import { AMBIANCES, PAIRES_SERIE_2, PHOTOS_UTILES } from "@/data/ambiances";
-import revetements from "@/data/revetements.json";
+import { TOUTES_LES_REFERENCES } from "@/lib/catalogue";
 import { altAmbiance, ambianceDeLImage, ambiances, inspirations, lienComposition, teinteDe, vueDans } from "./ambiances";
 import { MANIFESTE_IMAGES } from "./images-manifeste";
 import { appliquerComposition, appliquerMatiereDemandee, lireComposition, lireRefDemandee } from "./simulateur/matiere-demandee";
@@ -19,7 +19,7 @@ import { ZONES_REPLI } from "./simulateur/zones";
  * Mission 19 — les ambiances (`data/ambiances`) : la source unique des étiquettes matière, de /inspirations, des
  * textes alternatifs, du lien « Essayer cette composition chez moi » et du « Vue dans » de /matieres.
  */
-const CATALOGUE = revetements as { id: string; nom: string; famille: string; hex: string }[];
+const CATALOGUE = TOUTES_LES_REFERENCES;
 const lire = (fichier: string) => readFileSync(path.join(process.cwd(), "src", fichier), "utf8");
 
 describe("la table des ambiances", () => {
@@ -96,10 +96,10 @@ describe("la table des ambiances", () => {
 
 describe("ce qu'on en tire", () => {
   test("le texte alternatif : la scène, chaque surface et sa matière, « image d'ambiance »", () => {
-    assert.equal(altAmbiance("Une cuisine", [{ surface: "façades", nom: "Sage Green", ref: "RM20" }, { surface: "plan", nom: "Statuary White", ref: "NE31" }]), "Une cuisine. Façades Sage Green RM20, plan Statuary White NE31. Image d'ambiance aux teintes du catalogue.");
+    assert.equal(altAmbiance("Une cuisine", [{ surface: "façades", nom: "Sage Green", ref: "RM20" }, { surface: "plan", nom: "Statuary White", ref: "NE31" }]), "Une cuisine. Façades Sage Green RM20, plan Statuary White NE31. Image d'ambiance aux teintes Cover Styl'.");
     for (const a of ambiances()) {
       for (const s of a.surfaces) assert.ok(a.alt.includes(`${s.nom} ${s.ref}`), `${a.id} : ${s.ref}`);
-      assert.ok(a.alt.endsWith("Image d'ambiance aux teintes du catalogue."));
+      assert.ok(a.alt.endsWith("Image d'ambiance aux teintes Cover Styl'."));
     }
   });
 
@@ -130,6 +130,11 @@ describe("ce qu'on en tire", () => {
     assert.equal(vues.AF02, undefined, "AF02 n'est vue que dans une photo utile");
     assert.equal(ambianceDeLImage("ouverture-cuisine-avant")?.id, "cuisine-sauge-bois-clair", "l'« avant » d'une paire mène à son ambiance");
     assert.equal(ambianceDeLImage("inconnue"), null);
+    // Une matière arrêtée : son vrai nom et la mention, son étiquette vers la famille, jamais proposée au simulateur.
+    const arretee = ambianceDeLImage("piece-meubles")!;
+    assert.ok(arretee.alt.includes("Pale Oak AG13 (référence arrêtée)") && !arretee.lienComposition.includes("AG13"));
+    assert.ok(renderToStaticMarkup(createElement(CalqueMatieres, { matieres: arretee.surfaces })).includes('href="/matieres/bois"'));
+    for (const a of ambiances()) for (const s of a.surfaces) if (s.arretee) assert.ok(!a.lienComposition.includes(s.ref), `${a.id} : ${s.ref}`);
   });
 
   test("les filtres sans JavaScript : un choix masque le reste ; le compte de chaque combinaison est écrit d'avance", () => {
@@ -151,9 +156,9 @@ describe("les étiquettes rendues", () => {
     const html = renderToStaticMarkup(createElement(CalqueMatieres, { matieres: ouverture.surfaces }));
     assert.equal((html.match(/<line /g) ?? []).length, 3);
     // Site 3.0, lot D4 : l'étiquette mène à la fiche de la matière (la famille vient de l'ambiance résolue).
-    assert.ok(html.includes(">Sage Green · RM20<") && html.includes('href="/matieres/couleur/RM20"'));
+    assert.ok(html.includes(">Sage · RM20<") && html.includes('href="/matieres/couleur/RM20"'));
     assert.ok(!html.includes("/matieres?ref="), "plus l'ancienne adresse quand la famille est connue");
-    assert.match(html, /aria-label="meubles bas et tiroirs : Sage Green, référence RM20 — voir la matière"/);
+    assert.match(html, /aria-label="meubles bas et tiroirs : Sage, référence RM20 — voir la matière"/);
     assert.equal((html.match(/md:hidden"[^>]*>[123]</g) ?? []).length, 3, "trois numéros pour le téléphone");
     assert.ok(!/loading="lazy"/.test(html), "rien de différé : le calque peut être au premier écran");
   });
@@ -212,7 +217,7 @@ describe("intégration (mission 19)", () => {
     assert.ok(html.includes("/images/prep/pro-restaurant-avant-") && html.includes("/images/prep/pro-restaurant-"));
     // Les matières de chaque lieu : le nom, où elle est posée, sa famille, sa référence.
     const texte = html.replace(/<[^>]+>/g, "");
-    for (const [nom, ref] of [["Black Mat", "K1"], ["Canyon Walnut", "D1"], ["Caffe Latte", "NE55"], ["Freijo Laurel", "NE68"], ["Beige Ash", "AL26"]]) assert.match(texte, new RegExp(`${nom} · (?:[^·]+ · ){1,2}${ref}`), nom);
+    for (const [nom, ref] of [["Ultra Black", "K1"], ["Canyon Walnut", "D1"], ["Caffee Latte", "NE55"], ["Freijo Laurel", "NE68"], ["Beige Ash", "AL26"]]) assert.match(texte, new RegExp(`${nom} · (?:[^·]+ · ){1,2}${ref}`), nom);
     assert.ok(html.includes(">Ambiance · avant / après<"));
     assert.ok(!html.includes("Essayer cette composition"), "la page Pro n'envoie pas au simulateur");
   });

@@ -74,8 +74,8 @@ async function rendrePage(module: string, props?: Record<string, unknown>): Prom
 }
 
 describe("/realisations", () => {
-  /** Les liens « Essayer cette composition chez moi » : leurs adresses. */
-  const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => texteHtml(m[1]));
+  /** Les liens « Essayer cette composition chez moi » (« Essayer sur ma photo » si une matière est arrêtée) : leurs adresses. */
+  const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>(?:Essayer cette composition chez moi|Essayer sur ma photo)<\/a>/g)].map((m) => texteHtml(m[1]));
 
   test("sans réalisation publiée : « Ce que ça donne » s'ouvre sur les avant / après EN AMBIANCE étiquetés, ni section vide ni promesse ; « Simuler ma pièce », puis le dernier appel", async () => {
     publications = [];
@@ -180,8 +180,8 @@ describe("/realisations", () => {
 describe("pages par pièce (site 3.0, lot C1)", () => {
   const PIECES = ["cuisine", "salle-de-bain", "meubles"] as const;
   const page = (slug: string) => rendrePage("@/app/prestations/[slug]/page", { params: Promise.resolve({ slug }) });
-  /** Les liens « Essayer cette composition chez moi » : leurs adresses. */
-  const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>Essayer cette composition chez moi<\/a>/g)].map((m) => texteHtml(m[1]));
+  /** Les liens « Essayer cette composition chez moi » (« Essayer sur ma photo » si une matière est arrêtée) : leurs adresses. */
+  const essais = (html: string) => [...html.matchAll(/<a[^>]* href="([^"]*)"[^>]*>(?:Essayer cette composition chez moi|Essayer sur ma photo)<\/a>/g)].map((m) => texteHtml(m[1]));
 
   test("titre de 7 mots au plus ; l'ancien titre et les paragraphes restent ; UNE action principale (le simulateur de la pièce, depuis=prestation-<slug>), en haut et au dernier appel ; « Demander un devis » en clair", async () => {
     publications = [];
@@ -213,7 +213,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       assert.equal(service["@id"], `https://coverswap.fr/prestations/${slug}#service`);
       const ouvertureObjet = balisage(html).find((b) => b["@type"] === "ImageObject" && b["@id"] === service.image["@id"]);
       assert.ok(ouvertureObjet && String(ouvertureObjet.contentUrl).includes(`/images/prep/${CAS_PRESTATIONS[slug].ouverture.apres}-`), `${slug} : le Service renvoie à l'avant / après de l'ouverture`);
-      assert.equal(ouvertureObjet.creditText, "Image d'ambiance générée aux teintes du catalogue");
+      assert.equal(ouvertureObjet.creditText, "Image d'ambiance générée aux teintes Cover Styl'");
       assert.equal(service.offers.url, `https://coverswap.fr/simulateur?projet=${p.simulateur}`, "l'offre : l'adresse du simulateur de la pièce, sans le `depuis` du bouton");
       assert.equal(service.provider["@id"], "https://coverswap.fr/#entreprise");
       const fil = balisage(html).find((b) => b["@type"] === "BreadcrumbList") as { itemListElement: { name: string; item: string }[] };
@@ -255,7 +255,7 @@ describe("pages par pièce (site 3.0, lot C1)", () => {
       assert.equal(compter(html, ">Avant</span>"), 1 + paires, slug);
       assert.equal(compter(html, ">Ambiance · avant / après</span>"), 1, slug);
       assert.equal(compter(html, ">Ambiance</span>"), vue.cas.length, `${slug} : chaque image du bandeau porte son étiquette`);
-      assert.ok(html.includes("Des images d'ambiance, pas des chantiers. Les teintes sont celles du catalogue."), slug);
+      assert.ok(html.includes("Des images d'ambiance, pas des chantiers. Les teintes sont celles de Cover Styl'."), slug);
       const liens = essais(html);
       assert.equal(liens.length, vue.cas.length, slug);
       for (const lien of liens) {
@@ -490,7 +490,7 @@ describe("/comment-ca-marche", () => {
       // Trois pour la chaleur : la limite près des plaques se dit en entier (affirmations.test.ts).
       assert.ok(phrasesDe(o.a).length <= (o.sujet === "chaleur et eau" ? 3 : 2), `${o.sujet} : ${phrasesDe(o.a).length} phrases`);
     }
-    assert.ok(OBJECTIONS.find((o) => o.sujet === "garantie")!.a.includes(`garanti ${GARANTIE_ANS} ans par Cover Styl'`));
+    assert.ok(OBJECTIONS.find((o) => o.sujet === "garantie")!.a.includes(`${GARANTIE_ANS} ans pour la plupart des références`));
     // Une seule source : les objections qui reprennent la FAQ générale lisent SA réponse ; la FAQ repliée ne les répète pas.
     assert.deepEqual(OBJECTIONS.filter((o) => o.reprend).map((o) => [o.sujet, o.reprend]), [["garantie", FAQ_GARANTIE], ["chaleur et eau", FAQ_EAU_CHALEUR], ["location", FAQ_RETRAIT]]);
     for (const o of OBJECTIONS.filter((x) => x.reprend)) assert.equal(o.a, o.reprend!.a, o.sujet);

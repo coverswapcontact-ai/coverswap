@@ -112,7 +112,7 @@ export default async function PagePro() {
 
       {/* ── 2. Les vrais chantiers d'abord, puis les lieux en ambiance (images générées, jamais présentées comme des chantiers) ── */}
       {reelles.length > 0 || lieux.length > 0 ? (
-        <Section id="lieux" large differee titre="Des lieux comme le vôtre" intro={lieux.length > 0 ? "Images d'ambiance, pas des chantiers : les matières sont celles du catalogue, sur un bar, une chambre d'hôtel, une boutique et des bureaux." : undefined}>
+        <Section id="lieux" large differee titre="Des lieux comme le vôtre" intro={lieux.length > 0 ? "Images d'ambiance, pas des chantiers : les matières sont celles de Cover Styl', sur un bar, une chambre d'hôtel, une boutique et des bureaux." : undefined}>
           {reelles.length > 0 ? (
             <>
               <h3 className="titre-3 text-encre">Nos chantiers</h3>

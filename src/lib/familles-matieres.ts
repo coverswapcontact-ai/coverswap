@@ -12,6 +12,7 @@ export const FAMILLES = [
   { id: "beton", libelle: "Béton" },
   { id: "metal", libelle: "Métal" },
   { id: "textile", libelle: "Textile" },
+  { id: "liege-vegetal", libelle: "Liège et végétal" },
   { id: "paillettes", libelle: "Paillettes" },
 ];
 
@@ -30,15 +31,16 @@ export const cheminFamille = (id: string) => `/matieres/${id}`;
  * Le nom d'une famille sur sa page et dans les textes : au pluriel (« Bétons et stucs »). Les filtres du simulateur
  * gardent leurs libellés (`FAMILLES`, `FAMILLES_TEINTES`). Module léger, lu par le formulaire de contact.
  */
-export const TIROIRS: Readonly<Record<string, string>> = { bois: "Bois", couleur: "Couleurs", textile: "Textiles", pierre: "Pierres", metal: "Métaux", beton: "Bétons et stucs", paillettes: "Paillettes" };
+export const TIROIRS: Readonly<Record<string, string>> = { bois: "Bois", couleur: "Couleurs", textile: "Textiles", "liege-vegetal": "Liège et végétal", pierre: "Pierres", metal: "Métaux", beton: "Bétons et stucs", paillettes: "Paillettes" };
 
 /**
  * Site 3.0 (lot D4) : l'adresse d'une matière, LA règle des liens vers une matière (`lienMatiere` de
  * `lib/matieres-vedettes` la suit en lisant la famille dans le catalogue ; le calque des ambiances, côté client, la
  * suit avec la famille qu'il connaît déjà). Avec une famille du catalogue : sa fiche, `/matieres/<famille>/<REF>`
  * (la référence telle quelle, en majuscules) ; sans famille connue : le présentoir ouvert sur elle, `/matieres?ref=`,
- * qui reste servi.
+ * qui reste servi. Une référence arrêtée par le fabricant (`arretee`) n'a plus de fiche : la page de sa famille.
  */
-export function cheminMatiere(ref: string, famille?: string | null): string {
+export function cheminMatiere(ref: string, famille?: string | null, arretee = false): string {
+  if (arretee && estFamille(famille)) return cheminFamille(famille);
   return estFamille(famille) ? `${cheminFamille(famille)}/${encodeURIComponent(ref)}` : `/matieres?ref=${encodeURIComponent(ref)}`;
 }

@@ -6,7 +6,7 @@ import type { EtatSimulateur, Selection } from "@/lib/simulateur/reprise";
 import type { PieceSimulateur } from "@/lib/simulateur/zones";
 
 /** Une matière du catalogue, telle que le parcours la retient. */
-export const enSelection = (m: Matiere): Selection => ({ ref: m.id, nom: m.nom, famille: m.famille, finition: m.finition, categorie: m.categorie, tags: m.tags, image: m.image });
+export const enSelection = (m: Matiere): Selection => ({ ref: m.id, nom: m.nom, famille: m.famille, finition: m.finition, categorie: m.sousFamille, tags: m.tags, image: m.image });
 
 /**
  * Les teintes de l'étape 2 (site 4.0, lot 4) : le catalogue (chargé seulement quand l'étape s'ouvre), la zone montrée, le
