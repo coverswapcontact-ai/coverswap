@@ -403,5 +403,5 @@ Quelques noms officiels portent une coquille (NF78 « Gilged Oak », NE55 « Caf
 
 - Relu sur coverswap.fr : les 127 pages du plan, les 627 adresses du catalogue (454 fiches, 173 redirections), contact, mentions légales, CGV.
 - « Choisir un autre moment » joué de bout en bout à 320, 390, 430 et 1440 px, réponse du serveur simulée dans le navigateur : aucun formulaire envoyé.
-- **Le nouvel accueil est sur la branche `accueil-swipe`, qui contient tout `main`. Il ne se publie qu'avec le oui de Lucas.** Captures :
-  `docs/captures/accueil-a-valider/` sur cette branche.
+- **Le nouvel accueil (avant / après à faire glisser, présentation des matières) est publié depuis le 28/12/2026, avec le oui de Lucas.** Captures :
+  `docs/captures/accueil-a-valider/`. Pour revenir en arrière : annuler les fichiers de `src/components/accueil/`, `src/app/page.tsx` et les images d'ouverture.

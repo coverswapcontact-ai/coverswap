@@ -15,7 +15,7 @@ import { getPrestation } from "@/data/prestations";
 import { resolveSource } from "./crm";
 import { estimer, texteEstimation } from "./estimation";
 import { MAX_PHOTOS, photosARetenir } from "./photos-formulaire";
-import { creneauxRappel } from "./rappel";
+import { creneauxProposes } from "./rappel";
 import { corpsDemandeSimulation } from "./simulateur/demande";
 import { appliquerMatiereDemandee, lireRefDemandee } from "./simulateur/matiere-demandee";
 import { migrerEtat, type RenduSimulateur } from "./simulateur/reprise";
@@ -203,10 +203,10 @@ describe("écrans du tunnel (rendus)", () => {
     assert.match(resultat({ devis: { travailId: RENDU.travailId, lienEspace: null, phraseRappel: null } }), />Voir ma demande<\/button>/);
   });
 
-  test("« Lucas vous rappelle quand ? » : les créneaux de `creneauxRappel`, trois au plus, 44 px, aucun choisi d'avance ; confirmé, ils laissent la place à la date", () => {
+  test("« Lucas vous rappelle quand ? » : les créneaux de `creneauxProposes`, trois au plus, 44 px, aucun choisi d'avance ; confirmé, ils laissent la place à la date", () => {
     const html = resultat();
     const bloc = html.slice(html.indexOf("Lucas vous rappelle quand ?"));
-    const attendus = creneauxRappel(new Date()).map((c) => c.libelle);
+    const attendus = creneauxProposes(new Date()).map((c) => c.libelle);
     assert.ok(attendus.length >= 1 && attendus.length <= 3);
     for (const libelle of attendus) assert.match(bloc, new RegExp(`<button[^>]*min-h-\\[44px\\][^>]*>${libelle}</button>`), libelle);
     const confirme = resultat({ rappel: { travailId: RENDU.travailId, lienEspace: "https://coverswap.fr/e/abcd1234-signature", phraseRappel: "Lucas vous appelle demain à 10 h." } });
